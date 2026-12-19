@@ -66,7 +66,7 @@ pub(super) async fn compact(
         // Do not append a team snapshot: text following a command can ask the peer to
         // continue working, which must not gain authority from this operation.
         let pending = client
-            .start_session_prompt(session_id, &format!("/{command}"))
+            .start_session_prompt(session_id, &format!("/{command}"), || Ok(()))
             .await?;
         let response = pending.wait(Some(timeout));
         tokio::pin!(response);

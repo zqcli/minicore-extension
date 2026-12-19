@@ -41,7 +41,9 @@ impl AcpSessionManager {
             )
             .await?;
         let fingerprint = build_launch_fingerprint(&launch.spec, &cwd, "", &[]);
-        let mut guard = self.lock_session(&request.session_id).await?;
+        let mut guard = self
+            .lock_session(&request.session_id, request.remote_generation)
+            .await?;
         launch.check_current()?;
         if guard.as_ref().is_none_or(|live| {
             !live.client.is_alive()

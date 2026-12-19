@@ -12,25 +12,43 @@ use crate::{
 };
 use futures_util::{StreamExt, future::BoxFuture, stream::FuturesUnordered};
 use minicore_host_core::{
-    ExternalAgentRunner, ExternalAgentTurnRequest, extensions::ExternalDriverResolveRequest,
+    ExternalAgentRunner, ExternalAgentTurnRequest, ExternalPrepareOutcome, ExternalTurnHistoryMode,
+    ExternalTurnSettlement, RemoteContinuityEvidence, extensions::ExternalDriverResolveRequest,
 };
 use minicore_host_protocol::{
-    AgentSource, ExternalSessionRef, Fault, FaultKind, ReasoningPreference,
+    AgentSource, ExternalResumeCapability, ExternalSessionRef, Fault, FaultKind,
+    ReasoningPreference, RemoteDeliveryState,
 };
 use minicore_host_runtime::model::{
     ModelDescriptor, ModelFinishReason, ModelUsageSource, ReasoningPreference as RuntimeReasoning,
 };
 use serde_json::Value;
-use std::{future::Future, pin::Pin, sync::Arc, time::Duration};
+use std::{
+    sync::{Arc, Mutex},
+    time::Duration,
+};
 use tokio::sync::mpsc;
 
 pub struct AcpRunner {
+    // Snapshot the instance at resolution, then pin the child that acknowledged
+    // this Turn. A later slot replacement must not change its settlement.
+    pub instance_id: Mutex<Option<u64>>,
     pub manager: Arc<AcpSessionManager>,
     pub config: ExternalDriverResolveRequest,
     pub usage_source: ModelUsageSource,
 }
 impl AcpRunner {
-    async fn run_turn_inner(&self, mut request: ExternalAgentTurnRequest) -> Result<(), Fault> {
+    async fn connect(
+        &self,
+        request: &ExternalAgentTurnRequest,
+    ) -> Result<(tokio::sync::OwnedMutexGuard<Option<LiveAcpSession>>, bool), Fault> {
+        let resume_id = match &request.history_mode {
+            ExternalTurnHistoryMode::Resume { reference } => Some(reference.session_id.as_str()),
+            ExternalTurnHistoryMode::Fresh | ExternalTurnHistoryMode::TextBootstrap { .. } => None,
+            ExternalTurnHistoryMode::StructuredBootstrap { .. } => {
+                return Err(unsupported_history());
+            }
+        };
         if request.cancellation.is_cancelled() {
             return Err(cancelled());
         }
@@ -45,7 +63,10 @@ impl AcpRunner {
             return Err(cancelled());
         }
 
-        let mut live_guard = self.manager.lock_session(&request.session_id).await?;
+        let mut live_guard = self
+            .manager
+            .lock_session(&request.session_id, request.remote_generation)
+            .await?;
         if request.cancellation.is_cancelled() {
             return Err(cancelled());
         }
@@ -60,9 +81,20 @@ impl AcpRunner {
         );
 
         launch.check_current()?;
+        if resume_id.is_some()
+            && self.manager.adapter.resume_capability() == ExternalResumeCapability::ProcessLocal
+            && live_guard
+                .as_ref()
+                .is_none_or(|live| Some(live.instance_id) != self.extension_instance_id())
+        {
+            return Err(Fault::new(
+                FaultKind::TurnExternalSessionNotFound,
+                "ACP process instance changed",
+            ));
+        }
         let needs_spawn = live_guard.as_ref().is_none_or(|live| {
             !live.client.is_alive()
-                || request.resume_session_id.as_ref() != Some(&live.acp_session_id)
+                || resume_id != Some(live.acp_session_id.as_str())
                 || live.launch_fingerprint != launch_fingerprint
         });
         if needs_spawn {
@@ -77,7 +109,7 @@ impl AcpRunner {
                     &launch,
                     &self.config.workspace_cwd,
                     launch_fingerprint,
-                    request.resume_session_id.as_deref(),
+                    resume_id,
                     &system_prompt_append,
                     mcp_tool_specs,
                 ) => res?,
@@ -85,17 +117,24 @@ impl AcpRunner {
             *live_guard = Some(opened);
         }
 
+        Ok((live_guard, launch.spec.allow_builtin_tools))
+    }
+
+    async fn run_turn_inner(
+        &self,
+        mut request: ExternalAgentTurnRequest,
+    ) -> Result<ExternalTurnSettlement, Fault> {
+        let (mut live_guard, allow_builtin_tools) = self.connect(&request).await?;
+        let mcp_tool_specs = self.config.tool_specs.as_slice();
         let live = live_guard.as_mut().expect("live ACP session initialized");
         // A dropped driver (including unwind) cannot leave a reusable session.
         let mut dirty = crate::session_pool::DirtyClient(Some(live.client.clone()));
-        request
-            .sink
-            .record_external_session(ExternalSessionRef {
-                resume_domain: None,
-                external_agent: AgentSource::External(self.manager.adapter.id().clone()),
-                session_id: live.acp_session_id.clone(),
-            })
-            .await?;
+        let reference = ExternalSessionRef {
+            resume_domain: None,
+            external_agent: AgentSource::External(self.manager.adapter.id().clone()),
+            session_id: live.acp_session_id.clone(),
+        };
+        request.sink.register_provisional_remote(reference.clone());
         let registered: Arc<std::collections::HashSet<String>> = Arc::new(
             mcp_tool_specs
                 .iter()
@@ -118,8 +157,10 @@ impl AcpRunner {
         };
         if let Err(err) = configured {
             dirty.0 = None;
-            if let Some(old) = live_guard.take() {
-                let _ = self.manager.discard(old.client).await;
+            if let Some(old) = live_guard.take()
+                && let Err(cleanup) = self.manager.discard(old.client).await
+            {
+                request.sink.record_unconfirmed_cleanup(cleanup);
             }
             return Err(err);
         }
@@ -149,7 +190,7 @@ impl AcpRunner {
         let tools = registered.clone();
         let perm_handler = build_permission_handler(
             self.config.approval,
-            launch.spec.allow_builtin_tools,
+            allow_builtin_tools,
             move |request| adapter.classify_permission(request, &tools),
             Arc::clone(&request.sink),
             request.cancellation.clone(),
@@ -168,24 +209,37 @@ impl AcpRunner {
 
         let timeout = self.config.model_timeout;
         let team = team_tail_appender.as_deref();
+        let mut prompts = Prompts {
+            all_stop_reasons_clean: true,
+            ..Default::default()
+        };
         let result: Result<(), Fault> = async {
-            let mut text = std::mem::take(&mut request.prompt_text);
+            let mut text = match &mut request.history_mode {
+                ExternalTurnHistoryMode::TextBootstrap { packed_prompt } => std::mem::take(packed_prompt),
+                ExternalTurnHistoryMode::Fresh | ExternalTurnHistoryMode::Resume { .. } => std::mem::take(&mut request.prompt_text),
+                ExternalTurnHistoryMode::StructuredBootstrap { .. } => return Err(unsupported_history()),
+            };
             loop {
                 if request.cancellation.is_cancelled() {
                     return Err(cancelled());
                 }
                 let (update_tx, mut update_rx) = mpsc::unbounded_channel();
                 live.client.attach_session(live.acp_session_id.clone(), update_tx, perm_handler.clone());
-                let mut prompts = Prompts::default();
                 let mut best_result = None;
                 let mut usage_seq = 0;
                 let wave: Result<(), Fault> = async {
-                    prompts.send(live, &text, team, timeout).await?;
+                    prompts.send(live, &text, team, timeout, &request).await?;
                     loop {
                         tokio::select! {
                             biased;
                             Some((seq, response)) = prompts.pending.next() => {
-                                select_prompt_result(&mut best_result, &mut usage_seq, seq, response?);
+                                let response = response?;
+                                if response.stop_reason.as_deref() == Some("end_turn") {
+                                    prompts.prompts_confirmed_clean += 1;
+                                } else {
+                                    prompts.all_stop_reasons_clean = false;
+                                }
+                                select_prompt_result(&mut best_result, &mut usage_seq, seq, response);
                                 if prompts.pending.is_empty() {
                                     return Ok(());
                                 }
@@ -211,11 +265,12 @@ impl AcpRunner {
                                 projector.flush_permissions().await?;
                                 projector.flush_open_wave_for_steer().await?;
                                 if let Some(text) = request.sink.claim_steering() {
+                                    prompts.steers_claimed += 1;
                                     if request.cancellation.is_cancelled() {
                                         return Err(cancelled());
                                     }
                                     projector.mark_steered();
-                                    prompts.send(live, &text, team, timeout).await?;
+                                    prompts.send(live, &text, team, timeout, &request).await?;
                                 }
                             }
                         }
@@ -244,18 +299,54 @@ impl AcpRunner {
                     return Ok(());
                 };
                 projector.mark_steered();
+                prompts.steers_claimed += 1;
                 text = next;
             }
         }.await;
         drop(turn_guard);
-        if result.is_err()
-            && let Some(old) = live_guard.take()
-        {
-            self.manager.discard(old.client).await?;
-        }
+        let clean = result.is_ok()
+            && prompts.prompts_sent > 0
+            && prompts.prompts_sent == prompts.prompts_confirmed_clean
+            && prompts.steers_claimed == prompts.steers_sent
+            && prompts.all_stop_reasons_clean
+            && live.client.is_alive();
+        let (delivery, continuity) = if clean {
+            *self.instance_id.lock().expect("instance mutex poisoned") = Some(live.instance_id);
+            let continuity = match self.manager.adapter.resume_capability() {
+                ExternalResumeCapability::None => RemoteContinuityEvidence::None,
+                capability => RemoteContinuityEvidence::Confirmed {
+                    reference,
+                    capability,
+                },
+            };
+            (RemoteDeliveryState::Delivered, continuity)
+        } else {
+            if let Some(old) = live_guard.take()
+                && let Err(cleanup) = self.manager.discard(old.client).await
+            {
+                request.sink.record_unconfirmed_cleanup(cleanup);
+            }
+            let delivery = if prompts.dispatched {
+                RemoteDeliveryState::UncertainOrInterrupted
+            } else {
+                RemoteDeliveryState::NotDispatched
+            };
+            (delivery, RemoteContinuityEvidence::None)
+        };
         dirty.0 = None;
-        result
+        Ok(ExternalTurnSettlement {
+            result,
+            delivery,
+            continuity,
+        })
     }
+}
+
+fn unsupported_history() -> Fault {
+    Fault::new(
+        FaultKind::SessionConfigInvalid,
+        "ACP does not support structured history replay",
+    )
 }
 
 fn cancelled() -> Fault {
@@ -264,7 +355,12 @@ fn cancelled() -> Fault {
 
 #[derive(Default)]
 struct Prompts {
-    seq: u64,
+    dispatched: bool,
+    prompts_sent: u64,
+    prompts_confirmed_clean: u64,
+    steers_claimed: u64,
+    steers_sent: u64,
+    all_stop_reasons_clean: bool,
     pending: FuturesUnordered<BoxFuture<'static, (u64, Result<AcpPromptResult, Fault>)>>,
 }
 impl Prompts {
@@ -274,6 +370,7 @@ impl Prompts {
         text: &str,
         team: Option<&(dyn Fn() -> Option<String> + Send + Sync)>,
         timeout: Duration,
+        request: &ExternalAgentTurnRequest,
     ) -> Result<(), Fault> {
         let prompt = match team.and_then(|f| f()) {
             Some(block) if text.is_empty() => block,
@@ -282,10 +379,22 @@ impl Prompts {
         };
         let pending = live
             .client
-            .start_session_prompt(&live.acp_session_id, &prompt)
+            .start_session_prompt(&live.acp_session_id, &prompt, || {
+                if request.cancellation.is_cancelled() {
+                    return Err(cancelled());
+                }
+                if !self.dispatched {
+                    request.sink.mark_business_input_dispatched();
+                    self.dispatched = true;
+                }
+                Ok(())
+            })
             .await?;
-        self.seq += 1;
-        let seq = self.seq;
+        if self.prompts_sent > 0 {
+            self.steers_sent += 1;
+        }
+        self.prompts_sent += 1;
+        let seq = self.prompts_sent;
         self.pending.push(Box::pin(
             async move { (seq, pending.wait(Some(timeout)).await) },
         ));
@@ -391,6 +500,10 @@ fn map_reasoning(pref: ReasoningPreference) -> RuntimeReasoning {
 }
 
 impl ExternalAgentRunner for AcpRunner {
+    fn extension_instance_id(&self) -> Option<u64> {
+        *self.instance_id.lock().expect("instance mutex poisoned")
+    }
+
     fn descriptor(&self) -> &ModelDescriptor {
         &self.config.descriptor
     }
@@ -399,14 +512,47 @@ impl ExternalAgentRunner for AcpRunner {
         Some(&self.usage_source)
     }
 
-    fn run_turn(
-        self: Arc<Self>,
-        request: ExternalAgentTurnRequest,
-    ) -> Pin<Box<dyn Future<Output = Result<(), Fault>> + Send>> {
-        Box::pin(async move { self.run_turn_inner(request).await })
+    fn prepare_session<'a>(
+        &'a self,
+        request: &'a ExternalAgentTurnRequest,
+    ) -> BoxFuture<'a, ExternalPrepareOutcome> {
+        Box::pin(async move {
+            match &request.history_mode {
+                ExternalTurnHistoryMode::Fresh | ExternalTurnHistoryMode::TextBootstrap { .. } => {
+                    ExternalPrepareOutcome::Ready
+                }
+                ExternalTurnHistoryMode::StructuredBootstrap { .. } => {
+                    ExternalPrepareOutcome::Failed(unsupported_history())
+                }
+                ExternalTurnHistoryMode::Resume { .. } => match self.connect(request).await {
+                    Ok(_) => ExternalPrepareOutcome::Ready,
+                    Err(fault) if fault.kind() == Some(FaultKind::TurnExternalSessionNotFound) => {
+                        let mut key = self.config.key.clone();
+                        key.session_id = request.session_id.clone();
+                        key.remote_generation = request.remote_generation;
+                        self.manager.close_session(&key);
+                        ExternalPrepareOutcome::RemoteSessionNotFound {
+                            reason: fault.message().to_owned(),
+                        }
+                    }
+                    Err(fault) => ExternalPrepareOutcome::Failed(fault),
+                },
+            }
+        })
+    }
+
+    fn run_turn(&self, request: ExternalAgentTurnRequest) -> BoxFuture<'_, ExternalTurnSettlement> {
+        Box::pin(async move {
+            self.run_turn_inner(request)
+                .await
+                .unwrap_or_else(ExternalTurnSettlement::not_dispatched)
+        })
     }
 }
 
 #[cfg(test)]
 #[path = "runner_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+mod continuity_tests;

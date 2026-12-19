@@ -22,6 +22,9 @@ fn usage_splits_thought_from_gross_output_without_double_count() {
 
 #[derive(Default)]
 pub(crate) struct RecordingSink {
+    pub(crate) dispatches: std::sync::atomic::AtomicUsize,
+    pub(crate) steer: std::sync::Mutex<Option<String>>,
+    pub(crate) continuations: std::sync::Mutex<std::collections::VecDeque<String>>,
     next_step: std::sync::atomic::AtomicU32,
     committed: std::sync::Mutex<Vec<HistoryItem>>,
     context_updates: std::sync::Mutex<Vec<(u64, Option<u64>)>>,
@@ -59,7 +62,7 @@ impl ExternalAgentTurnSink for RecordingSink {
     ) -> std::pin::Pin<
         Box<dyn std::future::Future<Output = Result<Option<String>, Fault>> + Send + '_>,
     > {
-        unreachable!()
+        Box::pin(async { Ok(self.continuations.lock().unwrap().pop_front()) })
     }
     fn emit_model_delta(&self, _response_index: u64, _channel: &str, _delta: &str) {}
     fn start_tool_call(&self, _response_index: u64, call_id: &str, name: &str, arguments: Value) {
@@ -110,11 +113,16 @@ impl ExternalAgentTurnSink for RecordingSink {
         }
         Box::pin(async { Ok(true) })
     }
-    fn record_external_session<'a>(
-        &'a self,
-        _reference: minicore_host_protocol::ExternalSessionRef,
-    ) -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<(), Fault>> + Send + 'a>> {
-        Box::pin(async { Ok(()) })
+    fn register_provisional_remote(&self, _: minicore_host_protocol::ExternalSessionRef) {}
+    fn has_pending_steering(&self) -> bool {
+        self.steer.lock().unwrap().is_some()
+    }
+    fn claim_steering(&self) -> Option<String> {
+        self.steer.lock().unwrap().take()
+    }
+    fn mark_business_input_dispatched(&self) {
+        self.dispatches
+            .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
     }
     fn report_context_usage(&self, used_tokens: u64, window_tokens: Option<u64>) {
         self.context_updates

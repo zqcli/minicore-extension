@@ -41,10 +41,10 @@ impl ExternalAgentTurnSink for Echo {
     ) -> Pin<Box<dyn Future<Output = Result<bool, Fault>> + Send + 'a>> {
         unreachable!()
     }
-    fn record_external_session<'a>(
-        &'a self,
-        _: minicore_host_protocol::ExternalSessionRef,
-    ) -> Pin<Box<dyn Future<Output = Result<(), Fault>> + Send + 'a>> {
+    fn register_provisional_remote(&self, _: minicore_host_protocol::ExternalSessionRef) {
+        unreachable!()
+    }
+    fn mark_business_input_dispatched(&self) {
         unreachable!()
     }
     fn try_complete_turn(

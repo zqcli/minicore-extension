@@ -120,6 +120,14 @@ async fn stderr_loop(tail: &StderrTail, mut stderr: impl AsyncRead + Unpin) {
 }
 
 pub(super) async fn write_json_line(inner: &ClientInner, value: &Value) -> Result<(), Fault> {
+    write_frame(inner, value, || Ok(())).await
+}
+
+pub(super) async fn write_frame(
+    inner: &ClientInner,
+    value: &Value,
+    before_write: impl FnOnce() -> Result<(), Fault>,
+) -> Result<(), Fault> {
     let mut bytes = serde_json::to_vec(value).map_err(|err| {
         Fault::new(
             FaultKind::SessionInternalUnexpected,
@@ -138,14 +146,17 @@ pub(super) async fn write_json_line(inner: &ClientInner, value: &Value) -> Resul
     }
     let write = async {
         let mut stdin = inner.stdin.lock().await;
-        let mut guard = Writing(Some(inner));
         if inner.force_cancel.is_cancelled() {
             return Err(std::io::Error::from(std::io::ErrorKind::BrokenPipe));
         }
+        if let Err(fault) = before_write() {
+            return Ok(Err(fault));
+        }
+        let mut guard = Writing(Some(inner));
         stdin.write_all(&bytes).await?;
         stdin.flush().await?;
         guard.0 = None;
-        Ok(())
+        Ok(Ok(()))
     };
     let result = tokio::select! {
         biased;
@@ -160,7 +171,7 @@ pub(super) async fn write_json_line(inner: &ClientInner, value: &Value) -> Resul
             FaultKind::TurnModelRequestFailed,
             format!("failed to write ACP stdin: {err}"),
         )
-    })
+    })?
 }
 
 pub(super) fn force_close(inner: &ClientInner) {
@@ -223,6 +234,7 @@ pub(super) fn fail_all_pending(inner: &ClientInner, code: i64, message: &str) {
         let _ = tx.send(Err(RpcErrorPayload {
             code,
             message: message.to_owned(),
+            session_id: None,
         }));
     }
 }
@@ -295,7 +307,15 @@ fn dispatch_frame(inner: &Arc<ClientInner>, mut msg: Value) {
                         .and_then(Value::as_str)
                         .unwrap_or("unknown ACP error")
                         .to_owned();
-                    let _ = tx.send(Err(RpcErrorPayload { code, message }));
+                    let session_id = error
+                        .pointer("/data/sessionId")
+                        .and_then(Value::as_str)
+                        .map(str::to_owned);
+                    let _ = tx.send(Err(RpcErrorPayload {
+                        code,
+                        message,
+                        session_id,
+                    }));
                 } else {
                     let result = msg
                         .get_mut("result")

@@ -6,16 +6,19 @@ use crate::{
     mcp::{McpServer, McpTenantHandle},
     protocol::{AcpClient, AcpConfigOption},
 };
-use minicore_host_core::ToolEnvironmentExclusions;
+use minicore_host_core::{ToolEnvironmentExclusions, extensions::ExternalSessionKey};
 use minicore_host_protocol::{
-    ExternalAgentConfig, Fault, FaultKind, ReasoningPreference, SessionId,
+    ExternalAgentConfig, ExternalResumeCapability, Fault, FaultKind, ReasoningPreference, SessionId,
 };
 use minicore_host_runtime::tools::ToolSpec;
 use serde_json::json;
 use std::{
     collections::HashMap,
     path::Path,
-    sync::{Arc, Mutex},
+    sync::{
+        Arc, Mutex,
+        atomic::{AtomicU64, Ordering},
+    },
     time::Duration,
 };
 use tokio::sync::Mutex as AsyncMutex;
@@ -26,6 +29,7 @@ const CONFIG_TIMEOUT: Duration = Duration::from_secs(30);
 const MCP_DISCOVERY_WAIT: Duration = Duration::from_secs(8);
 
 pub(super) struct LiveAcpSession {
+    pub(super) instance_id: u64,
     pub(super) client: AcpClient,
     pub(super) acp_session_id: String,
     pub(super) config_options: Vec<AcpConfigOption>,
@@ -62,7 +66,7 @@ impl PreparedLaunch<'_> {
 pub struct AcpSessionManager {
     pub adapter: Arc<dyn AcpAdapter>,
     mcp: AsyncMutex<Option<McpServer>>,
-    sessions: Mutex<HashMap<SessionId, SessionSlot>>,
+    sessions: Mutex<HashMap<(SessionId, u64), SessionSlot>>,
     tracker: minicore_host_core::extensions::ShutdownTracker,
     runtime: std::sync::OnceLock<tokio::runtime::Handle>,
 }
@@ -94,7 +98,7 @@ impl AcpSessionManager {
         Ok(server)
     }
 
-    fn session_slot(&self, session_id: &SessionId) -> Result<SessionSlot, Fault> {
+    fn session_slot(&self, key: &(SessionId, u64)) -> Result<SessionSlot, Fault> {
         let mut guard = self.sessions.lock().expect("sessions mutex poisoned");
         if self.tracker.business_token().is_none() {
             return Err(Fault::new(
@@ -105,23 +109,35 @@ impl AcpSessionManager {
         self.runtime.get_or_init(tokio::runtime::Handle::current);
         Ok(Arc::clone(
             guard
-                .entry(session_id.clone())
+                .entry(key.clone())
                 .or_insert_with(|| Arc::new(AsyncMutex::new(None))),
         ))
+    }
+
+    // Resolution must not create a slot or start a process. The Host serializes
+    // turns; an absent, busy or dead child cannot prove local continuity.
+    pub(super) fn live_instance(&self, key: &ExternalSessionKey) -> Option<u64> {
+        let sessions = self.sessions.lock().expect("sessions mutex poisoned");
+        let slot = sessions.get(&(key.session_id.clone(), key.remote_generation))?;
+        let guard = slot.try_lock().ok()?;
+        let live = guard.as_ref()?;
+        live.client.is_alive().then_some(live.instance_id)
     }
 
     pub(super) async fn lock_session(
         &self,
         id: &SessionId,
+        remote_generation: u64,
     ) -> Result<tokio::sync::OwnedMutexGuard<Option<LiveAcpSession>>, Fault> {
-        let slot = self.session_slot(id)?;
+        let key = (id.clone(), remote_generation);
+        let slot = self.session_slot(&key)?;
         let guard = slot.clone().lock_owned().await;
         // Close may have detached and drained this slot while we were queued.
         if !self
             .sessions
             .lock()
             .expect("sessions mutex poisoned")
-            .get(id)
+            .get(&key)
             .is_some_and(|current| Arc::ptr_eq(current, &slot))
         {
             return Err(Fault::new(
@@ -150,11 +166,10 @@ impl AcpSessionManager {
             .register_cleanup(task)
             .expect("cleanup registered before drain fence");
     }
-    pub fn close_session(&self, session_id: &SessionId) {
+    pub fn close_session(&self, key: &ExternalSessionKey) {
         let mut sessions = self.sessions.lock().expect("sessions mutex poisoned");
-        if let Some(slot) = sessions.get(session_id) {
-            self.schedule_close(Arc::clone(slot));
-            sessions.remove(session_id);
+        if let Some(slot) = sessions.remove(&(key.session_id.clone(), key.remote_generation)) {
+            self.schedule_close(slot);
         }
     }
 
@@ -222,6 +237,15 @@ impl AcpSessionManager {
         system_prompt_append: &str,
         mcp_tool_specs: &[ToolSpec],
     ) -> Result<LiveAcpSession, Fault> {
+        // This path always spawns a new process, including for compaction.
+        if resume_session_id.is_some()
+            && self.adapter.resume_capability() != ExternalResumeCapability::Durable
+        {
+            return Err(Fault::new(
+                FaultKind::TurnExternalSessionNotFound,
+                "ACP conversation cannot survive process replacement",
+            ));
+        }
         let mcp_server = self.ensure_mcp_server().await?;
         let tenant =
             mcp_server.register_tenant(mcp_tool_specs.to_vec(), self.adapter.mcp_tool_meta())?;
@@ -230,6 +254,22 @@ impl AcpSessionManager {
         let auth_prefix = self.adapter.auth_prompt_prefix();
         let launch = &prepared.spec;
         prepared.check_current()?;
+        static NEXT_INSTANCE: AtomicU64 = AtomicU64::new(1);
+        let instance_id = loop {
+            let current = NEXT_INSTANCE.load(Ordering::Relaxed);
+            let Some(next) = current.checked_add(1) else {
+                return Err(Fault::new(
+                    FaultKind::HostInternalUnexpected,
+                    "ACP instance IDs exhausted",
+                ));
+            };
+            if NEXT_INSTANCE
+                .compare_exchange_weak(current, next, Ordering::Relaxed, Ordering::Relaxed)
+                .is_ok()
+            {
+                break current;
+            }
+        };
         let client = AcpClient::spawn(
             &launch.command,
             &launch.args,
@@ -304,6 +344,7 @@ impl AcpSessionManager {
             }
         };
         Ok(LiveAcpSession {
+            instance_id,
             client,
             acp_session_id: opened.session_id,
             config_options: opened.config_options,

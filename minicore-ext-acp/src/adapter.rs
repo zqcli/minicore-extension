@@ -1,7 +1,9 @@
 use futures_util::future::BoxFuture;
 use minicore_host_core::ToolEnvironmentExclusions;
-use minicore_host_core::extensions::{ExternalAgentCapabilities, ExternalConfigChangeEffect};
-use minicore_host_protocol::{ExternalAgentConfig, ExternalAgentId, Fault};
+use minicore_host_core::extensions::ExternalConfigChangeEffect;
+use minicore_host_protocol::{
+    ExternalAgentConfig, ExternalAgentId, ExternalResumeCapability, Fault,
+};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, HashSet};
 
@@ -38,7 +40,9 @@ pub struct NormalizedToolCall {
 /// Peer-specific behavior for a single ACP driver registration.
 pub trait AcpAdapter: Send + Sync + 'static {
     fn id(&self) -> &ExternalAgentId;
-    fn capabilities(&self) -> ExternalAgentCapabilities;
+    fn resume_capability(&self) -> ExternalResumeCapability {
+        ExternalResumeCapability::Durable
+    }
     fn normalize_config(
         &self,
         raw: Option<&ExternalAgentConfig>,
@@ -72,6 +76,7 @@ pub trait AcpAdapter: Send + Sync + 'static {
         None
     }
     /// Command name as advertised by the peer, without a leading slash.
+    /// The driver advertises manual compaction only for `Some` with `Durable` resume.
     fn compact_command(&self) -> Option<&str> {
         None
     }

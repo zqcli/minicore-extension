@@ -32,6 +32,7 @@ pub struct PendingRequest {
     client: AcpClient,
     id: u64,
     method: &'static str,
+    resume_id: Option<String>,
     rx: oneshot::Receiver<Result<Value, RpcErrorPayload>>,
 }
 
@@ -71,6 +72,7 @@ impl PendingRequest {
                 self.method,
                 &rpc_err,
                 self.client.inner.auth_message,
+                self.resume_id.as_deref(),
             )),
             Err(_) => Err(self.client.closed_fault(self.method)),
         }
@@ -378,14 +380,16 @@ impl AcpClient {
         &self,
         session_id: &str,
         text: &str,
+        before_write: impl FnOnce() -> Result<(), Fault>,
     ) -> Result<PendingPrompt, Fault> {
         let inner = self
-            .start_request(
+            .start_request_before_write(
                 "session/prompt",
                 json!({
                     "sessionId": session_id,
                     "prompt": [{ "type": "text", "text": text }],
                 }),
+                before_write,
             )
             .await?;
         Ok(PendingPrompt { inner })
@@ -470,6 +474,16 @@ impl AcpClient {
         method: &'static str,
         params: Value,
     ) -> Result<PendingRequest, Fault> {
+        self.start_request_before_write(method, params, || Ok(()))
+            .await
+    }
+
+    async fn start_request_before_write(
+        &self,
+        method: &'static str,
+        params: Value,
+        before_write: impl FnOnce() -> Result<(), Fault>,
+    ) -> Result<PendingRequest, Fault> {
         if !self.is_alive() {
             return Err(self.closed_fault(method));
         }
@@ -491,9 +505,14 @@ impl AcpClient {
             client: self.clone(),
             id,
             method,
+            resume_id: if method == "session/resume" {
+                params["sessionId"].as_str().map(str::to_owned)
+            } else {
+                None
+            },
             rx,
         };
-        write_json_line(&self.inner, &payload).await?;
+        transport::write_frame(&self.inner, &payload, before_write).await?;
         Ok(pending)
     }
 

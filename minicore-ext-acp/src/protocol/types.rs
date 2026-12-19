@@ -123,11 +123,23 @@ impl AcpInitializeResult {
 pub(super) struct RpcErrorPayload {
     pub(super) code: i64,
     pub(super) message: String,
+    pub(super) session_id: Option<String>,
 }
 
-pub(super) fn map_rpc_error(method: &str, err: &RpcErrorPayload, auth_message: &str) -> Fault {
+pub(super) fn map_rpc_error(
+    method: &str,
+    err: &RpcErrorPayload,
+    auth_message: &str,
+    resume_id: Option<&str>,
+) -> Fault {
     let lower = err.message.to_ascii_lowercase();
-    let kind = if err.code == -32000
+    let kind = if method == "session/resume"
+        && err.code == -32002
+        && resume_id.is_some_and(|id| !id.is_empty() && Some(id) == err.session_id.as_deref())
+    {
+        // ACP -32002 also covers files. Require evidence for this exact session.
+        FaultKind::TurnExternalSessionNotFound
+    } else if err.code == -32000
         || lower.contains("authentication required")
         || lower.contains("no browser is available")
     {

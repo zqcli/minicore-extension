@@ -4,7 +4,9 @@ use minicore_host_core::{
     ExternalAgentCompactionRequest, ExternalAgentCompactionResult, ExternalAgentRunner,
     extensions::*,
 };
-use minicore_host_protocol::{ExternalAgentConfig, ExternalAgentId, Fault};
+use minicore_host_protocol::{
+    ExternalAgentConfig, ExternalAgentId, ExternalResumeCapability, Fault,
+};
 use minicore_host_runtime::model::{ModelCredentialSource, ModelUsageSource};
 use std::{path::PathBuf, sync::Arc};
 
@@ -23,7 +25,24 @@ impl ExternalAgentDriver for AcpDriver {
         self.sessions.adapter.id()
     }
     fn capabilities(&self) -> ExternalAgentCapabilities {
-        self.sessions.adapter.capabilities()
+        let resume_capability = self.sessions.adapter.resume_capability();
+        ExternalAgentCapabilities {
+            system_prompt_append: true,
+            dynamic_prompt_fragments: false,
+            compaction: self.sessions.adapter.compact_command().is_some()
+                && matches!(resume_capability, ExternalResumeCapability::Durable),
+            approval: true,
+            resume_capability,
+            structured_history_replay: false,
+            chunked_history_import: false,
+            separate_session_prepare: true,
+        }
+    }
+    fn resume_domain_policy(&self) -> ExternalResumeDomain {
+        match self.sessions.adapter.resume_capability() {
+            ExternalResumeCapability::None => ExternalResumeDomain::Required(None),
+            _ => ExternalResumeDomain::Unscoped,
+        }
     }
     fn normalize_config(
         &self,
@@ -48,6 +67,7 @@ impl ExternalAgentDriver for AcpDriver {
                 .adapter
                 .resolve_launch(req.external_agent.as_ref(), &req.environment_exclusions)?;
             Ok(Arc::new(AcpRunner {
+                instance_id: self.sessions.live_instance(&req.key).into(),
                 manager: self.sessions.clone(),
                 usage_source: ModelUsageSource {
                     provider: req.provider.clone(),
@@ -70,7 +90,7 @@ impl ExternalAgentDriver for AcpDriver {
         )
     }
     fn close_session(&self, key: &ExternalSessionKey) {
-        self.sessions.close_session(&key.session_id);
+        self.sessions.close_session(key);
     }
     fn shutdown(&self) -> BoxFuture<'_, Result<(), Fault>> {
         Box::pin(self.sessions.shutdown_all())

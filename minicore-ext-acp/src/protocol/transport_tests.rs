@@ -123,7 +123,7 @@ async fn dispatcher_preserves_response_errors_permissions_and_buffered_updates()
         json!({"stopReason":" ","usage":{"totalTokens":13}}),
     ] {
         let prompt = client
-            .start_session_prompt("session", "test")
+            .start_session_prompt("session", "test", || Ok(()))
             .await
             .unwrap();
         dispatch_frame(&client.inner, json!({"id":prompt.inner.id,"result":raw}));

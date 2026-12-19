@@ -46,7 +46,7 @@ impl ExternalAgentDriver for AcpDriver {
             let launch = self
                 .sessions
                 .adapter
-                .resolve_launch(req.external_agent.as_ref())?;
+                .resolve_launch(req.external_agent.as_ref(), &req.environment_exclusions)?;
             Ok(Arc::new(AcpRunner {
                 manager: self.sessions.clone(),
                 usage_source: ModelUsageSource {

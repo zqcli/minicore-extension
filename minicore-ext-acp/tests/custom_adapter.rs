@@ -50,14 +50,19 @@ impl AcpAdapter for Echo {
     ) -> ExternalConfigChangeEffect {
         ExternalConfigChangeEffect::InvalidateRemote
     }
-    fn resolve_launch(&self, _: Option<&ExternalAgentConfig>) -> Result<AcpLaunchSpec, Fault> {
+    fn resolve_launch(
+        &self,
+        _: Option<&ExternalAgentConfig>,
+        exclusions: &ToolEnvironmentExclusions,
+    ) -> Result<AcpLaunchSpec, Fault> {
+        let names = exclusions.names();
         Ok(AcpLaunchSpec {
             command: if cfg!(windows) { "python" } else { "python3" }.into(),
             args: vec!["-c".into(), PEER.into()],
-            env: std::env::vars()
-                .filter(|(k, _)| {
-                    matches!(k.as_str(), "PATH" | "Path" | "SYSTEMROOT" | "SystemRoot")
-                })
+            env: ["PATH", "SystemRoot"]
+                .into_iter()
+                .filter(|key| !names.iter().any(|name| name.eq_ignore_ascii_case(key)))
+                .filter_map(|key| std::env::var(key).ok().map(|value| (key.into(), value)))
                 .collect(),
             profile_name: "fixture".into(),
             allow_builtin_tools: false,
@@ -88,7 +93,7 @@ async fn custom_acp_turn_on_core_only_host() {
                 api: ProviderApi::External(id.clone()),
                 baseurl: String::new(),
                 api_key_env: String::new(),
-                request_timeout_ms: Some(10000),
+                request_timeout_ms: None,
                 network: None,
                 headers: vec![],
                 stream: None,

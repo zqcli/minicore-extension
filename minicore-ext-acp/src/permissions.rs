@@ -138,7 +138,6 @@ pub(super) fn build_permission_handler(
         };
         Box::pin(async move {
             let call = &params["toolCall"];
-            let id = call["toolCallId"].as_str().unwrap_or_default();
             let name = call["name"].as_str().unwrap_or("acp_tool");
             let options = params["options"]
                 .as_array()
@@ -161,7 +160,7 @@ pub(super) fn build_permission_handler(
                     biased;
                     _ = closing.cancelled() => cancelled(),
                     _ = cancellation.cancelled() => cancelled(),
-                    result = async { sink.request_approval(id, name, prompt, ApprovalRisk::Medium, token).await } => {
+                    result = async { sink.request_approval(name, prompt, ApprovalRisk::Medium, token).await } => {
                         match result {
                             Err(_) => {
                                 failed = true;

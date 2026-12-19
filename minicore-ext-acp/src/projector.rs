@@ -148,9 +148,7 @@ impl<'a> AcpTurnProjector<'a> {
         }
         if !self.wave.started {
             self.wave.started = true;
-            self.wave.request_index = self
-                .sink
-                .begin_model_step(u64::from(self.wave.request_index));
+            self.wave.request_index = self.sink.begin_model_step();
         }
     }
 

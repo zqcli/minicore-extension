@@ -35,11 +35,14 @@ impl AcpSessionManager {
             )
         })?;
         let launch = self
-            .adapter
-            .prepare_launch(request.config.external_agent.as_deref())
+            .prepare_launch(
+                request.config.external_agent.as_deref(),
+                &request.environment_exclusions,
+            )
             .await?;
-        let fingerprint = build_launch_fingerprint(&launch, &cwd, "", &[]);
+        let fingerprint = build_launch_fingerprint(&launch.spec, &cwd, "", &[]);
         let mut guard = self.lock_session(&request.session_id).await?;
+        launch.check_current()?;
         if guard.as_ref().is_none_or(|live| {
             !live.client.is_alive()
                 || live.process_fingerprint != fingerprint
@@ -60,7 +63,6 @@ impl AcpSessionManager {
                     Some(&request.external_session.session_id),
                     "",
                     &[],
-                    &|_| Vec::new(),
                 )
                 .await?,
             );
@@ -120,7 +122,7 @@ impl AcpSessionManager {
                     context_tokens,
                 },
             },
-            Ok(AcpCompactOutcome::Cancelled) => CompactionOutcome::Cancelled,
+            Ok(AcpCompactOutcome::Cancelled) => CompactionOutcome::Cancelled {},
             Err(fault) => {
                 // A failed/timed-out request must not leak work into the next Turn.
                 if let Some(old) = guard.take() {
@@ -135,7 +137,7 @@ impl AcpSessionManager {
             usage: report.usage.as_ref().map(acp_usage_to_runtime),
             usage_source: Some(ModelUsageSource {
                 provider,
-                credential: ModelCredentialSource::Profile(launch.profile_name),
+                credential: ModelCredentialSource::Profile(launch.spec.profile_name),
             }),
         })
     }

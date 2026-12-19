@@ -22,6 +22,7 @@ fn usage_splits_thought_from_gross_output_without_double_count() {
 
 #[derive(Default)]
 pub(crate) struct RecordingSink {
+    next_step: std::sync::atomic::AtomicU32,
     committed: std::sync::Mutex<Vec<HistoryItem>>,
     context_updates: std::sync::Mutex<Vec<(u64, Option<u64>)>>,
     titles: std::sync::Mutex<Vec<String>>,
@@ -39,8 +40,9 @@ enum CommitFault {
 }
 
 impl ExternalAgentTurnSink for RecordingSink {
-    fn begin_model_step(&self, index: u64) -> u32 {
-        index as u32
+    fn begin_model_step(&self) -> u32 {
+        self.next_step
+            .fetch_add(1, std::sync::atomic::Ordering::Relaxed)
     }
     fn execute_host_tool<'a>(
         &'a self,
@@ -90,7 +92,6 @@ impl ExternalAgentTurnSink for RecordingSink {
     }
     fn request_approval<'a>(
         &'a self,
-        _call_id: &'a str,
         _tool_name: &'a str,
         _prompt: String,
         _risk: minicore_host_core::ApprovalRisk,

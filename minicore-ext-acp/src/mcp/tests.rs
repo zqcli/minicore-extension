@@ -14,7 +14,7 @@ struct Echo {
     cancelled: Notify,
 }
 impl ExternalAgentTurnSink for Echo {
-    fn begin_model_step(&self, _: u64) -> u32 {
+    fn begin_model_step(&self) -> u32 {
         unreachable!()
     }
     fn emit_model_delta(&self, _: u64, _: &str, _: &str) {
@@ -34,7 +34,6 @@ impl ExternalAgentTurnSink for Echo {
     }
     fn request_approval<'a>(
         &'a self,
-        _: &'a str,
         _: &'a str,
         _: String,
         _: minicore_host_core::ApprovalRisk,

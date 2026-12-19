@@ -1,4 +1,5 @@
 use futures_util::future::BoxFuture;
+use minicore_host_core::ToolEnvironmentExclusions;
 use minicore_host_core::extensions::{ExternalAgentCapabilities, ExternalConfigChangeEffect};
 use minicore_host_protocol::{ExternalAgentConfig, ExternalAgentId, Fault};
 use serde_json::{Value, json};
@@ -47,12 +48,19 @@ pub trait AcpAdapter: Send + Sync + 'static {
         old: Option<&ExternalAgentConfig>,
         new: Option<&ExternalAgentConfig>,
     ) -> ExternalConfigChangeEffect;
-    fn resolve_launch(&self, config: Option<&ExternalAgentConfig>) -> Result<AcpLaunchSpec, Fault>;
+    /// Check exclusions before reading any environment-derived launch input,
+    /// including aliases, directories and explicit override targets.
+    fn resolve_launch(
+        &self,
+        config: Option<&ExternalAgentConfig>,
+        exclusions: &ToolEnvironmentExclusions,
+    ) -> Result<AcpLaunchSpec, Fault>;
     fn prepare_launch<'a>(
         &'a self,
         config: Option<&'a ExternalAgentConfig>,
+        exclusions: &'a ToolEnvironmentExclusions,
     ) -> BoxFuture<'a, Result<AcpLaunchSpec, Fault>> {
-        Box::pin(async move { self.resolve_launch(config) })
+        Box::pin(async move { self.resolve_launch(config, exclusions) })
     }
     fn parse_peer_capabilities(&self, _agent_capabilities: &Value) -> AcpPeerCapabilities {
         AcpPeerCapabilities::default()

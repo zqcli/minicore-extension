@@ -36,8 +36,10 @@ impl AcpRunner {
         }
         let launch = self
             .manager
-            .adapter
-            .prepare_launch(self.config.external_agent.as_ref())
+            .prepare_launch(
+                self.config.external_agent.as_ref(),
+                &self.config.environment_exclusions,
+            )
             .await?;
         if request.cancellation.is_cancelled() {
             return Err(cancelled());
@@ -49,14 +51,15 @@ impl AcpRunner {
         }
 
         let system_prompt_append = (self.config.system_prompt_append_builder)();
-        let mcp_tool_specs = (self.config.mcp_specs_builder)(false);
+        let mcp_tool_specs = self.config.tool_specs.as_slice();
         let launch_fingerprint = build_launch_fingerprint(
-            &launch,
+            &launch.spec,
             &self.config.workspace_cwd,
             &system_prompt_append,
-            &mcp_tool_specs,
+            mcp_tool_specs,
         );
 
+        launch.check_current()?;
         let needs_spawn = live_guard.as_ref().is_none_or(|live| {
             !live.client.is_alive()
                 || request.resume_session_id.as_ref() != Some(&live.acp_session_id)
@@ -76,8 +79,7 @@ impl AcpRunner {
                     launch_fingerprint,
                     request.resume_session_id.as_deref(),
                     &system_prompt_append,
-                    &mcp_tool_specs,
-                    self.config.mcp_specs_builder.as_ref(),
+                    mcp_tool_specs,
                 ) => res?,
             };
             *live_guard = Some(opened);
@@ -94,18 +96,13 @@ impl AcpRunner {
                 session_id: live.acp_session_id.clone(),
             })
             .await?;
-        let active_specs = if live.supports_system_prompt_append {
-            mcp_tool_specs
-        } else {
-            (self.config.mcp_specs_builder)(true)
-        };
         let registered: Arc<std::collections::HashSet<String>> = Arc::new(
-            active_specs
+            mcp_tool_specs
                 .iter()
                 .map(|s| s.name().as_str().to_owned())
                 .collect(),
         );
-        live.tenant.update_specs(active_specs);
+        live.tenant.update_specs(mcp_tool_specs.to_vec());
 
         // Enforce requested model and reasoning strictly (zero fallback!).
         let configured = tokio::select! {
@@ -152,7 +149,7 @@ impl AcpRunner {
         let tools = registered.clone();
         let perm_handler = build_permission_handler(
             self.config.approval,
-            launch.allow_builtin_tools,
+            launch.spec.allow_builtin_tools,
             move |request| adapter.classify_permission(request, &tools),
             Arc::clone(&request.sink),
             request.cancellation.clone(),
@@ -394,10 +391,6 @@ fn map_reasoning(pref: ReasoningPreference) -> RuntimeReasoning {
 }
 
 impl ExternalAgentRunner for AcpRunner {
-    fn capabilities(&self) -> minicore_host_core::ExternalAgentCapabilities {
-        self.manager.adapter.capabilities()
-    }
-
     fn descriptor(&self) -> &ModelDescriptor {
         &self.config.descriptor
     }

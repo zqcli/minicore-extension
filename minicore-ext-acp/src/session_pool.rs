@@ -6,7 +6,10 @@ use crate::{
     mcp::{McpServer, McpTenantHandle},
     protocol::{AcpClient, AcpConfigOption},
 };
-use minicore_host_protocol::{Fault, FaultKind, ReasoningPreference, SessionId};
+use minicore_host_core::ToolEnvironmentExclusions;
+use minicore_host_protocol::{
+    ExternalAgentConfig, Fault, FaultKind, ReasoningPreference, SessionId,
+};
 use minicore_host_runtime::tools::ToolSpec;
 use serde_json::json;
 use std::{
@@ -29,11 +32,30 @@ pub(super) struct LiveAcpSession {
     pub(super) tenant: McpTenantHandle,
     pub(super) launch_fingerprint: String,
     pub(super) process_fingerprint: String,
-    pub(super) supports_system_prompt_append: bool,
     pub(super) last_team_snapshot: Arc<Mutex<Option<String>>>,
 }
 
 pub(super) type SessionSlot = Arc<AsyncMutex<Option<LiveAcpSession>>>;
+
+pub(super) struct PreparedLaunch<'a> {
+    pub spec: AcpLaunchSpec,
+    exclusions: &'a ToolEnvironmentExclusions,
+    names: Vec<String>,
+}
+
+impl PreparedLaunch<'_> {
+    // A new exclusion can invalidate aliases, arguments or filesystem paths.
+    // Never repair a stale launch by deleting individual destination keys.
+    pub(super) fn check_current(&self) -> Result<(), Fault> {
+        if self.names != self.exclusions.names() {
+            return Err(Fault::new(
+                FaultKind::SessionConfigConflict,
+                "Host environment exclusions changed during ACP launch; retry the request",
+            ));
+        }
+        Ok(())
+    }
+}
 
 /// Shared registry of live per-Session ACP processes and the loopback
 /// Streamable HTTP MCP server.
@@ -177,28 +199,44 @@ impl AcpSessionManager {
         Ok(())
     }
 
-    #[allow(clippy::too_many_arguments)]
+    pub(super) async fn prepare_launch<'a>(
+        &self,
+        config: Option<&ExternalAgentConfig>,
+        exclusions: &'a ToolEnvironmentExclusions,
+    ) -> Result<PreparedLaunch<'a>, Fault> {
+        let names = exclusions.names();
+        let spec = self.adapter.prepare_launch(config, exclusions).await?;
+        Ok(PreparedLaunch {
+            spec,
+            exclusions,
+            names,
+        })
+    }
+
     pub(super) async fn open_session(
         &self,
-        launch: &AcpLaunchSpec,
+        prepared: &PreparedLaunch<'_>,
         workspace_cwd: &Path,
         launch_fingerprint: String,
         resume_session_id: Option<&str>,
         system_prompt_append: &str,
         mcp_tool_specs: &[ToolSpec],
-        mcp_specs_builder: &(dyn Fn(bool) -> Vec<ToolSpec> + Send + Sync),
     ) -> Result<LiveAcpSession, Fault> {
         let mcp_server = self.ensure_mcp_server().await?;
         let tenant =
             mcp_server.register_tenant(mcp_tool_specs.to_vec(), self.adapter.mcp_tool_meta())?;
 
+        let auth_message = self.adapter.auth_required_message();
+        let auth_prefix = self.adapter.auth_prompt_prefix();
+        let launch = &prepared.spec;
+        prepared.check_current()?;
         let client = AcpClient::spawn(
             &launch.command,
             &launch.args,
             workspace_cwd,
             &launch.env,
-            self.adapter.auth_required_message(),
-            self.adapter.auth_prompt_prefix(),
+            auth_message,
+            auth_prefix,
         )?;
         let mut opening = DirtyClient(Some(client.clone()));
         let result = async {
@@ -210,11 +248,6 @@ impl AcpSessionManager {
                 .adapter
                 .parse_peer_capabilities(&init.agent_capabilities)
                 .system_prompt_append;
-            if !supports_system_prompt_append && !mcp_tool_specs.is_empty() {
-                // External agent does not support `systemPrompt.append`; fall back to
-                // embedding the runtime agent-directory note in MCP `agent` tool docs.
-                tenant.update_specs(mcp_specs_builder(true));
-            }
 
             let mcp_servers = if mcp_tool_specs.is_empty() {
                 Vec::new()
@@ -259,11 +292,11 @@ impl AcpSessionManager {
                 let _ = tenant.wait_for_tools_listed(MCP_DISCOVERY_WAIT).await;
             }
 
-            Ok((opened, supports_system_prompt_append))
+            Ok(opened)
         }
         .await;
         opening.0 = None;
-        let (opened, supports_system_prompt_append) = match result {
+        let opened = match result {
             Ok(value) => value,
             Err(error) => {
                 self.discard(client).await?;
@@ -277,7 +310,6 @@ impl AcpSessionManager {
             tenant,
             launch_fingerprint,
             process_fingerprint: build_launch_fingerprint(launch, workspace_cwd, "", &[]),
-            supports_system_prompt_append,
             last_team_snapshot: Arc::new(Mutex::new(None)),
         })
     }

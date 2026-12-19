@@ -6,6 +6,7 @@ use futures_util::future::BoxFuture;
 use minicore_ext_acp::{
     AcpAdapter, AcpLaunchSpec, AcpPeerCapabilities, AcpPermissionDecision, NormalizedToolCall,
 };
+use minicore_host_core::ToolEnvironmentExclusions;
 use minicore_host_core::extensions::{ExternalAgentCapabilities, ExternalConfigChangeEffect};
 use minicore_host_protocol::{ExternalAgentConfig, ExternalAgentId, Fault};
 use serde_json::{Value, json};
@@ -62,14 +63,19 @@ impl AcpAdapter for AgyAdapter {
         }
     }
 
-    fn resolve_launch(&self, config: Option<&ExternalAgentConfig>) -> Result<AcpLaunchSpec, Fault> {
-        resolve_agy_launch(config).map(Into::into)
+    fn resolve_launch(
+        &self,
+        config: Option<&ExternalAgentConfig>,
+        exclusions: &ToolEnvironmentExclusions,
+    ) -> Result<AcpLaunchSpec, Fault> {
+        resolve_agy_launch(config, exclusions).map(Into::into)
     }
     fn prepare_launch<'a>(
         &'a self,
         config: Option<&'a ExternalAgentConfig>,
+        exclusions: &'a ToolEnvironmentExclusions,
     ) -> BoxFuture<'a, Result<AcpLaunchSpec, Fault>> {
-        Box::pin(async move { prepare_agy_launch(config).await.map(Into::into) })
+        Box::pin(async move { prepare_agy_launch(config, exclusions).await.map(Into::into) })
     }
     fn parse_peer_capabilities(&self, caps: &Value) -> AcpPeerCapabilities {
         AcpPeerCapabilities {

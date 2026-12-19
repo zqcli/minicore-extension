@@ -278,7 +278,7 @@ async fn agy_compaction_is_exclusive_and_cancellable_without_a_turn() {
     assert!(matches!(
         activity.state,
         CompactionState::Finished {
-            result: CompactionOutcome::Cancelled
+            result: CompactionOutcome::Cancelled {}
         }
     ));
     let after = crate::support::all_history(&host, &caller, &target)

@@ -38,6 +38,10 @@ mod agy {
 
     #[test]
     fn external_agent_bytes() {
+        assert_eq!(
+            minicore_ext_agy::agy_driver().resume_domain_policy(),
+            minicore_host_core::extensions::ExternalResumeDomain::Unscoped
+        );
         let canonical = concat!(
             r#"{"profile_dir":"profile","app_data_dir":"app","command":"agy","args":["--verbose","--debug"],"#,
             r#""env":{"A":"$FIRST","Z":"$LAST"},"auth_method":"oauth-personal","#,

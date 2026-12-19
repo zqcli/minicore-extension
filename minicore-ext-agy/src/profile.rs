@@ -1,7 +1,7 @@
 //! Antigravity (`agy`) profile resolution, environment isolation, and minimal
 //! `minicore-bridge` plugin preparation.
 
-use minicore_host_core::config::parse_dollar_value;
+use minicore_host_core::{ToolEnvironmentExclusions, config::parse_dollar_value};
 use minicore_host_protocol::{ExternalAgentConfig, Fault, FaultKind, ValidationError};
 use serde::{Deserialize, Serialize};
 fn invalid(message: impl Into<String>) -> ValidationError {
@@ -178,58 +178,38 @@ pub fn expand_tilde(raw: &str, user_home: &Path) -> PathBuf {
     PathBuf::from(raw)
 }
 
-/// Resolves the OS home directory without extra crates.
-pub fn resolve_user_home() -> Result<PathBuf, Fault> {
-    if let Ok(home) = std::env::var("HOME")
-        && !home.trim().is_empty()
-    {
-        return Ok(PathBuf::from(home));
-    }
-    if let Ok(home) = std::env::var("USERPROFILE")
-        && !home.trim().is_empty()
-    {
-        return Ok(PathBuf::from(home));
-    }
-    Err(Fault::new(
-        FaultKind::SessionResourceMissing,
-        "cannot determine user home directory for agy external agent",
-    ))
-}
-
 /// Resolves `ExternalAgentConfig` into a concrete `AgyLaunchSpec`.
 pub fn resolve_agy_launch(
     external_agent: Option<&ExternalAgentConfig>,
+    exclusions: &ToolEnvironmentExclusions,
 ) -> Result<AgyLaunchSpec, Fault> {
-    let user_home = resolve_user_home()?;
-    resolve_agy_launch_with_home(external_agent, &user_home)
+    let names = exclusions.names();
+    let profile = AgyProfile::from_directory(AgyProfile::raw_dir(external_agent), || {
+        environment::user_home(&names)
+    })?;
+    launch_for_profile(profile, external_agent, &names)
 }
 
 pub(super) async fn prepare_agy_launch(
     external_agent: Option<&ExternalAgentConfig>,
+    exclusions: &ToolEnvironmentExclusions,
 ) -> Result<AgyLaunchSpec, Fault> {
-    let launch = resolve_agy_launch(external_agent)?;
-    if launch.uses_bridge_plugin {
-        let gemini_dir = launch.gemini_dir.clone();
-        tokio::task::spawn_blocking(move || sync_minicore_bridge_plugin(&gemini_dir))
-            .await
-            .map_err(|error| {
-                Fault::new(
-                    FaultKind::SessionInternalUnexpected,
-                    format!("bridge plugin task panicked: {error}"),
-                )
-            })??;
-    }
-    Ok(launch)
-}
-
-pub fn resolve_agy_launch_with_home(
-    external_agent: Option<&ExternalAgentConfig>,
-    user_home: &Path,
-) -> Result<AgyLaunchSpec, Fault> {
-    launch_for_profile(
-        AgyProfile::resolve(external_agent, user_home)?,
-        external_agent,
-    )
+    let external_agent = external_agent.cloned();
+    let exclusions = exclusions.clone();
+    tokio::task::spawn_blocking(move || {
+        let launch = resolve_agy_launch(external_agent.as_ref(), &exclusions)?;
+        if launch.uses_bridge_plugin {
+            sync_minicore_bridge_plugin(&launch.gemini_dir)?;
+        }
+        Ok(launch)
+    })
+    .await
+    .map_err(|error| {
+        Fault::new(
+            FaultKind::SessionInternalUnexpected,
+            format!("bridge plugin task panicked: {error}"),
+        )
+    })?
 }
 
 pub(super) struct AgyProfile {
@@ -245,23 +225,24 @@ impl AgyProfile {
             .and_then(|(_, value)| value.as_str())
     }
 
-    pub(super) fn resolve(
-        external_agent: Option<&ExternalAgentConfig>,
-        user_home: &Path,
+    fn from_directory(
+        raw: Option<&str>,
+        user_home: impl FnOnce() -> Result<PathBuf, Fault>,
     ) -> Result<Self, Fault> {
-        Self::from_directory(Self::raw_dir(external_agent), user_home)
-    }
-
-    fn from_directory(raw: Option<&str>, user_home: &Path) -> Result<Self, Fault> {
         let Some(raw) = raw else {
             return Ok(Self {
                 name: "default".into(),
                 root: None,
-                gemini_dir: user_home.join(".gemini"),
+                gemini_dir: user_home()?.join(".gemini"),
             });
         };
         // Resolve before ACP changes to the session workspace.
-        let root = std::path::absolute(expand_tilde(raw, user_home)).map_err(|e| {
+        let path = if raw == "~" || raw.starts_with("~/") || raw.starts_with("~\\") {
+            expand_tilde(raw, &user_home()?)
+        } else {
+            PathBuf::from(raw)
+        };
+        let root = std::path::absolute(path).map_err(|e| {
             Fault::new(
                 FaultKind::SessionResourceMissing,
                 format!("cannot resolve AGY profile directory: {e}"),
@@ -327,16 +308,16 @@ impl AgyUsageProfile {
         if directory.is_some_and(|s| s.trim().is_empty() || s.chars().any(char::is_control)) {
             return Err("invalid profile directory");
         }
-        let home = resolve_user_home().map_err(|_| "home directory unavailable")?;
+        let home = environment::user_home(&[]).map_err(|_| "home directory unavailable")?;
         if !home.is_absolute() {
             return Err("home directory must be absolute");
         }
-        let profile = AgyProfile::from_directory(directory, &home)
+        let profile = AgyProfile::from_directory(directory, || Ok(home))
             .map_err(|_| "invalid profile directory")?;
         if profile.root.as_ref().is_some_and(|root| !root.is_dir()) {
             return Err("profile root must be an existing directory");
         }
-        let mut env = environment::base();
+        let mut env = environment::base(&[]);
         // Script interpreters and AGY's own subprocesses must not look up
         // executables in the panel's working directory either.
         if let Some(path) = env.remove("PATH") {
@@ -362,6 +343,7 @@ impl AgyUsageProfile {
 pub(super) fn launch_for_profile(
     profile: AgyProfile,
     external_agent: Option<&ExternalAgentConfig>,
+    names: &[String],
 ) -> Result<AgyLaunchSpec, Fault> {
     let AgyProfile {
         name: profile_name,
@@ -386,8 +368,9 @@ pub(super) fn launch_for_profile(
         .clone()
         .unwrap_or_else(|| DEFAULT_AUTH_METHOD.to_owned());
 
-    let mut env = environment::acp(&cfg.env)?;
+    let mut env = environment::acp(&cfg.env, names)?;
     apply_profile_env(&mut env, root.as_deref(), &gemini_dir);
+    env.retain(|key, _| !environment::excluded(names, key));
 
     let uses_bridge_plugin = cfg.agent.is_none() && cfg.builtin_tools == BuiltinToolsPolicy::Deny;
     let selected_agent = cfg
@@ -488,7 +471,8 @@ mod tests {
     #[test]
     fn default_launch_uses_standard_profile_and_bridge_agent() {
         let home = PathBuf::from("/tmp/test-home");
-        let spec = resolve_agy_launch_with_home(None, &home).unwrap();
+        let profile = AgyProfile::from_directory(None, || Ok(home.clone())).unwrap();
+        let spec = launch_for_profile(profile, None, &[]).unwrap();
         assert_eq!(spec.command, "agy");
         assert_eq!(spec.profile_name, "default");
         assert_eq!(spec.gemini_dir, home.join(".gemini"));
@@ -515,7 +499,7 @@ mod tests {
         }
         .canonical()
         .unwrap();
-        let spec = resolve_agy_launch_with_home(Some(&cfg), dir.path()).unwrap();
+        let spec = resolve_agy_launch(Some(&cfg), &Default::default()).unwrap();
         assert_eq!(spec.profile_name, "account2");
         assert_eq!(spec.gemini_dir, profile.join("gemini"));
         assert_eq!(

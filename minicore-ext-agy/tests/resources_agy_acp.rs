@@ -28,6 +28,8 @@ fn agy_builder() -> Result<HostResourceBuilder, Fault> {
 mod compaction;
 #[path = "resources_agy_acp/config.rs"]
 mod config;
+#[path = "resources_agy_acp/environment.rs"]
+mod environment;
 #[path = "resources_agy_acp/security.rs"]
 mod security;
 #[path = "resources_agy_acp/storage.rs"]
@@ -571,7 +573,8 @@ while True:
     params = msg.get("params") or {}
 
     if method == "initialize":
-        log_event({"event": "initialize", "argv": sys.argv[1:], "clientCapabilities": params.get("clientCapabilities")})
+        log_event({"event": "initialize", "argv": sys.argv[1:], "clientCapabilities": params.get("clientCapabilities"),
+                   "proxy_alias": "PROXY_ALIAS" in os.environ, "proxy": "HTTPS_PROXY" in os.environ})
         send_msg({
             "jsonrpc": "2.0",
             "id": msg_id,
@@ -687,7 +690,7 @@ fn agy_host_config(workspace: &Path) -> HostConfig {
                 api: ProviderApi::External("agy".parse().unwrap()),
                 baseurl: String::new(),
                 api_key_env: String::new(),
-                request_timeout_ms: Some(30_000),
+                request_timeout_ms: None,
                 network: None,
                 headers: Vec::new(),
                 stream: None,
@@ -1518,7 +1521,7 @@ async fn live_standard_agy_gemini_4_hydrogen_e2e() {
                 api: ProviderApi::External("agy".parse().unwrap()),
                 baseurl: String::new(),
                 api_key_env: String::new(),
-                request_timeout_ms: Some(120_000),
+                request_timeout_ms: None,
                 network: None,
                 headers: Vec::new(),
                 stream: None,

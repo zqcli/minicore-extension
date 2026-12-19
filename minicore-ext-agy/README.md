@@ -1,13 +1,14 @@
 # minicore-ext-agy
 
 > - **Purpose**: Overview of the Antigravity extension package.
-> - **Baseline**: `0.25.0` · **Updated**: `2026-12-19`
+> - **Baseline**: `0.26.1` · **Updated**: `2026-12-19`
 > - **Update when**: Package registration or profile responsibilities change.
 
 `AgyPackage` registers the Antigravity adapter for the [ACP driver](../minicore-ext-acp/README.md).
 This crate owns profile isolation, bridge plugin setup, permission classification
 and peer-specific metadata. See the [workspace overview](../README.md)
 for explicit Host registration.
+AGY advertises durable session resume and supports manual compaction.
 
 Both turns and compaction launch AGY with an explicit platform, locale,
 proxy and TLS environment allowlist. `$NAME` references in `env` resolve

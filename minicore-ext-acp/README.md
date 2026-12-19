@@ -1,7 +1,7 @@
 # minicore-ext-acp
 
 > - **Purpose**: Overview of the reusable ACP driver.
-> - **Baseline**: `0.25.0` · **Updated**: `2026-12-19`
+> - **Baseline**: `0.26.1` · **Updated**: `2026-12-19`
 > - **Update when**: Driver responsibilities or adapter registration change.
 
 `AcpDriver` implements the Host extension contract
@@ -9,7 +9,20 @@ for stdio ACP peers. It owns session pooling, turn projection, compaction and
 the loopback MCP bridge. Supply an `AcpAdapter` for peer-specific launch,
 configuration and permissions. No adapter is registered automatically.
 
-The driver declares capabilities and uses the default `Unscoped` resume policy.
+The driver uses the `Unscoped` policy for resumable adapters and disables resume for `None`.
+`AcpAdapter::resume_capability()` defaults to `Durable`; adapters without durable
+resume must override it. With `None`, successful delivery grants no continuity;
+with `ProcessLocal`, only the same live ACP child can continue the conversation.
+The Host bootstraps from its history after that process is replaced.
+The driver advertises manual compaction only when `resume_capability()` is
+`Durable` and `compact_command()` returns `Some`. Compaction must be able to
+resume the checkpoint in a fresh ACP process.
+
+The pool isolates remote generations. Resume preparation
+sends no user input. Only a `session/resume` resource-not-found error (`-32002`)
+with a matching `data.sessionId` establishes that the conversation is missing.
+Text bootstrap replaces the first prompt, and every prompt and steer must finish
+with `end_turn` on a live peer before the driver confirms continuity.
 The Host assigns model step indices through `begin_model_step()`; approval
 requests no longer take a peer call ID. The runner passes
 `ExternalDriverResolveRequest::tool_specs` directly to the loopback MCP server

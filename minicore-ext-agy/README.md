@@ -1,7 +1,7 @@
 # minicore-ext-agy
 
 > - **Purpose**: Overview of the Antigravity extension package.
-> - **Baseline**: `0.24.0` · **Updated**: `2026-12-18`
+> - **Baseline**: `0.25.0` · **Updated**: `2026-12-19`
 > - **Update when**: Package registration or profile responsibilities change.
 
 `AgyPackage` registers the Antigravity adapter for the [ACP driver](../minicore-ext-acp/README.md).
@@ -11,8 +11,16 @@ for explicit Host registration.
 
 Both turns and compaction launch AGY with an explicit platform, locale,
 proxy and TLS environment allowlist. `$NAME` references in `env` resolve
-only against that allowlist. `MINICORE_*`, `AGY_*`, `ANTIGRAVITY_*`,
+only against that allowlist after Host credential exclusions. Excluded names
+cannot be override targets or profile environment additions. Name matching
+is case-sensitive on Unix and ASCII case-insensitive on Windows.
+`MINICORE_*`, `AGY_*`, `ANTIGRAVITY_*`,
 `GEMINI_HOME` and `SSH_CONNECTION` cannot be overridden through `env`.
+
+Default and `~` profiles check exclusions before reading `HOME` or falling
+back to `USERPROFILE`. If a required source is excluded, launch fails before
+constructing `--gemini-dir` or writing the bridge plugin. Use an explicit
+`profile_dir` without `~` to avoid home lookup.
 
 ## Quota panel
 

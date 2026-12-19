@@ -8,7 +8,7 @@ async fn create(
     caller: &CallerContext,
     mode: StorageMode,
     behavior: &str,
-) -> SessionRef {
+) -> SessionTarget {
     let mut config = agy_agent_config(
         &fixture.workspace,
         &fixture.command,
@@ -29,14 +29,12 @@ async fn create(
                 name: "ACP compaction".into(),
                 mode,
                 config,
-                default_session: None,
                 initial_message: None,
             },
         )
         .await
         .unwrap();
-    SessionRef {
-        agent_id: created.agent_id.unwrap(),
+    SessionTarget {
         session_id: created.session_id.unwrap(),
     }
 }
@@ -44,7 +42,7 @@ async fn create(
 pub(super) async fn finished(
     host: &Host,
     caller: &CallerContext,
-    target: &SessionRef,
+    target: &SessionTarget,
 ) -> CompactionActivity {
     let mut states = host.session_states(caller, target).unwrap();
     tokio::time::timeout(Duration::from_secs(10), async {
@@ -72,12 +70,13 @@ pub(super) async fn finished(
     .expect("external compaction must settle")
 }
 
-fn request(host: &Host, caller: &CallerContext, target: &SessionRef) -> OperationId {
+fn request(host: &Host, caller: &CallerContext, target: &SessionTarget) -> OperationId {
     let operation_id = OperationId::new().unwrap();
     host.session_compact(
         caller,
         CompactRequest {
             target: target.clone(),
+            binding: BindingExpectation::Current {},
             operation_id: operation_id.clone(),
         },
     )
@@ -220,7 +219,7 @@ async fn agy_compaction_failures_are_honest_and_leave_no_model_turn() {
         );
         let next = turn(&host, &caller, &target, "AFTER_FAILED_COMPACT", 2).await;
         assert!(
-            matches!(&next.last().unwrap().item, HistoryItemData::TurnFinished { terminal } if terminal.outcome == TurnOutcome::Completed)
+            matches!(&next.last().unwrap().item, HistoryItemData::TurnFinished { terminal, remote_delivery: Some(RemoteDeliveryState::Delivered) } if terminal.outcome == TurnOutcome::Completed)
         );
         stop(&host, &caller).await;
     }
@@ -258,6 +257,7 @@ async fn agy_compaction_is_exclusive_and_cancellable_without_a_turn() {
             &caller,
             CompactRequest {
                 target: target.clone(),
+                binding: BindingExpectation::Current {},
                 operation_id: OperationId::new().unwrap(),
             },
         )
@@ -268,6 +268,7 @@ async fn agy_compaction_is_exclusive_and_cancellable_without_a_turn() {
             &caller,
             CompactCancelRequest {
                 target: target.clone(),
+                binding: BindingExpectation::Current {},
                 operation_id: OperationId::new().unwrap(),
                 target_operation_id: operation_id,
             },
@@ -326,6 +327,7 @@ async fn agy_cold_compaction_accepts_command_catalog_after_resume_response() {
             &caller,
             SessionControlRequest {
                 target: target.clone(),
+                binding: BindingExpectation::Current {},
                 operation_id: OperationId::new().unwrap(),
             },
         )

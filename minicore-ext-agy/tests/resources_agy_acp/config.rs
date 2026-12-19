@@ -88,14 +88,12 @@ async fn agy_reasoning_requires_advertised_and_confirmed_selection() {
                     name: name.into(),
                     mode: StorageMode::Memory,
                     config,
-                    default_session: None,
                     initial_message: None,
                 },
             )
             .await
             .unwrap();
-        let target = SessionRef {
-            agent_id: created.agent_id.unwrap(),
+        let target = SessionTarget {
             session_id: created.session_id.unwrap(),
         };
         host.send(

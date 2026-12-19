@@ -29,9 +29,6 @@ impl AcpAdapter for Gate {
     fn id(&self) -> &ExternalAgentId {
         AgyAdapter.id()
     }
-    fn capabilities(&self) -> ExternalAgentCapabilities {
-        AgyAdapter.capabilities()
-    }
     fn compact_command(&self) -> Option<&str> {
         AgyAdapter.compact_command()
     }
@@ -143,21 +140,19 @@ async fn check_launch(compact: bool, reuse: bool) {
                 name: "launch policy".into(),
                 mode: StorageMode::Memory,
                 config,
-                default_session: None,
                 initial_message: None,
             },
         )
         .await
         .unwrap();
-    let target = SessionRef {
-        agent_id: created.agent_id.unwrap(),
+    let target = SessionTarget {
         session_id: created.session_id.unwrap(),
     };
     let warm = compact || reuse;
     if warm {
         let rows = turn(&host, &caller, &target, "BASELINE", 1).await;
         assert!(
-            matches!(&rows.last().unwrap().item, HistoryItemData::TurnFinished { terminal } if terminal.outcome == TurnOutcome::Completed)
+            matches!(&rows.last().unwrap().item, HistoryItemData::TurnFinished { terminal, remote_delivery: Some(RemoteDeliveryState::Delivered) } if terminal.outcome == TurnOutcome::Completed)
         );
         let events = read_log_events(&f.log);
         assert!(
@@ -185,6 +180,7 @@ async fn check_launch(compact: bool, reuse: bool) {
                 &caller,
                 CompactRequest {
                     target: target.clone(),
+                    binding: BindingExpectation::Current {},
                     operation_id: OperationId::new().unwrap(),
                 },
             )
@@ -199,7 +195,7 @@ async fn check_launch(compact: bool, reuse: bool) {
         } else {
             let rows = turn(&host, &caller, &target, "BLOCKED", usize::from(warm) + 1).await;
             assert!(
-                matches!(&rows.last().unwrap().item, HistoryItemData::TurnFinished { terminal } if terminal.outcome == TurnOutcome::Failed)
+                matches!(&rows.last().unwrap().item, HistoryItemData::TurnFinished { terminal, remote_delivery: Some(RemoteDeliveryState::NotDispatched) } if terminal.outcome == TurnOutcome::Failed)
             );
         }
     };

@@ -144,7 +144,7 @@ mod agy {
         }
     }
 
-    async fn boot(data: &Path, config: &Path) -> AgentInfo {
+    async fn boot(data: &Path, config: &Path) -> (AgentInfo, SessionId) {
         let host = Host::open_directory_configured(data, config, |cfg| async move {
             minicore_host::default_host_builder()?
                 .with_extension(minicore_ext_agy::AgyPackage)?
@@ -166,10 +166,25 @@ mod agy {
             package.external_agent,
             Some(ExternalAgentCapabilityDescription {
                 id: "agy".parse().unwrap(),
-                supports_compaction: true
+                supports_compaction: true,
+                resume_capability: ExternalResumeCapability::Durable,
+                structured_history_replay: false,
+                chunked_history_import: false,
+                separate_session_prepare: true,
             })
         );
         let [info]: [AgentInfo; 1] = host.agent_infos(&caller).unwrap().try_into().unwrap();
+        let [session]: [_; 1] = host
+            .sessions(
+                &caller,
+                &AgentRef {
+                    host_id: info.host_id.clone(),
+                    agent_id: info.id.clone(),
+                },
+            )
+            .unwrap()
+            .try_into()
+            .unwrap();
         host.shutdown(
             &caller,
             HostShutdownRequest {
@@ -185,7 +200,7 @@ mod agy {
         })
         .await
         .unwrap();
-        info
+        (info, session.id)
     }
 
     #[tokio::test]
@@ -220,9 +235,8 @@ mod agy {
         "external_agent":serde_json::from_str::<serde_json::Value>(SHUFFLED).unwrap(),
         "session_defaults":base_config().session_defaults});
         fs::write(config.join("agents/writer.json"), file.to_string()).unwrap();
-        let initial = boot(&data, &config).await;
+        let (initial, id) = boot(&data, &config).await;
         assert_eq!(initial.config_revision, 0);
-        let id = initial.default_session_id.unwrap();
 
         // v3 stores the resume reference in session metadata and compaction in JSONL.
         let dir = data.join("sessions").join(id.as_str());
@@ -230,6 +244,10 @@ mod agy {
         let mut metadata: serde_json::Value =
             serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
         assert_eq!(metadata["schema_version"], 3);
+        let fields = metadata["data"].as_object_mut().unwrap();
+        for key in ["binding_revision", "external_continuity", "legacy_origin"] {
+            fields.remove(key);
+        }
         metadata["data"]["external_session"] =
             json!({"external_agent":"agy","session_id":"remote-1"});
         fs::write(path, metadata.to_string()).unwrap();
@@ -237,14 +255,13 @@ mod agy {
         "entry":{"kind":"external_compaction","data":{"compaction":{"compaction_id":"compact-1","summary":"kept"}}}});
         fs::write(dir.join("history.jsonl"), format!("{record}\n")).unwrap();
 
-        let reopened = boot(&data, &config).await;
+        let (reopened, reopened_id) = boot(&data, &config).await;
         assert_eq!(reopened.id, initial.id);
         assert_eq!(reopened.config_revision, 0);
-        assert_eq!(reopened.default_session_id.as_ref(), Some(&id));
+        assert_eq!(reopened_id, id);
         let root = DataRoot::acquire(data).unwrap();
-        let agent = root
-            .host(initial.host_id)
-            .agent(initial.id, StorageMode::Persistent);
+        let host = root.host(initial.host_id);
+        let agent = host.agent(initial.id, StorageMode::Persistent);
         let saved = agent.load().unwrap().data;
         assert_eq!(saved.config_revision, 0);
         assert_eq!(
@@ -254,14 +271,11 @@ mod agy {
                 fingerprint: WRITER_FINGERPRINT.into()
             }
         );
-        let session = agent.session(id, StorageMode::Persistent).unwrap();
+        let session = host.session(id, StorageMode::Persistent);
+        // The old unverified reference must not grant durable continuity.
         assert_eq!(
-            session.load().unwrap().data.external_session,
-            Some(ExternalSessionRef {
-                resume_domain: None,
-                external_agent: AgentSource::External("agy".parse().unwrap()),
-                session_id: "remote-1".into()
-            })
+            session.load().unwrap().data.external_continuity,
+            ExternalContinuity::None {}
         );
         let history = session.read_history().unwrap();
         assert_eq!(history.records.len(), 1);

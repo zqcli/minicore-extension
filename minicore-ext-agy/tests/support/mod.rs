@@ -3,7 +3,7 @@ use super::*;
 pub async fn all_history(
     host: &Host,
     caller: &CallerContext,
-    target: &SessionRef,
+    target: &SessionTarget,
 ) -> Result<Vec<HistoryRecordData>, Fault> {
     let mut records = Vec::new();
     let mut cursor = None;
@@ -33,7 +33,7 @@ pub async fn all_history(
 pub async fn settled_turn_infos(
     host: &Host,
     caller: &CallerContext,
-    target: &SessionRef,
+    target: &SessionTarget,
     count: usize,
 ) -> Vec<TurnInfo> {
     let mut states = host.session_states(caller, target).unwrap();

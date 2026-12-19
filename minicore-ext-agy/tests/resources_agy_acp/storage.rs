@@ -45,7 +45,7 @@ impl Fixture {
         .unwrap()
     }
 
-    async fn create(&self, host: &Arc<Host>, caller: &CallerContext) -> SessionRef {
+    async fn create(&self, host: &Arc<Host>, caller: &CallerContext) -> (AgentId, SessionTarget) {
         let mut config = agy_agent_config(
             &self.workspace,
             &self.command,
@@ -66,19 +66,18 @@ impl Fixture {
                     name: "persistent ACP".into(),
                     mode: StorageMode::Persistent,
                     config,
-                    default_session: None,
                     initial_message: None,
                 },
             )
             .await
             .unwrap();
-        SessionRef {
-            agent_id: created.agent_id.unwrap(),
-            session_id: created.session_id.unwrap(),
-        }
+        (
+            created.agent_id.unwrap(),
+            created.session_id.unwrap().into(),
+        )
     }
 
-    pub(super) fn session_path(&self, target: &SessionRef) -> PathBuf {
+    pub(super) fn session_path(&self, target: &SessionTarget) -> PathBuf {
         self.data.join("sessions").join(target.session_id.as_str())
     }
 }
@@ -115,7 +114,7 @@ pub(super) async fn stop(host: &Arc<Host>, caller: &CallerContext) {
 pub(super) async fn turn(
     host: &Host,
     caller: &CallerContext,
-    target: &SessionRef,
+    target: &SessionTarget,
     text: &str,
     count: usize,
 ) -> Vec<HistoryRecordData> {
@@ -160,7 +159,7 @@ async fn agy_storage_reuses_host_history_and_keeps_memory_sessions_off_disk() {
     let host = fixture.open().await;
     let connection = host.connect().unwrap();
     let caller = connection.caller();
-    let persistent = fixture.create(&host, &caller).await;
+    let (agent_id, persistent) = fixture.create(&host, &caller).await;
     let saved = turn(&host, &caller, &persistent, "PERSISTENT_CONTEXT", 1).await;
     let memory = host
         .create_session_async(
@@ -169,7 +168,7 @@ async fn agy_storage_reuses_host_history_and_keeps_memory_sessions_off_disk() {
                 operation_id: OperationId::new().unwrap(),
                 target: AgentRef {
                     host_id: host.info(&caller).unwrap().host_id,
-                    agent_id: persistent.agent_id.clone(),
+                    agent_id,
                 },
                 mode: Some(StorageMode::Memory),
                 overrides: None,
@@ -178,8 +177,7 @@ async fn agy_storage_reuses_host_history_and_keeps_memory_sessions_off_disk() {
         )
         .await
         .unwrap();
-    let memory = SessionRef {
-        agent_id: persistent.agent_id.clone(),
+    let memory = SessionTarget {
         session_id: memory.session_id.unwrap(),
     };
     turn(&host, &caller, &memory, "MEMORY_BODY_MUST_NOT_BE_SAVED", 1).await;
@@ -197,7 +195,7 @@ async fn agy_storage_reuses_host_history_and_keeps_memory_sessions_off_disk() {
     )
     .unwrap();
     assert_eq!(
-        record["data"]["external_session"]["session_id"],
+        record["data"]["external_continuity"]["reference"]["session_id"],
         "acp-sess-1"
     );
     let usage = fs::read_to_string(fixture.data.join("usage/index.json")).unwrap();
@@ -221,7 +219,7 @@ async fn agy_storage_reuses_host_history_and_keeps_memory_sessions_off_disk() {
         serde_json::to_value(&saved).unwrap()
     );
     assert!(
-        matches!(&next.last().unwrap().item, HistoryItemData::TurnFinished { terminal } if terminal.outcome == TurnOutcome::Completed)
+        matches!(&next.last().unwrap().item, HistoryItemData::TurnFinished { terminal, remote_delivery: Some(RemoteDeliveryState::Delivered) } if terminal.outcome == TurnOutcome::Completed)
     );
     let events = read_log_events(&fixture.log);
     assert_eq!(
@@ -250,7 +248,7 @@ async fn agy_resume_failure_preserves_reference_and_fails_without_new_session() 
         let host = fixture.open().await;
         let connection = host.connect().unwrap();
         let caller = connection.caller();
-        let target = fixture.create(&host, &caller).await;
+        let (_, target) = fixture.create(&host, &caller).await;
         let saved = turn(&host, &caller, &target, "KEEP_CONTEXT", 1).await;
         stop(&host, &caller).await;
         fs::write(&fixture.resume_fault, mode).unwrap();
@@ -271,7 +269,7 @@ async fn agy_resume_failure_preserves_reference_and_fails_without_new_session() 
             serde_json::to_value(&saved).unwrap()
         );
         assert!(
-            matches!(&next.last().unwrap().item, HistoryItemData::TurnFinished { terminal } if terminal.outcome == TurnOutcome::Failed && terminal.reason.as_deref().is_some_and(|reason| reason.contains(expected)))
+            matches!(&next.last().unwrap().item, HistoryItemData::TurnFinished { terminal, remote_delivery: Some(RemoteDeliveryState::NotDispatched) } if terminal.outcome == TurnOutcome::Failed && terminal.reason.as_deref().is_some_and(|reason| reason.contains(expected)))
         );
         stop(&reopened, &caller).await;
         let events = read_log_events(&fixture.log);
@@ -298,7 +296,7 @@ async fn agy_resume_failure_preserves_reference_and_fails_without_new_session() 
         )
         .unwrap();
         assert_eq!(
-            record["data"]["external_session"]["session_id"],
+            record["data"]["external_continuity"]["reference"]["session_id"],
             "acp-sess-1"
         );
     }

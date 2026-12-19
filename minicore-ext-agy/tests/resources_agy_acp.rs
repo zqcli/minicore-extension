@@ -811,7 +811,7 @@ fn read_log_events(log_path: &Path) -> Vec<Value> {
 async fn settled(
     host: &Host,
     caller: &CallerContext,
-    target: &SessionRef,
+    target: &SessionTarget,
     count: usize,
 ) -> Vec<TurnInfo> {
     let mut states = host.session_states(caller, target).unwrap();
@@ -962,7 +962,6 @@ async fn agy_acp_end_to_end_streaming_mcp_tools_usage_prompt_isolation() {
                     "agy/gemini-4-hydrogen",
                     &log_path,
                 ),
-                default_session: None,
                 initial_message: None,
             },
         )
@@ -986,7 +985,6 @@ async fn agy_acp_end_to_end_streaming_mcp_tools_usage_prompt_isolation() {
                     },
                     ..AgentConfig::default()
                 },
-                default_session: None,
                 initial_message: None,
             },
         )
@@ -1014,14 +1012,12 @@ async fn agy_acp_end_to_end_streaming_mcp_tools_usage_prompt_isolation() {
                 name: "agy-agent".into(),
                 mode: StorageMode::Persistent,
                 config,
-                default_session: None,
                 initial_message: None,
             },
         )
         .await
         .unwrap();
-    let target = SessionRef {
-        agent_id: created.agent_id.unwrap(),
+    let target = SessionTarget {
         session_id: created.session_id.unwrap(),
     };
 
@@ -1030,7 +1026,6 @@ async fn agy_acp_end_to_end_streaming_mcp_tools_usage_prompt_isolation() {
             &caller,
             SubscribeRequest {
                 scope: SubscriptionScope::Session {
-                    agent_id: target.agent_id.clone(),
                     session_id: target.session_id.clone(),
                 },
                 categories: [
@@ -1185,7 +1180,7 @@ async fn agy_acp_end_to_end_streaming_mcp_tools_usage_prompt_isolation() {
     let final_text = assistant_texts(&history.data.items);
     assert!(final_text.contains("hello from minicore workspace"));
     assert!(
-        final_text.contains(target.agent_id.as_str())
+        final_text.contains(created.agent_id.as_ref().unwrap().as_str())
             && final_text.contains("\"available_agents\"")
             && final_text.contains("\"available_models\""),
         "expected MCP agent(inspect, team) output with available_agents & available_models in final reply, got: {final_text}"
@@ -1357,7 +1352,6 @@ async fn agy_acp_end_to_end_streaming_mcp_tools_usage_prompt_isolation() {
                     "agy/gemini-4-hydrogen",
                     &log_path,
                 ),
-                default_session: None,
                 initial_message: None,
             },
         )
@@ -1391,6 +1385,7 @@ async fn agy_acp_end_to_end_streaming_mcp_tools_usage_prompt_isolation() {
             &caller,
             CompactRequest {
                 target: target.clone(),
+                binding: BindingExpectation::Current {},
                 operation_id: OperationId::new().unwrap(),
             },
         )
@@ -1439,7 +1434,7 @@ async fn agy_acp_end_to_end_streaming_mcp_tools_usage_prompt_isolation() {
     assert_eq!(ids, ["hc_0"]);
     assert!(matches!(
         &rows.last().unwrap().item,
-        HistoryItemData::TurnFinished { terminal } if terminal.outcome == TurnOutcome::Completed
+        HistoryItemData::TurnFinished { terminal, remote_delivery: Some(RemoteDeliveryState::Delivered) } if terminal.outcome == TurnOutcome::Completed
     ));
     assert_eq!(
         fs::read_to_string(workspace.join("created.txt")).unwrap(),
@@ -1461,14 +1456,12 @@ async fn agy_acp_end_to_end_streaming_mcp_tools_usage_prompt_isolation() {
                     "agy/missing-model",
                     &log_path,
                 ),
-                default_session: None,
                 initial_message: None,
             },
         )
         .await
         .unwrap();
-    let bad_target = SessionRef {
-        agent_id: bad_agent.agent_id.unwrap(),
+    let bad_target = SessionTarget {
         session_id: bad_agent.session_id.unwrap(),
     };
     host.send(
@@ -1594,7 +1587,6 @@ async fn live_standard_agy_gemini_4_hydrogen_e2e() {
                 },
                 ..AgentConfig::default()
             },
-            default_session: None,
             initial_message: None,
         },
     )
@@ -1652,14 +1644,12 @@ async fn live_standard_agy_gemini_4_hydrogen_e2e() {
                 name: "live-agy".into(),
                 mode: StorageMode::Memory,
                 config: agy_cfg.clone(),
-                default_session: None,
                 initial_message: None,
             },
         )
         .await
         .unwrap();
-    let target = SessionRef {
-        agent_id: created.agent_id.unwrap(),
+    let target = SessionTarget {
         session_id: created.session_id.unwrap(),
     };
 
@@ -1668,7 +1658,6 @@ async fn live_standard_agy_gemini_4_hydrogen_e2e() {
             &caller,
             SubscribeRequest {
                 scope: SubscriptionScope::Session {
-                    agent_id: target.agent_id.clone(),
                     session_id: target.session_id.clone(),
                 },
                 categories: [
@@ -1826,14 +1815,12 @@ async fn live_standard_agy_gemini_4_hydrogen_e2e() {
                 name: "live-agy-bad".into(),
                 mode: StorageMode::Memory,
                 config: bad_cfg,
-                default_session: None,
                 initial_message: None,
             },
         )
         .await
         .unwrap();
-    let bad_target = SessionRef {
-        agent_id: bad.agent_id.unwrap(),
+    let bad_target = SessionTarget {
         session_id: bad.session_id.unwrap(),
     };
     host.send(

@@ -66,14 +66,12 @@ async fn direct_mcp_cannot_skip_host_approval_or_hook_and_completion_respects_st
                     name: "security".into(),
                     mode: StorageMode::Memory,
                     config,
-                    default_session: None,
                     initial_message: None,
                 },
             )
             .await
             .unwrap();
-        let target = SessionRef {
-            agent_id: created.agent_id.unwrap(),
+        let target = SessionTarget {
             session_id: created.session_id.unwrap(),
         };
         let send = |text: &str| {
@@ -115,6 +113,7 @@ async fn direct_mcp_cannot_skip_host_approval_or_hook_and_completion_respects_st
             assert!(!f.workspace.join("created.txt").exists());
             let control = || SessionControlRequest {
                 target: target.clone(),
+                binding: BindingExpectation::Current {},
                 operation_id: OperationId::new().unwrap(),
             };
             host.session_pause(&caller, control()).unwrap();
@@ -122,6 +121,7 @@ async fn direct_mcp_cannot_skip_host_approval_or_hook_and_completion_respects_st
                 &caller,
                 InteractionAnswerRequest {
                     target: target.clone(),
+                    binding: BindingExpectation::Current {},
                     operation_id: OperationId::new().unwrap(),
                     interaction_id: pending.interaction_id,
                     decision: ApprovalDecision::Deny,

@@ -7,26 +7,23 @@ use minicore_ext_acp::{
     AcpAdapter, AcpLaunchSpec, AcpPeerCapabilities, AcpPermissionDecision, NormalizedToolCall,
 };
 use minicore_host_core::ToolEnvironmentExclusions;
-use minicore_host_core::extensions::{ExternalAgentCapabilities, ExternalConfigChangeEffect};
-use minicore_host_protocol::{ExternalAgentConfig, ExternalAgentId, Fault};
+use minicore_host_core::extensions::ExternalConfigChangeEffect;
+use minicore_host_protocol::{
+    ExternalAgentConfig, ExternalAgentId, ExternalResumeCapability, Fault,
+};
 use serde_json::{Value, json};
 use std::{collections::HashSet, sync::LazyLock};
 
 static ID: LazyLock<ExternalAgentId> =
     LazyLock::new(|| "agy".parse().expect("valid agy driver id"));
-pub(super) const CAPABILITIES: ExternalAgentCapabilities = ExternalAgentCapabilities {
-    dynamic_prompt_fragments: false,
-    system_prompt_append: true,
-    compaction: true,
-};
 
 pub struct AgyAdapter;
 impl AcpAdapter for AgyAdapter {
     fn id(&self) -> &ExternalAgentId {
         &ID
     }
-    fn capabilities(&self) -> ExternalAgentCapabilities {
-        CAPABILITIES
+    fn resume_capability(&self) -> ExternalResumeCapability {
+        ExternalResumeCapability::Durable
     }
     fn normalize_config(
         &self,

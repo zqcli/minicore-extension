@@ -1,12 +1,12 @@
 # minicore-extension
 
 > - **Purpose**: Workspace overview and Host registration.
-> - **Baseline**: `0.26.3` · **Updated**: `2026-12-20`
+> - **Baseline**: `0.26.5` · **Updated**: `2026-12-20`
 > - **Update when**: Driver responsibilities, Host integration or verification changes.
 
 This Rust workspace contains the [ACP driver](minicore-ext-acp/README.md)
 and the [Antigravity adapter](minicore-ext-agy/README.md) for the MiniCore Host
-0.26.3 extension SPI, pinned to `minicore-host` `0.26.3` (`2f0c00c`).
+0.26.4 extension SPI, pinned to `minicore-host` `0.26.4` (`a5f30e1`).
 
 ACP pools conversations by `(SessionId, remote_generation)`. `prepare_session`
 probes resume without sending user input. When Host supplies `TextBootstrap`,

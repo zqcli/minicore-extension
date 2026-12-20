@@ -1,7 +1,7 @@
 # minicore-ext-agy
 
 > - **Purpose**: Overview of the Antigravity extension package.
-> - **Baseline**: `0.26.4` · **Updated**: `2026-12-20`
+> - **Baseline**: `0.26.5` · **Updated**: `2026-12-20`
 > - **Update when**: Package registration or profile responsibilities change.
 
 `AgyPackage` registers the Antigravity adapter for the [ACP driver](../minicore-ext-acp/README.md).
@@ -39,8 +39,18 @@ after it is a case-insensitive profile name filter, never a launch option.
 Use `--app-data-dir NAME` to override `antigravity-cli`. Prefer an absolute
 executable path; bare names search only absolute PATH directories.
 
-The account marked `›` owns the visible quota, status and update time.
-Use Tab or ←/→ to switch profiles, ↑/↓ or PgUp/PgDn to scroll,
-`r` to refresh, and `q` or F6 to close. The panel probes once on launch and
-on manual refresh. `stale` identifies a previous successful snapshot; its
-timestamp is not advanced on failure. Reset times are local.
+The top tab bar displays per-profile health dots and the tightest active
+remaining percentage, plus an `All` overview tab when multiple accounts are
+configured. The active profile owns the detail view, update time and switch
+hints; disabled buckets render honestly as `paused` with no percentage or bar.
+Colors follow Catppuccin Mocha on a transparent terminal background and fall
+back to plain styling when `NO_COLOR` is set.
+
+Use `Tab`/`Shift+Tab`, `←`/`→`, `h`/`l` or `1`–`9` to switch profiles, `a` to
+toggle the multi-account overview (`Enter` opens the selected account),
+`↑`/`↓`, `j`/`k` or `PgUp`/`PgDn` to scroll or move selection, `r` to refresh,
+and `Esc`, `q`, `F6` or `Ctrl+C` to close. Mouse left-click selects tabs or
+overview rows and the wheel scrolls or moves selection. The panel probes once
+on launch and on manual refresh with no idle polling timer. `stale` identifies
+a previous successful snapshot; its timestamp is not advanced on failure. Reset
+times show relative countdowns alongside local `MM-DD HH:MM` timestamps.

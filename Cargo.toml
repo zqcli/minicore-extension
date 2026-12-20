@@ -15,10 +15,10 @@ ratatui = { version = "0.30", default-features = false, features = ["crossterm"]
 unicode-width = "0.2"
 vt100 = { version = "0.18.1", default-features = false }
 minicore-ext-acp = { path = "minicore-ext-acp", version = "0.26.3" }
-minicore-host = { git = "https://github.com/zqcli/minicore-host", rev = "5bfa082a1868dc9dfb7679f79458ab7a01d821b6", version = "0.26.4", default-features = false }
-minicore-host-core = { git = "https://github.com/zqcli/minicore-host", rev = "5bfa082a1868dc9dfb7679f79458ab7a01d821b6", version = "0.26.4" }
-minicore-host-protocol = { git = "https://github.com/zqcli/minicore-host", rev = "5bfa082a1868dc9dfb7679f79458ab7a01d821b6", version = "0.26.4" }
-minicore-host-runtime = { git = "https://github.com/zqcli/minicore-host", rev = "5bfa082a1868dc9dfb7679f79458ab7a01d821b6", version = "0.26.4" }
+minicore-host = { git = "https://github.com/zqcli/minicore-host", rev = "a5f30e11d1b6cb7a51815a8b4356029f18a42eb5", version = "0.26.4", default-features = false }
+minicore-host-core = { git = "https://github.com/zqcli/minicore-host", rev = "a5f30e11d1b6cb7a51815a8b4356029f18a42eb5", version = "0.26.4" }
+minicore-host-protocol = { git = "https://github.com/zqcli/minicore-host", rev = "a5f30e11d1b6cb7a51815a8b4356029f18a42eb5", version = "0.26.4" }
+minicore-host-runtime = { git = "https://github.com/zqcli/minicore-host", rev = "a5f30e11d1b6cb7a51815a8b4356029f18a42eb5", version = "0.26.4" }
 futures-util = "=0.3.34"
 getrandom = "=0.4.3"
 serde = "=1.0.229"

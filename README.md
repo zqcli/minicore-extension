@@ -6,7 +6,7 @@
 
 This Rust workspace contains the [ACP driver](minicore-ext-acp/README.md)
 and the [Antigravity adapter](minicore-ext-agy/README.md) for the MiniCore Host
-0.26.3 extension SPI, pinned to `minicore-host` `0.26.3` (`fcd033e`).
+0.26.3 extension SPI, pinned to `minicore-host` `0.26.3` (`2f0c00c`).
 
 ACP pools conversations by `(SessionId, remote_generation)`. `prepare_session`
 probes resume without sending user input. When Host supplies `TextBootstrap`,

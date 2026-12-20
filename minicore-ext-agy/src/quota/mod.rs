@@ -1,5 +1,5 @@
-pub mod app;
-pub mod cli;
+pub(crate) mod app;
+pub(crate) mod cli;
 mod probe;
 mod ui;
 

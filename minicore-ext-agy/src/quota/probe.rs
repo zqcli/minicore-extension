@@ -13,21 +13,25 @@ const LIMIT: u64 = 256 * 1024;
 const MALFORMED: &str = "malformed quota payload";
 
 #[derive(Debug, PartialEq)]
-pub struct Bucket {
-    pub name: String,
-    pub window: String,
-    pub remaining: Option<f64>,
-    pub reset: Option<String>,
+pub(super) struct Bucket {
+    pub(super) name: String,
+    pub(super) window: String,
+    pub(super) remaining: Option<f64>,
+    pub(super) disabled: bool,
+    pub(super) description: Option<String>,
+    pub(super) reset: Option<String>,
+    pub(super) reset_at: Option<Timestamp>,
 }
 
 #[derive(Debug, PartialEq)]
-pub struct Group {
-    pub name: String,
-    pub buckets: Vec<Bucket>,
+pub(super) struct Group {
+    pub(super) name: String,
+    pub(super) models: Vec<String>,
+    pub(super) buckets: Vec<Bucket>,
 }
 
 #[derive(Debug, PartialEq)]
-pub enum ProfileStatus {
+pub(super) enum ProfileStatus {
     Loading,
     Ready(Vec<Group>),
     Empty,
@@ -39,25 +43,41 @@ fn field(value: &Value) -> Option<String> {
     value.as_str().map(clean).filter(|s| !s.is_empty())
 }
 
-fn reset(value: &Value) -> Result<Option<String>, &'static str> {
+fn parse_models(value: &Value) -> Vec<String> {
+    let Some(text) = value.as_str() else {
+        return Vec::new();
+    };
+    let Some((_, rest)) = text.split_once("Models within this group:") else {
+        return Vec::new();
+    };
+    let Some(line) = rest.trim_start().lines().next() else {
+        return Vec::new();
+    };
+    line.split(',')
+        .map(|item| clean(item).trim_end_matches('.').trim().to_owned())
+        .filter(|s| !s.is_empty())
+        .collect()
+}
+
+fn reset(value: &Value) -> Result<(Option<String>, Option<Timestamp>), &'static str> {
     if value.is_null() {
-        return Ok(None);
+        return Ok((None, None));
     }
     let text = value.as_str().ok_or(MALFORMED)?.trim();
     if text.is_empty() {
-        return Ok(None);
+        return Ok((None, None));
     }
     let time = text
         .parse::<Timestamp>()
         .map_err(|_| "invalid reset time")?;
     if time <= Timestamp::constant(1, 0) {
-        return Ok(None);
+        return Ok((None, None));
     }
-    Ok(Some(
-        time.to_zoned(TimeZone::system())
-            .strftime("%m-%d %H:%M")
-            .to_string(),
-    ))
+    let formatted = time
+        .to_zoned(TimeZone::system())
+        .strftime("%m-%d %H:%M")
+        .to_string();
+    Ok((Some(formatted), Some(time)))
 }
 
 fn decode(bytes: &[u8]) -> Result<ProfileStatus, &'static str> {
@@ -73,6 +93,7 @@ fn decode(bytes: &[u8]) -> Result<ProfileStatus, &'static str> {
     let mut result = Vec::new();
     for group in groups {
         let name = field(&group["name"]).ok_or(MALFORMED)?;
+        let models = parse_models(&group["description"]);
         let mut buckets = Vec::new();
         for bucket in group["buckets"].as_array().ok_or(MALFORMED)? {
             let remaining = match &bucket["remaining_fraction"] {
@@ -84,19 +105,33 @@ fn decode(bytes: &[u8]) -> Result<ProfileStatus, &'static str> {
                         .ok_or("invalid quota fraction")?,
                 ),
             };
+            let disabled = match &bucket["disabled"] {
+                Value::Null => false,
+                Value::Bool(flag) => *flag,
+                _ => return Err(MALFORMED),
+            };
+            let description = field(&bucket["description"]);
             let window = field(&bucket["window"]).unwrap_or_default();
             let name = field(&bucket["name"])
                 .or_else(|| field(&bucket["id"]))
                 .or_else(|| (!window.is_empty()).then(|| window.clone()))
                 .ok_or(MALFORMED)?;
+            let (reset, reset_at) = reset(&bucket["reset_time"])?;
             buckets.push(Bucket {
                 name,
                 window,
                 remaining,
-                reset: reset(&bucket["reset_time"])?,
+                disabled,
+                description,
+                reset,
+                reset_at,
             });
         }
-        result.push(Group { name, buckets });
+        result.push(Group {
+            name,
+            models,
+            buckets,
+        });
     }
     Ok(ProfileStatus::Ready(result))
 }
@@ -119,7 +154,7 @@ async fn bounded(stream: impl AsyncRead + Unpin) -> Result<Vec<u8>, &'static str
 }
 
 /// `None` means the owning generation was cancelled; never publish it as a probe error.
-pub async fn run(
+pub(super) async fn run(
     bin: &str,
     profile: &AgyUsageProfile,
     cancel: &CancellationToken,

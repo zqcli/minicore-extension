@@ -5,7 +5,7 @@ use std::{
     sync::Arc,
 };
 
-pub const HELP: &str = "Usage: minicore-ext-agy quota [OPTIONS] [-- [FILTER]]
+pub(crate) const HELP: &str = "Usage: minicore-ext-agy quota [OPTIONS] [-- [FILTER]]
   --agy-bin PATH          AGY executable (prefer an absolute path; default: agy)
   --default               Include the default account
   --profile LABEL=ROOT    Add an isolated account (repeatable)
@@ -14,13 +14,13 @@ pub const HELP: &str = "Usage: minicore-ext-agy quota [OPTIONS] [-- [FILTER]]
   -h, --help              Show help
 Panel launchers must end their configured arguments with --. FILTER matches profile names.";
 
-pub struct Config {
-    pub bin: String,
-    pub profiles: Vec<(String, Arc<AgyUsageProfile>)>,
-    pub notice: Option<&'static str>,
+pub(crate) struct Config {
+    pub(super) bin: String,
+    pub(super) profiles: Vec<(String, Arc<AgyUsageProfile>)>,
+    pub(super) notice: Option<&'static str>,
 }
 
-pub fn parse(args: &[String]) -> Result<Option<Config>, &'static str> {
+pub(crate) fn parse(args: &[String]) -> Result<Option<Config>, &'static str> {
     let Some((command, args)) = args.split_first() else {
         return Err("Missing command");
     };

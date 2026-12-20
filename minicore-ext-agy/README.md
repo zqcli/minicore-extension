@@ -1,7 +1,7 @@
 # minicore-ext-agy
 
 > - **Purpose**: Overview of the Antigravity extension package.
-> - **Baseline**: `0.26.2` · **Updated**: `2026-12-19`
+> - **Baseline**: `0.26.4` · **Updated**: `2026-12-20`
 > - **Update when**: Package registration or profile responsibilities change.
 
 `AgyPackage` registers the Antigravity adapter for the [ACP driver](../minicore-ext-acp/README.md).
@@ -39,7 +39,8 @@ after it is a case-insensitive profile name filter, never a launch option.
 Use `--app-data-dir NAME` to override `antigravity-cli`. Prefer an absolute
 executable path; bare names search only absolute PATH directories.
 
-Use Tab or the arrow keys to switch profiles, ↑/↓ or PgUp/PgDn to scroll,
+The account marked `›` owns the visible quota, status and update time.
+Use Tab or ←/→ to switch profiles, ↑/↓ or PgUp/PgDn to scroll,
 `r` to refresh, and `q` or F6 to close. The panel probes once on launch and
 on manual refresh. `stale` identifies a previous successful snapshot; its
 timestamp is not advanced on failure. Reset times are local.

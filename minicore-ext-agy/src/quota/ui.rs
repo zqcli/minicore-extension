@@ -10,11 +10,11 @@ use ratatui::{
 };
 use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 
-const MUTED: Color = Color::Rgb(140, 145, 160);
+const MUTED: Color = Color::Rgb(166, 173, 200);
+const RULE: Color = Color::Rgb(88, 91, 112);
 const BLUE: Color = Color::Rgb(137, 180, 250);
 const YELLOW: Color = Color::Rgb(249, 226, 175);
 const RED: Color = Color::Rgb(243, 139, 168);
-const HINT: &str = "r refresh · Tab/←→ profile · ↑↓/PgUp/Dn scroll · F6 close";
 
 fn cell(text: &str, width: usize) -> String {
     let mut used = 0;
@@ -55,43 +55,68 @@ pub(super) fn percentage(fraction: Option<f64>) -> (String, Color) {
     }
 }
 
-fn tabs(app: &App, width: usize, info: String) -> Line<'static> {
-    let mut left = width.saturating_sub(info.width() + 1);
-    let mut spans = Vec::new();
-    let mut used = 0;
+fn tabs(app: &App, width: usize) -> Line<'static> {
+    // Leave room for a neighbour even when account labels are long.
+    let cap = if app.profiles.len() > 1 && width >= 18 {
+        (width - 2) / 2
+    } else {
+        width
+    };
+    let size = |i: usize| (app.profiles[i].label.width() + 2).min(cap);
     let mut start = app.selected;
-    for index in (0..=app.selected).rev() {
-        let size = app.profiles[index].label.width() + (index + 1).to_string().len() + 6;
-        if used + size > left {
-            break;
-        }
-        used += size;
-        start = index;
+    let mut used = size(start);
+    while start > 0 && used + 2 + size(start - 1) <= width {
+        start -= 1;
+        used += 2 + size(start);
     }
-    for (index, profile) in app.profiles.iter().enumerate().skip(start) {
-        let selected = index == app.selected;
-        let prefix = format!("[{}] ", index + 1);
-        let mut label = format!("{prefix}{}", profile.label);
-        if label.width() + 1 > left && !selected {
-            break;
+    let mut spans = Vec::new();
+    let mut left = width;
+    for (i, p) in app.profiles.iter().enumerate().skip(start) {
+        if i != start {
+            if 2 + size(i) > left {
+                break;
+            }
+            spans.push(Span::raw("  "));
+            left -= 2;
         }
-        if selected {
-            label = cell(&label, label.width().min(left.saturating_sub(1)));
-            label.push('*');
-        }
-        let gap = left.saturating_sub(label.width()).min(2);
-        left = left.saturating_sub(label.width() + gap);
-        label.push_str(&" ".repeat(gap));
-        let style = if selected {
-            Style::default().fg(BLUE).add_modifier(Modifier::BOLD)
+        let (mark, style) = if i == app.selected {
+            ("› ", Style::default().fg(BLUE).add_modifier(Modifier::BOLD))
         } else {
-            Style::default()
+            ("  ", Style::default().fg(MUTED))
         };
-        spans.push(Span::styled(label, style));
+        let size = size(i);
+        spans.push(Span::styled(
+            cell(&format!("{mark}{}", p.label), size),
+            style,
+        ));
+        left -= size;
     }
-    spans.push(Span::raw(" ".repeat(left + 1)));
-    spans.push(Span::styled(info, MUTED));
     Line::from(spans)
+}
+
+fn hints(width: usize, multiple: bool) -> Line<'static> {
+    let mut line = Line::default();
+    for (key, action) in [
+        ("F6", "close"),
+        ("Tab", "profile"),
+        ("r", "refresh"),
+        ("↑↓", "scroll"),
+        ("PgUp/Dn", "page"),
+    ] {
+        if key == "Tab" && !multiple {
+            continue;
+        }
+        let gap = if line.spans.is_empty() { "" } else { "  " };
+        if !gap.is_empty() && line.width() + gap.len() + key.width() + 1 + action.len() > width {
+            break;
+        }
+        line.spans.extend([
+            Span::raw(gap),
+            Span::styled(key, BLUE),
+            Span::styled(format!(" {action}"), MUTED),
+        ]);
+    }
+    line
 }
 
 struct Columns {
@@ -125,10 +150,13 @@ impl Columns {
         color: Color,
     ) -> Line<'static> {
         let mut spans = vec![
-            Span::raw(cell(group, self.group)),
-            Span::styled(" │ ", MUTED),
+            Span::styled(
+                cell(group, self.group),
+                Style::default().add_modifier(Modifier::BOLD),
+            ),
+            Span::styled(" │ ", RULE),
             Span::raw(cell(bucket, self.bucket)),
-            Span::styled(" │ ", MUTED),
+            Span::styled(" │ ", RULE),
             Span::styled(cell(remaining, self.remaining), color),
         ];
         if !self.fold {
@@ -186,22 +214,43 @@ pub fn draw(frame: &mut Frame<'_>, app: &mut App) {
     } else {
         ""
     };
-    let updated = profile.updated.as_deref().unwrap_or("—");
-    let mut info = format!("local config · {state}{stale} · updated {updated}");
-    if info.width() + 12 > width {
-        info = format!("{state}{stale} · updated {updated}");
-    }
-    if info.width() + 12 > width {
-        info = format!("{state}{stale}");
-    }
     let mut y = area.y;
     let row = |y| Rect::new(area.x, y, area.width, 1);
-    frame.render_widget(tabs(app, width, info), row(y));
+    let bottom = area.bottom() - 1;
+    if area.height >= 4 {
+        let status = format!("{state}{stale}");
+        let mut header = Line::default();
+        if "AGY quota  ".len() + status.width() <= width {
+            header.spans.push(Span::styled(
+                "AGY quota  ",
+                Style::default().fg(BLUE).add_modifier(Modifier::BOLD),
+            ));
+        }
+        let color = if problem.is_some() {
+            RED
+        } else if profile.previous.is_some() {
+            YELLOW
+        } else {
+            MUTED
+        };
+        header.spans.push(Span::styled(status, color));
+        if let Some(updated) = &profile.updated {
+            let time = format!("  updated {updated}");
+            if header.width() + time.width() <= width {
+                header.spans.push(Span::styled(time, MUTED));
+            }
+        }
+        if header.width() + "  · local config".width() <= width {
+            header.spans.push(Span::styled("  · local config", MUTED));
+        }
+        frame.render_widget(header, row(y));
+        y += 1;
+    }
+    frame.render_widget(tabs(app, width), row(y));
     if area.height < 2 {
         return;
     }
-    let bottom = area.bottom() - 1;
-    frame.render_widget(Line::styled(HINT, MUTED), row(bottom));
+    frame.render_widget(hints(width, app.profiles.len() > 1), row(bottom));
     y += 1;
     if let Some(notice) = app.notice
         && y < bottom
@@ -212,10 +261,7 @@ pub fn draw(frame: &mut Frame<'_>, app: &mut App) {
     if let Some(message) = problem
         && y < bottom
     {
-        frame.render_widget(
-            Line::styled(format!("{state}: {message} · r retry"), YELLOW),
-            row(y),
-        );
+        frame.render_widget(Line::styled(format!("{message} · r retry"), YELLOW), row(y));
         y += 1;
     }
     if y >= bottom {

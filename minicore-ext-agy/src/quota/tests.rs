@@ -185,7 +185,8 @@ fn standard_and_compact_keep_bucket_identity_and_real_percentages() {
     for (w, h) in [(91, 26), (58, 14)] {
         let (text, buf) = render(&mut app, w, h);
         for label in [
-            "[1] default*",
+            "› default",
+            "AGY quota",
             "updated 12:30:00",
             "Group",
             "Bucket / Window",
@@ -230,6 +231,30 @@ fn standard_and_compact_keep_bucket_identity_and_real_percentages() {
 }
 
 #[test]
+fn compact_profile_switch_keeps_active_account_its_quota_and_close_hint_visible() {
+    let mut app = App::new(&config(&["quota", "--default", "--profile", "work=."]));
+    app.accept(0, 0, probe::parse(SAMPLE.as_bytes()), "01:02:03".into());
+    app.accept(0, 1, Empty, "04:05:06".into());
+    let first = render(&mut app, 36, 10).0;
+    assert!(first.contains("› default") && first.contains("work") && first.contains("99%"));
+    app.key(KeyCode::Right.into());
+    let next = render(&mut app, 36, 10).0;
+    for part in [
+        "default",
+        "› work",
+        "04:05:06",
+        "No quota groups",
+        "F6 close",
+        "Tab profile",
+    ] {
+        assert!(next.contains(part), "{part}: {next}");
+    }
+    assert!(!next.contains("99%") && !next.contains("01:02:03"));
+    let tiny = render(&mut app, 8, 2).0;
+    assert!(tiny.contains("› work") && tiny.contains("F6 close"));
+}
+
+#[test]
 fn stale_state_keeps_each_profiles_last_success_and_discards_late_results() {
     let mut app = App::new(&config(&["quota", "--default", "--profile", "work=."]));
     assert!(render(&mut app, 91, 26).0.contains("Loading quota"));
@@ -271,10 +296,10 @@ fn stale_state_keeps_each_profiles_last_success_and_discards_late_results() {
 fn scrolling_keeps_group_context_and_clamps_after_resize() {
     let mut app = App::new(&config(&["quota"]));
     app.accept(0, 0, probe::parse(SAMPLE.as_bytes()), "12:00:00".into());
-    render(&mut app, 58, 7);
+    render(&mut app, 58, 8);
     assert_eq!(app.page, 2);
     app.key(KeyCode::PageDown.into());
-    let text = render(&mut app, 58, 7).0;
+    let text = render(&mut app, 58, 8).0;
     assert!(
         text.contains("Gemini Models")
             && text.contains("Unknown")

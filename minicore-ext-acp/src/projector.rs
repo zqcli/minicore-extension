@@ -354,7 +354,7 @@ impl<'a> AcpTurnProjector<'a> {
     }
 }
 
-fn extract_chunk_text(update: &Value) -> Option<&str> {
+pub(crate) fn extract_chunk_text(update: &Value) -> Option<&str> {
     update
         .pointer("/content/text")
         .and_then(Value::as_str)

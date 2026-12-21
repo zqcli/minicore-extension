@@ -67,9 +67,23 @@ pub struct AgyConfig {
     /// Optional explicit custom agent name overriding the generated minimal bridge agent.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub agent: Option<String>,
+    /// Business prompt inactivity budget; defaults to the Host model timeout.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub prompt_idle_timeout_ms: Option<u64>,
 }
 impl AgyConfig {
+    pub(super) fn uses_bridge_plugin(&self) -> bool {
+        self.agent.is_none() && self.builtin_tools == BuiltinToolsPolicy::Deny
+    }
+
     pub fn validate(&self) -> Result<(), ValidationError> {
+        if let Some(ms) = self.prompt_idle_timeout_ms
+            && !(1..=86_400_000).contains(&ms)
+        {
+            return Err(invalid(
+                "external_agent.prompt_idle_timeout_ms must be between 1 and 86400000",
+            ));
+        }
         if let Some(value) = &self.profile_dir {
             nonblank(value, "external agent profile_dir")?;
         }
@@ -87,6 +101,14 @@ impl AgyConfig {
         for arg in &self.args {
             if arg.contains('\0') {
                 return Err(invalid("external agent args must not contain NUL"));
+            }
+            if matches!(
+                arg.split('=').next(),
+                Some("--gemini-dir" | "--app-data-dir" | "--profile-dir")
+            ) {
+                return Err(invalid(
+                    "use profile_dir and app_data_dir instead of directory arguments",
+                ));
             }
         }
         for (key, value) in &self.env {
@@ -178,6 +200,43 @@ pub fn expand_tilde(raw: &str, user_home: &Path) -> PathBuf {
     PathBuf::from(raw)
 }
 
+pub(super) fn recovery_scope(
+    config: Option<&ExternalAgentConfig>,
+    exclusions: &ToolEnvironmentExclusions,
+) -> Result<String, Fault> {
+    let cfg = config
+        .map(AgyConfig::decode)
+        .transpose()?
+        .unwrap_or_default();
+    let profile = AgyProfile::from_directory(cfg.profile_dir.as_deref(), || {
+        environment::user_home(&exclusions.names())
+    })?;
+    let app_data = cfg.app_data_dir.as_deref().unwrap_or(DEFAULT_APP_DATA_DIR);
+    // AGY may create the last directories on first use. Resolve existing links
+    // before appending that missing suffix so first use and restart agree.
+    let path = profile.gemini_dir.join(app_data);
+    for parent in path.ancestors() {
+        match parent.canonicalize() {
+            Ok(mut real) => {
+                let suffix = path.strip_prefix(parent).expect("ancestor");
+                if !suffix.as_os_str().is_empty() {
+                    real.push(suffix);
+                }
+                if let Ok(scope) = real.into_os_string().into_string() {
+                    return Ok(scope);
+                }
+                break;
+            }
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => continue,
+            Err(_) => break,
+        }
+    }
+    Err(Fault::new(
+        FaultKind::SessionResourceMissing,
+        "cannot resolve AGY recovery directory",
+    ))
+}
+
 /// Resolves `ExternalAgentConfig` into a concrete `AgyLaunchSpec`.
 pub fn resolve_agy_launch(
     external_agent: Option<&ExternalAgentConfig>,
@@ -229,18 +288,13 @@ impl AgyProfile {
         raw: Option<&str>,
         user_home: impl FnOnce() -> Result<PathBuf, Fault>,
     ) -> Result<Self, Fault> {
-        let Some(raw) = raw else {
-            return Ok(Self {
-                name: "default".into(),
-                root: None,
-                gemini_dir: user_home()?.join(".gemini"),
-            });
-        };
         // Resolve before ACP changes to the session workspace.
-        let path = if raw == "~" || raw.starts_with("~/") || raw.starts_with("~\\") {
-            expand_tilde(raw, &user_home()?)
-        } else {
-            PathBuf::from(raw)
+        let path = match raw {
+            None => user_home()?.join(".gemini"),
+            Some(path) if path == "~" || path.starts_with("~/") || path.starts_with("~\\") => {
+                expand_tilde(path, &user_home()?)
+            }
+            Some(path) => PathBuf::from(path),
         };
         let root = std::path::absolute(path).map_err(|e| {
             Fault::new(
@@ -248,6 +302,13 @@ impl AgyProfile {
                 format!("cannot resolve AGY profile directory: {e}"),
             )
         })?;
+        if raw.is_none() {
+            return Ok(Self {
+                name: "default".into(),
+                root: None,
+                gemini_dir: root,
+            });
+        }
         let name = root
             .file_name()
             .and_then(|s| s.to_str())
@@ -372,7 +433,7 @@ pub(super) fn launch_for_profile(
     apply_profile_env(&mut env, root.as_deref(), &gemini_dir);
     env.retain(|key, _| !environment::excluded(names, key));
 
-    let uses_bridge_plugin = cfg.agent.is_none() && cfg.builtin_tools == BuiltinToolsPolicy::Deny;
+    let uses_bridge_plugin = cfg.uses_bridge_plugin();
     let selected_agent = cfg
         .agent
         .clone()
@@ -470,7 +531,7 @@ mod tests {
 
     #[test]
     fn default_launch_uses_standard_profile_and_bridge_agent() {
-        let home = PathBuf::from("/tmp/test-home");
+        let home = std::env::temp_dir().join("test-home");
         let profile = AgyProfile::from_directory(None, || Ok(home.clone())).unwrap();
         let spec = launch_for_profile(profile, None, &[]).unwrap();
         assert_eq!(spec.command, "agy");

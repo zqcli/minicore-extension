@@ -44,6 +44,12 @@ impl ExternalAgentTurnSink for Echo {
     fn register_provisional_remote(&self, _: minicore_host_protocol::ExternalSessionRef) {
         unreachable!()
     }
+    fn persist_recovery(
+        &self,
+        _: minicore_host_protocol::ExternalSessionRef,
+    ) -> futures_util::future::BoxFuture<'_, Result<(), Fault>> {
+        unreachable!()
+    }
     fn mark_business_input_dispatched(&self) {
         unreachable!()
     }
@@ -101,6 +107,7 @@ async fn mcp_server_handles_auth_list_and_sse_tool_call() {
         .unwrap();
     let _guard = tenant
         .install_turn(ActiveTurnMcpSlot {
+            activity: Default::default(),
             sink: sink.clone(),
             cancellation: CancellationToken::new(),
             team_tail_appender: None,
@@ -180,6 +187,7 @@ async fn mcp_tool_call_appends_current_team_tail_without_polluting_native_result
     let block_clone = team_block.to_owned();
     let _guard = tenant
         .install_turn(ActiveTurnMcpSlot {
+            activity: Default::default(),
             sink: sink.clone(),
             cancellation: CancellationToken::new(),
             team_tail_appender: Some(Arc::new(move || Some(block_clone.clone()))),
@@ -227,6 +235,7 @@ async fn mcp_http_disconnect_cancels_in_flight_tool_without_cancelling_turn() {
     let turn_cancel = CancellationToken::new();
     let _guard = tenant
         .install_turn(ActiveTurnMcpSlot {
+            activity: Default::default(),
             sink: sink.clone(),
             cancellation: turn_cancel.clone(),
             team_tail_appender: None,
@@ -275,6 +284,7 @@ async fn connection_accepted_during_first_turn_cannot_enter_replacement_turn() {
     let mount = || {
         tenant
             .install_turn(ActiveTurnMcpSlot {
+                activity: Default::default(),
                 sink: sink.clone(),
                 cancellation: CancellationToken::new(),
                 team_tail_appender: None,

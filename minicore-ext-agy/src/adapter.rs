@@ -4,7 +4,8 @@ use crate::{
 };
 use futures_util::future::BoxFuture;
 use minicore_ext_acp::{
-    AcpAdapter, AcpLaunchSpec, AcpPeerCapabilities, AcpPermissionDecision, NormalizedToolCall,
+    AcpAdapter, AcpLaunchSpec, AcpPeerCapabilities, AcpPermissionDecision, AcpRecoveryScope,
+    NormalizedToolCall,
 };
 use minicore_host_core::ToolEnvironmentExclusions;
 use minicore_host_core::extensions::ExternalConfigChangeEffect;
@@ -24,6 +25,19 @@ impl AcpAdapter for AgyAdapter {
     }
     fn resume_capability(&self) -> ExternalResumeCapability {
         ExternalResumeCapability::Durable
+    }
+    fn recovery_scope(&self) -> Option<AcpRecoveryScope> {
+        Some(crate::profile::recovery_scope)
+    }
+    fn prompt_idle_timeout(
+        &self,
+        config: Option<&ExternalAgentConfig>,
+    ) -> Result<Option<std::time::Duration>, Fault> {
+        Ok(config
+            .map(AgyConfig::decode)
+            .transpose()?
+            .and_then(|cfg| cfg.prompt_idle_timeout_ms)
+            .map(std::time::Duration::from_millis))
     }
     fn normalize_config(
         &self,
@@ -50,6 +64,7 @@ impl AcpAdapter for AgyAdapter {
             || a.app_data_dir != b.app_data_dir
             || a.command != b.command
             || a.agent != b.agent
+            || a.uses_bridge_plugin() != b.uses_bridge_plugin()
             || a.auth_method != b.auth_method
             || account_env(&a) != account_env(&b)
             || account_args(&a) != account_args(&b)
@@ -151,10 +166,7 @@ fn account_args(config: &AgyConfig) -> Vec<&str> {
         let (name, value) = arg
             .split_once('=')
             .map_or((arg, None), |(k, v)| (k, Some(v)));
-        if matches!(
-            name,
-            "--gemini-dir" | "--app-data-dir" | "--auth-method" | "--agent" | "--profile-dir"
-        ) {
+        if matches!(name, "--auth-method" | "--agent") {
             account.push(name);
             account.extend(value.or_else(|| args.next()));
         }

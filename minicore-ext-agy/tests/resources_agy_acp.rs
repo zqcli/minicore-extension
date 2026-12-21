@@ -599,8 +599,11 @@ while True:
         if method == "session/resume" and os.path.exists(failure_file):
             with open(failure_file, encoding="utf-8") as fh:
                 resume_fault = fh.read()
-        if resume_fault == "missing":
-            send_msg({"jsonrpc": "2.0", "id": msg_id, "error": {"code": -32002, "message": "Resource not found"}})
+        if resume_fault in ("missing", "missing_session"):
+            error = {"code": -32002, "message": "Resource not found"}
+            if resume_fault == "missing_session":
+                error["data"] = {"sessionId": params["sessionId"]}
+            send_msg({"jsonrpc": "2.0", "id": msg_id, "error": error})
             continue
         if method == "session/resume" and params.get("sessionId"):
             state["session_id"] = "acp-unrelated-session" if resume_fault == "wrong_id" else params["sessionId"]
@@ -642,6 +645,10 @@ while True:
     elif method == "session/prompt":
         text = "\n".join(part.get("text", "") for part in params.get("prompt", []) if isinstance(part, dict))
         log_event({"event": method, "text": text, "sessionId": params.get("sessionId")})
+        if text.startswith("DISCONNECT_AFTER_DISPATCH"):
+            os._exit(1)  # Input received and logged, no prompt reply.
+        if text.startswith("IDLE_AFTER_DISPATCH"):
+            continue  # Keep the transport alive without progress or a final reply.
         threading.Thread(target=handle_prompt, args=(msg_id, params), daemon=True).start()
     elif method == "session/close":
         send_msg({"jsonrpc": "2.0", "id": msg_id, "result": {}})

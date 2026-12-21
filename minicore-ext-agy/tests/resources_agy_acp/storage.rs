@@ -53,11 +53,14 @@ impl Fixture {
             "agy/gemini-4-hydrogen",
             &self.log,
         );
-        set_env(
-            &mut config,
-            "MOCK_AGY_RESUME_FAULT_FILE",
+        let mut options: AgyConfig =
+            serde_json::from_value(serde_json::to_value(&config.external_agent).unwrap()).unwrap();
+        options.prompt_idle_timeout_ms = Some(1_000);
+        options.env.insert(
+            "MOCK_AGY_RESUME_FAULT_FILE".into(),
             self.resume_fault.display().to_string(),
         );
+        config.external_agent = Some(Box::new(options.canonical().unwrap()));
         let created = host
             .create_agent_async(
                 caller,
@@ -238,59 +241,99 @@ async fn agy_storage_reuses_host_history_and_keeps_memory_sessions_off_disk() {
     stop(&reopened, &caller).await;
 }
 
-#[tokio::test]
-async fn agy_resume_failure_preserves_reference_and_fails_without_new_session() {
-    for (mode, expected) in [
-        ("missing", "Resource not found"),
-        ("wrong_id", "different conversation"),
-    ] {
-        let fixture = Fixture::new();
-        let host = fixture.open().await;
-        let connection = host.connect().unwrap();
-        let caller = connection.caller();
-        let (_, target) = fixture.create(&host, &caller).await;
-        let saved = turn(&host, &caller, &target, "KEEP_CONTEXT", 1).await;
-        stop(&host, &caller).await;
-        fs::write(&fixture.resume_fault, mode).unwrap();
+const INTERRUPTED: &str = "DISCONNECT_AFTER_DISPATCH";
+const IDLE: &str = "IDLE_AFTER_DISPATCH";
 
+fn assert_finished(
+    rows: &[HistoryRecordData],
+    outcome: TurnOutcome,
+    delivery: RemoteDeliveryState,
+) -> Option<&str> {
+    let last = &rows.last().unwrap().item;
+    let HistoryItemData::TurnFinished {
+        terminal,
+        remote_delivery,
+    } = last
+    else {
+        panic!("expected terminal record, got {last:?}");
+    };
+    assert_eq!(terminal.outcome, outcome, "{last:?}");
+    assert_eq!(*remote_delivery, Some(delivery));
+    terminal.reason.as_deref()
+}
+
+async fn check_resume(first: &str, restart: bool, fault: Option<(&str, &str)>) {
+    use RemoteDeliveryState::{Delivered, NotDispatched, UncertainOrInterrupted};
+    use TurnOutcome::{Completed, Failed};
+
+    let fixture = Fixture::new();
+    let host = fixture.open().await;
+    let connection = host.connect().unwrap();
+    let caller = connection.caller();
+    let (_, target) = fixture.create(&host, &caller).await;
+    let saved = turn(&host, &caller, &target, first, 1).await;
+    if matches!(first, INTERRUPTED | IDLE) {
+        let reason = assert_finished(&saved, Failed, UncertainOrInterrupted);
+        if first == IDLE {
+            assert!(reason.unwrap().contains("idle timeout after 1000ms"));
+        }
+    } else {
+        assert_finished(&saved, Completed, Delivered);
+    }
+
+    if let Some((mode, _)) = fault {
+        fs::write(&fixture.resume_fault, mode).unwrap();
+    }
+    let (host, connection) = if restart {
+        stop(&host, &caller).await;
         let reopened = fixture.open().await;
         let connection = reopened.connect().unwrap();
-        let caller = connection.caller();
-        let next = turn(
-            &reopened,
-            &caller,
-            &target,
-            "MUST_NOT_RUN_WITH_EMPTY_CONTEXT",
-            2,
-        )
-        .await;
-        assert_eq!(
-            serde_json::to_value(&next[..saved.len()]).unwrap(),
-            serde_json::to_value(&saved).unwrap()
-        );
-        assert!(
-            matches!(&next.last().unwrap().item, HistoryItemData::TurnFinished { terminal, remote_delivery: Some(RemoteDeliveryState::NotDispatched) } if terminal.outcome == TurnOutcome::Failed && terminal.reason.as_deref().is_some_and(|reason| reason.contains(expected)))
-        );
-        stop(&reopened, &caller).await;
-        let events = read_log_events(&fixture.log);
-        assert_eq!(
-            events
-                .iter()
-                .filter(|event| event["event"] == "session/new")
-                .count(),
-            1
-        );
-        assert_eq!(
-            events
-                .iter()
-                .filter(|event| event["event"] == "session/resume")
-                .count(),
-            1
-        );
-        assert!(
-            !events.iter().any(|event| event["event"] == "session/prompt"
-                && event["text"] == "MUST_NOT_RUN_WITH_EMPTY_CONTEXT")
-        );
+        (reopened, connection)
+    } else {
+        (host, connection)
+    };
+    let caller = connection.caller();
+    let followup = "CONTINUE_ORIGINAL_SESSION";
+    let next = turn(&host, &caller, &target, followup, 2).await;
+    stop(&host, &caller).await;
+    assert_eq!(
+        serde_json::to_value(&next[..saved.len()]).unwrap(),
+        serde_json::to_value(&saved).unwrap()
+    );
+    if let Some((_, expected)) = fault {
+        let reason = assert_finished(&next, Failed, NotDispatched).unwrap();
+        assert!(reason.contains(expected), "{reason}");
+    } else {
+        assert_finished(&next, Completed, Delivered);
+    }
+
+    let events = read_log_events(&fixture.log);
+    let calls: Vec<_> = events
+        .iter()
+        .filter_map(|event| match event["event"].as_str()? {
+            "session/new" => Some("session/new"),
+            method @ ("session/resume" | "session/prompt") => {
+                assert_eq!(event["sessionId"], "acp-sess-1");
+                Some(method)
+            }
+            _ => None,
+        })
+        .collect();
+    let mut expected = vec!["session/new", "session/prompt", "session/resume"];
+    if fault.is_none() {
+        expected.push("session/prompt");
+    }
+    assert_eq!(calls, expected);
+    let mut prompts = events
+        .iter()
+        .filter(|event| event["event"] == "session/prompt")
+        .map(|event| event["text"].as_str().unwrap());
+    assert_eq!(prompts.next().unwrap().matches(first).count(), 1);
+    if let Some(text) = prompts.next() {
+        assert_eq!(text.matches(followup).count(), 1);
+        assert!(!text.contains(first));
+    }
+    if first != INTERRUPTED && first != IDLE {
         let record: Value = serde_json::from_slice(
             &fs::read(fixture.session_path(&target).join("session.json")).unwrap(),
         )
@@ -299,5 +342,29 @@ async fn agy_resume_failure_preserves_reference_and_fails_without_new_session() 
             record["data"]["external_continuity"]["reference"]["session_id"],
             "acp-sess-1"
         );
+    }
+}
+
+#[tokio::test]
+async fn agy_idle_timeout_resumes_original_session_after_restart() {
+    check_resume(IDLE, true, None).await;
+}
+
+#[tokio::test]
+async fn agy_interrupted_first_turn_resumes_without_replay() {
+    check_resume(INTERRUPTED, false, None).await;
+    check_resume(INTERRUPTED, true, None).await;
+}
+
+#[tokio::test]
+async fn agy_resume_failure_preserves_reference_and_fails_without_new_session() {
+    for fault in [
+        ("missing", "Resource not found"),
+        ("missing_session", "Resource not found"),
+        ("wrong_id", "different conversation"),
+    ] {
+        check_resume("KEEP_CONTEXT", true, Some(fault)).await;
+        check_resume(INTERRUPTED, false, Some(fault)).await;
+        check_resume(INTERRUPTED, true, Some(fault)).await;
     }
 }

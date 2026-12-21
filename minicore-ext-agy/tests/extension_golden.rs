@@ -63,6 +63,44 @@ mod agy {
         );
     }
 
+    #[test]
+    fn recovery_scope_contains_only_launch_directories() {
+        let driver = minicore_ext_agy::agy_driver();
+        let exclusions = Default::default();
+        let dirs = normalized(r#"{"profile_dir":"profile","app_data_dir":"app"}"#);
+        assert_eq!(
+            driver
+                .recovery_scope(Some(&normalized(SHUFFLED)), &exclusions)
+                .unwrap(),
+            driver.recovery_scope(Some(&dirs), &exclusions).unwrap()
+        );
+        let tmp = tempfile::tempdir().unwrap();
+        let config =
+            normalized(&json!({"profile_dir":tmp.path(),"app_data_dir":"app"}).to_string());
+        let launch = minicore_ext_agy::resolve_agy_launch(Some(&config), &exclusions).unwrap();
+        let scope = || {
+            driver
+                .recovery_scope(Some(&config), &exclusions)
+                .unwrap()
+                .unwrap()
+        };
+        let initial = scope();
+        let data = launch.gemini_dir.join(launch.app_data_dir);
+        fs::create_dir_all(&data).unwrap();
+        assert_eq!(Path::new(&initial), data.canonicalize().unwrap());
+        assert_eq!(scope(), initial);
+        #[cfg(unix)]
+        {
+            fs::rename(&data, tmp.path().join("other")).unwrap();
+            std::os::unix::fs::symlink(tmp.path().join("other"), &data).unwrap();
+            assert_ne!(scope(), initial);
+        }
+        for arg in ["--gemini-dir", "--app-data-dir=other", "--profile-dir"] {
+            let raw = serde_json::from_value(json!({"args":[arg]})).unwrap();
+            assert!(driver.normalize_config(Some(&raw)).is_err());
+        }
+    }
+
     const WRITER_FINGERPRINT: &str =
         "a4bd76ae900495df42b4b12713148cde894cd3281f3b872be486953c314ad72d";
 
@@ -170,7 +208,7 @@ mod agy {
                 resume_capability: ExternalResumeCapability::Durable,
                 structured_history_replay: false,
                 chunked_history_import: false,
-                separate_session_prepare: true,
+                separate_session_prepare: false,
             })
         );
         let [info]: [AgentInfo; 1] = host.agent_infos(&caller).unwrap().try_into().unwrap();

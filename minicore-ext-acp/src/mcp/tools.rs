@@ -14,6 +14,7 @@ const MCP_CANCEL_CLEANUP_GRACE: Duration = Duration::from_secs(5);
 
 #[derive(Clone)]
 pub(crate) struct ActiveTurnMcpSlot {
+    pub activity: crate::runner::ToolActivity,
     pub sink: Arc<dyn ExternalAgentTurnSink>,
     pub cancellation: CancellationToken,
     /// Returns a fresh `<current-team>` block whenever the collaboration team
@@ -164,11 +165,13 @@ async fn execute_minicore_tool(
     arguments: Value,
     call_cancel: CancellationToken,
 ) -> Value {
-    let result = match slot
+    let active = slot.activity.enter();
+    let execution = slot
         .sink
         .execute_host_tool(&name, arguments, call_cancel)
-        .await
-    {
+        .await;
+    drop(active);
+    let result = match execution {
         Ok(result) => result,
         Err(fault) => return mcp_error(fault.message()),
     };

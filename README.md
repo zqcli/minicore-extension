@@ -1,17 +1,19 @@
 # minicore-extension
 
 > - **Purpose**: Workspace overview and Host registration.
-> - **Baseline**: `0.26.5` · **Updated**: `2026-12-20`
+> - **Baseline**: `0.26.6` · **Updated**: `2026-12-21`
 > - **Update when**: Driver responsibilities, Host integration or verification changes.
 
 This Rust workspace contains the [ACP driver](minicore-ext-acp/README.md)
-and the [Antigravity adapter](minicore-ext-agy/README.md) for the MiniCore Host
-0.26.4 extension SPI, pinned to `minicore-host` `0.26.4` (`a5f30e1`).
+and the [Antigravity adapter](minicore-ext-agy/README.md). Local integration of
+Extension `0.26.6` requires the Host `0.26.5` working tree. The manifest still
+pins Host `0.26.4` (`a5f30e1`); the paired dependency update is pending.
 
-ACP pools conversations by `(SessionId, remote_generation)`. `prepare_session`
-probes resume without sending user input. When Host supplies `TextBootstrap`,
-it replaces the first prompt. `ExternalTurnSettlement` reports whether the
-peer confirmed continuity. AGY advertises `Durable` resume and manual compaction.
+ACP pools conversations by `(SessionId, remote_generation)`. AGY resumes the
+original remote ID in the Turn itself before sending any input. A failed resume
+never falls back to `TextBootstrap`. Replaceable adapters can use a separate
+`prepare_session` probe. `ExternalTurnSettlement` reports whether the peer
+confirmed continuity.
 
 Register `minicore_ext_agy::AgyPackage` explicitly with the Host resource
 builder via `.with_extension(minicore_ext_agy::AgyPackage)?`.

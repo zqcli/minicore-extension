@@ -38,6 +38,7 @@ impl AcpSessionManager {
             .prepare_launch(
                 request.config.external_agent.as_deref(),
                 &request.environment_exclusions,
+                None,
             )
             .await?;
         let fingerprint = build_launch_fingerprint(&launch.spec, &cwd, "", &[]);

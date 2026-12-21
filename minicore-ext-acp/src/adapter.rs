@@ -37,9 +37,22 @@ pub struct NormalizedToolCall {
     pub is_minicore_mcp: bool,
 }
 
+/// Presence opts the entire adapter into strict recovery, including its static capabilities.
+pub type AcpRecoveryScope =
+    fn(Option<&ExternalAgentConfig>, &ToolEnvironmentExclusions) -> Result<String, Fault>;
+
 /// Peer-specific behavior for a single ACP driver registration.
 pub trait AcpAdapter: Send + Sync + 'static {
     fn id(&self) -> &ExternalAgentId;
+    fn recovery_scope(&self) -> Option<AcpRecoveryScope> {
+        None
+    }
+    fn prompt_idle_timeout(
+        &self,
+        _config: Option<&ExternalAgentConfig>,
+    ) -> Result<Option<std::time::Duration>, Fault> {
+        Ok(None)
+    }
     fn resume_capability(&self) -> ExternalResumeCapability {
         ExternalResumeCapability::Durable
     }

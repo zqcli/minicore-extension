@@ -43,6 +43,7 @@ pub(super) type SessionSlot = Arc<AsyncMutex<Option<LiveAcpSession>>>;
 
 pub(super) struct PreparedLaunch<'a> {
     pub spec: AcpLaunchSpec,
+    turn: Option<&'a minicore_host_core::ExternalAgentTurnRequest>,
     exclusions: &'a ToolEnvironmentExclusions,
     names: Vec<String>,
 }
@@ -202,27 +203,36 @@ impl AcpSessionManager {
 
     pub(super) async fn discard(&self, client: AcpClient) -> Result<(), Fault> {
         client.force_close();
-        let task = tokio::spawn(async move { client.shutdown().await });
+        // Keep shutdown tracked if the caller is dropped, but fence reuse on reap.
+        let (tx, done) = tokio::sync::oneshot::channel();
+        let task = tokio::spawn(async move {
+            let result = client.shutdown().await;
+            let _ = tx.send(result.clone());
+            result
+        });
+        let failed = || {
+            Fault::new(
+                FaultKind::HostInternalUnexpected,
+                "ACP client cleanup task failed",
+            )
+        };
         if let Err(task) = self.tracker.register_cleanup(task) {
-            task.await.map_err(|_| {
-                Fault::new(
-                    FaultKind::HostInternalUnexpected,
-                    "ACP client cleanup task failed",
-                )
-            })??;
+            return task.await.map_err(|_| failed())?;
         }
-        Ok(())
+        done.await.map_err(|_| failed())?
     }
 
     pub(super) async fn prepare_launch<'a>(
         &self,
         config: Option<&ExternalAgentConfig>,
         exclusions: &'a ToolEnvironmentExclusions,
+        turn: Option<&'a minicore_host_core::ExternalAgentTurnRequest>,
     ) -> Result<PreparedLaunch<'a>, Fault> {
         let names = exclusions.names();
         let spec = self.adapter.prepare_launch(config, exclusions).await?;
         Ok(PreparedLaunch {
             spec,
+            turn,
             exclusions,
             names,
         })
@@ -254,6 +264,12 @@ impl AcpSessionManager {
         let auth_prefix = self.adapter.auth_prompt_prefix();
         let launch = &prepared.spec;
         prepared.check_current()?;
+        if prepared
+            .turn
+            .is_some_and(|turn| turn.cancellation.is_cancelled())
+        {
+            return Err(crate::runner::cancelled());
+        }
         static NEXT_INSTANCE: AtomicU64 = AtomicU64::new(1);
         let instance_id = loop {
             let current = NEXT_INSTANCE.load(Ordering::Relaxed);
@@ -279,7 +295,7 @@ impl AcpSessionManager {
             auth_prefix,
         )?;
         let mut opening = DirtyClient(Some(client.clone()));
-        let result = async {
+        let open = async {
             let init = client
                 .initialize("minicore", env!("CARGO_PKG_VERSION"), INIT_TIMEOUT)
                 .await?;
@@ -327,19 +343,39 @@ impl AcpSessionManager {
             } else {
                 client.session_new(params, SESSION_OPEN_TIMEOUT).await?
             };
+            if self.adapter.recovery_scope().is_some() && opened.session_id.trim().is_empty() {
+                return Err(Fault::new(
+                    FaultKind::TurnModelRequestFailed,
+                    "ACP did not provide a recoverable session ID",
+                ));
+            }
 
             if !mcp_tool_specs.is_empty() {
                 let _ = tenant.wait_for_tools_listed(MCP_DISCOVERY_WAIT).await;
             }
 
             Ok(opened)
-        }
-        .await;
+        };
+        let result = if let Some(turn) = prepared.turn {
+            tokio::select! {
+                biased;
+                _ = turn.cancellation.cancelled() => Err(crate::runner::cancelled()),
+                result = open => result,
+            }
+        } else {
+            open.await
+        };
         opening.0 = None;
         let opened = match result {
             Ok(value) => value,
             Err(error) => {
-                self.discard(client).await?;
+                if let Err(cleanup) = self.discard(client).await {
+                    if let Some(turn) = prepared.turn {
+                        turn.sink.record_unconfirmed_cleanup(cleanup);
+                    } else {
+                        return Err(cleanup);
+                    }
+                }
                 return Err(error);
             }
         };

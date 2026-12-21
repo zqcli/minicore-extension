@@ -35,8 +35,19 @@ impl ExternalAgentDriver for AcpDriver {
             resume_capability,
             structured_history_replay: false,
             chunked_history_import: false,
-            separate_session_prepare: true,
+            separate_session_prepare: self.sessions.adapter.recovery_scope().is_none(),
         }
+    }
+    fn recovery_scope(
+        &self,
+        config: Option<&ExternalAgentConfig>,
+        exclusions: &minicore_host_core::ToolEnvironmentExclusions,
+    ) -> Result<Option<String>, Fault> {
+        self.sessions
+            .adapter
+            .recovery_scope()
+            .map(|resolve| resolve(config, exclusions))
+            .transpose()
     }
     fn resume_domain_policy(&self) -> ExternalResumeDomain {
         match self.sessions.adapter.resume_capability() {

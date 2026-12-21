@@ -22,8 +22,12 @@ fn usage_splits_thought_from_gross_output_without_double_count() {
 
 #[derive(Default)]
 pub(crate) struct RecordingSink {
+    pub(crate) recovery: std::sync::Mutex<Vec<minicore_host_protocol::ExternalSessionRef>>,
+    pub(crate) reject_recovery: std::sync::atomic::AtomicBool,
+    pub(crate) stop_on_delta: std::sync::OnceLock<tokio_util::sync::CancellationToken>,
     pub(crate) dispatches: std::sync::atomic::AtomicUsize,
     pub(crate) steer: std::sync::Mutex<Option<String>>,
+    pub(crate) steer_on_tool: std::sync::OnceLock<tokio::sync::mpsc::Sender<()>>,
     pub(crate) continuations: std::sync::Mutex<std::collections::VecDeque<String>>,
     next_step: std::sync::atomic::AtomicU32,
     committed: std::sync::Mutex<Vec<HistoryItem>>,
@@ -64,8 +68,15 @@ impl ExternalAgentTurnSink for RecordingSink {
     > {
         Box::pin(async { Ok(self.continuations.lock().unwrap().pop_front()) })
     }
-    fn emit_model_delta(&self, _response_index: u64, _channel: &str, _delta: &str) {}
+    fn emit_model_delta(&self, _response_index: u64, _channel: &str, _delta: &str) {
+        if let Some(token) = self.stop_on_delta.get() {
+            token.cancel();
+        }
+    }
     fn start_tool_call(&self, _response_index: u64, call_id: &str, name: &str, arguments: Value) {
+        if let Some(tx) = self.steer_on_tool.get() {
+            tx.try_send(()).unwrap();
+        }
         self.starts
             .lock()
             .unwrap()
@@ -114,6 +125,24 @@ impl ExternalAgentTurnSink for RecordingSink {
         Box::pin(async { Ok(true) })
     }
     fn register_provisional_remote(&self, _: minicore_host_protocol::ExternalSessionRef) {}
+    fn persist_recovery(
+        &self,
+        reference: minicore_host_protocol::ExternalSessionRef,
+    ) -> futures_util::future::BoxFuture<'_, Result<(), Fault>> {
+        Box::pin(async move {
+            if self
+                .reject_recovery
+                .load(std::sync::atomic::Ordering::SeqCst)
+            {
+                return Err(Fault::new(
+                    minicore_host_protocol::FaultKind::SessionHistoryWriteFailed,
+                    "recovery not saved",
+                ));
+            }
+            self.recovery.lock().unwrap().push(reference);
+            Ok(())
+        })
+    }
     fn has_pending_steering(&self) -> bool {
         self.steer.lock().unwrap().is_some()
     }

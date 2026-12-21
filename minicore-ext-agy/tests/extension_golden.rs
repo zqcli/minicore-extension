@@ -280,8 +280,9 @@ mod agy {
         let dir = data.join("sessions").join(id.as_str());
         let metadata: serde_json::Value =
             serde_json::from_slice(&fs::read(dir.join("session.json")).unwrap()).unwrap();
-        assert_eq!(metadata["schema_version"], 3);
+        assert_eq!(metadata["schema_version"], 4);
         let fields = &metadata["data"];
+        assert_eq!(fields["origin"], json!({"kind":"user"}));
         assert!(fields["binding_revision"].is_u64());
         assert_eq!(fields["external_continuity"], json!({"kind":"none"}));
         assert!(fields["prompt_inheritance"].is_object());

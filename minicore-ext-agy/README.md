@@ -16,7 +16,7 @@ ID. Host rejects an incompatible identity and keeps the original binding.
 The scope follows the resolved storage directory, including symlinks.
 Set `profile_dir` and `app_data_dir` directly; `args` cannot override them.
 
-Remote reset is disabled. A bound Session cannot switch branches in place.
+A bound Session cannot switch branches in place.
 Use `/new` or `/fork` to obtain a new Host Session ID with an independent
 AGY conversation.
 

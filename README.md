@@ -17,6 +17,10 @@ Replaceable adapters can use a separate
 `prepare_session` probe. `ExternalTurnSettlement` reports whether the peer
 confirmed continuity.
 
+Host session metadata requires `binding_revision`, `external_continuity` and
+`prompt_inheritance` under `data`. The AGY restart fixture uses the metadata
+written by Host unchanged. Extensions do not migrate older session records.
+
 Register `minicore_ext_agy::AgyPackage` explicitly with the Host resource
 builder via `.with_extension(minicore_ext_agy::AgyPackage)?`.
 For non-HTTP providers, including `ProviderApi::External`, omit both

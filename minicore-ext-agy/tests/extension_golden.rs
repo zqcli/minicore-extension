@@ -1,4 +1,4 @@
-//! Wire and storage baselines captured on 0.17.10 (6c6d867).
+//! AGY wire, configuration fingerprint and Host storage baselines.
 mod agy {
     fn base_config() -> AgentConfig {
         let mut value = AgentConfig::default();
@@ -276,19 +276,15 @@ mod agy {
         let (initial, id) = boot(&data, &config).await;
         assert_eq!(initial.config_revision, 0);
 
-        // v3 stores the resume reference in session metadata and compaction in JSONL.
+        // Reopen the Host's own metadata alongside a compaction history entry.
         let dir = data.join("sessions").join(id.as_str());
-        let path = dir.join("session.json");
-        let mut metadata: serde_json::Value =
-            serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+        let metadata: serde_json::Value =
+            serde_json::from_slice(&fs::read(dir.join("session.json")).unwrap()).unwrap();
         assert_eq!(metadata["schema_version"], 3);
-        let fields = metadata["data"].as_object_mut().unwrap();
-        for key in ["binding_revision", "external_continuity", "legacy_origin"] {
-            fields.remove(key);
-        }
-        metadata["data"]["external_session"] =
-            json!({"external_agent":"agy","session_id":"remote-1"});
-        fs::write(path, metadata.to_string()).unwrap();
+        let fields = &metadata["data"];
+        assert!(fields["binding_revision"].is_u64());
+        assert_eq!(fields["external_continuity"], json!({"kind":"none"}));
+        assert!(fields["prompt_inheritance"].is_object());
         let record = json!({"schema_version":3,"session_id":id,"position":0,"recorded_at":Timestamp::now(),
         "entry":{"kind":"external_compaction","data":{"compaction":{"compaction_id":"compact-1","summary":"kept"}}}});
         fs::write(dir.join("history.jsonl"), format!("{record}\n")).unwrap();
@@ -310,10 +306,12 @@ mod agy {
             }
         );
         let session = host.session(id, StorageMode::Persistent);
-        // The old unverified reference must not grant durable continuity.
+        let reopened = session.load().unwrap().data;
+        assert_eq!(fields["binding_revision"], reopened.binding_revision);
+        assert_eq!(reopened.external_continuity, ExternalContinuity::None {});
         assert_eq!(
-            session.load().unwrap().data.external_continuity,
-            ExternalContinuity::None {}
+            fields["prompt_inheritance"],
+            serde_json::to_value(reopened.prompt_inheritance).unwrap()
         );
         let history = session.read_history().unwrap();
         assert_eq!(history.records.len(), 1);

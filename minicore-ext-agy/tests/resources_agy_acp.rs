@@ -572,6 +572,12 @@ while True:
     msg_id = msg.get("id")
     params = msg.get("params") or {}
 
+    fault_file = os.environ.get("MOCK_AGY_FAULT_FILE")
+    fault = None
+    if fault_file and os.path.exists(fault_file):
+        with open(fault_file, encoding="utf-8") as fh:
+            fault = json.load(fh).get(method)
+
     if method == "initialize":
         log_event({"event": "initialize", "argv": sys.argv[1:], "clientCapabilities": params.get("clientCapabilities"),
                    "proxy_alias": "PROXY_ALIAS" in os.environ, "proxy": "HTTPS_PROXY" in os.environ})
@@ -594,19 +600,23 @@ while True:
             "cwd": params.get("cwd"),
             "systemPromptAppend": (((params.get("_meta") or {}).get("antigravity") or {}).get("systemPrompt") or {}).get("append"),
         })
-        resume_fault = ""
-        failure_file = os.environ.get("MOCK_AGY_RESUME_FAULT_FILE", "")
-        if method == "session/resume" and os.path.exists(failure_file):
-            with open(failure_file, encoding="utf-8") as fh:
-                resume_fault = fh.read()
-        if resume_fault in ("missing", "missing_session"):
-            error = {"code": -32002, "message": "Resource not found"}
-            if resume_fault == "missing_session":
-                error["data"] = {"sessionId": params["sessionId"]}
-            send_msg({"jsonrpc": "2.0", "id": msg_id, "error": error})
+        if isinstance(fault, dict):
+            send_msg({"jsonrpc": "2.0", "id": msg_id, "error": fault})
             continue
-        if method == "session/resume" and params.get("sessionId"):
-            state["session_id"] = "acp-unrelated-session" if resume_fault == "wrong_id" else params["sessionId"]
+        if method == "session/new" and fault_file:
+            # Allocate distinct conversations across workers and Host restarts.
+            n = 1
+            while True:
+                try:
+                    with open(f"{fault_file}.{n}", "x"):
+                        break
+                except FileExistsError:
+                    n += 1
+            state["session_id"] = f"acp-sess-{n}"
+            if fault == "disconnect":
+                os._exit(1)  # Created, but the response never reached the client.
+        elif method == "session/resume":
+            state["session_id"] = "acp-unrelated-session" if fault == "wrong_id" else params["sessionId"]
         servers = params.get("mcpServers") or []
         if servers:
             srv = servers[0]
@@ -632,7 +642,10 @@ while True:
     elif method == "session/set_config_option":
         cid = params.get("configId")
         val = params.get("value")
-        log_event({"event": method, "configId": cid, "value": val})
+        log_event({"event": method, "configId": cid, "value": val, "sessionId": params.get("sessionId")})
+        if fault:
+            send_msg({"jsonrpc": "2.0", "id": msg_id, "error": fault})
+            continue
         if cid == "model":
             state["model"] = val
         elif cid == "thought_level" and os.environ.get("MOCK_AGY_IGNORE_EFFORT") != "1":
@@ -644,7 +657,10 @@ while True:
         })
     elif method == "session/prompt":
         text = "\n".join(part.get("text", "") for part in params.get("prompt", []) if isinstance(part, dict))
-        log_event({"event": method, "text": text, "sessionId": params.get("sessionId")})
+        log_event({"event": method, "text": text, "sessionId": params.get("sessionId"), "model": state["model"]})
+        if fault:
+            send_msg({"jsonrpc": "2.0", "id": msg_id, "error": fault})
+            continue
         if text.startswith("DISCONNECT_AFTER_DISPATCH"):
             os._exit(1)  # Input received and logged, no prompt reply.
         if text.startswith("IDLE_AFTER_DISPATCH"):

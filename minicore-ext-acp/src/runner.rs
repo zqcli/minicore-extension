@@ -6,7 +6,7 @@ use crate::{
     projector::AcpTurnProjector,
     protocol::{AcpConfigOption, AcpPromptResult},
     session_pool::{
-        AcpSessionManager, LiveAcpSession, apply_model_and_reasoning_strict,
+        AcpSessionManager, LaunchRequest, LiveAcpSession, apply_model_and_reasoning_strict,
         build_launch_fingerprint,
     },
 };
@@ -16,8 +16,8 @@ use minicore_host_core::{
     ExternalTurnSettlement, RemoteContinuityEvidence, extensions::ExternalDriverResolveRequest,
 };
 use minicore_host_protocol::{
-    AgentSource, ExternalResumeCapability, ExternalSessionRef, Fault, FaultKind,
-    ReasoningPreference, RemoteDeliveryState,
+    AgentSource, ExternalResumeCapability, Fault, FaultKind, ReasoningPreference,
+    RemoteDeliveryState,
 };
 use minicore_host_runtime::model::{
     ModelDescriptor, ModelFinishReason, ModelUsageSource, ReasoningPreference as RuntimeReasoning,
@@ -52,7 +52,7 @@ impl AcpRunner {
                 {
                     return Err(Fault::new(
                         FaultKind::SessionConfigConflict,
-                        "invalid ACP recovery target; reset the session",
+                        "invalid ACP recovery target",
                     ));
                 }
                 Some(reference.session_id.as_str())
@@ -67,11 +67,7 @@ impl AcpRunner {
         }
         let launch = self
             .manager
-            .prepare_launch(
-                self.config.external_agent.as_ref(),
-                &self.config.environment_exclusions,
-                Some(request),
-            )
+            .prepare_launch(LaunchRequest::Turn(&self.config, request))
             .await?;
         if request.cancellation.is_cancelled() {
             return Err(cancelled());
@@ -94,7 +90,6 @@ impl AcpRunner {
             mcp_tool_specs,
         );
 
-        launch.check_current()?;
         if resume_id.is_some()
             && self.manager.adapter.resume_capability() == ExternalResumeCapability::ProcessLocal
             && live_guard
@@ -131,6 +126,8 @@ impl AcpRunner {
                 )
                 .await?;
             *live_guard = Some(opened);
+        } else {
+            launch.check_current().await?;
         }
 
         Ok((live_guard, launch.spec.allow_builtin_tools))
@@ -150,13 +147,8 @@ impl AcpRunner {
         let live = live_guard.as_mut().expect("live ACP session initialized");
         // A dropped driver (including unwind) cannot leave a reusable session.
         let mut dirty = crate::session_pool::DirtyClient(Some(live.client.clone()));
-        let reference = ExternalSessionRef {
-            resume_domain: None,
-            external_agent: AgentSource::External(self.manager.adapter.id().clone()),
-            session_id: live.acp_session_id.clone(),
-        };
-        let strict = self.manager.adapter.recovery_scope().is_some();
-        if !strict {
+        let reference = self.manager.session_reference(&live.acp_session_id);
+        if self.manager.adapter.recovery_scope().is_none() {
             request.sink.register_provisional_remote(reference.clone());
         }
         let registered: Arc<std::collections::HashSet<String>> = Arc::new(
@@ -194,19 +186,14 @@ impl AcpRunner {
                 }) as Arc<dyn Fn() -> Option<String> + Send + Sync>
             });
         let activity = ToolActivity::default();
-        let setup = async {
-            configured?;
-            if strict {
-                request.sink.persist_recovery(reference.clone()).await?;
-            }
+        let setup = configured.and_then(|()| {
             live.tenant.install_turn(ActiveTurnMcpSlot {
                 activity: activity.clone(),
                 sink: Arc::clone(&request.sink),
                 cancellation: request.cancellation.clone(),
                 team_tail_appender: team_tail_appender.clone(),
             })
-        }
-        .await;
+        });
         let turn_guard = match setup {
             Ok(guard) => guard,
             Err(err) => {
@@ -270,9 +257,8 @@ impl AcpRunner {
                                 live.client.session_cancel(&live.acp_session_id).await;
                                 return Err(cancelled());
                             }
-                            fault = clock.expired() => return Err(fault),
-                            Some((seq, response)) = prompts.pending.next() => {
-                                let response = response?;
+                            reply = prompts.next_reply(&mut clock) => {
+                                let (seq, response) = reply?;
                                 if response.stop_reason.as_deref() == Some("end_turn") {
                                     prompts.prompts_confirmed_clean += 1;
                                 } else {
@@ -421,6 +407,19 @@ struct Prompts {
     pending: FuturesUnordered<BoxFuture<'static, (u64, Result<AcpPromptResult, Fault>)>>,
 }
 impl Prompts {
+    async fn next_reply(
+        &mut self,
+        clock: &mut PromptClock,
+    ) -> Result<(u64, AcpPromptResult), Fault> {
+        // Only the finite set of outstanding replies outranks expiry. Steers
+        // that add requests and streaming updates are polled after this wait.
+        tokio::select! {
+            biased;
+            Some((seq, reply)) = self.pending.next() => reply.map(|result| (seq, result)),
+            fault = clock.expired() => Err(fault),
+        }
+    }
+
     async fn send(
         &mut self,
         live: &LiveAcpSession,
@@ -555,6 +554,10 @@ fn map_reasoning(pref: ReasoningPreference) -> RuntimeReasoning {
 }
 
 impl ExternalAgentRunner for AcpRunner {
+    fn recovery_scope(&self) -> Option<&str> {
+        self.config.recovery_scope.as_deref()
+    }
+
     fn extension_instance_id(&self) -> Option<u64> {
         *self.instance_id.lock().expect("instance mutex poisoned")
     }

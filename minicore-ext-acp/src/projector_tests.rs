@@ -22,6 +22,11 @@ fn usage_splits_thought_from_gross_output_without_double_count() {
 
 #[derive(Default)]
 pub(crate) struct RecordingSink {
+    pub(crate) creation: std::sync::Mutex<Vec<&'static str>>,
+    pub(crate) reject_begin: std::sync::atomic::AtomicBool,
+    pub(crate) reject_abort: std::sync::atomic::AtomicBool,
+    pub(crate) stop_on_begin: std::sync::OnceLock<tokio_util::sync::CancellationToken>,
+    pub(crate) stop_on_persist: std::sync::OnceLock<tokio_util::sync::CancellationToken>,
     pub(crate) recovery: std::sync::Mutex<Vec<minicore_host_protocol::ExternalSessionRef>>,
     pub(crate) reject_recovery: std::sync::atomic::AtomicBool,
     pub(crate) stop_on_delta: std::sync::OnceLock<tokio_util::sync::CancellationToken>,
@@ -124,12 +129,46 @@ impl ExternalAgentTurnSink for RecordingSink {
         }
         Box::pin(async { Ok(true) })
     }
-    fn register_provisional_remote(&self, _: minicore_host_protocol::ExternalSessionRef) {}
+    fn register_provisional_remote(&self, _: minicore_host_protocol::ExternalSessionRef) {
+        self.creation.lock().unwrap().push("provisional");
+    }
+    fn begin_remote_creation(&self) -> futures_util::future::BoxFuture<'_, Result<(), Fault>> {
+        Box::pin(async {
+            self.creation.lock().unwrap().push("begin");
+            if self.reject_begin.load(std::sync::atomic::Ordering::SeqCst) {
+                return Err(Fault::new(
+                    minicore_host_protocol::FaultKind::SessionHistoryWriteFailed,
+                    "creation not saved",
+                ));
+            }
+            if let Some(token) = self.stop_on_begin.get() {
+                token.cancel();
+            }
+            Ok(())
+        })
+    }
+    fn abort_remote_creation(&self) -> futures_util::future::BoxFuture<'_, Result<(), Fault>> {
+        Box::pin(async {
+            self.creation.lock().unwrap().push("abort");
+            if self.reject_abort.load(std::sync::atomic::Ordering::SeqCst) {
+                return Err(Fault::new(
+                    minicore_host_protocol::FaultKind::SessionHistoryWriteFailed,
+                    "rollback not saved",
+                ));
+            }
+            Ok(())
+        })
+    }
     fn persist_recovery(
         &self,
         reference: minicore_host_protocol::ExternalSessionRef,
     ) -> futures_util::future::BoxFuture<'_, Result<(), Fault>> {
         Box::pin(async move {
+            if let Some(token) = self.stop_on_persist.get() {
+                token.cancel();
+                tokio::task::yield_now().await;
+            }
+            self.creation.lock().unwrap().push("persist");
             if self
                 .reject_recovery
                 .load(std::sync::atomic::Ordering::SeqCst)

@@ -44,6 +44,12 @@ impl ExternalAgentTurnSink for Echo {
     fn register_provisional_remote(&self, _: minicore_host_protocol::ExternalSessionRef) {
         unreachable!()
     }
+    fn begin_remote_creation(&self) -> futures_util::future::BoxFuture<'_, Result<(), Fault>> {
+        unreachable!()
+    }
+    fn abort_remote_creation(&self) -> futures_util::future::BoxFuture<'_, Result<(), Fault>> {
+        unreachable!()
+    }
     fn persist_recovery(
         &self,
         _: minicore_host_protocol::ExternalSessionRef,

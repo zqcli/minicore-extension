@@ -116,11 +116,8 @@ impl AcpAdapter for AgyAdapter {
     fn normalize_tool_call(&self, update: &Value) -> NormalizedToolCall {
         permissions::normalize_for_display(update)
     }
-    fn auth_required_message(&self) -> &'static str {
-        "Antigravity authentication required (run `agy acp --login` or sign in to this profile)"
-    }
-    fn auth_prompt_prefix(&self) -> Option<&'static str> {
-        Some("Open the following link to authenticate the ACP server:")
+    fn preserve_rpc_errors(&self) -> bool {
+        true
     }
 }
 

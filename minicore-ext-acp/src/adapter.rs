@@ -100,6 +100,10 @@ pub trait AcpAdapter: Send + Sync + 'static {
     ) -> AcpPermissionDecision {
         AcpPermissionDecision::Deny
     }
+    /// Surface explicit peer errors without ACP classification or recovery hints.
+    fn preserve_rpc_errors(&self) -> bool {
+        false
+    }
     fn auth_required_message(&self) -> &'static str {
         "ACP authentication required"
     }

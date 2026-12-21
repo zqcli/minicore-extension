@@ -7,21 +7,20 @@ use minicore_host_runtime::framing::{LineRead, read_bounded_line};
 use serde_json::{Value, json};
 use std::time::Duration;
 use std::{
-    collections::{HashMap, VecDeque},
+    collections::HashMap,
     sync::{
         Arc, Mutex,
         atomic::{AtomicBool, AtomicU64, Ordering},
     },
 };
 use tokio::{
-    io::{AsyncRead, AsyncReadExt, AsyncWriteExt, BufReader},
-    process::{Child, ChildStderr, ChildStdin, ChildStdout},
+    io::{AsyncWriteExt, BufReader},
+    process::{Child, ChildStdin, ChildStdout},
     sync::{Mutex as AsyncMutex, Notify, mpsc, oneshot},
 };
 use tokio_util::sync::CancellationToken;
 
 const MAX_STDOUT_LINE_BYTES: usize = 16 * 1024 * 1024;
-const MAX_STDERR_TAIL_BYTES: usize = 8 * 1024;
 
 #[derive(Clone)]
 pub(super) struct TurnPermissionBinding {
@@ -39,10 +38,11 @@ pub(super) struct SessionListener {
 pub(super) struct ClientInner {
     pub(super) auth_message: &'static str,
     pub(super) auth_prefix: Option<&'static str>,
+    pub(super) preserve_rpc_errors: bool,
     pub(super) force_cancel: CancellationToken,
     pub(super) stdin: AsyncMutex<ChildStdin>,
     pub(super) child: AsyncMutex<Option<Child>>,
-    pub(super) io_tasks: AsyncMutex<Vec<tokio::task::JoinHandle<()>>>,
+    pub(super) reader: Mutex<Option<tokio::task::JoinHandle<()>>>,
     pub(super) next_id: AtomicU64,
     pub(super) pending: Mutex<HashMap<u64, oneshot::Sender<Result<Value, RpcErrorPayload>>>>,
     pub(super) listeners: Mutex<HashMap<String, SessionListener>>,
@@ -53,70 +53,22 @@ pub(super) struct ClientInner {
     /// listener exists, and remain valid until replaced by another announcement.
     pub(super) session_commands: Mutex<HashMap<String, Vec<String>>>,
     pub(super) session_commands_changed: Notify,
-    pub(super) stderr_tail: StderrTail,
     pub(super) closed: AtomicBool,
     pub(super) auth_prompt_seen: AtomicBool,
 }
 
-pub(super) fn spawn_io_loops(
+pub(super) fn spawn_reader(
     inner: &Arc<ClientInner>,
     stdout: ChildStdout,
-    stderr: Option<ChildStderr>,
-) -> Vec<tokio::task::JoinHandle<()>> {
-    let mut tasks = Vec::with_capacity(2);
-    if let Some(stderr) = stderr {
-        let err_inner = Arc::clone(inner);
-        tasks.push(tokio::spawn(async move {
-            tokio::select! {
-                _ = err_inner.force_cancel.cancelled() => {},
-                _ = stderr_loop(&err_inner.stderr_tail, stderr) => {},
-            }
-        }));
-    }
-
+) -> tokio::task::JoinHandle<()> {
     let read_inner = Arc::clone(inner);
-    tasks.push(tokio::spawn(async move {
+    tokio::spawn(async move {
         tokio::select! {
             _ = read_inner.force_cancel.cancelled() => {},
             _ = stdout_loop(read_inner.clone(), stdout) => {},
         }
         let _ = reap(&read_inner).await;
-    }));
-    tasks
-}
-
-#[derive(Default)]
-pub(super) struct StderrTail(Mutex<VecDeque<u8>>);
-
-impl StderrTail {
-    pub(super) fn snapshot(&self) -> String {
-        let mut tail = self.0.lock().expect("stderr tail mutex poisoned");
-        let mut bytes: &[u8] = tail.make_contiguous();
-        // The head may fall in the middle of a UTF-8 scalar after eviction.
-        while matches!(bytes.first(), Some(0x80..=0xbf)) {
-            bytes = &bytes[1..];
-        }
-        let text = String::from_utf8_lossy(bytes);
-        // Replacement characters may expand malformed diagnostics.
-        let mut cut = text.len().saturating_sub(MAX_STDERR_TAIL_BYTES);
-        while !text.is_char_boundary(cut) {
-            cut += 1;
-        }
-        text[cut..].to_owned()
-    }
-}
-
-async fn stderr_loop(tail: &StderrTail, mut stderr: impl AsyncRead + Unpin) {
-    let mut buf = [0; 4096];
-    while let Ok(n) = stderr.read(&mut buf).await {
-        if n == 0 {
-            break;
-        }
-        let mut tail = tail.0.lock().expect("stderr tail mutex poisoned");
-        let cut = (tail.len() + n).saturating_sub(MAX_STDERR_TAIL_BYTES);
-        tail.drain(..cut);
-        tail.extend(&buf[..n]);
-    }
+    })
 }
 
 pub(super) async fn write_json_line(inner: &ClientInner, value: &Value) -> Result<(), Fault> {
@@ -177,7 +129,13 @@ pub(super) async fn write_frame(
 pub(super) fn force_close(inner: &ClientInner) {
     inner.closed.store(true, Ordering::SeqCst);
     inner.force_cancel.cancel();
-    fail_all_pending(inner, -32001, "ACP transport closed");
+    // Dropping senders signals local closure. Only wire errors are peer rejections.
+    inner
+        .pending
+        .lock()
+        .expect("pending mutex poisoned")
+        .clear();
+    inner.session_commands_changed.notify_waiters();
 }
 
 pub(super) async fn reap(inner: &ClientInner) -> Result<(), Fault> {
@@ -222,23 +180,6 @@ pub(super) async fn reap(inner: &ClientInner) -> Result<(), Fault> {
     }
 }
 
-pub(super) fn fail_all_pending(inner: &ClientInner, code: i64, message: &str) {
-    inner.session_commands_changed.notify_waiters();
-    let waiters: Vec<_> = inner
-        .pending
-        .lock()
-        .expect("pending mutex poisoned")
-        .drain()
-        .collect();
-    for (_, tx) in waiters {
-        let _ = tx.send(Err(RpcErrorPayload {
-            code,
-            message: message.to_owned(),
-            session_id: None,
-        }));
-    }
-}
-
 async fn stdout_loop(inner: Arc<ClientInner>, stdout: ChildStdout) {
     let mut reader = BufReader::new(stdout);
     let mut buf = Vec::with_capacity(4096);
@@ -260,12 +201,7 @@ async fn stdout_loop(inner: Arc<ClientInner>, stdout: ChildStdout) {
                     .is_some_and(|prefix| trimmed.starts_with(prefix))
                 {
                     inner.auth_prompt_seen.store(true, Ordering::SeqCst);
-                    fail_all_pending(
-                        &inner,
-                        -32000,
-                        "Authentication required (OAuth sign-in link printed to stdout)",
-                    );
-                    continue;
+                    break;
                 }
                 if !trimmed.starts_with('{') {
                     continue;
@@ -282,9 +218,7 @@ async fn stdout_loop(inner: Arc<ClientInner>, stdout: ChildStdout) {
             }
         }
     }
-    inner.closed.store(true, Ordering::SeqCst);
-    inner.force_cancel.cancel();
-    fail_all_pending(&inner, -32001, "ACP stdout stream closed");
+    force_close(&inner);
 }
 
 fn dispatch_frame(inner: &Arc<ClientInner>, mut msg: Value) {
@@ -300,28 +234,37 @@ fn dispatch_frame(inner: &Arc<ClientInner>, mut msg: Value) {
                 .expect("pending mutex poisoned")
                 .remove(&id);
             if let Some(tx) = sender {
+                if inner.preserve_rpc_errors
+                    && (msg["jsonrpc"] != "2.0" || msg.get("method").is_some())
+                {
+                    return;
+                }
                 if let Some(error) = msg.get("error") {
-                    let code = error.get("code").and_then(Value::as_i64).unwrap_or(-32000);
-                    let message = error
-                        .get("message")
-                        .and_then(Value::as_str)
-                        .unwrap_or("unknown ACP error")
-                        .to_owned();
-                    let session_id = error
-                        .pointer("/data/sessionId")
-                        .and_then(Value::as_str)
-                        .map(str::to_owned);
+                    let (Some(code), Some(message)) =
+                        (error["code"].as_i64(), error["message"].as_str())
+                    else {
+                        return;
+                    };
+                    if message.trim().is_empty()
+                        || (inner.preserve_rpc_errors && msg.get("result").is_some())
+                    {
+                        return;
+                    }
+                    let session_id = if !inner.preserve_rpc_errors && code == -32002 {
+                        error
+                            .pointer("/data/sessionId")
+                            .and_then(Value::as_str)
+                            .map(str::to_owned)
+                    } else {
+                        None
+                    };
                     let _ = tx.send(Err(RpcErrorPayload {
                         code,
-                        message,
+                        message: message.to_owned(),
                         session_id,
                     }));
-                } else {
-                    let result = msg
-                        .get_mut("result")
-                        .map(Value::take)
-                        .unwrap_or(Value::Null);
-                    let _ = tx.send(Ok(result));
+                } else if let Some(result) = msg.get_mut("result") {
+                    let _ = tx.send(Ok(result.take()));
                 }
             }
         }
@@ -463,6 +406,7 @@ async fn oversized_stdout_closes_before_newline_or_eof() {
         &std::env::vars().collect(),
         "ACP authentication required",
         None,
+        false,
     )
     .unwrap();
     let closed = tokio::time::timeout(
@@ -472,16 +416,6 @@ async fn oversized_stdout_closes_before_newline_or_eof() {
     .await;
     client.shutdown().await.unwrap();
     closed.expect("oversized stdout must close even when the writer keeps the pipe open");
-}
-
-#[cfg(test)]
-#[tokio::test]
-async fn stderr_keeps_a_bounded_utf8_suffix_without_newlines() {
-    let tail = StderrTail::default();
-    let input = "界".repeat(10_000);
-    stderr_loop(&tail, input.as_bytes()).await;
-    assert_eq!(tail.0.lock().unwrap().len(), MAX_STDERR_TAIL_BYTES);
-    assert_eq!(tail.snapshot(), "界".repeat(MAX_STDERR_TAIL_BYTES / 3));
 }
 
 #[cfg(test)]

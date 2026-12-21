@@ -1,7 +1,10 @@
 //! Manual utilities share the same conversation and process pool as Turns.
 use super::{
     compaction::{self, AcpCompactOutcome},
-    session_pool::{AcpSessionManager, apply_model_and_reasoning_strict, build_launch_fingerprint},
+    session_pool::{
+        AcpSessionManager, LaunchRequest, apply_model_and_reasoning_strict,
+        build_launch_fingerprint,
+    },
     usage::acp_usage_to_runtime,
 };
 use minicore_host_core::{ExternalAgentCompactionRequest, ExternalAgentCompactionResult};
@@ -35,17 +38,12 @@ impl AcpSessionManager {
             )
         })?;
         let launch = self
-            .prepare_launch(
-                request.config.external_agent.as_deref(),
-                &request.environment_exclusions,
-                None,
-            )
+            .prepare_launch(LaunchRequest::Compact(&request))
             .await?;
         let fingerprint = build_launch_fingerprint(&launch.spec, &cwd, "", &[]);
         let mut guard = self
             .lock_session(&request.session_id, request.remote_generation)
             .await?;
-        launch.check_current()?;
         if guard.as_ref().is_none_or(|live| {
             !live.client.is_alive()
                 || live.process_fingerprint != fingerprint
@@ -53,7 +51,10 @@ impl AcpSessionManager {
         }) {
             if let Some(old) = guard.take() {
                 old.client.session_close(&old.acp_session_id).await;
-                old.client.shutdown().await?;
+                old.client
+                    .shutdown()
+                    .await
+                    .inspect_err(|fault| request.record_unconfirmed_cleanup(fault.clone()))?;
             }
             // Resume the original conversation without replacing its bound prompt.
             // Utility work never binds executable Host tools. A later Turn restores
@@ -69,6 +70,8 @@ impl AcpSessionManager {
                 )
                 .await?,
             );
+        } else {
+            launch.check_current().await?;
         }
         let live = guard.as_mut().expect("opened external conversation");
         if let Err(fault) = apply_model_and_reasoning_strict(
@@ -80,8 +83,10 @@ impl AcpSessionManager {
         )
         .await
         {
-            if let Some(old) = guard.take() {
-                let _ = self.discard(old.client).await;
+            if let Some(old) = guard.take()
+                && let Err(cleanup) = self.discard(old.client).await
+            {
+                request.record_unconfirmed_cleanup(cleanup);
             }
             return Err(fault);
         }
@@ -128,8 +133,10 @@ impl AcpSessionManager {
             Ok(AcpCompactOutcome::Cancelled) => CompactionOutcome::Cancelled {},
             Err(fault) => {
                 // A failed/timed-out request must not leak work into the next Turn.
-                if let Some(old) = guard.take() {
-                    self.discard(old.client).await?;
+                if let Some(old) = guard.take()
+                    && let Err(cleanup) = self.discard(old.client).await
+                {
+                    request.record_unconfirmed_cleanup(cleanup);
                 }
                 CompactionOutcome::Failed { fault }
             }

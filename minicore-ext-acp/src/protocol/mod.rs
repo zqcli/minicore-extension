@@ -24,8 +24,20 @@ use tokio::{
     process::Command,
     sync::{Mutex as AsyncMutex, Notify, mpsc, oneshot},
 };
-use transport::{ClientInner, SessionListener, spawn_io_loops, write_json_line};
+use transport::{ClientInner, SessionListener, spawn_reader, write_json_line};
+pub(super) use types::upstream_fault;
 use types::{RpcErrorPayload, map_rpc_error};
+
+fn invalid_response(method: &str, preserve_rpc_errors: bool) -> Fault {
+    Fault::new(
+        if preserve_rpc_errors {
+            FaultKind::TurnModelRequestFailed
+        } else {
+            FaultKind::TurnModelUpstreamUnclassified
+        },
+        format!("invalid ACP {method} response"),
+    )
+}
 
 /// An already-transmitted JSON-RPC request waiting for its server response.
 pub struct PendingRequest {
@@ -47,8 +59,20 @@ impl Drop for PendingRequest {
     }
 }
 
+pub(super) enum RpcReply {
+    Success(Value),
+    Rejected(Fault),
+}
+
 impl PendingRequest {
-    pub async fn wait(mut self, timeout: Option<Duration>) -> Result<Value, Fault> {
+    pub async fn wait(self, timeout: Option<Duration>) -> Result<Value, Fault> {
+        match self.wait_reply(timeout).await? {
+            RpcReply::Success(value) => Ok(value),
+            RpcReply::Rejected(error) => Err(error),
+        }
+    }
+
+    async fn wait_reply(mut self, timeout: Option<Duration>) -> Result<RpcReply, Fault> {
         let response = match timeout {
             Some(dur) => match tokio::time::timeout(dur, &mut self.rx).await {
                 Ok(res) => res,
@@ -67,13 +91,17 @@ impl PendingRequest {
         };
 
         match response {
-            Ok(Ok(value)) => Ok(value),
-            Ok(Err(rpc_err)) => Err(map_rpc_error(
-                self.method,
-                &rpc_err,
-                self.client.inner.auth_message,
-                self.resume_id.as_deref(),
-            )),
+            Ok(Ok(value)) => Ok(RpcReply::Success(value)),
+            Ok(Err(err)) => Ok(RpcReply::Rejected(if self.client.preserves_rpc_errors() {
+                upstream_fault(&err.message)
+            } else {
+                map_rpc_error(
+                    self.method,
+                    &err,
+                    self.client.inner.auth_message,
+                    self.resume_id.as_deref(),
+                )
+            })),
             Err(_) => Err(self.client.closed_fault(self.method)),
         }
     }
@@ -86,13 +114,9 @@ pub struct PendingPrompt {
 
 impl PendingPrompt {
     pub async fn wait(self, timeout: Option<Duration>) -> Result<AcpPromptResult, Fault> {
+        let preserve = self.inner.client.preserves_rpc_errors();
         let raw = self.inner.wait(timeout).await?;
-        serde_json::from_value(raw).map_err(|err| {
-            Fault::new(
-                FaultKind::TurnModelUpstreamUnclassified,
-                format!("invalid ACP session/prompt response: {err}"),
-            )
-        })
+        serde_json::from_value(raw).map_err(|_| invalid_response("session/prompt", preserve))
     }
 }
 
@@ -110,13 +134,14 @@ impl AcpClient {
         env: &BTreeMap<String, String>,
         auth_message: &'static str,
         auth_prefix: Option<&'static str>,
+        preserve_rpc_errors: bool,
     ) -> Result<Self, Fault> {
         let mut cmd = Command::new(command);
         cmd.args(args)
             .current_dir(cwd)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
-            .stderr(Stdio::piped())
+            .stderr(Stdio::null())
             .kill_on_drop(true)
             .env_clear()
             .envs(env);
@@ -139,31 +164,32 @@ impl AcpClient {
                 "ACP child stdout was not piped",
             )
         })?;
-        let stderr = child.stderr.take();
 
         let inner = Arc::new(ClientInner {
             auth_message,
             auth_prefix,
+            preserve_rpc_errors,
             stdin: AsyncMutex::new(stdin),
             force_cancel: Default::default(),
             child: AsyncMutex::new(Some(child)),
-            io_tasks: AsyncMutex::new(Vec::new()),
+            reader: Mutex::new(None),
             next_id: AtomicU64::new(1),
             pending: Mutex::new(HashMap::new()),
             listeners: Mutex::new(HashMap::new()),
             buffered_usage_updates: Mutex::new(HashMap::new()),
             session_commands: Mutex::new(HashMap::new()),
             session_commands_changed: Notify::new(),
-            stderr_tail: Default::default(),
             closed: AtomicBool::new(false),
             auth_prompt_seen: AtomicBool::new(false),
         });
 
-        let tasks = spawn_io_loops(&inner, stdout, stderr);
-        if let Ok(mut guard) = inner.io_tasks.try_lock() {
-            *guard = tasks;
-        }
+        let reader = spawn_reader(&inner, stdout);
+        *inner.reader.lock().expect("reader mutex poisoned") = Some(reader);
         Ok(Self { inner })
+    }
+
+    pub(super) fn preserves_rpc_errors(&self) -> bool {
+        self.inner.preserve_rpc_errors
     }
 
     pub fn is_alive(&self) -> bool {
@@ -305,12 +331,8 @@ impl AcpClient {
                 Some(timeout),
             )
             .await?;
-        serde_json::from_value(value).map_err(|err| {
-            Fault::new(
-                FaultKind::TurnModelUpstreamUnclassified,
-                format!("invalid ACP initialize response: {err}"),
-            )
-        })
+        serde_json::from_value(value)
+            .map_err(|_| invalid_response("initialize", self.preserves_rpc_errors()))
     }
 
     pub async fn session_new(
@@ -318,13 +340,35 @@ impl AcpClient {
         params: Value,
         timeout: Duration,
     ) -> Result<AcpSessionOpened, Fault> {
-        let value = self.request("session/new", params, Some(timeout)).await?;
-        serde_json::from_value(value).map_err(|err| {
-            Fault::new(
-                FaultKind::TurnModelUpstreamUnclassified,
-                format!("invalid ACP session/new response: {err}"),
-            )
-        })
+        match self
+            .session_new_before_write(params, timeout, || Ok(()))
+            .await?
+        {
+            RpcReply::Success(value) => self.decode_new_session(value),
+            RpcReply::Rejected(fault) => Err(fault),
+        }
+    }
+
+    pub(super) fn decode_new_session(&self, value: Value) -> Result<AcpSessionOpened, Fault> {
+        serde_json::from_value(value)
+            .map_err(|_| invalid_response("session/new", self.preserves_rpc_errors()))
+    }
+
+    #[cfg(test)]
+    pub(super) async fn hold_stdin(&self) -> impl Drop + '_ {
+        self.inner.stdin.lock().await
+    }
+
+    pub(super) async fn session_new_before_write(
+        &self,
+        params: Value,
+        timeout: Duration,
+        before_write: impl FnOnce() -> Result<(), Fault>,
+    ) -> Result<RpcReply, Fault> {
+        self.start_request_before_write("session/new", params, before_write)
+            .await?
+            .wait_reply(Some(timeout))
+            .await
     }
 
     pub async fn session_resume(
@@ -335,12 +379,8 @@ impl AcpClient {
         let value = self
             .request("session/resume", params, Some(timeout))
             .await?;
-        serde_json::from_value(value).map_err(|err| {
-            Fault::new(
-                FaultKind::TurnModelUpstreamUnclassified,
-                format!("invalid ACP session/resume response: {err}"),
-            )
-        })
+        serde_json::from_value(value)
+            .map_err(|_| invalid_response("session/resume", self.preserves_rpc_errors()))
     }
 
     pub async fn session_set_config_option(
@@ -365,12 +405,8 @@ impl AcpClient {
             .get_mut("configOptions")
             .map(Value::take)
             .unwrap_or(Value::Array(Vec::new()));
-        serde_json::from_value(options).map_err(|err| {
-            Fault::new(
-                FaultKind::TurnModelUpstreamUnclassified,
-                format!("invalid ACP session/set_config_option response: {err}"),
-            )
-        })
+        serde_json::from_value(options)
+            .map_err(|_| invalid_response("session/set_config_option", self.preserves_rpc_errors()))
     }
 
     /// Writes a `session/prompt` request on stdin before returning so callers can
@@ -427,8 +463,13 @@ impl AcpClient {
     pub async fn shutdown(&self) -> Result<(), Fault> {
         self.force_close();
         let mut first_err = transport::reap(&self.inner).await.err();
-        let tasks = std::mem::take(&mut *self.inner.io_tasks.lock().await);
-        for mut task in tasks {
+        let reader = self
+            .inner
+            .reader
+            .lock()
+            .expect("reader mutex poisoned")
+            .take();
+        if let Some(mut task) = reader {
             match tokio::time::timeout(Duration::from_secs(3), &mut task).await {
                 Ok(Ok(())) => {}
                 Ok(Err(err)) => {
@@ -505,7 +546,7 @@ impl AcpClient {
             client: self.clone(),
             id,
             method,
-            resume_id: if method == "session/resume" {
+            resume_id: if !self.preserves_rpc_errors() && method == "session/resume" {
                 params["sessionId"].as_str().map(str::to_owned)
             } else {
                 None
@@ -529,33 +570,18 @@ impl AcpClient {
     }
 
     fn closed_fault(&self, method: &str) -> Fault {
-        if self.inner.auth_prompt_seen.load(Ordering::SeqCst) {
+        if !self.preserves_rpc_errors() && self.inner.auth_prompt_seen.load(Ordering::SeqCst) {
             return Fault::new(
                 FaultKind::TurnModelUpstreamAuthenticationFailed,
                 self.inner.auth_message,
             );
         }
-        let tail = self.inner.stderr_tail.snapshot();
-        let tail = tail.trim();
-        if tail.is_empty() {
-            Fault::new(
-                FaultKind::TurnModelRequestFailed,
-                format!("ACP connection closed during `{method}`"),
-            )
-        } else {
-            let excerpt: String = tail
-                .lines()
-                .rev()
-                .take(4)
-                .collect::<Vec<_>>()
-                .into_iter()
-                .rev()
-                .collect::<Vec<_>>()
-                .join(" | ");
-            Fault::new(
-                FaultKind::TurnModelRequestFailed,
-                format!("ACP connection closed during `{method}`: {excerpt}"),
-            )
+        if self.is_alive() {
+            return invalid_response(method, self.preserves_rpc_errors());
         }
+        Fault::new(
+            FaultKind::TurnModelRequestFailed,
+            format!("ACP connection closed during `{method}`"),
+        )
     }
 }

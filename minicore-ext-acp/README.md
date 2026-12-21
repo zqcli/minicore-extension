@@ -1,7 +1,7 @@
 # minicore-ext-acp
 
 > - **Purpose**: Overview of the reusable ACP driver.
-> - **Baseline**: `0.26.6` · **Updated**: `2026-12-21`
+> - **Baseline**: `0.26.8` · **Updated**: `2026-12-21`
 > - **Update when**: Driver responsibilities or adapter registration change.
 
 `AcpDriver` implements the Host extension contract
@@ -18,14 +18,26 @@ The driver advertises manual compaction only when `resume_capability()` is
 `Durable` and `compact_command()` returns `Some`. Compaction must be able to
 resume the checkpoint in a fresh ACP process.
 
-The pool isolates remote generations. Resume preparation
+The pool isolates remote generations. For replaceable adapters, resume preparation
 sends no user input. Only a `session/resume` resource-not-found error (`-32002`)
 with a matching `data.sessionId` establishes that the conversation is missing.
-Adapters providing `recovery_scope` resolve their non-secret storage identity
-under Host environment exclusions. They resume directly in `run_turn` and
-await `persist_recovery` before dispatch.
-A missing, mismatched or unavailable resume target fails without `session/new`
-or text bootstrap. Where allowed, text bootstrap replaces the first prompt.
+Where allowed, text bootstrap replaces the first prompt.
+
+Adapters providing `recovery_scope` opt into strict recovery. They resolve
+their non-secret storage identity under Host environment exclusions and open
+the conversation directly in `run_turn`. The Host sink records first creation:
+
+1. Await `begin_remote_creation` to persist `Creating` before `session/new`.
+2. On success, immediately await `persist_recovery` with the returned ID
+   before sending any prompt.
+3. Call `abort_remote_creation` only when the peer explicitly confirms that
+   creation failed. An unknown outcome (such as a lost reply) leaves `Creating`
+   in place and blocks another `session/new`, even after restart.
+
+Once bound, the driver can only reuse the live conversation or call
+`session/resume` with the original ID. Resume does not call `persist_recovery`
+again. A missing, mismatched or unavailable target fails without replacing
+the binding or bootstrapping from text.
 
 The prompt and Steers share one inactivity clock. Nonempty text or thought
 deltas, advancing tool status or output size, tool completion, dispatched Steers
@@ -47,7 +59,7 @@ rechecks them after acquiring the session lock and immediately before spawn.
 If the set changes, retry the rejected request to resolve all inputs again.
 
 The transport bounds stdout lines at 16 MiB even when a peer never sends a
-newline. A separate ring buffer keeps at most the last 8 KiB of stderr.
+newline. Child stderr is discarded and never included in faults.
 
 Local permission failures produce one redacted `po_` observation per ACP
 call ID, including permission-only requests. A grant must reach the peer

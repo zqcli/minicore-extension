@@ -3,17 +3,195 @@ use crate::{compaction, protocol::AcpClient};
 use std::time::Duration;
 use tokio_util::sync::CancellationToken;
 
-#[tokio::test]
-async fn dispatcher_preserves_response_errors_permissions_and_buffered_updates() {
-    let client = AcpClient::spawn(
+fn peer(script: &str, preserve_rpc_errors: bool) -> AcpClient {
+    AcpClient::spawn(
         if cfg!(windows) { "python" } else { "python3" },
-        &["-c".into(), "import sys; sys.stdin.read()".into()],
+        &["-c".into(), script.into()],
         &std::env::current_dir().unwrap(),
         &std::env::vars().collect(),
         "ACP authentication required",
-        None,
+        (!preserve_rpc_errors).then_some("Open the following link to authenticate the ACP server:"),
+        preserve_rpc_errors,
     )
-    .unwrap();
+    .unwrap()
+}
+
+#[tokio::test]
+async fn only_explicit_rpc_rejections_preserve_peer_text() {
+    for preserve in [true, false] {
+        let client = peer("import sys; sys.stdin.read()", preserve);
+        for (method, code, message, generic) in [
+            (
+                "session/resume",
+                -32002,
+                "Resource not found",
+                FaultKind::TurnExternalSessionNotFound,
+            ),
+            (
+                "session/new",
+                -32001,
+                "  quota 429\r\n第二行  \n",
+                FaultKind::TurnModelUpstreamRateLimited,
+            ),
+            (
+                "session/prompt",
+                -32000,
+                "Authentication required",
+                FaultKind::TurnModelUpstreamAuthenticationFailed,
+            ),
+            (
+                "session/set_config_option",
+                -32602,
+                "Invalid model",
+                FaultKind::SessionConfigInvalid,
+            ),
+        ] {
+            let pending = client
+                .start_request(method, json!({"sessionId":"s"}))
+                .await
+                .unwrap();
+            dispatch_frame(
+                &client.inner,
+                json!({
+                    "jsonrpc":"2.0", "id":pending.id,
+                    "error":{"code":code, "message":message, "data":{"sessionId":"s", "other":"private"}}
+                }),
+            );
+            let fault = pending.wait(None).await.unwrap_err();
+            if preserve {
+                assert_eq!(fault.code(), 4299);
+                assert_eq!(fault.message(), message);
+            } else {
+                assert_eq!(fault.kind(), Some(generic));
+            }
+        }
+        client.shutdown().await.unwrap();
+    }
+}
+
+#[tokio::test]
+async fn malformed_results_keep_the_adapters_error_code() {
+    let script = r#"
+import json, sys
+for line in sys.stdin:
+    req = json.loads(line)
+    result = {'usage':1} if req['method'] == 'session/prompt' else {'sessionId':'s', 'configOptions':1}
+    print(json.dumps({'jsonrpc':'2.0','id':req['id'],'result':result}), flush=True)
+"#;
+    for (preserve, code) in [(false, 4299), (true, 4211)] {
+        let client = peer(script, preserve);
+        let timeout = Duration::from_secs(5);
+        let prompt = client
+            .start_session_prompt("s", "test", || Ok(()))
+            .await
+            .unwrap();
+        assert_eq!(prompt.wait(Some(timeout)).await.unwrap_err().code(), code);
+        let opened = client.session_new(json!({}), timeout).await;
+        assert_eq!(opened.unwrap_err().code(), code);
+        client.shutdown().await.unwrap();
+    }
+}
+
+#[tokio::test]
+async fn login_banner_does_not_hide_a_following_rpc_error() {
+    let script = r#"
+import json, sys
+req = json.loads(sys.stdin.readline())
+print('Open the following link to authenticate the ACP server:')
+print('https://example.invalid/oauth?code=$CODE')
+print(json.dumps({'jsonrpc':'2.0', 'id':req['id'], 'error':{
+    'code':-32000, 'message':'Authentication required\r\nPlease sign in.\n'}}), flush=True)
+"#;
+    for preserve in [true, false] {
+        let client = peer(script, preserve);
+        let fault = client
+            .session_new(json!({}), Duration::from_secs(5))
+            .await
+            .unwrap_err();
+        if preserve {
+            assert_eq!(fault.code(), 4299);
+            assert_eq!(
+                fault.message(),
+                "Authentication required\r\nPlease sign in.\n"
+            );
+        } else {
+            assert_eq!(
+                fault.kind(),
+                Some(FaultKind::TurnModelUpstreamAuthenticationFailed)
+            );
+            assert_eq!(fault.message(), "ACP authentication required");
+        }
+        client.shutdown().await.unwrap();
+    }
+}
+
+#[tokio::test]
+async fn session_creation_without_a_valid_rejection_stays_uncertain() {
+    let client = peer("import sys; sys.stdin.read()", true);
+    let timeout = client
+        .session_new(json!({}), Duration::ZERO)
+        .await
+        .unwrap_err();
+    assert_eq!(timeout.code(), 4211);
+    assert!(timeout.message().contains("timed out"));
+    client.shutdown().await.unwrap();
+
+    for script in [
+        "import sys; sys.stdin.readline(); print('private', file=sys.stderr)",
+        "import sys; sys.stdin.readline(); print('Open the following link to authenticate the ACP server: https://private.invalid')",
+        r#"import sys; sys.stdin.readline(); print('{"jsonrpc":"2.0","id":1,"error":{"code":-32000,"data":"private"}}')"#,
+        r#"import sys; sys.stdin.readline(); print('{"jsonrpc":"2.0","id":1,"result":{"configOptions":"private"}}')"#,
+        r#"import sys; sys.stdin.readline(); print('{"jsonrpc":"2.0","id":1,"result":{},"error":{"code":1,"message":"private"}}')"#,
+    ] {
+        let client = peer(script, true);
+        let fault = client
+            .session_new(json!({}), Duration::from_secs(5))
+            .await
+            .unwrap_err();
+        assert_eq!(fault.kind(), Some(FaultKind::TurnModelRequestFailed));
+        assert!(!fault.message().contains("private"));
+        assert!(!fault.message().contains("timed out"));
+        client.shutdown().await.unwrap();
+    }
+}
+
+#[tokio::test]
+async fn compact_reports_only_explicit_peer_error_text() {
+    let client = peer(
+        r#"
+import json, sys
+for line in sys.stdin:
+    req = json.loads(line)
+    update = {'sessionUpdate':'compaction_update', 'compactionId':'c', 'status':'failed',
+              'error':{'message':'  compact\nfailed\n', 'data':'private'}}
+    print(json.dumps({'jsonrpc':'2.0','method':'session/update','params':{'sessionId':'s','update':update}}))
+    print(json.dumps({'jsonrpc':'2.0','id':req['id'],'result':{'stopReason':'end_turn'}}), flush=True)
+"#,
+        true,
+    );
+    dispatch_frame(
+        &client.inner,
+        json!({"method":"session/update","params":{
+            "sessionId":"s", "update":{"sessionUpdate":"available_commands_update","availableCommands":[{"name":"compact"}]}
+        }}),
+    );
+    let result = compaction::compact(
+        &client,
+        "s",
+        "compact",
+        &CancellationToken::new(),
+        Duration::from_secs(5),
+    )
+    .await;
+    let fault = result.outcome.err().expect("failed compaction");
+    assert_eq!(fault.code(), 4299);
+    assert_eq!(fault.message(), "  compact\nfailed\n");
+    client.shutdown().await.unwrap();
+}
+
+#[tokio::test]
+async fn dispatcher_preserves_response_errors_permissions_and_buffered_updates() {
+    let client = peer("import sys; sys.stdin.read()", false);
     let result = json!({"nested": [{"text": "保留内容", "data": [1, 2, 3]}]});
     let (tx, rx) = oneshot::channel();
     client.inner.pending.lock().unwrap().insert(41, tx);
@@ -142,15 +320,7 @@ async fn dispatcher_preserves_response_errors_permissions_and_buffered_updates()
 async fn command_catalog_wait_handles_notifications_timeout_cancellation_and_close() {
     // An idle boundary double supplies real child pipes; frames below exercise
     // the same dispatcher as stdout without process scheduling races.
-    let client = AcpClient::spawn(
-        if cfg!(windows) { "python" } else { "python3" },
-        &["-c".into(), "import sys; sys.stdin.read()".into()],
-        &std::env::current_dir().unwrap(),
-        &std::env::vars().collect(),
-        "ACP authentication required",
-        None,
-    )
-    .unwrap();
+    let client = peer("import sys; sys.stdin.read()", false);
     let timeout = Duration::from_secs(5);
     let wait = client.wait_for_command("late", "compact", timeout);
     tokio::pin!(wait);
@@ -201,15 +371,7 @@ async fn command_catalog_wait_handles_notifications_timeout_cancellation_and_clo
 
 #[tokio::test]
 async fn force_close_interrupts_a_blocked_writer_and_reaps_without_stdin() {
-    let client = AcpClient::spawn(
-        if cfg!(windows) { "python" } else { "python3" },
-        &["-c".into(), "import sys; sys.stdin.read()".into()],
-        &std::env::current_dir().unwrap(),
-        &std::env::vars().collect(),
-        "ACP authentication required",
-        None,
-    )
-    .unwrap();
+    let client = peer("import sys; sys.stdin.read()", false);
     let _blocked = client.inner.stdin.lock().await;
     let request = client.start_request("blocked", Value::Null);
     tokio::pin!(request);
@@ -232,15 +394,7 @@ async fn eof_and_blocked_grants_resolve_local_cancellation_before_the_barrier() 
     };
     use minicore_host_protocol::ApprovalMode;
     for eof in [true, false] {
-        let client = AcpClient::spawn(
-            if cfg!(windows) { "python" } else { "python3" },
-            &["-c".into(), "import sys; sys.stdin.read()".into()],
-            &std::env::current_dir().unwrap(),
-            &std::env::vars().collect(),
-            "auth",
-            None,
-        )
-        .unwrap();
+        let client = peer("import sys; sys.stdin.read()", false);
         let (tx, mut rx) = mpsc::unbounded_channel();
         let (ready, mut decision) = mpsc::unbounded_channel();
         let handler = build_permission_handler(

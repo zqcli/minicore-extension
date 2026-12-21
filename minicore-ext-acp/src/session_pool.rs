@@ -2,13 +2,18 @@
 //! session open/resume, and strict model/reasoning configuration.
 
 use crate::{
-    AcpAdapter, AcpLaunchSpec,
+    AcpAdapter, AcpLaunchSpec, AcpRecoveryScope,
     mcp::{McpServer, McpTenantHandle},
-    protocol::{AcpClient, AcpConfigOption},
+    protocol::{AcpClient, AcpConfigOption, AcpSessionOpened, RpcReply},
+    runner::cancelled,
 };
-use minicore_host_core::{ToolEnvironmentExclusions, extensions::ExternalSessionKey};
+use minicore_host_core::{
+    ExternalAgentCompactionRequest, ExternalAgentTurnRequest, ToolEnvironmentExclusions,
+    extensions::{ExternalDriverResolveRequest, ExternalSessionKey},
+};
 use minicore_host_protocol::{
-    ExternalAgentConfig, ExternalResumeCapability, Fault, FaultKind, ReasoningPreference, SessionId,
+    AgentSource, ExternalAgentConfig, ExternalResumeCapability, ExternalSessionRef, Fault,
+    FaultKind, ReasoningPreference, SessionId,
 };
 use minicore_host_runtime::tools::ToolSpec;
 use serde_json::json;
@@ -41,17 +46,68 @@ pub(super) struct LiveAcpSession {
 
 pub(super) type SessionSlot = Arc<AsyncMutex<Option<LiveAcpSession>>>;
 
+pub(super) enum LaunchRequest<'a> {
+    Turn(
+        &'a ExternalDriverResolveRequest,
+        &'a ExternalAgentTurnRequest,
+    ),
+    Compact(&'a ExternalAgentCompactionRequest),
+}
+
 pub(super) struct PreparedLaunch<'a> {
     pub spec: AcpLaunchSpec,
-    turn: Option<&'a minicore_host_core::ExternalAgentTurnRequest>,
+    request: LaunchRequest<'a>,
+    config: Option<&'a ExternalAgentConfig>,
+    resolve_scope: Option<AcpRecoveryScope>,
+    expected_scope: Option<&'a str>,
     exclusions: &'a ToolEnvironmentExclusions,
     names: Vec<String>,
 }
 
 impl PreparedLaunch<'_> {
+    async fn cancellable<T>(
+        &self,
+        operation: impl Future<Output = Result<T, Fault>>,
+    ) -> Result<T, Fault> {
+        let LaunchRequest::Turn(_, turn) = self.request else {
+            return operation.await;
+        };
+        tokio::select! {
+            biased;
+            _ = turn.cancellation.cancelled() => Err(cancelled()),
+            result = operation => result,
+        }
+    }
+
+    pub(super) async fn check_current(&self) -> Result<(), Fault> {
+        let current = if let Some(resolve) = self.resolve_scope {
+            let config = self.config.cloned();
+            let exclusions = self.exclusions.clone();
+            Some(
+                tokio::task::spawn_blocking(move || resolve(config.as_ref(), &exclusions))
+                    .await
+                    .map_err(|_| {
+                        Fault::new(
+                            FaultKind::HostInternalUnexpected,
+                            "ACP recovery scope check failed",
+                        )
+                    })??,
+            )
+        } else {
+            None
+        };
+        if current.as_deref() != self.expected_scope {
+            return Err(Fault::new(
+                FaultKind::SessionConfigConflict,
+                "ACP recovery scope changed during launch",
+            ));
+        }
+        self.check_exclusions()
+    }
+
     // A new exclusion can invalidate aliases, arguments or filesystem paths.
     // Never repair a stale launch by deleting individual destination keys.
-    pub(super) fn check_current(&self) -> Result<(), Fault> {
+    fn check_exclusions(&self) -> Result<(), Fault> {
         if self.names != self.exclusions.names() {
             return Err(Fault::new(
                 FaultKind::SessionConfigConflict,
@@ -224,18 +280,108 @@ impl AcpSessionManager {
 
     pub(super) async fn prepare_launch<'a>(
         &self,
-        config: Option<&ExternalAgentConfig>,
-        exclusions: &'a ToolEnvironmentExclusions,
-        turn: Option<&'a minicore_host_core::ExternalAgentTurnRequest>,
+        request: LaunchRequest<'a>,
     ) -> Result<PreparedLaunch<'a>, Fault> {
+        let (config, exclusions, expected_scope) = match request {
+            LaunchRequest::Turn(config, _) => (
+                config.external_agent.as_ref(),
+                &config.environment_exclusions,
+                config.recovery_scope.as_deref(),
+            ),
+            LaunchRequest::Compact(req) => (
+                req.config.external_agent.as_deref(),
+                &req.environment_exclusions,
+                req.recovery_scope.as_deref(),
+            ),
+        };
         let names = exclusions.names();
         let spec = self.adapter.prepare_launch(config, exclusions).await?;
         Ok(PreparedLaunch {
             spec,
-            turn,
+            request,
+            config,
+            resolve_scope: self.adapter.recovery_scope(),
+            expected_scope,
             exclusions,
             names,
         })
+    }
+
+    pub(super) fn session_reference(&self, id: &str) -> ExternalSessionRef {
+        ExternalSessionRef {
+            resume_domain: None,
+            external_agent: AgentSource::External(self.adapter.id().clone()),
+            session_id: id.to_owned(),
+        }
+    }
+
+    pub(super) async fn create_recoverable_session(
+        &self,
+        client: &AcpClient,
+        prepared: &PreparedLaunch<'_>,
+        params: serde_json::Value,
+    ) -> Result<AcpSessionOpened, Fault> {
+        let LaunchRequest::Turn(_, request) = prepared.request else {
+            return Err(Fault::new(
+                FaultKind::HostInternalUnexpected,
+                "ACP creation requires a turn",
+            ));
+        };
+        prepared.check_exclusions()?;
+        if request.cancellation.is_cancelled() {
+            return Err(cancelled());
+        }
+        request.sink.begin_remote_creation().await?;
+        if request.cancellation.is_cancelled() {
+            request.sink.abort_remote_creation().await?;
+            return Err(cancelled());
+        }
+
+        // The callback runs under the stdin lock. From there even a failed
+        // write may have delivered bytes. Prefer a ready reply to cancellation.
+        let mut write_started = false;
+        let reply = tokio::select! {
+            biased;
+            result = client.session_new_before_write(params, SESSION_OPEN_TIMEOUT, || {
+                if request.cancellation.is_cancelled() {
+                    return Err(cancelled());
+                }
+                write_started = true;
+                Ok(())
+            }) => result,
+            _ = request.cancellation.cancelled() => Err(cancelled()),
+        };
+        let value = match reply {
+            Ok(RpcReply::Success(value)) => value,
+            Ok(RpcReply::Rejected(error)) => {
+                if let Err(rollback) = request.sink.abort_remote_creation().await {
+                    tracing::warn!(
+                        code = rollback.code(),
+                        "ACP creation rollback failed after rejection"
+                    );
+                }
+                return Err(error);
+            }
+            Err(error) => {
+                if !write_started {
+                    request.sink.abort_remote_creation().await?;
+                }
+                return Err(error);
+            }
+        };
+        // A malformed configOptions cannot invalidate a successful creation.
+        let id = value["sessionId"]
+            .as_str()
+            .filter(|id| !id.trim().is_empty())
+            .ok_or_else(|| {
+                Fault::new(
+                    FaultKind::TurnModelRequestFailed,
+                    "ACP did not provide a recoverable session ID",
+                )
+            })?;
+        let reference = self.session_reference(id);
+        request.sink.persist_recovery(reference).await?;
+        client.decode_new_session(value)
     }
 
     pub(super) async fn open_session(
@@ -248,6 +394,13 @@ impl AcpSessionManager {
         mcp_tool_specs: &[ToolSpec],
     ) -> Result<LiveAcpSession, Fault> {
         // This path always spawns a new process, including for compaction.
+        let strict = prepared.resolve_scope.is_some();
+        if strict && resume_session_id.is_some_and(|id| id.trim().is_empty()) {
+            return Err(Fault::new(
+                FaultKind::SessionConfigConflict,
+                "invalid ACP recovery target",
+            ));
+        }
         if resume_session_id.is_some()
             && self.adapter.resume_capability() != ExternalResumeCapability::Durable
         {
@@ -256,6 +409,7 @@ impl AcpSessionManager {
                 "ACP conversation cannot survive process replacement",
             ));
         }
+        prepared.check_current().await?;
         let mcp_server = self.ensure_mcp_server().await?;
         let tenant =
             mcp_server.register_tenant(mcp_tool_specs.to_vec(), self.adapter.mcp_tool_meta())?;
@@ -263,13 +417,6 @@ impl AcpSessionManager {
         let auth_message = self.adapter.auth_required_message();
         let auth_prefix = self.adapter.auth_prompt_prefix();
         let launch = &prepared.spec;
-        prepared.check_current()?;
-        if prepared
-            .turn
-            .is_some_and(|turn| turn.cancellation.is_cancelled())
-        {
-            return Err(crate::runner::cancelled());
-        }
         static NEXT_INSTANCE: AtomicU64 = AtomicU64::new(1);
         let instance_id = loop {
             let current = NEXT_INSTANCE.load(Ordering::Relaxed);
@@ -286,6 +433,12 @@ impl AcpSessionManager {
                 break current;
             }
         };
+        prepared.check_current().await?;
+        if let LaunchRequest::Turn(_, turn) = prepared.request
+            && turn.cancellation.is_cancelled()
+        {
+            return Err(cancelled());
+        }
         let client = AcpClient::spawn(
             &launch.command,
             &launch.args,
@@ -293,11 +446,12 @@ impl AcpSessionManager {
             &launch.env,
             auth_message,
             auth_prefix,
+            self.adapter.preserve_rpc_errors(),
         )?;
         let mut opening = DirtyClient(Some(client.clone()));
-        let open = async {
-            let init = client
-                .initialize("minicore", env!("CARGO_PKG_VERSION"), INIT_TIMEOUT)
+        let result = async {
+            let init = prepared
+                .cancellable(client.initialize("minicore", env!("CARGO_PKG_VERSION"), INIT_TIMEOUT))
                 .await?;
 
             let supports_system_prompt_append = self
@@ -330,7 +484,9 @@ impl AcpSessionManager {
             }
             let opened = if let Some(resume_id) = resume_session_id {
                 params["sessionId"] = json!(resume_id);
-                let mut resumed = client.session_resume(params, SESSION_OPEN_TIMEOUT).await?;
+                let mut resumed = prepared
+                    .cancellable(client.session_resume(params, SESSION_OPEN_TIMEOUT))
+                    .await?;
                 if resumed.session_id.is_empty() {
                     resumed.session_id = resume_id.to_owned();
                 } else if resumed.session_id != resume_id {
@@ -340,40 +496,37 @@ impl AcpSessionManager {
                     ));
                 }
                 resumed
+            } else if strict {
+                self.create_recoverable_session(&client, prepared, params)
+                    .await?
             } else {
-                client.session_new(params, SESSION_OPEN_TIMEOUT).await?
+                prepared
+                    .cancellable(client.session_new(params, SESSION_OPEN_TIMEOUT))
+                    .await?
             };
-            if self.adapter.recovery_scope().is_some() && opened.session_id.trim().is_empty() {
-                return Err(Fault::new(
-                    FaultKind::TurnModelRequestFailed,
-                    "ACP did not provide a recoverable session ID",
-                ));
-            }
 
             if !mcp_tool_specs.is_empty() {
-                let _ = tenant.wait_for_tools_listed(MCP_DISCOVERY_WAIT).await;
+                prepared
+                    .cancellable(async {
+                        tenant.wait_for_tools_listed(MCP_DISCOVERY_WAIT).await;
+                        Ok(())
+                    })
+                    .await?;
             }
 
             Ok(opened)
-        };
-        let result = if let Some(turn) = prepared.turn {
-            tokio::select! {
-                biased;
-                _ = turn.cancellation.cancelled() => Err(crate::runner::cancelled()),
-                result = open => result,
-            }
-        } else {
-            open.await
-        };
+        }
+        .await;
         opening.0 = None;
         let opened = match result {
             Ok(value) => value,
             Err(error) => {
                 if let Err(cleanup) = self.discard(client).await {
-                    if let Some(turn) = prepared.turn {
-                        turn.sink.record_unconfirmed_cleanup(cleanup);
-                    } else {
-                        return Err(cleanup);
+                    match prepared.request {
+                        LaunchRequest::Turn(_, turn) => {
+                            turn.sink.record_unconfirmed_cleanup(cleanup)
+                        }
+                        LaunchRequest::Compact(req) => req.record_unconfirmed_cleanup(cleanup),
                     }
                 }
                 return Err(error);

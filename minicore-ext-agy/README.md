@@ -1,7 +1,7 @@
 # minicore-ext-agy
 
 > - **Purpose**: Overview of the Antigravity extension package.
-> - **Baseline**: `0.26.6` · **Updated**: `2026-12-21`
+> - **Baseline**: `0.26.8` · **Updated**: `2026-12-21`
 > - **Update when**: Package registration or profile responsibilities change.
 
 `AgyPackage` registers the Antigravity adapter for the [ACP driver](../minicore-ext-acp/README.md).
@@ -9,10 +9,25 @@ This crate owns profile isolation, bridge plugin setup, permission classificatio
 and peer-specific metadata. See the [workspace overview](../README.md)
 for explicit Host registration.
 AGY advertises durable session resume and supports manual compaction.
-Even after an interrupted first Turn, new input must use the saved AGY session
-ID. If resume fails, explicitly reset the remote to start over. No prompt is replayed.
-The recovery scope follows the resolved storage directory, including symlinks.
+
+Strict `recovery_scope` binds the AGY conversation ID to the Host Session for
+its lifetime. Configuration changes, source switches and rebinds preserve the
+ID. Host rejects an incompatible identity and keeps the original binding.
+The scope follows the resolved storage directory, including symlinks.
 Set `profile_dir` and `app_data_dir` directly; `args` cannot override them.
+
+Remote reset is disabled. A bound Session cannot switch branches in place.
+Use `/new` or `/fork` to obtain a new Host Session ID with an independent
+AGY conversation.
+
+Even after an interrupted first Turn, new input must reuse or resume the saved
+ID. A failed resume preserves the ID. If the outcome of `session/new` is
+unknown, the [ACP driver](../minicore-ext-acp/README.md) blocks another creation.
+
+AGY upstream RPC errors retain the original message under Host code `4299`.
+Local failures such as disconnects and timeouts keep their own error codes.
+Delivery tracking is independent of error classification: an uncertain
+delivery never triggers automatic prompt replay.
 
 `external_agent.prompt_idle_timeout_ms` (1–86,400,000 ms, default `model_timeout_ms`)
 limits inactivity across the prompt and its Steers. Changing only this setting

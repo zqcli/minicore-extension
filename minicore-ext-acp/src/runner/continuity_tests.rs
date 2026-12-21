@@ -5,14 +5,16 @@ use minicore_host_core::{
     extensions::{ExternalConfigChangeEffect, ExternalSessionKey},
 };
 use minicore_host_protocol::{
-    ExternalAgentConfig, ExternalAgentId, ExternalResumeCapability, HostIncarnation, SessionId,
-    TurnId,
+    ExternalAgentConfig, ExternalAgentId, ExternalResumeCapability, ExternalSessionRef,
+    HostIncarnation, SessionId, TurnId,
 };
 use minicore_host_runtime::{LoopId, model::ModelCredentialSource};
 use std::{fs, sync::atomic::Ordering, time::Duration};
 
 const SCRIPT: &str = r#"
 import json, sys
+from pathlib import Path
+mode = Path('mode').read_text() if Path('mode').exists() else ''
 held = None
 for line in sys.stdin:
     req = json.loads(line)
@@ -21,20 +23,43 @@ for line in sys.stdin:
         continue
     p = req['params']
     response = {'jsonrpc':'2.0', 'id':req['id'], 'result':{}}
+    if method == 'initialize' and mode == 'init-error':
+        response.pop('result')
+        response['error'] = {'code':-32001,'message':'initialization rejected'}
     if method in ('session/new', 'session/resume'):
         sid = p.get('sessionId', 'remote')
         with open('opens','a') as log:
             print(method, sid, file=log)
         if sid == 'mismatch':
             sid = 'unrelated'
-        if sid in ('missing','abc429xyz','wrong','invalid','auth','unknown'):
+        if mode == 'disconnect':
+            sys.exit(0)
+        if mode == 'silent':
+            continue
+        if mode == 'reject':
+            response.pop('result')
+            response['error'] = {'code':-32602,'message':'creation rejected'}
+        elif mode == 'blank':
+            response['result'] = {'sessionId':' '}
+        elif mode == 'malformed':
+            response['result'] = {'sessionId':42}
+        elif mode == 'bad-config':
+            response['result'] = {'sessionId':sid,'configOptions':'invalid'}
+        elif sid in ('missing','abc429xyz','wrong','invalid','auth','unknown'):
             code = {'invalid':-32602,'auth':-32000,'unknown':-32001}.get(sid,-32002)
             response.pop('result')
             response['error'] = {'code':code,'message':'Resource not found: '+sid,'data':{'sessionId':'other' if sid == 'wrong' else sid}}
         else:
             response['result'] = {'sessionId':sid,'configOptions':[{'id':'model','currentValue':'echo','options':[{'value':'echo'}]}]}
+        if mode == 'compact-eof':
+            update = {'sessionUpdate':'available_commands_update','availableCommands':[{'name':'compact'}]}
+            print(json.dumps({'jsonrpc':'2.0','method':'session/update','params':{'sessionId':sid,'update':update}}))
     if method == 'session/prompt':
         text = p['prompt'][0]['text']
+        if mode == 'compact-eof' and text == '/compact':
+            update = {'sessionUpdate':'compaction_update','compactionId':'c','status':'failed','error':{'message':'  compact rejected  '}}
+            print(json.dumps({'jsonrpc':'2.0','method':'session/update','params':{'sessionId':p['sessionId'],'update':update}}),flush=True)
+            sys.exit(0)
         with open('prompts','a') as log:
             print(text, file=log)
         response['result'] = {'stopReason': 'cancelled' if text == 'interrupt' else 'end_turn'}
@@ -60,13 +85,20 @@ for line in sys.stdin:
         held = None
 "#;
 
-struct Peer(ExternalAgentId, bool);
+struct Peer {
+    id: ExternalAgentId,
+    strict: bool,
+    preserve_errors: bool,
+}
 impl AcpAdapter for Peer {
+    fn preserve_rpc_errors(&self) -> bool {
+        self.preserve_errors
+    }
     fn recovery_scope(&self) -> Option<crate::AcpRecoveryScope> {
-        self.1.then_some(|_, _| Ok("fixture".into()))
+        self.strict.then_some(|_, _| Ok("fixture".into()))
     }
     fn id(&self) -> &ExternalAgentId {
-        &self.0
+        &self.id
     }
     fn normalize_config(
         &self,
@@ -100,6 +132,20 @@ impl AcpAdapter for Peer {
 }
 
 fn fixture(dir: &tempfile::TempDir) -> (AcpRunner, ExternalAgentTurnRequest, Arc<RecordingSink>) {
+    fixture_with_peer(dir, false, false)
+}
+
+fn strict_fixture(
+    dir: &tempfile::TempDir,
+) -> (AcpRunner, ExternalAgentTurnRequest, Arc<RecordingSink>) {
+    fixture_with_peer(dir, true, true)
+}
+
+fn fixture_with_peer(
+    dir: &tempfile::TempDir,
+    strict: bool,
+    preserve_errors: bool,
+) -> (AcpRunner, ExternalAgentTurnRequest, Arc<RecordingSink>) {
     let key = ExternalSessionKey {
         host_incarnation: HostIncarnation::new().unwrap(),
         driver_id: "fixture".parse().unwrap(),
@@ -120,14 +166,21 @@ fn fixture(dir: &tempfile::TempDir) -> (AcpRunner, ExternalAgentTurnRequest, Arc
         approval_active: tokio::sync::watch::channel(false).1,
         sink: sink.clone(),
     };
+    let peer = Peer {
+        id: key.driver_id.clone(),
+        strict,
+        preserve_errors,
+    };
+    let environment_exclusions = ToolEnvironmentExclusions::default();
+    let recovery_scope = peer
+        .recovery_scope()
+        .map(|resolve| resolve(None, &environment_exclusions).unwrap());
     let runner = AcpRunner {
         instance_id: Default::default(),
-        manager: Arc::new(AcpSessionManager::new(Arc::new(Peer(
-            key.driver_id.clone(),
-            false,
-        )))),
+        manager: Arc::new(AcpSessionManager::new(Arc::new(peer))),
         config: ExternalDriverResolveRequest {
-            environment_exclusions: Default::default(),
+            environment_exclusions,
+            recovery_scope,
             key,
             descriptor: ModelDescriptor::new(
                 "fixture/echo".parse().unwrap(),
@@ -305,6 +358,7 @@ async fn model_rejection_does_not_dispatch() {
     let (mut runner, request, sink) = fixture(&dir);
     runner.config.provider_model = "unsupported".into();
     let result = runner.run_turn(request).await;
+    assert_eq!(*sink.creation.lock().unwrap(), ["provisional"]);
     assert_eq!(
         result.result.unwrap_err().kind(),
         Some(FaultKind::SessionConfigInvalid)
@@ -351,15 +405,67 @@ async fn only_explicit_matching_resume_absence_permits_rebootstrap() {
     runner.manager.shutdown_all().await.unwrap();
 }
 
-fn strict_fixture(
-    dir: &tempfile::TempDir,
-) -> (AcpRunner, ExternalAgentTurnRequest, Arc<RecordingSink>) {
-    let (mut runner, request, sink) = fixture(dir);
-    runner.manager = Arc::new(AcpSessionManager::new(Arc::new(Peer(
-        runner.config.key.driver_id.clone(),
-        true,
-    ))));
-    (runner, request, sink)
+#[tokio::test]
+async fn strict_scope_mismatch_blocks_spawn_and_live_reuse() {
+    let dir = tempfile::tempdir().unwrap();
+    let (mut runner, mut request, sink) = strict_fixture(&dir);
+    let expected = runner.config.recovery_scope.take();
+    assert!(
+        matches!(runner.connect(&request).await, Err(fault) if fault.kind() == Some(FaultKind::SessionConfigConflict))
+    );
+    assert!(sink.creation.lock().unwrap().is_empty());
+    assert!(!dir.path().join("opens").exists());
+
+    runner.config.recovery_scope = expected;
+    drop(runner.connect(&request).await.unwrap());
+    request.history_mode = ExternalTurnHistoryMode::Resume {
+        reference: sink.recovery.lock().unwrap()[0].clone(),
+    };
+    runner.config.recovery_scope = Some("different".into());
+    let fault = runner.run_turn(request).await.result.unwrap_err();
+    assert_eq!(fault.kind(), Some(FaultKind::SessionConfigConflict));
+    assert!(!dir.path().join("prompts").exists());
+    runner.manager.shutdown_all().await.unwrap();
+}
+
+#[tokio::test]
+async fn explicit_compaction_failure_survives_eof() {
+    let dir = tempfile::tempdir().unwrap();
+    fs::write(dir.path().join("mode"), "compact-eof").unwrap();
+    let (runner, request, _) = strict_fixture(&dir);
+    let (guard, _) = runner.connect(&request).await.unwrap();
+    let live = guard.as_ref().unwrap();
+    let report = crate::compaction::compact(
+        &live.client,
+        &live.acp_session_id,
+        "compact",
+        &request.cancellation,
+        Duration::from_secs(5),
+    )
+    .await;
+    let fault = report.outcome.err().expect("compaction failed");
+    assert_eq!(fault.message(), "  compact rejected  ");
+    drop(guard);
+    runner.manager.shutdown_all().await.unwrap();
+}
+
+#[tokio::test]
+async fn ready_rpc_error_precedes_idle_expiry_but_a_pending_reply_does_not() {
+    let mut prompts = Prompts::default();
+    let mut clock = PromptClock::new(
+        Duration::ZERO,
+        tokio::sync::watch::channel(false).1,
+        &ToolActivity::default(),
+    );
+    let rejection = Fault::new(FaultKind::TurnModelUpstreamUnclassified, "peer rejected");
+    let expected = rejection.clone();
+    prompts
+        .pending
+        .push(Box::pin(async move { (1, Err(rejection)) }));
+    prompts.pending.push(Box::pin(std::future::pending()));
+    assert_eq!(prompts.next_reply(&mut clock).await.unwrap_err(), expected);
+    let timeout = prompts.next_reply(&mut clock).await.unwrap_err();
+    assert!(timeout.message().contains("idle timeout"));
 }
 
 #[tokio::test]
@@ -382,11 +488,194 @@ async fn stop_preempts_streaming_updates_while_idle_timeout_is_paused() {
 }
 
 #[tokio::test]
+async fn strict_creation_requires_initialization_and_durable_begin() {
+    for mode in ["init-error", "begin-error"] {
+        let dir = tempfile::tempdir().unwrap();
+        fs::write(dir.path().join("mode"), mode).unwrap();
+        let (runner, request, sink) = strict_fixture(&dir);
+        sink.reject_begin.store(true, Ordering::SeqCst);
+        let fault = runner.run_turn(request).await.result.unwrap_err();
+        if mode == "init-error" {
+            assert_eq!(fault.message(), "initialization rejected");
+            assert!(sink.creation.lock().unwrap().is_empty());
+        } else {
+            assert_eq!(fault.kind(), Some(FaultKind::SessionHistoryWriteFailed));
+            assert_eq!(*sink.creation.lock().unwrap(), ["begin"]);
+        }
+        assert!(!dir.path().join("opens").exists());
+        runner.manager.shutdown_all().await.unwrap();
+    }
+}
+
+#[tokio::test]
+async fn cancellation_during_begin_releases_reservation_without_sending() {
+    let dir = tempfile::tempdir().unwrap();
+    let (runner, request, sink) = strict_fixture(&dir);
+    sink.stop_on_begin
+        .set(request.cancellation.clone())
+        .unwrap();
+    let fault = runner.run_turn(request).await.result.unwrap_err();
+    assert_eq!(fault, cancelled());
+    assert_eq!(*sink.creation.lock().unwrap(), ["begin", "abort"]);
+    assert!(!dir.path().join("opens").exists());
+    runner.manager.shutdown_all().await.unwrap();
+}
+
+#[tokio::test]
+async fn queued_creation_releases_reservation_on_cancel_or_local_close() {
+    for mode in ["cancel", "cancel-at-lock-release", "close"] {
+        let dir = tempfile::tempdir().unwrap();
+        let (runner, request, sink) = strict_fixture(&dir);
+        let launch = runner
+            .manager
+            .prepare_launch(LaunchRequest::Turn(&runner.config, &request))
+            .await
+            .unwrap();
+        let client = crate::protocol::AcpClient::spawn(
+            &launch.spec.command,
+            &launch.spec.args,
+            dir.path(),
+            &launch.spec.env,
+            "authentication required",
+            None,
+            true,
+        )
+        .unwrap();
+        let stdin = client.hold_stdin().await;
+        let create =
+            runner
+                .manager
+                .create_recoverable_session(&client, &launch, serde_json::json!({}));
+        tokio::pin!(create);
+        assert!(futures_util::poll!(&mut create).is_pending());
+        assert_eq!(*sink.creation.lock().unwrap(), ["begin"]);
+        if mode == "close" {
+            client.force_close();
+        } else {
+            request.cancellation.cancel();
+            if mode == "cancel-at-lock-release" {
+                drop(stdin);
+            }
+        }
+        let fault = create.await.unwrap_err();
+        if mode == "close" {
+            assert_eq!(fault.kind(), Some(FaultKind::TurnModelRequestFailed));
+        } else {
+            assert_eq!(fault, cancelled());
+        }
+        assert_eq!(*sink.creation.lock().unwrap(), ["begin", "abort"]);
+        client.shutdown().await.unwrap();
+        assert!(!dir.path().join("opens").exists());
+        runner.manager.shutdown_all().await.unwrap();
+    }
+}
+
+#[tokio::test]
+async fn classified_rpc_rejection_also_releases_creation() {
+    let dir = tempfile::tempdir().unwrap();
+    fs::write(dir.path().join("mode"), "reject").unwrap();
+    let (runner, request, sink) = fixture_with_peer(&dir, true, false);
+    let fault = runner.run_turn(request).await.result.unwrap_err();
+    assert_eq!(fault.kind(), Some(FaultKind::SessionConfigInvalid));
+    assert_eq!(*sink.creation.lock().unwrap(), ["begin", "abort"]);
+    runner.manager.shutdown_all().await.unwrap();
+}
+
+#[tokio::test]
+async fn rollback_failure_does_not_replace_creation_rejection() {
+    let dir = tempfile::tempdir().unwrap();
+    fs::write(dir.path().join("mode"), "reject").unwrap();
+    let (runner, request, sink) = strict_fixture(&dir);
+    sink.reject_abort.store(true, Ordering::SeqCst);
+    let fault = runner.run_turn(request).await.result.unwrap_err();
+    assert_eq!(fault.kind(), Some(FaultKind::TurnModelUpstreamUnclassified));
+    assert_eq!(fault.message(), "creation rejected");
+    assert_eq!(*sink.creation.lock().unwrap(), ["begin", "abort"]);
+    runner.manager.shutdown_all().await.unwrap();
+}
+
+#[tokio::test]
+async fn only_explicit_creation_rejection_aborts_and_preserves_peer_error() {
+    for mode in ["reject", "disconnect", "blank", "malformed", "silent"] {
+        let dir = tempfile::tempdir().unwrap();
+        fs::write(dir.path().join("mode"), mode).unwrap();
+        let (runner, request, sink) = strict_fixture(&dir);
+        let cancellation = request.cancellation.clone();
+        let stop = async {
+            if mode == "silent" {
+                while !dir.path().join("opens").exists() {
+                    tokio::time::sleep(Duration::from_millis(10)).await;
+                }
+                cancellation.cancel();
+            }
+        };
+        let (result, ()) = tokio::time::timeout(Duration::from_secs(10), async {
+            tokio::join!(runner.run_turn(request), stop)
+        })
+        .await
+        .unwrap();
+        let fault = result.result.unwrap_err();
+        if mode == "reject" {
+            assert_eq!(fault.kind(), Some(FaultKind::TurnModelUpstreamUnclassified));
+            assert_eq!(fault.message(), "creation rejected");
+            assert_eq!(*sink.creation.lock().unwrap(), ["begin", "abort"]);
+        } else {
+            assert_eq!(fault.kind(), Some(FaultKind::TurnModelRequestFailed));
+            assert_eq!(*sink.creation.lock().unwrap(), ["begin"]);
+            if mode == "silent" {
+                assert!(fault.message().contains("cancelled"));
+            }
+        }
+        assert_eq!(result.delivery, RemoteDeliveryState::NotDispatched);
+        assert!(!dir.path().join("prompts").exists());
+        runner.manager.shutdown_all().await.unwrap();
+    }
+}
+
+#[tokio::test]
+async fn strict_creation_binds_id_before_decoding_config_options() {
+    let dir = tempfile::tempdir().unwrap();
+    fs::write(dir.path().join("mode"), "bad-config").unwrap();
+    let (runner, request, sink) = strict_fixture(&dir);
+    let fault = runner.run_turn(request).await.result.unwrap_err();
+    assert_eq!(fault.kind(), Some(FaultKind::TurnModelRequestFailed));
+    assert_eq!(*sink.creation.lock().unwrap(), ["begin", "persist"]);
+    assert_eq!(sink.recovery.lock().unwrap()[0].session_id, "remote");
+    assert!(!dir.path().join("prompts").exists());
+    runner.manager.shutdown_all().await.unwrap();
+}
+
+#[tokio::test]
+async fn strict_binding_survives_configuration_failure_and_cancellation_during_save() {
+    for stop in [false, true] {
+        let dir = tempfile::tempdir().unwrap();
+        let (mut runner, request, sink) = strict_fixture(&dir);
+        runner.config.provider_model = "unsupported".into();
+        if stop {
+            sink.stop_on_persist
+                .set(request.cancellation.clone())
+                .unwrap();
+        }
+        let fault = runner.run_turn(request).await.result.unwrap_err();
+        if stop {
+            assert!(fault.message().contains("cancelled"));
+        } else {
+            assert_eq!(fault.kind(), Some(FaultKind::SessionConfigInvalid));
+        }
+        assert_eq!(*sink.creation.lock().unwrap(), ["begin", "persist"]);
+        assert_eq!(sink.recovery.lock().unwrap()[0].session_id, "remote");
+        assert!(!dir.path().join("prompts").exists());
+        runner.manager.shutdown_all().await.unwrap();
+    }
+}
+
+#[tokio::test]
 async fn recovery_write_failure_prevents_dispatch() {
     let dir = tempfile::tempdir().unwrap();
     let (runner, request, sink) = strict_fixture(&dir);
     sink.reject_recovery.store(true, Ordering::SeqCst);
     let result = runner.run_turn(request).await;
+    assert_eq!(*sink.creation.lock().unwrap(), ["begin", "persist"]);
     assert_eq!(
         result.result.unwrap_err().kind(),
         Some(FaultKind::SessionHistoryWriteFailed)
@@ -425,13 +714,18 @@ async fn check_recovery(first: &str) {
     runner.config.model_timeout = Duration::from_secs(5);
     let reference = sink.recovery.lock().unwrap()[0].clone();
     assert_eq!(reference.session_id, "remote");
-    let (_, mut next, next_sink) = fixture(&dir);
-    next.session_id = runner.config.key.session_id.clone();
-    next.history_mode = ExternalTurnHistoryMode::Resume {
-        reference: reference.clone(),
-    };
-    runner.run_turn(next).await.result.unwrap();
-    assert_eq!(*next_sink.recovery.lock().unwrap(), [reference]);
+    // First resume in a replacement process, then reuse that live session.
+    for prompt in ["current", "next"] {
+        let (_, mut next, next_sink) = fixture(&dir);
+        next.session_id = runner.config.key.session_id.clone();
+        next.prompt_text = prompt.into();
+        next.history_mode = ExternalTurnHistoryMode::Resume {
+            reference: reference.clone(),
+        };
+        runner.run_turn(next).await.result.unwrap();
+        assert!(next_sink.creation.lock().unwrap().is_empty());
+        assert!(next_sink.recovery.lock().unwrap().is_empty());
+    }
     assert_eq!(
         fs::read_to_string(dir.path().join("opens"))
             .unwrap()
@@ -444,7 +738,7 @@ async fn check_recovery(first: &str) {
             .unwrap()
             .lines()
             .collect::<Vec<_>>(),
-        [first, "current"]
+        [first, "current", "next"]
     );
     runner.manager.shutdown_all().await.unwrap();
 }
@@ -465,6 +759,7 @@ async fn strict_resume_never_offers_bootstrap_on_missing_or_mismatched_target() 
         };
         let result = runner.run_turn(request).await;
         assert!(result.result.is_err());
+        assert!(sink.creation.lock().unwrap().is_empty());
         assert_eq!(result.delivery, RemoteDeliveryState::NotDispatched);
         assert_eq!(sink.dispatches.load(Ordering::SeqCst), 0);
     }

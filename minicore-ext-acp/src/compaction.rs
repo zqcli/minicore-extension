@@ -1,7 +1,7 @@
 //! Manual ACP compaction: a slash command is only successful when the agent
 //! reports a completed compaction entity. A prompt response alone is not proof.
 
-use super::protocol::{AcpClient, AcpPromptResult, AcpUsage};
+use super::protocol::{AcpClient, AcpPromptResult, AcpUsage, upstream_fault};
 use minicore_host_protocol::{Fault, FaultKind};
 use serde_json::{Value, json};
 use std::{sync::Arc, time::Duration};
@@ -60,7 +60,10 @@ pub(super) async fn compact(
     );
     // Initial usage belongs to session setup, not the compaction result.
     while updates.try_recv().is_ok() {}
-    let mut report = CompactionReport::default();
+    let mut report = CompactionReport {
+        preserve_rpc_errors: client.preserves_rpc_errors(),
+        ..Default::default()
+    };
     let mut usage = None;
     let response: Result<AcpPromptResult, Fault> = async {
         // Do not append a team snapshot: text following a command can ask the peer to
@@ -95,7 +98,11 @@ pub(super) async fn compact(
     .await;
     client.detach_session(session_id);
 
-    let outcome = response.and_then(|result| report.finish(&result));
+    // An explicit failure notification survives a subsequent EOF or timeout.
+    let outcome = match report.upstream_failure() {
+        Some(fault) => Err(fault),
+        None => response.and_then(|result| report.finish(&result)),
+    };
     AcpCompactResult {
         outcome,
         usage,
@@ -105,6 +112,7 @@ pub(super) async fn compact(
 
 #[derive(Default)]
 struct CompactionReport {
+    preserve_rpc_errors: bool,
     entries: Vec<CompactionEntry>,
     context: Option<(u64, Option<u64>)>,
 }
@@ -161,7 +169,11 @@ impl CompactionReport {
                         .filter(|text| !text.is_empty());
                 }
                 if let Some(error) = update.get("error") {
-                    entry.error = error.as_str().map(str::to_owned);
+                    entry.error = error
+                        .as_str()
+                        .or_else(|| error.get("message").and_then(Value::as_str))
+                        .filter(|text| !text.trim().is_empty())
+                        .map(str::to_owned);
                 }
             }
             Some("usage_update") => {
@@ -179,6 +191,16 @@ impl CompactionReport {
             _ => {}
         }
         Ok(())
+    }
+
+    fn upstream_failure(&self) -> Option<Fault> {
+        if !self.preserve_rpc_errors {
+            return None;
+        }
+        self.entries
+            .iter()
+            .filter(|entry| entry.status == "failed")
+            .find_map(|entry| entry.error.as_deref().map(upstream_fault))
     }
 
     fn finish(&self, response: &AcpPromptResult) -> Result<AcpCompactOutcome, Fault> {

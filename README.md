@@ -5,9 +5,8 @@
 > - **Update when**: Driver responsibilities, Host integration or verification changes.
 
 This Rust workspace contains the [ACP driver](minicore-ext-acp/README.md)
-and the [Antigravity adapter](minicore-ext-agy/README.md). Local integration
-uses the Extension and Host `0.26.8` working trees. The formal pairing has
-not been pushed. The manifest still pins Host `0.26.4` (`a5f30e1`).
+and the [Antigravity adapter](minicore-ext-agy/README.md). Extension `0.26.8`
+pins Host `0.26.8` (`13b0abe`) in `Cargo.toml` and `Cargo.lock`.
 
 ACP pools conversations by `(SessionId, remote_generation)`. AGY uses strict
 `recovery_scope`: each Host Session keeps its original AGY conversation ID
@@ -30,4 +29,4 @@ The same adapter package provides the [quota panel](minicore-ext-agy/README.md#q
 via `minicore-ext-agy quota`.
 
 Requires Rust 1.90 or newer and Python 3 for the ACP fixture tests.
-With matching Host dependencies, run `cargo test --workspace` to exercise the drivers and storage baselines.
+Run `cargo test --locked --workspace --all-targets` to exercise the drivers and storage baselines.

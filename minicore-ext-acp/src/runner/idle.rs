@@ -86,28 +86,33 @@ impl PromptClock {
         !self.awaiting_older
     }
 
-    pub(super) fn update(&mut self, update: &Value) {
+    /// Only a tool's high-water advance may need a separate Host progress event.
+    pub(super) fn update(&mut self, update: &Value) -> bool {
         if self.awaiting_older {
-            return;
+            return false;
         }
-        let progress = match update["sessionUpdate"].as_str() {
+        let tool_advanced = match update["sessionUpdate"].as_str() {
             Some("agent_message_chunk" | "agent_thought_chunk") => {
-                extract_chunk_text(update).is_some_and(|s| !s.is_empty())
+                if extract_chunk_text(update).is_some_and(|s| !s.is_empty()) {
+                    self.progress();
+                }
+                false
             }
             Some("tool_call" | "tool_call_update") => {
                 let Some(id) = update["toolCallId"]
                     .as_str()
                     .filter(|s| !s.trim().is_empty())
                 else {
-                    return;
+                    return false;
                 };
                 self.tools.entry(id.to_owned()).or_default().advance(update)
             }
             _ => false,
         };
-        if progress {
+        if tool_advanced {
             self.progress();
         }
+        tool_advanced
     }
 
     // Cancel-safe: the outer select drops this wait on every notification.

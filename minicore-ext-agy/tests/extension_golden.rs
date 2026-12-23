@@ -1,4 +1,7 @@
 //! AGY wire, configuration fingerprint and Host storage baselines.
+#[path = "support/process.rs"]
+mod process;
+
 mod agy {
     fn base_config() -> AgentConfig {
         let mut value = AgentConfig::default();
@@ -6,9 +9,10 @@ mod agy {
         value
     }
 
+    use minicore_ext_acp::AcpAdapter;
+    use minicore_ext_agy::AgyAdapter;
     use minicore_host_core::{
         AgentInfo, Host, HostConfig,
-        extensions::ExternalAgentDriver,
         storage::{AgentConfiguration, DataRoot, HistoryEntry, configuration_fingerprint},
     };
     use minicore_host_protocol::*;
@@ -23,10 +27,7 @@ mod agy {
 
     fn normalized(json: &str) -> ExternalAgentConfig {
         let raw = serde_json::from_str(json).unwrap();
-        minicore_ext_agy::agy_driver()
-            .normalize_config(Some(&raw))
-            .unwrap()
-            .unwrap()
+        AgyAdapter.normalize_config(Some(&raw)).unwrap().unwrap()
     }
     fn agy(options: Option<&str>) -> AgentConfig {
         AgentConfig {
@@ -36,22 +37,95 @@ mod agy {
         }
     }
 
-    #[test]
-    fn external_agent_bytes() {
-        assert_eq!(
-            minicore_ext_agy::agy_driver().resume_domain_policy(),
-            minicore_host_core::extensions::ExternalResumeDomain::Unscoped
-        );
+    #[tokio::test]
+    async fn external_agent_bytes() {
+        use std::process::Stdio;
+        use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+        let mut child = tokio::process::Command::new(env!("CARGO_BIN_EXE_minicore-ext-agy"))
+            .arg("serve")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .kill_on_drop(true)
+            .spawn()
+            .unwrap();
+        let mut output = BufReader::new(child.stdout.take().unwrap()).lines();
+        let mut input = child.stdin.take().unwrap();
+        let init = json!({"jsonrpc":"2.0", "id":1, "method":"ext.initialize", "params":{
+            "ext_protocol_version":4, "extension_id":"agy", "instance_id":1, "logging":"none",
+            "host_capabilities":["driver.strict_recovery","driver.idle_timeout","driver.host_tool_cancel"],
+            "settings":{}, "grants":["driver","driver.approval"]}});
+        input
+            .write_all(format!("{init}\n").as_bytes())
+            .await
+            .unwrap();
+        let init = tokio::time::timeout(Duration::from_secs(10), output.next_line())
+            .await
+            .unwrap()
+            .unwrap()
+            .unwrap();
+        let reply: serde_json::Value = serde_json::from_str(&init).unwrap();
+        let driver = &reply["result"]["driver"];
+        assert_eq!(driver["resume_capability"], "durable");
+        assert!(driver["resume_domain"].is_null());
+        assert_eq!(driver["strict_recovery"], true);
         let canonical = concat!(
             r#"{"profile_dir":"profile","app_data_dir":"app","command":"agy","args":["--verbose","--debug"],"#,
             r#""env":{"A":"$FIRST","Z":"$LAST"},"auth_method":"oauth-personal","#,
             r#""include_default_customizations":true,"builtin_tools":"allow","agent":"writer"}"#,
         );
-        for input in [SHUFFLED, canonical] {
-            let options: ExternalAgentConfig = normalized(input);
-            assert_eq!(serde_json::to_string(&options).unwrap(), canonical);
-        }
         let explicit = r#"{"profile_dir":null,"app_data_dir":null,"command":null,"args":[],"env":{},"auth_method":null,"include_default_customizations":false,"builtin_tools":"deny","agent":null}"#;
+        #[derive(serde::Deserialize)]
+        struct Reply {
+            id: usize,
+            result: Validation,
+        }
+        #[derive(serde::Deserialize)]
+        struct Validation {
+            normalized_config: ExternalAgentConfig,
+        }
+        for (i, (raw, expected)) in [
+            (SHUFFLED, canonical),
+            (canonical, canonical),
+            (explicit, "{}"),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let id = i + 2;
+            // Preserve order on both sides: Value would silently sort the object keys.
+            let raw = serde_json::from_str::<ExternalAgentConfig>(raw).unwrap();
+            let request = format!(
+                r#"{{"jsonrpc":"2.0","id":{id},"method":"driver.config.inspect","params":{{"mode":"validate","external_agent":{}}}}}"#,
+                serde_json::to_string(&raw).unwrap()
+            );
+            input
+                .write_all(format!("{request}\n").as_bytes())
+                .await
+                .unwrap();
+            let line = tokio::time::timeout(Duration::from_secs(10), output.next_line())
+                .await
+                .unwrap()
+                .unwrap()
+                .unwrap();
+            let reply: Reply = serde_json::from_str(&line).unwrap();
+            assert_eq!(reply.id, id);
+            assert_eq!(
+                serde_json::to_string(&reply.result.normalized_config).unwrap(),
+                expected
+            );
+        }
+        input
+            .write_all(b"{\"jsonrpc\":\"2.0\",\"method\":\"ext.shutdown\",\"params\":{}}\n")
+            .await
+            .unwrap();
+        drop(input);
+        assert!(
+            tokio::time::timeout(Duration::from_secs(10), child.wait())
+                .await
+                .unwrap()
+                .unwrap()
+                .success()
+        );
         let defaults = ExternalAgentConfig::default();
         assert_eq!(normalized(explicit), defaults);
         assert_eq!(serde_json::to_string(&defaults).unwrap(), "{}");
@@ -65,25 +139,18 @@ mod agy {
 
     #[test]
     fn recovery_scope_contains_only_launch_directories() {
-        let driver = minicore_ext_agy::agy_driver();
+        let recovery_scope = AgyAdapter.recovery_scope().unwrap();
         let exclusions = Default::default();
         let dirs = normalized(r#"{"profile_dir":"profile","app_data_dir":"app"}"#);
         assert_eq!(
-            driver
-                .recovery_scope(Some(&normalized(SHUFFLED)), &exclusions)
-                .unwrap(),
-            driver.recovery_scope(Some(&dirs), &exclusions).unwrap()
+            recovery_scope(Some(&normalized(SHUFFLED)), &exclusions).unwrap(),
+            recovery_scope(Some(&dirs), &exclusions).unwrap()
         );
         let tmp = tempfile::tempdir().unwrap();
         let config =
             normalized(&json!({"profile_dir":tmp.path(),"app_data_dir":"app"}).to_string());
         let launch = minicore_ext_agy::resolve_agy_launch(Some(&config), &exclusions).unwrap();
-        let scope = || {
-            driver
-                .recovery_scope(Some(&config), &exclusions)
-                .unwrap()
-                .unwrap()
-        };
+        let scope = || recovery_scope(Some(&config), &exclusions).unwrap();
         let initial = scope();
         let data = launch.gemini_dir.join(launch.app_data_dir);
         fs::create_dir_all(&data).unwrap();
@@ -97,7 +164,7 @@ mod agy {
         }
         for arg in ["--gemini-dir", "--app-data-dir=other", "--profile-dir"] {
             let raw = serde_json::from_value(json!({"args":[arg]})).unwrap();
-            assert!(driver.normalize_config(Some(&raw)).is_err());
+            assert!(AgyAdapter.normalize_config(Some(&raw)).is_err());
         }
     }
 
@@ -184,10 +251,7 @@ mod agy {
 
     async fn boot(data: &Path, config: &Path) -> (AgentInfo, SessionId) {
         let host = Host::open_directory_configured(data, config, |cfg| async move {
-            minicore_host::default_host_builder()?
-                .with_extension(minicore_ext_agy::AgyPackage)?
-                .prepare(cfg)
-                .await
+            minicore_host::default_host_builder()?.prepare(cfg).await
         })
         .await
         .unwrap();
@@ -197,7 +261,7 @@ mod agy {
         assert_eq!(extensions.packages.len(), 1);
         let package = &extensions.packages[0];
         assert_eq!(package.id.as_str(), "agy");
-        assert_eq!(package.kind, ExtensionKind::Builtin);
+        assert_eq!(package.kind, ExtensionKind::Process);
         assert_eq!(package.health, ExtensionHealthState::Ready);
         assert!(package.enabled);
         assert_eq!(
@@ -212,6 +276,14 @@ mod agy {
             })
         );
         let [info]: [AgentInfo; 1] = host.agent_infos(&caller).unwrap().try_into().unwrap();
+        assert_eq!(
+            serde_json::to_string(&info.config.external_agent).unwrap(),
+            serde_json::to_string(&normalized(SHUFFLED)).unwrap()
+        );
+        assert_eq!(
+            configuration_fingerprint(&(&info.name, &info.config)).unwrap(),
+            WRITER_FINGERPRINT
+        );
         let [session]: [_; 1] = host
             .sessions(
                 &caller,
@@ -264,14 +336,16 @@ mod agy {
             }]),
         );
         fs::write(config.join("host.json"), host.to_string()).unwrap();
+        super::process::write_extensions(&config);
         fs::write(
             config.join("roles/writer.json"),
             serde_json::to_vec(&Role::default()).unwrap(),
         )
         .unwrap();
-        let file = json!({"key":"writer","name":"Writer","role":"writer","source":"agy",
+        let mut file = json!({"key":"writer","name":"Writer","role":"writer","source":"agy",
         "external_agent":serde_json::from_str::<serde_json::Value>(SHUFFLED).unwrap(),
         "session_defaults":base_config().session_defaults});
+        file["external_agent"]["prompt_idle_timeout_ms"] = serde_json::Value::Null;
         fs::write(config.join("agents/writer.json"), file.to_string()).unwrap();
         let (initial, id) = boot(&data, &config).await;
         assert_eq!(initial.config_revision, 0);

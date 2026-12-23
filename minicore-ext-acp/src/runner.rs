@@ -1,27 +1,22 @@
-//! ACP `ExternalAgentRunner` turn execution and steer loop.
+//! ACP turn execution and steering for one process driver request.
 
+use crate::host::{
+    ExternalAgentTurnRequest, ExternalDriverResolveRequest, ExternalTurnSettlement,
+    RemoteContinuityEvidence,
+};
+use crate::selection::{apply_model_and_reasoning_strict, build_launch_fingerprint};
 use crate::{
     mcp::ActiveTurnMcpSlot,
     permissions::build_permission_handler,
     projector::AcpTurnProjector,
     protocol::{AcpConfigOption, AcpPromptResult},
-    session_pool::{
-        AcpSessionManager, LaunchRequest, LiveAcpSession, apply_model_and_reasoning_strict,
-        build_launch_fingerprint,
-    },
+    session_pool::{AcpSessionManager, LaunchRequest, LiveAcpSession},
 };
 use futures_util::{StreamExt, future::BoxFuture, stream::FuturesUnordered};
-use minicore_host_core::{
-    ExternalAgentRunner, ExternalAgentTurnRequest, ExternalPrepareOutcome, ExternalTurnHistoryMode,
-    ExternalTurnSettlement, RemoteContinuityEvidence, extensions::ExternalDriverResolveRequest,
-};
 use minicore_host_protocol::{
-    AgentSource, ExternalResumeCapability, Fault, FaultKind, ReasoningPreference,
-    RemoteDeliveryState,
+    AgentSource, ExternalResumeCapability, Fault, FaultKind, RemoteDeliveryState,
 };
-use minicore_host_runtime::model::{
-    ModelDescriptor, ModelFinishReason, ModelUsageSource, ReasoningPreference as RuntimeReasoning,
-};
+use minicore_host_runtime::model::ModelFinishReason;
 use serde_json::Value;
 use std::sync::{Arc, Mutex};
 use tokio::sync::mpsc;
@@ -36,32 +31,22 @@ pub struct AcpRunner {
     pub instance_id: Mutex<Option<u64>>,
     pub manager: Arc<AcpSessionManager>,
     pub config: ExternalDriverResolveRequest,
-    pub usage_source: ModelUsageSource,
 }
 impl AcpRunner {
     async fn connect(
         &self,
         request: &ExternalAgentTurnRequest,
     ) -> Result<(tokio::sync::OwnedMutexGuard<Option<LiveAcpSession>>, bool), Fault> {
-        let resume_id = match &request.history_mode {
-            ExternalTurnHistoryMode::Resume { reference } => {
-                if self.manager.adapter.recovery_scope().is_some()
-                    && (reference.session_id.trim().is_empty()
-                        || reference.external_agent
-                            != AgentSource::External(self.manager.adapter.id().clone()))
-                {
-                    return Err(Fault::new(
-                        FaultKind::SessionConfigConflict,
-                        "invalid ACP recovery target",
-                    ));
-                }
-                Some(reference.session_id.as_str())
-            }
-            ExternalTurnHistoryMode::Fresh | ExternalTurnHistoryMode::TextBootstrap { .. } => None,
-            ExternalTurnHistoryMode::StructuredBootstrap { .. } => {
-                return Err(unsupported_history());
-            }
-        };
+        let resume_id = request.resume.as_ref().map(|r| r.session_id.as_str());
+        if request.resume.as_ref().is_some_and(|r| {
+            r.session_id.trim().is_empty()
+                || r.external_agent != AgentSource::External(self.config.key.driver_id.clone())
+        }) {
+            return Err(Fault::new(
+                FaultKind::SessionConfigConflict,
+                "invalid ACP recovery target",
+            ));
+        }
         if request.cancellation.is_cancelled() {
             return Err(cancelled());
         }
@@ -81,14 +66,8 @@ impl AcpRunner {
             return Err(cancelled());
         }
 
-        let system_prompt_append = (self.config.system_prompt_append_builder)();
+        let system_prompt_append = self.config.system_prompt_append.as_str();
         let mcp_tool_specs = self.config.tool_specs.as_slice();
-        let launch_fingerprint = build_launch_fingerprint(
-            &launch.spec,
-            &self.config.workspace_cwd,
-            &system_prompt_append,
-            mcp_tool_specs,
-        );
 
         if resume_id.is_some()
             && self.manager.adapter.resume_capability() == ExternalResumeCapability::ProcessLocal
@@ -104,7 +83,13 @@ impl AcpRunner {
         let needs_spawn = live_guard.as_ref().is_none_or(|live| {
             !live.client.is_alive()
                 || resume_id != Some(live.acp_session_id.as_str())
-                || live.launch_fingerprint != launch_fingerprint
+                // A probe carries no system prompt. Don't resume twice for a
+                // peer that never consumes this field in the first place.
+                || live.launch_fingerprint != build_launch_fingerprint(
+                    &launch.spec, &self.config.workspace_cwd,
+                    if live.supports_system_prompt_append { system_prompt_append } else { "" },
+                    mcp_tool_specs,
+                )
         });
         if needs_spawn {
             if let Some(old) = live_guard.take() {
@@ -119,9 +104,8 @@ impl AcpRunner {
                 .open_session(
                     &launch,
                     &self.config.workspace_cwd,
-                    launch_fingerprint,
                     resume_id,
-                    &system_prompt_append,
+                    system_prompt_append,
                     mcp_tool_specs,
                 )
                 .await?;
@@ -137,11 +121,7 @@ impl AcpRunner {
         &self,
         mut request: ExternalAgentTurnRequest,
     ) -> Result<ExternalTurnSettlement, Fault> {
-        let timeout = self
-            .manager
-            .adapter
-            .prompt_idle_timeout(self.config.external_agent.as_ref())?
-            .unwrap_or(self.config.model_timeout);
+        let timeout = self.config.model_timeout;
         let (mut live_guard, allow_builtin_tools) = self.connect(&request).await?;
         let mcp_tool_specs = self.config.tool_specs.as_slice();
         let live = live_guard.as_mut().expect("live ACP session initialized");
@@ -150,6 +130,7 @@ impl AcpRunner {
         let reference = self.manager.session_reference(&live.acp_session_id);
         if self.manager.adapter.recovery_scope().is_none() {
             request.sink.register_provisional_remote(reference.clone());
+            request.sink.flush().await?;
         }
         let registered: Arc<std::collections::HashSet<String>> = Arc::new(
             mcp_tool_specs
@@ -219,8 +200,13 @@ impl AcpRunner {
         let mut projector = AcpTurnProjector::new(
             &normalize,
             request.loop_id,
-            self.config.descriptor.model_ref.clone(),
-            map_reasoning(self.config.reasoning),
+            self.config
+                .key
+                .driver_id
+                .as_str()
+                .parse()
+                .map_err(|_| crate::rpc::fault("invalid ACP driver id"))?,
+            self.config.reasoning,
             registered,
             Arc::clone(&request.sink),
         );
@@ -231,11 +217,7 @@ impl AcpRunner {
             ..Default::default()
         };
         let result: Result<(), Fault> = async {
-            let mut text = match &mut request.history_mode {
-                ExternalTurnHistoryMode::TextBootstrap { packed_prompt } => std::mem::take(packed_prompt),
-                ExternalTurnHistoryMode::Fresh | ExternalTurnHistoryMode::Resume { .. } => std::mem::take(&mut request.prompt_text),
-                ExternalTurnHistoryMode::StructuredBootstrap { .. } => return Err(unsupported_history()),
-            };
+            let mut text = std::mem::take(&mut request.prompt_text);
             loop {
                 if request.cancellation.is_cancelled() {
                     return Err(cancelled());
@@ -268,7 +250,10 @@ impl AcpRunner {
                                 if prompts.pending.is_empty() {
                                     return Ok(());
                                 }
-                                clock.reply(seq == prompts.prompts_sent);
+                                let latest = seq == prompts.prompts_sent;
+                                clock.reply(latest);
+                                request.sink.report_prompt_reply(latest);
+                                request.sink.flush().await?;
                             }
                             Some(()) = async {
                                 if before_steer.is_some() { Some(()) } else { request.steer_rx.recv().await }
@@ -280,12 +265,9 @@ impl AcpRunner {
                                     before_steer = Some(update_rx.len());
                                     continue;
                                 }
-                                if !request.sink.has_pending_steering() {
-                                    continue;
-                                }
                                 projector.flush_permissions().await?;
                                 projector.flush_open_wave_for_steer().await?;
-                                if let Some(text) = request.sink.claim_steering() {
+                                if let Some(text) = request.sink.claim_steering().await? {
                                     prompts.steers_claimed += 1;
                                     if request.cancellation.is_cancelled() {
                                         return Err(cancelled());
@@ -307,9 +289,9 @@ impl AcpRunner {
                                     let Ok(event) = permission_rx.try_recv() else { break };
                                     projector.record_permission(event).await?;
                                 }
-                                clock.update(&update);
+                                let advanced = clock.update(&update);
                                 apply_config_update(&update, &mut live.config_options);
-                                projector.handle_update(&update).await?;
+                                projector.handle_live_update(&update, advanced).await?;
                             }
                         }
                     }
@@ -385,13 +367,6 @@ impl AcpRunner {
     }
 }
 
-fn unsupported_history() -> Fault {
-    Fault::new(
-        FaultKind::SessionConfigInvalid,
-        "ACP does not support structured history replay",
-    )
-}
-
 pub(super) fn cancelled() -> Fault {
     Fault::new(FaultKind::TurnModelRequestFailed, "ACP turn was cancelled")
 }
@@ -432,15 +407,21 @@ impl Prompts {
             Some(block) => format!("{text}\n\n{block}"),
             None => text.to_owned(),
         };
+        if request.cancellation.is_cancelled() {
+            return Err(cancelled());
+        }
+        if !self.dispatched {
+            // Host authorization must not wait behind the ACP write lock. Once
+            // granted, even a locally interrupted write is conservatively uncertain.
+            request.sink.mark_business_input_dispatched();
+            request.sink.flush().await?;
+            self.dispatched = true;
+        }
         let pending = live
             .client
             .start_session_prompt(&live.acp_session_id, &prompt, || {
                 if request.cancellation.is_cancelled() {
                     return Err(cancelled());
-                }
-                if !self.dispatched {
-                    request.sink.mark_business_input_dispatched();
-                    self.dispatched = true;
                 }
                 Ok(())
             })
@@ -540,74 +521,21 @@ fn apply_config_update(update: &Value, target: &mut Vec<AcpConfigOption>) {
     }
 }
 
-fn map_reasoning(pref: ReasoningPreference) -> RuntimeReasoning {
-    match pref {
-        ReasoningPreference::Auto => RuntimeReasoning::Auto,
-        ReasoningPreference::Disabled => RuntimeReasoning::Disabled,
-        ReasoningPreference::Low => RuntimeReasoning::Low,
-        ReasoningPreference::Medium => RuntimeReasoning::Medium,
-        ReasoningPreference::High => RuntimeReasoning::High,
-        ReasoningPreference::XHigh => RuntimeReasoning::XHigh,
-        ReasoningPreference::Max => RuntimeReasoning::Max,
-        ReasoningPreference::Ultra => RuntimeReasoning::Ultra,
-    }
-}
-
-impl ExternalAgentRunner for AcpRunner {
-    fn recovery_scope(&self) -> Option<&str> {
-        self.config.recovery_scope.as_deref()
-    }
-
+impl AcpRunner {
     fn extension_instance_id(&self) -> Option<u64> {
         *self.instance_id.lock().expect("instance mutex poisoned")
     }
-
-    fn descriptor(&self) -> &ModelDescriptor {
-        &self.config.descriptor
-    }
-
-    fn usage_source(&self) -> Option<&ModelUsageSource> {
-        Some(&self.usage_source)
-    }
-
-    fn prepare_session<'a>(
-        &'a self,
-        request: &'a ExternalAgentTurnRequest,
-    ) -> BoxFuture<'a, ExternalPrepareOutcome> {
-        Box::pin(async move {
-            if self.manager.adapter.recovery_scope().is_some() {
-                return ExternalPrepareOutcome::Ready;
-            }
-            match &request.history_mode {
-                ExternalTurnHistoryMode::Fresh | ExternalTurnHistoryMode::TextBootstrap { .. } => {
-                    ExternalPrepareOutcome::Ready
-                }
-                ExternalTurnHistoryMode::StructuredBootstrap { .. } => {
-                    ExternalPrepareOutcome::Failed(unsupported_history())
-                }
-                ExternalTurnHistoryMode::Resume { .. } => match self.connect(request).await {
-                    Ok(_) => ExternalPrepareOutcome::Ready,
-                    Err(fault) if fault.kind() == Some(FaultKind::TurnExternalSessionNotFound) => {
-                        let mut key = self.config.key.clone();
-                        key.session_id = request.session_id.clone();
-                        key.remote_generation = request.remote_generation;
-                        self.manager.close_session(&key);
-                        ExternalPrepareOutcome::RemoteSessionNotFound {
-                            reason: fault.message().to_owned(),
-                        }
-                    }
-                    Err(fault) => ExternalPrepareOutcome::Failed(fault),
-                },
-            }
-        })
-    }
-
-    fn run_turn(&self, request: ExternalAgentTurnRequest) -> BoxFuture<'_, ExternalTurnSettlement> {
-        Box::pin(async move {
-            self.run_turn_inner(request)
-                .await
-                .unwrap_or_else(ExternalTurnSettlement::not_dispatched)
-        })
+    pub(crate) async fn run_turn(
+        &self,
+        request: ExternalAgentTurnRequest,
+    ) -> ExternalTurnSettlement {
+        self.run_turn_inner(request)
+            .await
+            .unwrap_or_else(|fault| ExternalTurnSettlement {
+                result: Err(fault),
+                delivery: RemoteDeliveryState::NotDispatched,
+                continuity: RemoteContinuityEvidence::None,
+            })
     }
 }
 

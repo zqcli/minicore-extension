@@ -1,13 +1,26 @@
 use futures_util::future::BoxFuture;
-use minicore_host_core::ToolEnvironmentExclusions;
-use minicore_host_core::extensions::ExternalConfigChangeEffect;
 use minicore_host_protocol::{
     ExternalAgentConfig, ExternalAgentId, ExternalResumeCapability, Fault,
 };
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, HashSet};
 
+/// Immutable Host snapshot. Revalidated over RPC immediately before peer launch or reuse.
+#[derive(Clone, Default, Eq, PartialEq)]
+pub struct ToolEnvironmentExclusions(Vec<String>);
+impl ToolEnvironmentExclusions {
+    pub fn new(mut names: Vec<String>) -> Self {
+        names.sort();
+        names.dedup();
+        Self(names)
+    }
+    pub fn names(&self) -> Vec<String> {
+        self.0.clone()
+    }
+}
+
 /// Complete environment for the child. Never log these values.
+#[derive(PartialEq, Eq)]
 pub struct AcpLaunchSpec {
     pub command: String,
     pub args: Vec<String>,
@@ -60,13 +73,6 @@ pub trait AcpAdapter: Send + Sync + 'static {
         &self,
         raw: Option<&ExternalAgentConfig>,
     ) -> Result<Option<ExternalAgentConfig>, Fault>;
-    fn classify_config_change(
-        &self,
-        old: Option<&ExternalAgentConfig>,
-        new: Option<&ExternalAgentConfig>,
-    ) -> ExternalConfigChangeEffect;
-    /// Check exclusions before reading any environment-derived launch input,
-    /// including aliases, directories and explicit override targets.
     fn resolve_launch(
         &self,
         config: Option<&ExternalAgentConfig>,

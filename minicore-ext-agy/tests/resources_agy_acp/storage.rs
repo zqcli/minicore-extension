@@ -1,6 +1,8 @@
 use super::*;
 use serde_json::json;
 use std::sync::Arc;
+#[path = "recovery.rs"]
+mod recovery;
 
 pub(super) struct Fixture {
     _root: tempfile::TempDir,
@@ -41,12 +43,16 @@ impl Fixture {
     }
 
     pub(super) async fn open(&self) -> Arc<Host> {
-        let builder = agy_builder().unwrap();
         let mut config = agy_host_config(&self.workspace);
         let mut alternate = config.models[0].clone();
         alternate.model = "agy/claude-opus-5-5".parse().unwrap();
         alternate.provider_model = "claude-opus-5-5".into();
         config.models.push(alternate);
+        self.open_configured(config).await
+    }
+
+    async fn open_configured(&self, config: HostConfig) -> Arc<Host> {
+        let builder = agy_builder().unwrap();
         Host::open_configured(&self.data, config, |config| async {
             builder
                 .prepare_with_credentials(config, empty_credentials())
@@ -58,6 +64,16 @@ impl Fixture {
     }
 
     async fn create(&self, host: &Arc<Host>, caller: &CallerContext) -> (AgentId, SessionTarget) {
+        self.create_with_timeout(host, caller, ExecutionSettings::default().model_timeout_ms)
+            .await
+    }
+
+    async fn create_with_timeout(
+        &self,
+        host: &Arc<Host>,
+        caller: &CallerContext,
+        model_timeout_ms: u64,
+    ) -> (AgentId, SessionTarget) {
         let mut config = agy_agent_config(
             &self.workspace,
             &self.command,
@@ -66,6 +82,7 @@ impl Fixture {
             &self.log,
         );
         config.session_defaults.reasoning = ReasoningPreference::High;
+        config.session_defaults.execution.model_timeout_ms = model_timeout_ms;
         let mut options: AgyConfig =
             serde_json::from_value(serde_json::to_value(&config.external_agent).unwrap()).unwrap();
         options.prompt_idle_timeout_ms = Some(1_000);
@@ -285,7 +302,7 @@ async fn turn_fault(
     snapshot.info().unwrap().fault.clone().unwrap()
 }
 
-fn conversation_calls(events: &[Value]) -> Vec<&str> {
+pub(super) fn conversation_calls(events: &[Value]) -> Vec<&str> {
     events
         .iter()
         .filter_map(|event| match event["event"].as_str()? {
@@ -324,7 +341,12 @@ async fn check_resume(first: &str, restart: bool, fault: Option<&Value>) {
     let fixture = Fixture::new();
     let (host, connection) = fixture.connect().await;
     let caller = connection.caller();
-    let (_, target) = fixture.create(&host, &caller).await;
+    let (_, target) = if first == IDLE {
+        // The prompt's 1s inactivity budget must outlive this shorter Host budget.
+        fixture.create_with_timeout(&host, &caller, 500).await
+    } else {
+        fixture.create(&host, &caller).await
+    };
     let saved = turn(&host, &caller, &target, first, 1).await;
     if matches!(first, INTERRUPTED | IDLE) {
         let reason = assert_finished(&saved, Failed, UncertainOrInterrupted);
@@ -364,7 +386,7 @@ async fn check_resume(first: &str, restart: bool, fault: Option<&Value>) {
         } else {
             assert_eq!(actual.code(), 4299);
             let message = error["message"].as_str().unwrap();
-            assert_eq!(actual.message(), message);
+            assert_eq!(actual.message(), format!("[ext:agy] {message}"));
             message
         };
         assert!(reason.contains(expected), "{reason}");
@@ -493,7 +515,10 @@ async fn agy_open_and_prompt_errors_survive_restart_without_replay() {
         );
         let fault = turn_fault(&host, &caller, &target, &first).await;
         assert_eq!(fault.code(), 4299, "{method}: {fault}");
-        assert_eq!(fault.message(), message);
+        assert_eq!(
+            fault.message(),
+            format!("[ext:agy] {}", message.replace('\n', " "))
+        );
         stop(&host, &caller).await;
 
         let before = read_log_events(&fixture.log);

@@ -1,4 +1,11 @@
 use super::*;
+pub mod process;
+
+pub fn agy_host_config(mut config: HostConfig) -> HostConfig {
+    config.extensions = serde_json::from_value(process::extensions()).unwrap();
+    config
+}
+
 /// Read all native history records for `target` across pages.
 pub async fn all_history(
     host: &Host,
@@ -95,4 +102,55 @@ pub async fn settled_turn_infos(
     })
     .await
     .expect("actual Turn completion")
+}
+
+// Forward the real service's output unchanged. Only the armed callback is held:
+// its launch snapshot has already been taken, but Host has not answered yet.
+const GATE: &str = r#"
+import json, os, socket, subprocess, sys
+if sys.argv[4] == 'driver.env_exclusions':
+    os.environ['HTTPS_PROXY'] = 'fixture-proxy'
+    os.environ['AGY_GATE_SENTINEL'] = 'not-allowlisted'
+with subprocess.Popen([sys.argv[1], 'serve'], stdout=subprocess.PIPE) as child:
+    for line in child.stdout:
+        msg = json.loads(line)
+        method = msg.get('method')
+        if method == 'turn.remote_creation' and msg['params']['action'] != 'bind':
+            method = None
+        if method == sys.argv[4] and os.path.exists(sys.argv[2]):
+            os.unlink(sys.argv[2])
+            with socket.create_connection(('127.0.0.1', int(sys.argv[3])), timeout=10) as gate:
+                release = gate.recv(1)
+                if release == b'X':
+                    child.kill()
+                    sys.exit(child.wait())
+                assert release == b'1'
+        sys.stdout.buffer.write(line)
+        sys.stdout.buffer.flush()
+    sys.exit(child.wait())
+"#;
+
+pub async fn callback_gate(
+    workspace: &Path,
+    method: &str,
+) -> (HostConfig, tokio::net::TcpListener, PathBuf) {
+    use tokio::net::TcpListener;
+    let gate = TcpListener::bind(("127.0.0.1", 0)).await.unwrap();
+    let armed = workspace.join("armed");
+    let mut extensions = process::extensions();
+    let process = &mut extensions["agy"]["backend"]["process"];
+    let command = process["command"].take();
+    process["command"] = if cfg!(windows) { "python" } else { "python3" }.into();
+    process["args"] = serde_json::json!([
+        "-u",
+        "-c",
+        GATE,
+        command,
+        armed,
+        gate.local_addr().unwrap().port().to_string(),
+        method
+    ]);
+    let mut host_config = super::agy_host_config(workspace);
+    host_config.extensions = serde_json::from_value(extensions).unwrap();
+    (host_config, gate, armed)
 }

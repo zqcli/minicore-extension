@@ -1,8 +1,9 @@
 //! ACP tool-call unwrapping and `session/request_permission` handling.
 
 use super::{AcpPermissionDecision, protocol::PermissionHandler};
-use minicore_host_core::{ApprovalRisk, ExternalAgentTurnSink};
+use crate::host::ExternalAgentTurnSink;
 use minicore_host_protocol::ApprovalMode;
+use minicore_host_protocol::ApprovalRisk;
 use serde_json::{Value, json};
 use std::sync::Arc;
 use tokio::sync::mpsc::UnboundedSender;

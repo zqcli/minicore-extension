@@ -1,8 +1,10 @@
 //! Antigravity (`agy`) profile resolution, environment isolation, and minimal
 //! `minicore-bridge` plugin preparation.
 
-use minicore_host_core::{ToolEnvironmentExclusions, config::parse_dollar_value};
-use minicore_host_protocol::{ExternalAgentConfig, Fault, FaultKind, ValidationError};
+use minicore_ext_acp::ToolEnvironmentExclusions;
+use minicore_host_protocol::{
+    ExternalAgentConfig, Fault, FaultKind, ValidationError, parse_dollar_value,
+};
 use serde::{Deserialize, Serialize};
 fn invalid(message: impl Into<String>) -> ValidationError {
     ValidationError(message.into())

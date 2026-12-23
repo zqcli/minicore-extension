@@ -31,6 +31,8 @@ pub(crate) struct RecordingSink {
     pub(crate) reject_recovery: std::sync::atomic::AtomicBool,
     pub(crate) stop_on_delta: std::sync::OnceLock<tokio_util::sync::CancellationToken>,
     pub(crate) dispatches: std::sync::atomic::AtomicUsize,
+    pub(crate) tool_progress: std::sync::Mutex<Vec<String>>,
+    pub(crate) prompt_replies: std::sync::Mutex<Vec<bool>>,
     pub(crate) steer: std::sync::Mutex<Option<String>>,
     pub(crate) steer_on_tool: std::sync::OnceLock<tokio::sync::mpsc::Sender<()>>,
     pub(crate) continuations: std::sync::Mutex<std::collections::VecDeque<String>>,
@@ -52,6 +54,11 @@ enum CommitFault {
 }
 
 impl ExternalAgentTurnSink for RecordingSink {
+    fn exclusions(
+        &self,
+    ) -> futures_util::future::BoxFuture<'_, Result<crate::ToolEnvironmentExclusions, Fault>> {
+        Box::pin(async { Ok(Default::default()) })
+    }
     fn begin_model_step(&self) -> u32 {
         self.next_step
             .fetch_add(1, std::sync::atomic::Ordering::Relaxed)
@@ -62,7 +69,7 @@ impl ExternalAgentTurnSink for RecordingSink {
         _: Value,
         _: tokio_util::sync::CancellationToken,
     ) -> std::pin::Pin<
-        Box<dyn std::future::Future<Output = Result<ToolResultHistory, Fault>> + Send + 'a>,
+        Box<dyn std::future::Future<Output = Result<crate::host::ToolReply, Fault>> + Send + 'a>,
     > {
         unreachable!()
     }
@@ -88,6 +95,12 @@ impl ExternalAgentTurnSink for RecordingSink {
             .push((call_id.into(), name.into(), arguments));
     }
     fn emit_tool_output(&self, _call_id: &str, _channel: &str, _text: &str) {}
+    fn report_tool_progress(&self, call_id: &str) {
+        self.tool_progress.lock().unwrap().push(call_id.into());
+    }
+    fn report_prompt_reply(&self, awaiting_older: bool) {
+        self.prompt_replies.lock().unwrap().push(awaiting_older);
+    }
     fn commit_history_items<'a>(
         &'a self,
         items: Vec<HistoryItem>,
@@ -113,7 +126,7 @@ impl ExternalAgentTurnSink for RecordingSink {
         &'a self,
         _tool_name: &'a str,
         _prompt: String,
-        _risk: minicore_host_core::ApprovalRisk,
+        _risk: minicore_host_protocol::ApprovalRisk,
         _: tokio_util::sync::CancellationToken,
     ) -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<bool, Fault>> + Send + 'a>> {
         if let Some(cancellation) = &self.cancel_on_approval {
@@ -182,11 +195,8 @@ impl ExternalAgentTurnSink for RecordingSink {
             Ok(())
         })
     }
-    fn has_pending_steering(&self) -> bool {
-        self.steer.lock().unwrap().is_some()
-    }
-    fn claim_steering(&self) -> Option<String> {
-        self.steer.lock().unwrap().take()
+    fn claim_steering(&self) -> futures_util::future::BoxFuture<'_, Result<Option<String>, Fault>> {
+        Box::pin(async { Ok(self.steer.lock().unwrap().take()) })
     }
     fn mark_business_input_dispatched(&self) {
         self.dispatches

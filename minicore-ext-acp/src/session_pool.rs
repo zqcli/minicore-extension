@@ -6,14 +6,19 @@ use crate::{
     mcp::{McpServer, McpTenantHandle},
     protocol::{AcpClient, AcpConfigOption, AcpSessionOpened, RpcReply},
     runner::cancelled,
+    selection::build_launch_fingerprint,
 };
-use minicore_host_core::{
-    ExternalAgentCompactionRequest, ExternalAgentTurnRequest, ToolEnvironmentExclusions,
-    extensions::{ExternalDriverResolveRequest, ExternalSessionKey},
+use crate::{
+    ToolEnvironmentExclusions,
+    host::{
+        ExternalAgentCompactionRequest, ExternalAgentTurnRequest, ExternalAgentTurnSink,
+        ExternalDriverResolveRequest, ExternalSessionKey,
+    },
+    shutdown::ShutdownTracker,
 };
 use minicore_host_protocol::{
     AgentSource, ExternalAgentConfig, ExternalResumeCapability, ExternalSessionRef, Fault,
-    FaultKind, ReasoningPreference, SessionId,
+    FaultKind, SessionId,
 };
 use minicore_host_runtime::tools::ToolSpec;
 use serde_json::json;
@@ -30,7 +35,7 @@ use tokio::sync::Mutex as AsyncMutex;
 
 const INIT_TIMEOUT: Duration = Duration::from_secs(60);
 const SESSION_OPEN_TIMEOUT: Duration = Duration::from_secs(60);
-const CONFIG_TIMEOUT: Duration = Duration::from_secs(30);
+
 const MCP_DISCOVERY_WAIT: Duration = Duration::from_secs(8);
 
 pub(super) struct LiveAcpSession {
@@ -40,6 +45,7 @@ pub(super) struct LiveAcpSession {
     pub(super) config_options: Vec<AcpConfigOption>,
     pub(super) tenant: McpTenantHandle,
     pub(super) launch_fingerprint: String,
+    pub(super) supports_system_prompt_append: bool,
     pub(super) process_fingerprint: String,
     pub(super) last_team_snapshot: Arc<Mutex<Option<String>>>,
 }
@@ -52,6 +58,12 @@ pub(super) enum LaunchRequest<'a> {
         &'a ExternalAgentTurnRequest,
     ),
     Compact(&'a ExternalAgentCompactionRequest),
+    Prepare {
+        sink: &'a dyn ExternalAgentTurnSink,
+        config: Option<&'a ExternalAgentConfig>,
+        exclusions: &'a ToolEnvironmentExclusions,
+        cancellation: &'a tokio_util::sync::CancellationToken,
+    },
 }
 
 pub(super) struct PreparedLaunch<'a> {
@@ -61,28 +73,49 @@ pub(super) struct PreparedLaunch<'a> {
     resolve_scope: Option<AcpRecoveryScope>,
     expected_scope: Option<&'a str>,
     exclusions: &'a ToolEnvironmentExclusions,
-    names: Vec<String>,
+    adapter: Arc<dyn AcpAdapter>,
 }
 
 impl PreparedLaunch<'_> {
-    async fn cancellable<T>(
+    pub(super) async fn cancellable<T>(
         &self,
         operation: impl Future<Output = Result<T, Fault>>,
     ) -> Result<T, Fault> {
-        let LaunchRequest::Turn(_, turn) = self.request else {
-            return operation.await;
+        let cancellation = match self.request {
+            LaunchRequest::Turn(_, turn) => &turn.cancellation,
+            LaunchRequest::Compact(request) => &request.cancellation,
+            LaunchRequest::Prepare { cancellation, .. } => cancellation,
         };
         tokio::select! {
             biased;
-            _ = turn.cancellation.cancelled() => Err(cancelled()),
+            _ = cancellation.cancelled() => Err(cancelled()),
             result = operation => result,
         }
     }
 
     pub(super) async fn check_current(&self) -> Result<(), Fault> {
+        let sink = match self.request {
+            LaunchRequest::Turn(_, turn) => turn.sink.as_ref(),
+            LaunchRequest::Compact(req) => req.sink.as_ref(),
+            LaunchRequest::Prepare { sink, .. } => sink,
+        };
+        let latest = self.cancellable(sink.exclusions()).await?;
+        if &latest != self.exclusions
+            && self
+                .adapter
+                .resolve_launch(self.config, &latest)
+                .ok()
+                .as_ref()
+                != Some(&self.spec)
+        {
+            return Err(Fault::new(
+                FaultKind::SessionConfigConflict,
+                "Host environment exclusions changed during ACP launch; retry the request",
+            ));
+        }
         let current = if let Some(resolve) = self.resolve_scope {
             let config = self.config.cloned();
-            let exclusions = self.exclusions.clone();
+            let exclusions = latest;
             Some(
                 tokio::task::spawn_blocking(move || resolve(config.as_ref(), &exclusions))
                     .await
@@ -102,18 +135,6 @@ impl PreparedLaunch<'_> {
                 "ACP recovery scope changed during launch",
             ));
         }
-        self.check_exclusions()
-    }
-
-    // A new exclusion can invalidate aliases, arguments or filesystem paths.
-    // Never repair a stale launch by deleting individual destination keys.
-    fn check_exclusions(&self) -> Result<(), Fault> {
-        if self.names != self.exclusions.names() {
-            return Err(Fault::new(
-                FaultKind::SessionConfigConflict,
-                "Host environment exclusions changed during ACP launch; retry the request",
-            ));
-        }
         Ok(())
     }
 }
@@ -124,8 +145,7 @@ pub struct AcpSessionManager {
     pub adapter: Arc<dyn AcpAdapter>,
     mcp: AsyncMutex<Option<McpServer>>,
     sessions: Mutex<HashMap<(SessionId, u64), SessionSlot>>,
-    tracker: minicore_host_core::extensions::ShutdownTracker,
-    runtime: std::sync::OnceLock<tokio::runtime::Handle>,
+    pub tracker: Arc<ShutdownTracker>,
 }
 
 impl AcpSessionManager {
@@ -135,7 +155,6 @@ impl AcpSessionManager {
             mcp: Default::default(),
             sessions: Default::default(),
             tracker: Default::default(),
-            runtime: Default::default(),
         }
     }
 
@@ -157,13 +176,13 @@ impl AcpSessionManager {
 
     fn session_slot(&self, key: &(SessionId, u64)) -> Result<SessionSlot, Fault> {
         let mut guard = self.sessions.lock().expect("sessions mutex poisoned");
-        if self.tracker.business_token().is_none() {
+        if self.tracker.closing() {
             return Err(Fault::new(
                 FaultKind::HostLifecycleUnavailable,
                 "ACP sessions are shutting down",
             ));
         }
-        self.runtime.get_or_init(tokio::runtime::Handle::current);
+
         Ok(Arc::clone(
             guard
                 .entry(key.clone())
@@ -208,20 +227,13 @@ impl AcpSessionManager {
     // Both close and shutdown hold the sessions mutex until cleanup is tracked.
     // After the shutdown fence no new slot can be added or detached.
     fn schedule_close(&self, slot: SessionSlot) {
-        let task = self
-            .runtime
-            .get()
-            .expect("runtime recorded when opening slot")
-            .spawn(async move {
-                if let Some(live) = slot.lock().await.take() {
-                    live.client.session_close(&live.acp_session_id).await;
-                    live.client.shutdown().await?;
-                }
-                Ok(())
-            });
-        self.tracker
-            .register_cleanup(task)
-            .expect("cleanup registered before drain fence");
+        self.tracker.spawn(async move {
+            if let Some(live) = slot.lock().await.take() {
+                live.client.session_close(&live.acp_session_id).await;
+                live.client.shutdown().await?;
+            }
+            Ok(())
+        });
     }
     pub fn close_session(&self, key: &ExternalSessionKey) {
         let mut sessions = self.sessions.lock().expect("sessions mutex poisoned");
@@ -239,12 +251,7 @@ impl AcpSessionManager {
             }
             sessions.clear();
         }
-        let mut first_err = self
-            .tracker
-            .cancel_and_drain()
-            .await
-            .err()
-            .and_then(|errors| errors.into_iter().next());
+        let mut first_err = self.tracker.drain().await.err();
         let server = self.mcp.lock().await.clone();
         if let Some(server) = server {
             match server.shutdown().await {
@@ -261,7 +268,7 @@ impl AcpSessionManager {
         client.force_close();
         // Keep shutdown tracked if the caller is dropped, but fence reuse on reap.
         let (tx, done) = tokio::sync::oneshot::channel();
-        let task = tokio::spawn(async move {
+        self.tracker.spawn(async move {
             let result = client.shutdown().await;
             let _ = tx.send(result.clone());
             result
@@ -272,9 +279,6 @@ impl AcpSessionManager {
                 "ACP client cleanup task failed",
             )
         };
-        if let Err(task) = self.tracker.register_cleanup(task) {
-            return task.await.map_err(|_| failed())?;
-        }
         done.await.map_err(|_| failed())?
     }
 
@@ -289,12 +293,15 @@ impl AcpSessionManager {
                 config.recovery_scope.as_deref(),
             ),
             LaunchRequest::Compact(req) => (
-                req.config.external_agent.as_deref(),
+                req.external_agent.as_ref(),
                 &req.environment_exclusions,
                 req.recovery_scope.as_deref(),
             ),
+            LaunchRequest::Prepare {
+                config, exclusions, ..
+            } => (config, exclusions, None),
         };
-        let names = exclusions.names();
+
         let spec = self.adapter.prepare_launch(config, exclusions).await?;
         Ok(PreparedLaunch {
             spec,
@@ -303,7 +310,7 @@ impl AcpSessionManager {
             resolve_scope: self.adapter.recovery_scope(),
             expected_scope,
             exclusions,
-            names,
+            adapter: self.adapter.clone(),
         })
     }
 
@@ -327,7 +334,7 @@ impl AcpSessionManager {
                 "ACP creation requires a turn",
             ));
         };
-        prepared.check_exclusions()?;
+
         if request.cancellation.is_cancelled() {
             return Err(cancelled());
         }
@@ -339,17 +346,30 @@ impl AcpSessionManager {
 
         // The callback runs under the stdin lock. From there even a failed
         // write may have delivered bytes. Prefer a ready reply to cancellation.
-        let mut write_started = false;
-        let reply = tokio::select! {
-            biased;
-            result = client.session_new_before_write(params, SESSION_OPEN_TIMEOUT, || {
+        let write_started = std::sync::atomic::AtomicBool::new(false);
+        let reply = {
+            let create = client.session_new_before_write(params, SESSION_OPEN_TIMEOUT, || {
                 if request.cancellation.is_cancelled() {
                     return Err(cancelled());
                 }
-                write_started = true;
+                write_started.store(true, Ordering::Release);
                 Ok(())
-            }) => result,
-            _ = request.cancellation.cancelled() => Err(cancelled()),
+            });
+            tokio::pin!(create);
+            tokio::select! {
+                biased;
+                result = &mut create => result,
+                _ = request.cancellation.cancelled() => {
+                    if write_started.load(Ordering::Acquire) {
+                        // Keep the request routable for a late ID. Reserve the rest
+                        // of the Host's 10s grace for bind and child cleanup.
+                        tokio::time::timeout(Duration::from_secs(6), create)
+                            .await.unwrap_or_else(|_| Err(cancelled()))
+                    } else {
+                        Err(cancelled())
+                    }
+                }
+            }
         };
         let value = match reply {
             Ok(RpcReply::Success(value)) => value,
@@ -363,7 +383,7 @@ impl AcpSessionManager {
                 return Err(error);
             }
             Err(error) => {
-                if !write_started {
+                if !write_started.load(Ordering::Acquire) {
                     request.sink.abort_remote_creation().await?;
                 }
                 return Err(error);
@@ -388,7 +408,6 @@ impl AcpSessionManager {
         &self,
         prepared: &PreparedLaunch<'_>,
         workspace_cwd: &Path,
-        launch_fingerprint: String,
         resume_session_id: Option<&str>,
         system_prompt_append: &str,
         mcp_tool_specs: &[ToolSpec],
@@ -409,7 +428,6 @@ impl AcpSessionManager {
                 "ACP conversation cannot survive process replacement",
             ));
         }
-        prepared.check_current().await?;
         let mcp_server = self.ensure_mcp_server().await?;
         let tenant =
             mcp_server.register_tenant(mcp_tool_specs.to_vec(), self.adapter.mcp_tool_meta())?;
@@ -434,9 +452,11 @@ impl AcpSessionManager {
             }
         };
         prepared.check_current().await?;
-        if let LaunchRequest::Turn(_, turn) = prepared.request
-            && turn.cancellation.is_cancelled()
-        {
+        if match prepared.request {
+            LaunchRequest::Turn(_, turn) => turn.cancellation.is_cancelled(),
+            LaunchRequest::Compact(req) => req.cancellation.is_cancelled(),
+            LaunchRequest::Prepare { cancellation, .. } => cancellation.is_cancelled(),
+        } {
             return Err(cancelled());
         }
         let client = AcpClient::spawn(
@@ -514,11 +534,11 @@ impl AcpSessionManager {
                     .await?;
             }
 
-            Ok(opened)
+            Ok((opened, supports_system_prompt_append))
         }
         .await;
         opening.0 = None;
-        let opened = match result {
+        let (opened, supports_system_prompt_append) = match result {
             Ok(value) => value,
             Err(error) => {
                 if let Err(cleanup) = self.discard(client).await {
@@ -526,7 +546,8 @@ impl AcpSessionManager {
                         LaunchRequest::Turn(_, turn) => {
                             turn.sink.record_unconfirmed_cleanup(cleanup)
                         }
-                        LaunchRequest::Compact(req) => req.record_unconfirmed_cleanup(cleanup),
+                        LaunchRequest::Compact(req) => req.sink.record_unconfirmed_cleanup(cleanup),
+                        LaunchRequest::Prepare { .. } => self.tracker.record(cleanup),
                     }
                 }
                 return Err(error);
@@ -538,7 +559,17 @@ impl AcpSessionManager {
             acp_session_id: opened.session_id,
             config_options: opened.config_options,
             tenant,
-            launch_fingerprint,
+            supports_system_prompt_append,
+            launch_fingerprint: build_launch_fingerprint(
+                launch,
+                workspace_cwd,
+                if supports_system_prompt_append {
+                    system_prompt_append
+                } else {
+                    ""
+                },
+                mcp_tool_specs,
+            ),
             process_fingerprint: build_launch_fingerprint(launch, workspace_cwd, "", &[]),
             last_team_snapshot: Arc::new(Mutex::new(None)),
         })
@@ -551,182 +582,5 @@ impl Drop for DirtyClient {
         if let Some(client) = &self.0 {
             client.force_close();
         }
-    }
-}
-
-pub(super) fn build_launch_fingerprint(
-    launch: &AcpLaunchSpec,
-    workspace_cwd: &Path,
-    system_prompt_append: &str,
-    mcp_tool_specs: &[ToolSpec],
-) -> String {
-    let mut hash = Fnv1a64::new();
-    hash.write_u64(launch.env.len() as u64);
-    for (key, value) in &launch.env {
-        hash.write_str(key);
-        hash.write_str(value);
-    }
-    hash.write_str(system_prompt_append);
-    hash.write_u64(mcp_tool_specs.len() as u64);
-    for spec in mcp_tool_specs {
-        hash.write_str(spec.name().as_str());
-        hash.write_str(spec.description().as_str());
-        if let Ok(schema_json) = serde_json::to_string(spec.input_schema()) {
-            hash.write_str(&schema_json);
-        }
-    }
-    format!(
-        "{}|{:?}|{}|{}|{:016x}",
-        launch.command,
-        launch.args,
-        launch.profile_name,
-        workspace_cwd.display(),
-        hash.finish()
-    )
-}
-
-struct Fnv1a64(u64);
-
-impl Fnv1a64 {
-    fn new() -> Self {
-        Self(0xcbf2_9ce4_8422_2325)
-    }
-
-    fn write_bytes(&mut self, bytes: &[u8]) {
-        for &b in bytes {
-            self.0 ^= u64::from(b);
-            self.0 = self.0.wrapping_mul(0x0000_0100_0000_01b3);
-        }
-    }
-
-    fn write_u64(&mut self, v: u64) {
-        self.write_bytes(&v.to_le_bytes());
-    }
-
-    fn write_str(&mut self, s: &str) {
-        self.write_u64(s.len() as u64);
-        self.write_bytes(s.as_bytes());
-    }
-
-    fn finish(&self) -> u64 {
-        self.0
-    }
-}
-
-/// Strictly selects `provider_model` and optional `reasoning` on the ACP session.
-/// Never falls back silently if ACP does not offer the requested model or refuses it.
-pub(super) async fn apply_model_and_reasoning_strict(
-    client: &AcpClient,
-    session_id: &str,
-    config_options: &mut Vec<AcpConfigOption>,
-    provider_model: &str,
-    reasoning: ReasoningPreference,
-) -> Result<(), Fault> {
-    let model_opt = config_options
-        .iter()
-        .find(|o| o.id == "model" || o.category.as_deref() == Some("model"));
-    let Some(model_opt) = model_opt else {
-        return Err(Fault::new(
-            FaultKind::SessionConfigInvalid,
-            format!(
-                "ACP session did not advertise a selectable model option for `{provider_model}`"
-            ),
-        ));
-    };
-    let available = model_opt.values();
-    if !available.is_empty() && !available.iter().any(|v| v == provider_model) {
-        return Err(Fault::new(
-            FaultKind::SessionConfigInvalid,
-            format!(
-                "ACP does not offer model `{provider_model}` for this profile (available: {})",
-                available.join(", ")
-            ),
-        ));
-    }
-    let model_config_id = model_opt.id.clone();
-    if model_opt.current_value.as_deref() != Some(provider_model) {
-        let updated = client
-            .session_set_config_option(session_id, &model_config_id, provider_model, CONFIG_TIMEOUT)
-            .await?;
-        if !updated.is_empty() {
-            *config_options = updated;
-        }
-        let actual = config_options
-            .iter()
-            .find(|o| o.id == model_config_id || o.category.as_deref() == Some("model"))
-            .and_then(|o| o.current_value.as_deref());
-        if actual != Some(provider_model) {
-            return Err(Fault::new(
-                FaultKind::SessionConfigInvalid,
-                format!(
-                    "ACP kept model {:?} after requesting `{provider_model}`",
-                    actual.unwrap_or("<unknown>")
-                ),
-            ));
-        }
-    }
-
-    if let Some(target_effort) = reasoning_to_effort(reasoning) {
-        let effort_opt = config_options
-            .iter()
-            .find(|o| o.category.as_deref() == Some("thought_level") || o.id == "thought_level")
-            .ok_or_else(|| {
-                Fault::new(
-                    FaultKind::SessionConfigInvalid,
-                    format!(
-                        "ACP model `{provider_model}` did not advertise a selectable reasoning option for `{target_effort}`"
-                    ),
-                )
-            })?;
-        let offered = effort_opt.values();
-        let matched = offered
-            .iter()
-            .find(|v| v.eq_ignore_ascii_case(target_effort))
-            .ok_or_else(|| {
-                Fault::new(
-                    FaultKind::SessionConfigInvalid,
-                    format!(
-                        "ACP model `{provider_model}` does not support reasoning `{target_effort}` (available: {})",
-                        offered.join(", ")
-                    ),
-                )
-            })?;
-        let effort_id = effort_opt.id.clone();
-        if effort_opt.current_value.as_deref() != Some(matched.as_str()) {
-            let updated = client
-                .session_set_config_option(session_id, &effort_id, matched, CONFIG_TIMEOUT)
-                .await?;
-            if !updated.is_empty() {
-                *config_options = updated;
-            }
-            let actual = config_options
-                .iter()
-                .find(|o| o.id == effort_id || o.category.as_deref() == Some("thought_level"))
-                .and_then(|o| o.current_value.as_deref());
-            if actual != Some(matched.as_str()) {
-                return Err(Fault::new(
-                    FaultKind::SessionConfigInvalid,
-                    format!(
-                        "ACP kept reasoning {:?} after requesting `{target_effort}`",
-                        actual.unwrap_or("<unknown>")
-                    ),
-                ));
-            }
-        }
-    }
-
-    Ok(())
-}
-
-fn reasoning_to_effort(pref: ReasoningPreference) -> Option<&'static str> {
-    match pref {
-        ReasoningPreference::Auto => None,
-        ReasoningPreference::Disabled => Some("disabled"),
-        ReasoningPreference::Low => Some("low"),
-        ReasoningPreference::Medium => Some("medium"),
-        ReasoningPreference::High => Some("high"),
-        ReasoningPreference::XHigh => Some("xhigh"),
-        ReasoningPreference::Max => Some("max"),
-        ReasoningPreference::Ultra => Some("ultra"),
     }
 }

@@ -1,4 +1,4 @@
-//! Real Host + `HostResourceBuilder` + `AgyPackage` + loopback MCP server
+//! Real Host + `minicore-ext-agy serve` + loopback MCP server
 //! integration tests backed by a scripted mock `agy` executable (no network or
 //! real Antigravity CLI required).
 
@@ -21,7 +21,7 @@ use std::os::unix::fs::PermissionsExt;
 mod support;
 
 fn agy_builder() -> Result<HostResourceBuilder, Fault> {
-    HostResourceBuilder::builtins()?.with_extension(minicore_ext_agy::AgyPackage)
+    HostResourceBuilder::builtins()
 }
 
 #[path = "resources_agy_acp/compaction.rs"]
@@ -38,9 +38,9 @@ mod storage;
 const MOCK_AGY_SCRIPT: &str = r#"#!/usr/bin/env python3
 import json
 import os
+import socket
 import sys
 import threading
-import time
 import urllib.error
 import urllib.request
 
@@ -180,17 +180,24 @@ def compact_update(sid, update):
 
 def handle_compact(msg_id, sid):
     mode = os.environ.get("MOCK_AGY_COMPACT", "completed")
+    if mode == "completed_eof":
+        compact_update(sid, {"sessionUpdate":"compaction_update", "compactionId":"cmp-eof-1",
+                             "status":"completed", "summary":[{"type":"text","text":"Checkpoint before EOF."}]})
+        os._exit(0)  # send_msg flushed the checkpoint; no prompt reply follows.
     stop_reason = "end_turn"
     if mode == "unconfirmed":
         compact_update(sid, {"sessionUpdate": "agent_message_chunk", "content": {"type": "text", "text": "I summarized the conversation."}})
     else:
         compact_update(sid, {"sessionUpdate": "compaction_update", "compactionId": "cmp-1", "status": "in_progress"})
-        if mode in ("cancel", "timeout"):
+        if mode in ("cancel", "timeout", "late_success"):
             log_event({"event": "compact_waiting"})
             if not state["compact_cancel"].wait(timeout=30):
                 return
-            stop_reason = "cancelled"
-            compact_update(sid, {"sessionUpdate": "compaction_update", "compactionId": "cmp-1", "status": "cancelled"})
+            if mode == "late_success":
+                compact_update(sid, {"sessionUpdate": "compaction_update", "compactionId": "cmp-1", "status": "completed"})
+            else:
+                stop_reason = "cancelled"
+                compact_update(sid, {"sessionUpdate": "compaction_update", "compactionId": "cmp-1", "status": "cancelled"})
         elif mode == "failed":
             compact_update(sid, {"sessionUpdate": "compaction_update", "compactionId": "cmp-1", "status": "failed", "error": "backend compact failed"})
         else:
@@ -488,6 +495,15 @@ def handle_prompt(msg_id, params):
                 },
             })
 
+        if "CHECK_INPUT_DELIVERY" in text:
+            _, reply = mcp_post(state["mcp_url"], state["mcp_headers"], {
+                "jsonrpc":"2.0", "id":98, "method":"tools/call",
+                "params":{"name":"find_history", "arguments":{"query":"UNCONFIRMED_INPUT_"}},
+            })
+            # A team snapshot can follow the JSON tool output.
+            page, _ = json.JSONDecoder().raw_decode(reply["result"]["content"][0]["text"])
+            log_event({"event":"input_delivery", "items":page["items"]})
+
         if "DIRECT_PATCH" in text:
             # Deliberately skip both request_permission and tool_call notifications.
             _, direct = mcp_post(state["mcp_url"], state["mcp_headers"], {
@@ -580,7 +596,9 @@ while True:
 
     if method == "initialize":
         log_event({"event": "initialize", "argv": sys.argv[1:], "clientCapabilities": params.get("clientCapabilities"),
-                   "proxy_alias": "PROXY_ALIAS" in os.environ, "proxy": "HTTPS_PROXY" in os.environ})
+                   "proxy_alias": os.environ.get("PROXY_ALIAS") == "fixture-proxy",
+                   "proxy": os.environ.get("HTTPS_PROXY") == "fixture-proxy",
+                   "unlisted_inherited": "AGY_GATE_SENTINEL" in os.environ})
         send_msg({
             "jsonrpc": "2.0",
             "id": msg_id,
@@ -616,6 +634,9 @@ while True:
             if fault == "disconnect":
                 os._exit(1)  # Created, but the response never reached the client.
         elif method == "session/resume":
+            if os.environ.get("MOCK_AGY_COMPACT") == "cancel_prepare":
+                log_event({"event":"resume_waiting"})
+                continue  # No response: cancellation must interrupt session preparation.
             state["session_id"] = "acp-unrelated-session" if fault == "wrong_id" else params["sessionId"]
         servers = params.get("mcpServers") or []
         if servers:
@@ -636,6 +657,10 @@ while True:
                 "configOptions": config_options(),
             },
         })
+        if method == "session/new" and isinstance(fault, int):
+            # Deliberately ignore stdin EOF: only process-tree cleanup can close this socket.
+            with socket.create_connection(('127.0.0.1', fault), timeout=30) as witness:
+                witness.recv(1)
         if late_commands:
             log_event({"event": "commands_after_response", "method": method})
             compact_update(state["session_id"], {"sessionUpdate": "available_commands_update", "availableCommands": commands})
@@ -658,6 +683,10 @@ while True:
     elif method == "session/prompt":
         text = "\n".join(part.get("text", "") for part in params.get("prompt", []) if isinstance(part, dict))
         log_event({"event": method, "text": text, "sessionId": params.get("sessionId"), "model": state["model"]})
+        if isinstance(fault, int):
+            with socket.create_connection(('127.0.0.1', fault), timeout=15) as gate:
+                assert gate.recv(1) == b'1'
+            fault = None
         if fault:
             send_msg({"jsonrpc": "2.0", "id": msg_id, "error": fault})
             continue
@@ -665,6 +694,14 @@ while True:
             os._exit(1)  # Input received and logged, no prompt reply.
         if text.startswith("IDLE_AFTER_DISPATCH"):
             continue  # Keep the transport alive without progress or a final reply.
+        if text.startswith("UNCONFIRMED_INPUT_FIRST"):
+            state["held_prompt"] = msg_id
+            log_event({"event":"held_for_late_refusal"})
+            continue
+        if text.startswith("UNCONFIRMED_INPUT_STEER"):
+            send_msg({"jsonrpc":"2.0", "id":msg_id, "result":{"stopReason":"end_turn"}})
+            send_msg({"jsonrpc":"2.0", "id":state.pop("held_prompt"), "result":{"stopReason":"refusal"}})
+            continue
         threading.Thread(target=handle_prompt, args=(msg_id, params), daemon=True).start()
     elif method == "session/close":
         send_msg({"jsonrpc": "2.0", "id": msg_id, "result": {}})
@@ -699,7 +736,7 @@ fn write_mock_agy(dir: &Path) -> PathBuf {
 }
 
 fn agy_host_config(workspace: &Path) -> HostConfig {
-    HostConfig {
+    support::agy_host_config(HostConfig {
         name: "agy-test-host".into(),
         workspace_roots: vec![workspace.display().to_string()],
         prompts: HostPrompts {
@@ -757,7 +794,7 @@ fn agy_host_config(workspace: &Path) -> HostConfig {
             },
         ],
         ..HostConfig::default()
-    }
+    })
 }
 
 fn set_env(config: &mut AgentConfig, key: &str, value: impl Into<String>) {
@@ -829,6 +866,22 @@ fn read_log_events(log_path: &Path) -> Vec<Value> {
         .filter(|l| !l.trim().is_empty())
         .map(|l| serde_json::from_str::<Value>(l).unwrap())
         .collect()
+}
+
+async fn wait_for_log_event(path: &Path, name: &str) {
+    tokio::time::timeout(Duration::from_secs(10), async {
+        while !fs::read_to_string(path).ok().is_some_and(|log| {
+            log.lines().any(|line| {
+                serde_json::from_str::<Value>(line)
+                    .ok()
+                    .is_some_and(|e| e["event"] == name)
+            })
+        }) {
+            tokio::task::yield_now().await;
+        }
+    })
+    .await
+    .unwrap_or_else(|_| panic!("mock agy did not reach {name}"));
 }
 
 async fn settled(
@@ -1314,23 +1367,7 @@ async fn agy_acp_end_to_end_streaming_mcp_tools_usage_prompt_isolation() {
     };
     host.send(&caller, SendMessage::new(msg3, target.clone()))
         .unwrap();
-    tokio::time::timeout(Duration::from_secs(10), async {
-        loop {
-            let ready = fs::read_to_string(&log_path).ok().is_some_and(|text| {
-                text.lines().any(|line| {
-                    serde_json::from_str::<Value>(line)
-                        .ok()
-                        .is_some_and(|e| e["event"] == "waiting_for_steer")
-                })
-            });
-            if ready {
-                break;
-            }
-            tokio::task::yield_now().await;
-        }
-    })
-    .await
-    .expect("mock agy must enter waiting_for_steer before steer message is sent");
+    wait_for_log_event(&log_path, "waiting_for_steer").await;
     let steer_msg = MessageInput {
         message_id: MessageId::new().unwrap(),
         mode: MessageMode::Steer,
@@ -1511,6 +1548,7 @@ async fn agy_acp_end_to_end_streaming_mcp_tools_usage_prompt_isolation() {
         fault_msg.contains("nonexistent-model-xyz"),
         "expected strict model refusal without fallback, got: {fault_msg:?}"
     );
+    storage::stop(&host, &caller).await;
 }
 
 #[tokio::test]
@@ -1524,7 +1562,7 @@ async fn live_standard_agy_gemini_4_hydrogen_e2e() {
     let token = "MINICORE_AGY_LIVE_TOKEN_948271";
     fs::write(workspace.join("secret_probe.txt"), format!("{token}\n")).unwrap();
 
-    let host_config = HostConfig {
+    let host_config = support::agy_host_config(HostConfig {
         name: "live-agy-e2e".into(),
         workspace_roots: vec![workspace.display().to_string()],
         prompts: HostPrompts {
@@ -1584,7 +1622,7 @@ async fn live_standard_agy_gemini_4_hydrogen_e2e() {
             },
         ],
         ..HostConfig::default()
-    };
+    });
 
     let builder = agy_builder().unwrap();
     let prepared = builder
@@ -1867,4 +1905,5 @@ async fn live_standard_agy_gemini_4_hydrogen_e2e() {
     .expect("bad model turn finished");
     println!("[LIVE E2E] Bad model fault: {:?}", bad_turns[0].fault);
     assert_eq!(bad_turns[0].outcome, Some(TurnOutcome::Failed));
+    storage::stop(&host, &caller).await;
 }

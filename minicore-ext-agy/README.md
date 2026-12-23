@@ -1,14 +1,21 @@
 # minicore-ext-agy
 
 > - **Purpose**: Overview of the Antigravity extension package.
-> - **Baseline**: `0.26.8` · **Updated**: `2026-12-21`
+> - **Baseline**: `0.26.12` · **Updated**: `2026-12-23`
 > - **Update when**: Package registration or profile responsibilities change.
 
-`AgyPackage` registers the Antigravity adapter for the [ACP driver](../minicore-ext-acp/README.md).
-This crate owns profile isolation, bridge plugin setup, permission classification
-and peer-specific metadata. See the [workspace overview](../README.md)
-for explicit Host registration.
-AGY advertises durable session resume and supports manual compaction.
+One executable provides two independent commands. Follow the [installation
+and configuration guide](../README.md) to register `agy` with Host and
+`agy-quota` with the TUI.
+
+## Host backend
+
+Host starts `minicore-ext-agy serve` over stdio. It runs `AgyAdapter` with the
+[ACP driver](../minicore-ext-acp/README.md), which handles the v4 handshake and
+chunks streaming deltas to fit the 4 MiB Host frame limit. Reserve stdout for
+JSON-RPC. `external_agent.command` selects the separate `agy` CLI for `agy acp`.
+The adapter owns profile isolation, bridge plugin setup, permission classification
+and peer-specific metadata. AGY supports durable resume and manual compaction.
 
 Strict `recovery_scope` binds the AGY conversation ID to the Host Session for
 its lifetime. Configuration changes, source switches and rebinds preserve the
@@ -24,8 +31,19 @@ Even after an interrupted first Turn, new input must reuse or resume the saved
 ID. A failed resume preserves the ID. If the outcome of `session/new` is
 unknown, the [ACP driver](../minicore-ext-acp/README.md) blocks another creation.
 
-AGY upstream RPC errors retain the original message under Host code `4299`.
-Local failures such as disconnects and timeouts keep their own error codes.
+For a well-formed process RPC error, Host truncates the message to at most
+2,048 UTF-8 bytes at a character boundary, replaces control characters
+(including newlines), U+2028 and U+2029 with spaces, then prefixes `[ext:agy] `.
+
+For Turns, Host accepts `fault_kind` values in the `TurnModel` class, external
+Session not found (`4301`), invalid Host, Agent or Session configuration
+(`1601`, `2101`, `3401`) and Session configuration conflict (`3402`). An
+explicit authentication fault maps to `4204`; AGY's unclassified upstream ACP
+errors map to `4299` even when the text mentions authentication. A missing or
+unsupported kind defaults to `TURN_MODEL_REQUEST_FAILED` (`4211`), also used
+when resume returns a different conversation ID. Remote compaction errors and
+`failed` replies map to `SESSION_COMPACTION_FAILED` (`3702`).
+
 Delivery tracking is independent of error classification: an uncertain
 delivery never triggers automatic prompt replay.
 

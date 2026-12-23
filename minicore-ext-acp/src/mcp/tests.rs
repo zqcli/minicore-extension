@@ -1,5 +1,5 @@
 use super::*;
-use minicore_host_core::ExternalAgentTurnSink;
+use crate::host::ExternalAgentTurnSink;
 use minicore_host_runtime::tools::ToolOutput;
 use minicore_host_runtime::{HistoryItem, LoopId, ToolResultHistory, tools::ToolResultOutcome};
 use std::{future::Future, pin::Pin};
@@ -14,6 +14,11 @@ struct Echo {
     cancelled: Notify,
 }
 impl ExternalAgentTurnSink for Echo {
+    fn exclusions(
+        &self,
+    ) -> futures_util::future::BoxFuture<'_, Result<crate::ToolEnvironmentExclusions, Fault>> {
+        Box::pin(async { Ok(Default::default()) })
+    }
     fn begin_model_step(&self) -> u32 {
         unreachable!()
     }
@@ -36,7 +41,7 @@ impl ExternalAgentTurnSink for Echo {
         &'a self,
         _: &'a str,
         _: String,
-        _: minicore_host_core::ApprovalRisk,
+        _: minicore_host_protocol::ApprovalRisk,
         _: tokio_util::sync::CancellationToken,
     ) -> Pin<Box<dyn Future<Output = Result<bool, Fault>> + Send + 'a>> {
         unreachable!()
@@ -69,7 +74,7 @@ impl ExternalAgentTurnSink for Echo {
         name: &'a str,
         args: Value,
         cancel: CancellationToken,
-    ) -> Pin<Box<dyn Future<Output = Result<ToolResultHistory, Fault>> + Send + 'a>> {
+    ) -> Pin<Box<dyn Future<Output = Result<crate::host::ToolReply, Fault>> + Send + 'a>> {
         Box::pin(async move {
             let seq = self.calls.fetch_add(1, Ordering::SeqCst);
             if let Some(approvals) = &self.approvals {
@@ -92,7 +97,10 @@ impl ExternalAgentTurnSink for Echo {
                 output: ToolOutput::new(format!("echo:hc_{seq}:{args}")).unwrap(),
             };
             self.history.lock().unwrap().push(record.clone());
-            Ok(record)
+            Ok(crate::host::ToolReply {
+                outcome: record.outcome,
+                output: record.output,
+            })
         })
     }
 }

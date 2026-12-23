@@ -1,6 +1,6 @@
 //! Streamable HTTP adapter. Only the Session sink may execute tools.
 use super::write_sse_event;
-use minicore_host_core::ExternalAgentTurnSink;
+use crate::host::ExternalAgentTurnSink;
 use minicore_host_runtime::tools::{ToolOutput, ToolResultOutcome, ToolSpec};
 use serde_json::{Value, json};
 use std::{sync::Arc, time::Duration};

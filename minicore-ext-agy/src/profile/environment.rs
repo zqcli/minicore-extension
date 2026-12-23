@@ -1,6 +1,5 @@
 //! Read only named platform variables, after checking the Host's launch policy.
-use minicore_host_core::config::{DollarValue, parse_dollar_value};
-use minicore_host_protocol::{Fault, FaultKind};
+use minicore_host_protocol::{DollarValue, Fault, FaultKind, parse_dollar_value};
 use std::collections::BTreeMap;
 
 type Env = BTreeMap<String, String>;
@@ -148,16 +147,10 @@ pub(super) fn acp(config: &Env, names: &[String]) -> Result<Env, Fault> {
 mod tests {
     use super::*;
     use crate::{AgyAdapter, AgyConfig};
-    use minicore_ext_acp::AcpAdapter;
-    use minicore_host_core::{ToolEnvironmentExclusions, runtime_resources::HostResourceBuilder};
+    use minicore_ext_acp::{AcpAdapter, ToolEnvironmentExclusions};
 
     fn exclusions(keys: &[&str]) -> ToolEnvironmentExclusions {
-        let view = ToolEnvironmentExclusions::default();
-        HostResourceBuilder::builtins()
-            .unwrap()
-            .with_environment_exclusions(view.clone())
-            .with_excluded_env_names(keys.iter().map(|key| key.to_string()));
-        view
+        ToolEnvironmentExclusions::new(keys.iter().map(|key| key.to_string()).collect())
     }
 
     #[test]

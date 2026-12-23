@@ -1,14 +1,11 @@
 use super::*;
 use crate::{AcpAdapter, AcpLaunchSpec, projector::tests::RecordingSink};
-use minicore_host_core::{
-    ToolEnvironmentExclusions,
-    extensions::{ExternalConfigChangeEffect, ExternalSessionKey},
-};
+use crate::{ToolEnvironmentExclusions, host::ExternalSessionKey};
 use minicore_host_protocol::{
     ExternalAgentConfig, ExternalAgentId, ExternalResumeCapability, ExternalSessionRef,
-    HostIncarnation, SessionId, TurnId,
+    ReasoningPreference, SessionId,
 };
-use minicore_host_runtime::{LoopId, model::ModelCredentialSource};
+use minicore_host_runtime::LoopId;
 use std::{fs, sync::atomic::Ordering, time::Duration};
 
 const SCRIPT: &str = r#"
@@ -51,11 +48,18 @@ for line in sys.stdin:
             response['error'] = {'code':code,'message':'Resource not found: '+sid,'data':{'sessionId':'other' if sid == 'wrong' else sid}}
         else:
             response['result'] = {'sessionId':sid,'configOptions':[{'id':'model','currentValue':'echo','options':[{'value':'echo'}]}]}
-        if mode == 'compact-eof':
+        if mode in ('compact-eof','checkpoint-eof','checkpoint-error'):
             update = {'sessionUpdate':'available_commands_update','availableCommands':[{'name':'compact'}]}
             print(json.dumps({'jsonrpc':'2.0','method':'session/update','params':{'sessionId':sid,'update':update}}))
     if method == 'session/prompt':
         text = p['prompt'][0]['text']
+        if mode in ('checkpoint-eof','checkpoint-error') and text == '/compact':
+            update = {'sessionUpdate':'compaction_update','compactionId':'checkpoint','status':'completed'}
+            print(json.dumps({'jsonrpc':'2.0','method':'session/update','params':{'sessionId':p['sessionId'],'update':update}}),flush=True)
+            if mode == 'checkpoint-eof':
+                sys.exit(0)
+            print(json.dumps({'jsonrpc':'2.0','id':req['id'],'error':{'code':-32001,'message':'late RPC error'}}),flush=True)
+            continue
         if mode == 'compact-eof' and text == '/compact':
             update = {'sessionUpdate':'compaction_update','compactionId':'c','status':'failed','error':{'message':'  compact rejected  '}}
             print(json.dumps({'jsonrpc':'2.0','method':'session/update','params':{'sessionId':p['sessionId'],'update':update}}),flush=True)
@@ -106,13 +110,6 @@ impl AcpAdapter for Peer {
     ) -> Result<Option<ExternalAgentConfig>, Fault> {
         Ok(raw.cloned())
     }
-    fn classify_config_change(
-        &self,
-        _: Option<&ExternalAgentConfig>,
-        _: Option<&ExternalAgentConfig>,
-    ) -> ExternalConfigChangeEffect {
-        ExternalConfigChangeEffect::InvalidateRemote
-    }
     fn resolve_launch(
         &self,
         _: Option<&ExternalAgentConfig>,
@@ -147,7 +144,6 @@ fn fixture_with_peer(
     preserve_errors: bool,
 ) -> (AcpRunner, ExternalAgentTurnRequest, Arc<RecordingSink>) {
     let key = ExternalSessionKey {
-        host_incarnation: HostIncarnation::new().unwrap(),
         driver_id: "fixture".parse().unwrap(),
         session_id: SessionId::new().unwrap(),
         remote_generation: 1,
@@ -156,11 +152,9 @@ fn fixture_with_peer(
     let request = ExternalAgentTurnRequest {
         session_id: key.session_id.clone(),
         remote_generation: key.remote_generation,
-        turn_id: TurnId::new().unwrap(),
         loop_id: LoopId::new().unwrap(),
         prompt_text: "current".into(),
-        prompt_fragments: vec![],
-        history_mode: ExternalTurnHistoryMode::Fresh,
+        resume: None,
         cancellation: Default::default(),
         steer_rx: mpsc::channel(1).1,
         approval_active: tokio::sync::watch::channel(false).1,
@@ -182,27 +176,15 @@ fn fixture_with_peer(
             environment_exclusions,
             recovery_scope,
             key,
-            descriptor: ModelDescriptor::new(
-                "fixture/echo".parse().unwrap(),
-                4096,
-                [RuntimeReasoning::Auto].into(),
-                false,
-            )
-            .unwrap(),
-            provider: "fixture".into(),
             provider_model: "echo".into(),
             reasoning: ReasoningPreference::Auto,
             approval: Default::default(),
             external_agent: None,
             workspace_cwd: dir.path().to_owned(),
-            system_prompt_append_builder: Arc::new(String::new),
+            system_prompt_append: String::new(),
             team_snapshot_provider: None,
             tool_specs: vec![],
             model_timeout: Duration::from_secs(5),
-        },
-        usage_source: ModelUsageSource {
-            provider: "fixture".into(),
-            credential: ModelCredentialSource::Profile("fixture".into()),
         },
     };
     (runner, request, sink)
@@ -267,17 +249,13 @@ async fn bootstrap_is_sent_once_and_every_steer_must_finish_cleanly() {
     for last in ["done", "interrupt"] {
         let dir = tempfile::tempdir().unwrap();
         let (runner, mut request, sink) = fixture(&dir);
-        request.history_mode = ExternalTurnHistoryMode::TextBootstrap {
-            packed_prompt: "packed-current".into(),
-        };
+        // Process Host supplies already-packed text as one user message.
+        request.prompt_text = "packed-current".into();
         sink.continuations
             .lock()
             .unwrap()
             .extend(["steer".to_owned(), last.to_owned()]);
-        assert!(matches!(
-            runner.prepare_session(&request).await,
-            ExternalPrepareOutcome::Ready
-        ));
+        assert!(!dir.path().join("opens").exists());
         assert_eq!(sink.dispatches.load(Ordering::SeqCst), 0);
         let result = runner.run_turn(request).await;
         let log = fs::read_to_string(dir.path().join("prompts")).unwrap();
@@ -345,9 +323,15 @@ async fn late_unclean_reply_invalidates_a_successful_latest_steer() {
     *sink.steer.lock().unwrap() = Some("done".into());
     tx.try_send(()).unwrap();
     let result = runner.run_turn(request).await;
-    result.result.unwrap();
     assert_eq!(result.delivery, RemoteDeliveryState::UncertainOrInterrupted);
     assert_eq!(result.continuity, RemoteContinuityEvidence::None);
+    let reply = crate::driver::turn_reply(result).unwrap();
+    assert_eq!(reply["delivery"], "uncertain_or_interrupted");
+    assert_eq!(reply["continuity_confirmed"], false);
+    assert!(reply["remote_session_id"].is_null());
+    // Both responses can be queued before FuturesUnordered is polled. Exactly
+    // one reply settles while its sibling remains pending, in either order.
+    assert_eq!(sink.prompt_replies.lock().unwrap().len(), 1);
     assert_eq!(sink.dispatches.load(Ordering::SeqCst), 1);
     runner.manager.shutdown_all().await.unwrap();
 }
@@ -383,21 +367,22 @@ async fn only_explicit_matching_resume_absence_permits_rebootstrap() {
         "unknown",
         "remote",
     ] {
-        request.history_mode = ExternalTurnHistoryMode::Resume {
-            reference: ExternalSessionRef {
-                external_agent: AgentSource::External(runner.config.key.driver_id.clone()),
-                resume_domain: None,
-                session_id: id.into(),
-            },
-        };
-        let outcome = runner.prepare_session(&request).await;
+        request.resume = Some(ExternalSessionRef {
+            external_agent: AgentSource::External(runner.config.key.driver_id.clone()),
+            resume_domain: None,
+            session_id: id.into(),
+        });
+        let outcome = runner.connect(&request).await.map(drop);
         match id {
-            "missing" | "abc429xyz" => assert!(matches!(
-                outcome,
-                ExternalPrepareOutcome::RemoteSessionNotFound { .. }
-            )),
-            "remote" => assert!(matches!(outcome, ExternalPrepareOutcome::Ready)),
-            _ => assert!(matches!(outcome, ExternalPrepareOutcome::Failed(_))),
+            "missing" | "abc429xyz" => assert_eq!(
+                outcome.unwrap_err().kind(),
+                Some(FaultKind::TurnExternalSessionNotFound)
+            ),
+            "remote" => outcome.unwrap(),
+            _ => assert_ne!(
+                outcome.unwrap_err().kind(),
+                Some(FaultKind::TurnExternalSessionNotFound)
+            ),
         }
     }
     assert_eq!(sink.dispatches.load(Ordering::SeqCst), 0);
@@ -418,14 +403,37 @@ async fn strict_scope_mismatch_blocks_spawn_and_live_reuse() {
 
     runner.config.recovery_scope = expected;
     drop(runner.connect(&request).await.unwrap());
-    request.history_mode = ExternalTurnHistoryMode::Resume {
-        reference: sink.recovery.lock().unwrap()[0].clone(),
-    };
+    request.resume = Some(sink.recovery.lock().unwrap()[0].clone());
     runner.config.recovery_scope = Some("different".into());
     let fault = runner.run_turn(request).await.result.unwrap_err();
     assert_eq!(fault.kind(), Some(FaultKind::SessionConfigConflict));
     assert!(!dir.path().join("prompts").exists());
     runner.manager.shutdown_all().await.unwrap();
+}
+
+#[tokio::test]
+async fn confirmed_compaction_survives_eof_or_rpc_error_but_connection_does_not() {
+    for mode in ["checkpoint-eof", "checkpoint-error"] {
+        let dir = tempfile::tempdir().unwrap();
+        fs::write(dir.path().join("mode"), mode).unwrap();
+        let (runner, request, _) = strict_fixture(&dir);
+        let (guard, _) = runner.connect(&request).await.unwrap();
+        let live = guard.as_ref().unwrap();
+        let report = crate::compaction::compact(
+            &live.client,
+            &live.acp_session_id,
+            "compact",
+            &request.cancellation,
+            Duration::from_secs(5),
+        )
+        .await;
+        assert!(
+            matches!(report.outcome, Ok(crate::compaction::AcpCompactOutcome::Compacted { compaction_id, .. }) if compaction_id == "checkpoint")
+        );
+        assert!(!live.client.is_alive());
+        drop(guard);
+        runner.manager.shutdown_all().await.unwrap();
+    }
 }
 
 #[tokio::test]
@@ -719,9 +727,7 @@ async fn check_recovery(first: &str) {
         let (_, mut next, next_sink) = fixture(&dir);
         next.session_id = runner.config.key.session_id.clone();
         next.prompt_text = prompt.into();
-        next.history_mode = ExternalTurnHistoryMode::Resume {
-            reference: reference.clone(),
-        };
+        next.resume = Some(reference.clone());
         runner.run_turn(next).await.result.unwrap();
         assert!(next_sink.creation.lock().unwrap().is_empty());
         assert!(next_sink.recovery.lock().unwrap().is_empty());
@@ -750,13 +756,11 @@ async fn strict_resume_never_offers_bootstrap_on_missing_or_mismatched_target() 
     for id in ["missing", "mismatch", ""] {
         let (_, mut request, sink) = fixture(&dir);
         request.session_id = runner.config.key.session_id.clone();
-        request.history_mode = ExternalTurnHistoryMode::Resume {
-            reference: ExternalSessionRef {
-                external_agent: AgentSource::External(runner.config.key.driver_id.clone()),
-                resume_domain: None,
-                session_id: id.into(),
-            },
-        };
+        request.resume = Some(ExternalSessionRef {
+            external_agent: AgentSource::External(runner.config.key.driver_id.clone()),
+            resume_domain: None,
+            session_id: id.into(),
+        });
         let result = runner.run_turn(request).await;
         assert!(result.result.is_err());
         assert!(sink.creation.lock().unwrap().is_empty());

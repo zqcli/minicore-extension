@@ -1,6 +1,7 @@
 //! Projects ACP `session/update` notifications onto MiniCore's standard
 //! `ExternalAgentTurnSink` observations and wave-segmented `HistoryItem` records.
 
+use crate::host::ExternalAgentTurnSink;
 use crate::{
     NormalizedToolCall,
     mcp::safe_tool_output,
@@ -8,7 +9,6 @@ use crate::{
     protocol::AcpPromptResult,
     usage::acp_usage_to_runtime,
 };
-use minicore_host_core::ExternalAgentTurnSink;
 use minicore_host_protocol::Fault;
 use minicore_host_runtime::{
     AssistantHistory, HistoryItem, LoopId, ToolCallId, ToolResultHistory,
@@ -154,6 +154,14 @@ impl<'a> AcpTurnProjector<'a> {
 
     /// Processes a single ACP `session/update` payload.
     pub async fn handle_update(&mut self, update: &Value) -> Result<(), Fault> {
+        self.handle_live_update(update, false).await
+    }
+
+    pub async fn handle_live_update(
+        &mut self,
+        update: &Value,
+        tool_advanced: bool,
+    ) -> Result<(), Fault> {
         let kind = update
             .get("sessionUpdate")
             .and_then(Value::as_str)
@@ -187,7 +195,7 @@ impl<'a> AcpTurnProjector<'a> {
                 }
             }
             "tool_call" | "tool_call_update" => {
-                self.handle_tool_update(update).await?;
+                self.project_tool_update(update, tool_advanced).await?;
             }
             "usage_update" => {
                 if let Some(used) = update.get("used").and_then(Value::as_u64) {
@@ -219,7 +227,7 @@ impl<'a> AcpTurnProjector<'a> {
             }
             _ => {}
         }
-        Ok(())
+        self.sink.flush().await
     }
 
     /// Seals any dangling tool calls and commits the final `Assistant` record

@@ -65,24 +65,36 @@ pub(super) async fn compact(
         ..Default::default()
     };
     let mut usage = None;
-    let response: Result<AcpPromptResult, Fault> = async {
+    let mut cancelled_before_write = false;
+    let response: Result<_, Fault> = async {
         // Do not append a team snapshot: text following a command can ask the peer to
         // continue working, which must not gain authority from this operation.
         let pending = client
-            .start_session_prompt(session_id, &format!("/{command}"), || Ok(()))
+            .start_session_prompt(session_id, &format!("/{command}"), || {
+                if cancellation.is_cancelled() {
+                    cancelled_before_write = true;
+                    Err(crate::runner::cancelled())
+                } else {
+                    Ok(())
+                }
+            })
             .await?;
         let response = pending.wait(Some(timeout));
         tokio::pin!(response);
-        let mut cancel_sent = false;
         let result = loop {
             tokio::select! {
                 biased;
-                Some(update) = updates.recv() => report.observe(&update)?,
                 result = &mut response => break result,
-                _ = cancellation.cancelled(), if !cancel_sent => {
-                    cancel_sent = true;
+                _ = cancellation.cancelled() => {
                     client.session_cancel(session_id).await;
+                    // Keep the reader attached for a late checkpoint and billed usage,
+                    // but leave room for child cleanup in the Host cancellation grace.
+                    break match tokio::time::timeout(Duration::from_secs(3), &mut response).await {
+                        Ok(result) => result,
+                        Err(_) => {client.force_close(); Err(crate::runner::cancelled())}
+                    };
                 }
+                Some(update) = updates.recv() => report.observe(&update)?,
             }
         };
         usage = result
@@ -93,15 +105,21 @@ pub(super) async fn compact(
         while let Ok(update) = updates.try_recv() {
             report.observe(&update)?;
         }
-        result
+        Ok(result)
     }
     .await;
     client.detach_session(session_id);
 
-    // An explicit failure notification survives a subsequent EOF or timeout.
-    let outcome = match report.upstream_failure() {
-        Some(fault) => Err(fault),
-        None => response.and_then(|result| report.finish(&result)),
+    let outcome = match response {
+        Err(_) if cancelled_before_write => Ok(AcpCompactOutcome::Cancelled),
+        Err(error) => Err(error), // Local validation or dispatch failure.
+        Ok(reply) => {
+            if reply.is_err() {
+                // A checkpoint can survive a broken prompt exchange; the peer cannot.
+                client.force_close();
+            }
+            report.settle(reply)
+        }
     };
     AcpCompactResult {
         outcome,
@@ -146,13 +164,17 @@ impl CompactionReport {
                         });
                         self.entries.len() - 1
                     });
-                let entry = &mut self.entries[index];
                 if update["sessionUpdate"] == "compaction_summary_chunk" {
                     if let Some(text) = update.get("content").and_then(text_content) {
+                        let entry = &mut self.entries[index];
                         entry.summary.get_or_insert_default().push_str(text);
                     }
                     return Ok(());
                 }
+                // A later failure can refer to an ID first seen before the
+                // checkpoint. Order status changes, not summary patches.
+                self.entries[index..].rotate_left(1);
+                let entry = self.entries.last_mut().expect("registered compaction ID");
                 entry.status = update
                     .get("status")
                     .and_then(Value::as_str)
@@ -193,28 +215,30 @@ impl CompactionReport {
         Ok(())
     }
 
-    fn upstream_failure(&self) -> Option<Fault> {
-        if !self.preserve_rpc_errors {
-            return None;
-        }
-        self.entries
-            .iter()
-            .filter(|entry| entry.status == "failed")
-            .find_map(|entry| entry.error.as_deref().map(upstream_fault))
-    }
-
-    fn finish(&self, response: &AcpPromptResult) -> Result<AcpCompactOutcome, Fault> {
-        if let Some(entry) = self.entries.iter().find(|entry| entry.status == "failed") {
-            return Err(failed(
-                entry.error.as_deref().unwrap_or("ACP compaction failed"),
-            ));
-        }
-        // The checkpoint confirms compaction independently of prompt stopReason.
-        match self.entries.last() {
-            Some(entry) if entry.status == "completed" => Ok(AcpCompactOutcome::Compacted {
+    fn settle(&self, response: Result<AcpPromptResult, Fault>) -> Result<AcpCompactOutcome, Fault> {
+        // The latest checkpoint is authoritative, including when the prompt
+        // reply itself was lost. An unfinished newer operation blocks stale IDs.
+        if let Some(entry) = self.entries.last().filter(|e| e.status == "completed") {
+            return Ok(AcpCompactOutcome::Compacted {
                 compaction_id: entry.id.clone(),
                 summary: entry.summary.clone(),
-            }),
+            });
+        }
+        if let Some(entry) = self
+            .entries
+            .iter()
+            .rev()
+            .find(|entry| entry.status == "failed")
+        {
+            let reason = entry.error.as_deref().unwrap_or("ACP compaction failed");
+            return Err(if self.preserve_rpc_errors && entry.error.is_some() {
+                upstream_fault(reason)
+            } else {
+                failed(reason)
+            });
+        }
+        let response = response?;
+        match self.entries.last() {
             Some(entry) if entry.status == "cancelled" => Ok(AcpCompactOutcome::Cancelled),
             _ if response.stop_reason.as_deref() == Some("cancelled") => {
                 Ok(AcpCompactOutcome::Cancelled)

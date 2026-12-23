@@ -1,5 +1,5 @@
 use super::*;
-use crate::{protocol::AcpUsage, session_pool::build_launch_fingerprint};
+use crate::{protocol::AcpUsage, selection::build_launch_fingerprint};
 use serde_json::json;
 
 #[test]

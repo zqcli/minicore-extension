@@ -1,108 +1,9 @@
 use super::storage::{Fixture, stop, turn};
 use super::*;
-use futures_util::future::BoxFuture;
-use minicore_ext_acp::{AcpAdapter, AcpDriver, AcpLaunchSpec};
-use minicore_ext_agy::AgyAdapter;
-use minicore_host_core::extensions::{
-    ExtensionPackage, ExtensionRegistrar, ExternalConfigChangeEffect,
-};
-use std::sync::{Arc, Mutex};
-use tokio::sync::Barrier;
-
-#[derive(Default)]
-struct Gate {
-    prepared: Mutex<Option<Arc<Barrier>>>,
-    before_spawn: Mutex<Option<ToolEnvironmentExclusions>>,
-}
-
-struct Package(Arc<Gate>);
-impl ExtensionPackage for Package {
-    fn id(&self) -> ExtensionId {
-        "agy".parse().unwrap()
-    }
-    fn register(&self, registrar: &mut ExtensionRegistrar) -> Result<(), Fault> {
-        registrar.register_driver(Arc::new(AcpDriver::new(self.0.clone())))
-    }
-}
-
-impl AcpAdapter for Gate {
-    fn id(&self) -> &ExternalAgentId {
-        AgyAdapter.id()
-    }
-    fn compact_command(&self) -> Option<&str> {
-        AgyAdapter.compact_command()
-    }
-    fn normalize_config(
-        &self,
-        raw: Option<&ExternalAgentConfig>,
-    ) -> Result<Option<ExternalAgentConfig>, Fault> {
-        AgyAdapter.normalize_config(raw)
-    }
-    fn classify_config_change(
-        &self,
-        old: Option<&ExternalAgentConfig>,
-        new: Option<&ExternalAgentConfig>,
-    ) -> ExternalConfigChangeEffect {
-        AgyAdapter.classify_config_change(old, new)
-    }
-    fn resolve_launch(
-        &self,
-        config: Option<&ExternalAgentConfig>,
-        exclusions: &ToolEnvironmentExclusions,
-    ) -> Result<AcpLaunchSpec, Fault> {
-        AgyAdapter.resolve_launch(config, exclusions)
-    }
-    fn prepare_launch<'a>(
-        &'a self,
-        config: Option<&'a ExternalAgentConfig>,
-        exclusions: &'a ToolEnvironmentExclusions,
-    ) -> BoxFuture<'a, Result<AcpLaunchSpec, Fault>> {
-        Box::pin(async move {
-            let mut spec = AgyAdapter.prepare_launch(config, exclusions).await?;
-            let barrier = self.prepared.lock().unwrap().take();
-            if let Some(barrier) = barrier {
-                assert_eq!(spec.env["PROXY_ALIAS"], "fixture-proxy");
-                barrier.wait().await;
-                barrier.wait().await;
-            }
-            if self.before_spawn.lock().unwrap().is_some() {
-                // Force a process replacement even if a previous Turn is live.
-                spec.env.insert("NEW_PROCESS".into(), "1".into());
-            }
-            Ok(spec)
-        })
-    }
-    fn mcp_tool_meta(&self) -> Option<Value> {
-        // Called after any previous client shutdown and MCP server setup.
-        if let Some(view) = self.before_spawn.lock().unwrap().take() {
-            HostResourceBuilder::builtins()
-                .unwrap()
-                .with_environment_exclusions(view)
-                .with_excluded_env_names(["HTTPS_PROXY".into()]);
-        }
-        AgyAdapter.mcp_tool_meta()
-    }
-}
+use tokio::io::AsyncWriteExt;
 
 #[tokio::test]
 async fn live_exclusions_guard_spawn_and_reuse() {
-    if std::env::var("AGY_TEST_PROXY_CHILD").as_deref() != Ok("fixture") {
-        let output = std::process::Command::new(std::env::current_exe().unwrap())
-            .args([
-                "--exact",
-                "environment::live_exclusions_guard_spawn_and_reuse",
-            ])
-            .env("AGY_TEST_PROXY_CHILD", "fixture")
-            .env("HTTPS_PROXY", "fixture-proxy")
-            .output()
-            .unwrap();
-        assert!(
-            output.status.success() && String::from_utf8_lossy(&output.stdout).contains("1 passed"),
-            "{}",
-            String::from_utf8_lossy(&output.stdout)
-        );
-        return;
-    }
     for compact in [false, true] {
         for reuse in [false, true] {
             check_launch(compact, reuse).await;
@@ -112,12 +13,11 @@ async fn live_exclusions_guard_spawn_and_reuse() {
 
 async fn check_launch(compact: bool, reuse: bool) {
     let f = Fixture::new();
-    let gate = Arc::new(Gate::default());
-    let prepared = HostResourceBuilder::builtins()
+    let (host_config, gate, armed) =
+        support::callback_gate(&f.workspace, "driver.env_exclusions").await;
+    let prepared = agy_builder()
         .unwrap()
-        .with_extension(Package(gate.clone()))
-        .unwrap()
-        .prepare_with_credentials(agy_host_config(&f.workspace), empty_credentials())
+        .prepare_with_credentials(host_config.clone(), empty_credentials())
         .await
         .unwrap();
     let host = Host::memory_configured(prepared).unwrap();
@@ -155,24 +55,28 @@ async fn check_launch(compact: bool, reuse: bool) {
             matches!(&rows.last().unwrap().item, HistoryItemData::TurnFinished { terminal, remote_delivery: Some(RemoteDeliveryState::Delivered) } if terminal.outcome == TurnOutcome::Completed)
         );
         let events = read_log_events(&f.log);
-        assert!(
-            events
-                .iter()
-                .any(|e| e["proxy_alias"] == true && e["proxy"] == true)
-        );
+        assert!(events.iter().any(|e| e["proxy_alias"] == true
+            && e["proxy"] == true
+            && e["unlisted_inherited"] == false));
     }
-    let barrier = Arc::new(Barrier::new(2));
-    if reuse {
-        *gate.prepared.lock().unwrap() = Some(barrier.clone());
-    } else {
-        *gate.before_spawn.lock().unwrap() = Some(host.tool_environment_exclusions());
+    if compact && !reuse {
+        // Preserve the durable session but replace the entire ACP pool.
+        let next = agy_builder()
+            .unwrap()
+            .with_environment_exclusions(host.tool_environment_exclusions())
+            .prepare_with_credentials(host_config, empty_credentials())
+            .await
+            .unwrap();
+        assert!(matches!(
+            host.reload_configuration(&caller, 0, next).await.unwrap(),
+            HostReloadResult::Applied { .. }
+        ));
     }
+    fs::write(&armed, b"").unwrap();
     let publish = async {
-        if reuse {
-            barrier.wait().await;
-            host.exclude_tool_environment_variable("HTTPS_PROXY");
-            barrier.wait().await;
-        }
+        let (mut service, _) = gate.accept().await.unwrap();
+        host.exclude_tool_environment_variable("HTTPS_PROXY");
+        service.write_all(b"1").await.unwrap();
     };
     let run = async {
         if compact {
@@ -189,13 +93,13 @@ async fn check_launch(compact: bool, reuse: bool) {
             assert!(matches!(
                 activity.state,
                 CompactionState::Finished {
-                    result: CompactionOutcome::Failed { .. }
-                }
+                    result: CompactionOutcome::Failed { fault }
+                } if fault.message().contains("environment exclusions changed")
             ));
         } else {
             let rows = turn(&host, &caller, &target, "BLOCKED", usize::from(warm) + 1).await;
             assert!(
-                matches!(&rows.last().unwrap().item, HistoryItemData::TurnFinished { terminal, remote_delivery: Some(RemoteDeliveryState::NotDispatched) } if terminal.outcome == TurnOutcome::Failed)
+                matches!(&rows.last().unwrap().item, HistoryItemData::TurnFinished { terminal, remote_delivery: Some(RemoteDeliveryState::NotDispatched) } if terminal.outcome == TurnOutcome::Failed && terminal.reason.as_deref().is_some_and(|s| s.contains("environment exclusions changed")))
             );
         }
     };

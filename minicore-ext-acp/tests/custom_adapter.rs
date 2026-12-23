@@ -1,15 +1,24 @@
 //! A standalone ACP peer registered on a core-only Host.
-use minicore_ext_acp::{AcpAdapter, AcpDriver, AcpLaunchSpec};
-use minicore_host_core::{extensions::*, runtime_resources::HostResourceBuilder, *};
+use minicore_ext_acp::{AcpAdapter, AcpLaunchSpec, ToolEnvironmentExclusions};
+use minicore_host_core::{runtime_resources::HostResourceBuilder, *};
 use minicore_host_protocol::*;
 use minicore_host_runtime::model::AssistantPart;
-use std::{path::PathBuf, sync::Arc, time::Duration};
+use std::{
+    fs,
+    path::{Path, PathBuf},
+    sync::Arc,
+    time::Duration,
+};
 
 const PEER: &str = r#"
-import sys, json
+import os, sys, json
+with open(sys.argv[1] + '.spawns', 'a') as log:
+    print(sys.argv[2], 'present' if 'ECHO_TEST_CANDIDATE' in os.environ else 'absent', file=log)
+missing = sys.argv[2] == 'missing'
+session_id = 'replacement-session' if missing else 'custom-session'
 def update(payload):
     print(json.dumps({'jsonrpc':'2.0','method':'session/update','params':{
-        'sessionId':'custom-session','update':payload}}), flush=True)
+        'sessionId':session_id,'update':payload}}), flush=True)
 
 for line in sys.stdin:
     req = json.loads(line)
@@ -22,11 +31,20 @@ for line in sys.stdin:
             assert req['params']['sessionId'] == 'custom-session'
         with open(sys.argv[1], 'a') as log:
             print(method, file=log)
+        if missing and method == 'session/resume':
+            print(json.dumps({'jsonrpc':'2.0','id':req['id'],'error':{
+                'code':-32002,'message':'Resource not found: custom-session',
+                'data':{'sessionId':'custom-session'}}}), flush=True)
+            continue
         update({'sessionUpdate':'available_commands_update',
                 'availableCommands':[{'name':'compact','description':'Compact context'}]})
-        result = {'sessionId': 'custom-session', 'configOptions': [
+        result = {'sessionId': session_id, 'configOptions': [
             {'id':'model', 'currentValue':'echo', 'options':[{'value':'echo'}]}]}
     elif method == 'session/prompt':
+        if missing:
+            assert req['params']['sessionId'] == session_id
+            with open(sys.argv[1], 'a') as log:
+                print(method, file=log)
         text = req['params']['prompt'][0]['text']
         if text == '/compact':
             update({'sessionUpdate':'compaction_update','compactionId':'echo-1','status':'completed'})
@@ -40,7 +58,6 @@ for line in sys.stdin:
     print(json.dumps({'jsonrpc':'2.0','id':req['id'],'result':result}), flush=True)
 "#;
 
-#[derive(Clone)]
 struct Echo {
     id: ExternalAgentId,
     capability: ExternalResumeCapability,
@@ -63,23 +80,30 @@ impl AcpAdapter for Echo {
     ) -> Result<Option<ExternalAgentConfig>, Fault> {
         Ok(raw.cloned())
     }
-    fn classify_config_change(
-        &self,
-        _: Option<&ExternalAgentConfig>,
-        _: Option<&ExternalAgentConfig>,
-    ) -> ExternalConfigChangeEffect {
-        ExternalConfigChangeEffect::InvalidateRemote
-    }
     fn resolve_launch(
         &self,
         _: Option<&ExternalAgentConfig>,
         exclusions: &ToolEnvironmentExclusions,
     ) -> Result<AcpLaunchSpec, Fault> {
         let names = exclusions.names();
+        // A changed launch fingerprint forces a downstream resume probe without
+        // retiring the enclosing process extension or changing Host configuration.
+        let peer = if self.log.with_extension("missing").try_exists().unwrap() {
+            "missing"
+        } else if self.log.with_extension("guarded").try_exists().unwrap() {
+            "guarded"
+        } else {
+            "original"
+        };
         Ok(AcpLaunchSpec {
             command: if cfg!(windows) { "python" } else { "python3" }.into(),
-            args: vec!["-c".into(), PEER.into(), self.log.display().to_string()],
-            env: ["PATH", "SystemRoot"]
+            args: vec![
+                "-c".into(),
+                PEER.into(),
+                self.log.display().to_string(),
+                peer.into(),
+            ],
+            env: ["PATH", "SystemRoot", "ECHO_TEST_CANDIDATE"]
                 .into_iter()
                 .filter(|key| !names.iter().any(|name| name.eq_ignore_ascii_case(key)))
                 .filter_map(|key| std::env::var(key).ok().map(|value| (key.into(), value)))
@@ -89,17 +113,62 @@ impl AcpAdapter for Echo {
         })
     }
 }
-impl ExtensionPackage for Echo {
-    fn id(&self) -> ExtensionId {
-        self.id.clone().try_into().unwrap()
-    }
-    fn register(&self, registrar: &mut ExtensionRegistrar) -> Result<(), Fault> {
-        registrar.register_driver(Arc::new(AcpDriver::new(Arc::new(self.clone()))))
-    }
+
+// libtest writes its own banner and summary to stdout. Keep those off the RPC pipe.
+const RUN_ADAPTER: &str = r#"
+import json, os, socket, subprocess, sys
+os.environ['ECHO_FIXTURE'] = sys.argv[2]
+os.environ['ECHO_TEST_CANDIDATE'] = 'fixture-only'
+trace = json.loads(sys.argv[2])[2] + '.service'
+gate = trace + '.gate'
+observing_prepare = False
+with subprocess.Popen([sys.argv[1], '--exact', 'custom_acp_turn_on_core_only_host', '--quiet', '--nocapture'],
+                      stdout=subprocess.PIPE) as child:
+    with open(trace, 'a') as log:
+        print(child.pid, file=log)
+    for line in child.stdout:
+        if line.startswith(b'{'):
+            message = json.loads(line)
+            # Pause the actual pre-spawn callback before Host reads it. The
+            # adapter has already resolved its launch from the request snapshot.
+            if message.get('method') == 'driver.env_exclusions' and os.path.exists(gate):
+                with open(gate) as source:
+                    port = int(source.read())
+                os.unlink(gate)
+                observing_prepare = True
+                with socket.create_connection(('127.0.0.1', port), timeout=10) as barrier:
+                    assert barrier.recv(1) == b'1'
+            result = message.get('result')
+            if observing_prepare and isinstance(result, dict):
+                with open(trace, 'a') as log:
+                    print('prepare', result.get('outcome'), file=log)
+                observing_prepare = False
+            if isinstance(result, dict) and result.get('outcome') == 'remote_session_not_found':
+                with open(trace, 'a') as log:
+                    print('remote_session_not_found', file=log)
+            sys.stdout.buffer.write(line)
+            sys.stdout.buffer.flush()
+    sys.exit(child.wait())
+"#;
+
+async fn serve_echo(fixture: &str) {
+    let (capability, compact, log): (ExternalResumeCapability, bool, PathBuf) =
+        serde_json::from_str(fixture).unwrap();
+    minicore_ext_acp::serve(Echo {
+        id: "custom-acp".parse().unwrap(),
+        capability,
+        command: compact.then_some("compact"),
+        log,
+    })
+    .await
+    .unwrap();
 }
 
 #[tokio::test]
 async fn custom_acp_turn_on_core_only_host() {
+    if let Ok(fixture) = std::env::var("ECHO_FIXTURE") {
+        return serve_echo(&fixture).await;
+    }
     for capability in [
         ExternalResumeCapability::None,
         ExternalResumeCapability::ProcessLocal,
@@ -120,24 +189,25 @@ async fn manual_compaction_requires_durable_resume() {
     }
 }
 
-async fn exercise_continuity(
+async fn start_echo(
+    root: &Path,
     capability: ExternalResumeCapability,
     command: Option<&'static str>,
     supports_compaction: bool,
-) {
-    let root = tempfile::tempdir().unwrap();
+) -> (Arc<Host>, ConnectionHandle, SessionTarget, HostConfig) {
     let id: ExternalAgentId = "custom-acp".parse().unwrap();
-    let echo = Echo {
-        id: id.clone(),
-        capability,
-        command,
-        log: root.path().join("sessions.log"),
-    };
-    let builder = HostResourceBuilder::builtins()
-        .unwrap()
-        .with_extension(echo.clone())
-        .unwrap();
+    let log = root.join("sessions.log");
+    let fixture = serde_json::to_string(&(capability, command.is_some(), &log)).unwrap();
+    let python = if cfg!(windows) { "python" } else { "python3" };
+    let builder = HostResourceBuilder::builtins().unwrap();
     let config = HostConfig {
+        extensions: serde_json::from_value(serde_json::json!({"custom-acp":{"backend":{
+            "kind":"process",
+            "process":{"command":python, "args":["-u", "-c", RUN_ADAPTER,
+                std::env::current_exe().unwrap(), fixture], "shutdown_timeout_ms":10_000},
+            "grants":{"driver":true,"driver_approval":true},"required":{"driver":true}
+        }}}))
+        .unwrap(),
         providers: [(
             "custom".into(),
             ProviderSettings {
@@ -159,12 +229,12 @@ async fn exercise_continuity(
             context_window: 128000,
             supported_reasoning: vec![ReasoningPreference::Auto],
             default_reasoning: None,
-            supports_tools: true,
+            supports_tools: false,
             web_search: None,
         }],
         ..HostConfig::default()
     };
-    let host = Host::open_configured(root.path(), config.clone(), |cfg| async move {
+    let host = Host::open_configured(root, config.clone(), |cfg| async move {
         builder.prepare(cfg).await
     })
     .await
@@ -174,6 +244,7 @@ async fn exercise_continuity(
     let snapshot = host.extensions(&caller).unwrap();
     assert_eq!(snapshot.packages.len(), 1);
     assert_eq!(snapshot.packages[0].id.as_str(), id.as_str());
+    assert_eq!(snapshot.packages[0].kind, ExtensionKind::Process);
     assert_eq!(
         snapshot.packages[0].external_agent,
         Some(ExternalAgentCapabilityDescription {
@@ -209,6 +280,129 @@ async fn exercise_continuity(
     let target = SessionTarget {
         session_id: created.session_id.unwrap(),
     };
+    (host, connection, target, config)
+}
+
+#[tokio::test]
+async fn durable_prepare_rechecks_live_exclusions_before_spawning_a_replacement() {
+    use tokio::{io::AsyncWriteExt, net::TcpListener};
+
+    let root = tempfile::tempdir().unwrap();
+    let (host, connection, target, _) =
+        start_echo(root.path(), ExternalResumeCapability::Durable, None, false).await;
+    let caller = connection.caller();
+    assert_eq!(
+        turn(&host, &caller, &target, "baseline", 1).await,
+        "echo: baseline"
+    );
+    assert!(
+        matches!(host.session_info(&caller, &target).unwrap().external_continuity,
+        ExternalContinuity::Confirmed { reference, .. } if reference.session_id == "custom-session")
+    );
+    let spawns = root.path().join("sessions.log.spawns");
+    assert_eq!(
+        fs::read_to_string(&spawns).unwrap().trim(),
+        "original present"
+    );
+
+    // Change only the downstream launch fingerprint, keeping the service alive.
+    let gate = TcpListener::bind(("127.0.0.1", 0)).await.unwrap();
+    fs::write(root.path().join("sessions.guarded"), b"").unwrap();
+    fs::write(
+        root.path().join("sessions.log.service.gate"),
+        gate.local_addr().unwrap().port().to_string(),
+    )
+    .unwrap();
+    let publish = async {
+        let (mut service, _) = gate.accept().await.unwrap();
+        host.exclude_tool_environment_variable("ECHO_TEST_CANDIDATE");
+        service.write_all(b"1").await.unwrap();
+    };
+    let (rows, ()) = tokio::time::timeout(Duration::from_secs(15), async {
+        tokio::join!(turn_rows(&host, &caller, &target, "guarded", 2), publish)
+    })
+    .await
+    .expect("prepare did not recheck the live exclusions");
+    assert!(
+        matches!(&rows.last().unwrap().item, HistoryItemData::TurnFinished {
+        terminal, remote_delivery: Some(RemoteDeliveryState::NotDispatched)
+    } if terminal.outcome == TurnOutcome::Failed && terminal.reason.as_deref().is_some_and(|s| s.contains("environment exclusions changed"))),
+        "{:?}",
+        rows.last()
+    );
+    assert_eq!(
+        fs::read_to_string(&spawns)
+            .unwrap()
+            .lines()
+            .collect::<Vec<_>>(),
+        ["original present"]
+    );
+    let trace = fs::read_to_string(root.path().join("sessions.log.service")).unwrap();
+    assert_eq!(
+        trace.lines().skip(1).collect::<Vec<_>>(),
+        ["prepare failed"]
+    );
+    assert_eq!(
+        fs::read_to_string(root.path().join("sessions.log"))
+            .unwrap()
+            .trim(),
+        "session/new"
+    );
+    shutdown(&host, &caller).await;
+}
+
+#[tokio::test]
+async fn missing_downstream_session_rebootstraps_within_the_same_service_and_turn() {
+    let root = tempfile::tempdir().unwrap();
+    let (host, connection, target, _) =
+        start_echo(root.path(), ExternalResumeCapability::Durable, None, false).await;
+    let caller = connection.caller();
+    assert_eq!(
+        turn(&host, &caller, &target, "first-context", 1).await,
+        "echo: first-context"
+    );
+    let trace = root.path().join("sessions.log.service");
+    let service = fs::read_to_string(&trace).unwrap();
+    assert!(service.trim().parse::<u32>().is_ok());
+    fs::write(root.path().join("sessions.missing"), b"").unwrap();
+    let second = turn(&host, &caller, &target, "second-input", 2).await;
+    assert!(second.contains("first-context"), "{second}");
+    assert_eq!(second.matches("second-input").count(), 1, "{second}");
+    assert_eq!(
+        fs::read_to_string(trace)
+            .unwrap()
+            .lines()
+            .collect::<Vec<_>>(),
+        [service.trim(), "remote_session_not_found"]
+    );
+    assert_eq!(
+        fs::read_to_string(root.path().join("sessions.log"))
+            .unwrap()
+            .lines()
+            .collect::<Vec<_>>(),
+        [
+            "session/new",
+            "session/resume",
+            "session/new",
+            "session/prompt"
+        ]
+    );
+    assert!(
+        matches!(host.session_info(&caller, &target).unwrap().external_continuity,
+        ExternalContinuity::Confirmed { reference, .. } if reference.session_id == "replacement-session")
+    );
+    shutdown(&host, &caller).await;
+}
+
+async fn exercise_continuity(
+    capability: ExternalResumeCapability,
+    command: Option<&'static str>,
+    supports_compaction: bool,
+) {
+    let root = tempfile::tempdir().unwrap();
+    let (host, connection, target, config) =
+        start_echo(root.path(), capability, command, supports_compaction).await;
+    let caller = connection.caller();
     assert_eq!(
         turn(&host, &caller, &target, "hello", 1).await,
         "echo: hello"
@@ -225,8 +419,6 @@ async fn exercise_continuity(
 
     // A fresh builder replaces the driver and its entire ACP child pool.
     let next = HostResourceBuilder::builtins()
-        .unwrap()
-        .with_extension(echo.clone())
         .unwrap()
         .with_environment_exclusions(host.tool_environment_exclusions())
         .prepare(config)
@@ -245,7 +437,7 @@ async fn exercise_continuity(
             "{third}"
         );
     }
-    let log = std::fs::read_to_string(&echo.log).unwrap();
+    let log = fs::read_to_string(root.path().join("sessions.log")).unwrap();
     let expected: &[&str] = match capability {
         ExternalResumeCapability::None => &["session/new", "session/new", "session/new"],
         ExternalResumeCapability::ProcessLocal => &["session/new", "session/new"],
@@ -255,8 +447,12 @@ async fn exercise_continuity(
     if supports_compaction {
         assert_manual_compaction(&host, &caller, &target).await;
     }
+    shutdown(&host, &caller).await;
+}
+
+async fn shutdown(host: &Arc<Host>, caller: &CallerContext) {
     host.shutdown(
-        &caller,
+        caller,
         HostShutdownRequest {
             operation_id: OperationId::new().unwrap(),
             strategy: HostShutdownStrategy::Force,
@@ -264,7 +460,7 @@ async fn exercise_continuity(
     )
     .unwrap();
     tokio::time::timeout(Duration::from_secs(10), async {
-        while host.info(&caller).unwrap().lifecycle != HostLifecycle::Stopped {
+        while host.info(caller).unwrap().lifecycle != HostLifecycle::Stopped {
             tokio::task::yield_now().await;
         }
     })
@@ -315,13 +511,13 @@ async fn assert_manual_compaction(host: &Host, caller: &CallerContext, target: &
     assert_eq!(compaction.compaction_id, "echo-1");
 }
 
-async fn turn(
+async fn turn_rows(
     host: &Host,
     caller: &CallerContext,
     target: &SessionTarget,
     input: &str,
     count: usize,
-) -> String {
+) -> Vec<HistoryRecordData> {
     let mut states = host.session_states(caller, target).unwrap();
     host.send(
         caller,
@@ -336,7 +532,7 @@ async fn turn(
         ),
     )
     .unwrap();
-    let rows = tokio::time::timeout(Duration::from_secs(20), async {
+    tokio::time::timeout(Duration::from_secs(20), async {
         loop {
             let state = states.snapshot().unwrap().data;
             let rows = host
@@ -366,7 +562,17 @@ async fn turn(
         }
     })
     .await
-    .unwrap();
+    .unwrap()
+}
+
+async fn turn(
+    host: &Host,
+    caller: &CallerContext,
+    target: &SessionTarget,
+    input: &str,
+    count: usize,
+) -> String {
+    let rows = turn_rows(host, caller, target, input, count).await;
     let terminal_row = rows.last().unwrap();
     let HistoryItemData::TurnFinished {
         terminal,

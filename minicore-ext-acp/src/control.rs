@@ -1,92 +1,188 @@
 //! Manual utilities share the same conversation and process pool as Turns.
 use super::{
     compaction::{self, AcpCompactOutcome},
-    session_pool::{
-        AcpSessionManager, LaunchRequest, apply_model_and_reasoning_strict,
-        build_launch_fingerprint,
-    },
+    session_pool::{AcpSessionManager, LaunchRequest, LiveAcpSession, PreparedLaunch},
     usage::acp_usage_to_runtime,
 };
-use minicore_host_core::{ExternalAgentCompactionRequest, ExternalAgentCompactionResult};
+use crate::ToolEnvironmentExclusions;
+use crate::host::{ExternalAgentCompactionRequest, ExternalAgentTurnSink};
+use crate::selection::{apply_model_and_reasoning_strict, build_launch_fingerprint};
 use minicore_host_protocol::{
-    CompactionContextTokens, CompactionOutcome, ExternalCompaction, ExternalContextSnapshot, Fault,
-    FaultKind,
+    ExternalAgentConfig, ExternalResumeCapability, Fault, FaultKind, SessionId,
 };
-use minicore_host_runtime::model::{ModelCredentialSource, ModelUsageSource};
-use std::{path::PathBuf, time::Duration};
+use serde::Deserialize;
+use serde_json::{Value, json};
+use std::{
+    path::{Path, PathBuf},
+    time::Duration,
+};
+use tokio_util::sync::CancellationToken;
+
+#[derive(Deserialize)]
+pub(crate) struct Prepare {
+    pub callback_token: String,
+    pub session_id: SessionId,
+    pub remote_generation: u64,
+    model: String,
+    workspace: PathBuf,
+    external_agent: Option<ExternalAgentConfig>,
+    resume_remote_session_id: Option<String>,
+    #[serde(default)]
+    excluded_env_vars: Vec<String>,
+    model_timeout_ms: Option<u64>,
+}
 
 impl AcpSessionManager {
+    pub(crate) async fn prepare_session(
+        &self,
+        request: Prepare,
+        cancellation: CancellationToken,
+        sink: &dyn ExternalAgentTurnSink,
+    ) -> Value {
+        let Some(remote) = request.resume_remote_session_id else {
+            // A fresh session may only be created by the later business request.
+            return json!({"outcome":"ready"});
+        };
+        if remote.trim().is_empty() || remote.contains('\0') || request.model.trim().is_empty() {
+            return json!({"outcome":"failed","reason":"invalid ACP preparation target"});
+        }
+        let exclusions = ToolEnvironmentExclusions::new(request.excluded_env_vars);
+        let probe = async {
+            let launch = tokio::select! {
+                biased;
+                _ = cancellation.cancelled() => return Err(crate::runner::cancelled()),
+                result = self.prepare_launch(LaunchRequest::Prepare {
+                    config: request.external_agent.as_ref(),
+                    exclusions: &exclusions,
+                    cancellation: &cancellation,
+                    sink,
+                }) => result?,
+            };
+            let guard = self
+                .resume_existing(
+                    &launch,
+                    &request.workspace,
+                    &request.session_id,
+                    request.remote_generation,
+                    &remote,
+                )
+                .await?;
+            Ok::<_, Fault>(
+                guard
+                    .as_ref()
+                    .expect("resumed ACP session")
+                    .acp_session_id
+                    .clone(),
+            )
+        };
+        tokio::pin!(probe);
+        let result = if let Some(ms) = request.model_timeout_ms {
+            tokio::select! {
+                biased;
+                reply = &mut probe => reply,
+                _ = tokio::time::sleep(Duration::from_millis(ms)) => {
+                    cancellation.cancel();
+                    let _ = probe.await;
+                    Err(crate::rpc::fault("ACP session preparation timed out"))
+                }
+            }
+        } else {
+            probe.await
+        };
+        match result {
+            Ok(id) => json!({"outcome":"ready","remote_session_id":id}),
+            Err(error) if error.kind() == Some(FaultKind::TurnExternalSessionNotFound) => {
+                json!({"outcome":"remote_session_not_found","reason":error.message()})
+            }
+            Err(error) => json!({"outcome":"failed","reason":error.message()}),
+        }
+    }
+
+    // Both utility paths only resume. Neither mounts executable tools or
+    // replaces the session's bound prompt with a new system instruction.
+    async fn resume_existing(
+        &self,
+        launch: &PreparedLaunch<'_>,
+        cwd: &Path,
+        session_id: &SessionId,
+        generation: u64,
+        remote: &str,
+    ) -> Result<tokio::sync::OwnedMutexGuard<Option<LiveAcpSession>>, Fault> {
+        let fingerprint = build_launch_fingerprint(&launch.spec, cwd, "", &[]);
+        let mut guard = launch
+            .cancellable(self.lock_session(session_id, generation))
+            .await?;
+        if guard.as_ref().is_none_or(|live| {
+            !live.client.is_alive()
+                || live.process_fingerprint != fingerprint
+                || live.acp_session_id != remote
+        }) {
+            if self.adapter.resume_capability() == ExternalResumeCapability::ProcessLocal {
+                return Err(Fault::new(
+                    FaultKind::TurnExternalSessionNotFound,
+                    "ACP process instance changed",
+                ));
+            }
+            if let Some(old) = guard.take() {
+                old.client.session_close(&old.acp_session_id).await;
+                old.client
+                    .shutdown()
+                    .await
+                    .inspect_err(|fault| self.tracker.record(fault.clone()))?;
+            }
+            *guard = Some(
+                self.open_session(launch, cwd, Some(remote), "", &[])
+                    .await?,
+            );
+        } else {
+            launch.check_current().await?;
+        }
+        Ok(guard)
+    }
+
     pub(crate) async fn compact_session(
         &self,
         request: ExternalAgentCompactionRequest,
         cwd: PathBuf,
-        provider: String,
         provider_model: String,
-    ) -> Result<ExternalAgentCompactionResult, Fault> {
-        if request.external_session.external_agent
-            != minicore_host_protocol::AgentSource::External(self.adapter.id().clone())
-        {
-            return Err(Fault::new(
-                FaultKind::SessionCompactionFailed,
-                "external conversation belongs to a different backend",
-            ));
-        }
+    ) -> Result<Value, Fault> {
         let command = self.adapter.compact_command().ok_or_else(|| {
             Fault::new(
                 FaultKind::SessionCompactionFailed,
                 "ACP adapter does not support compaction",
             )
         })?;
-        let launch = self
-            .prepare_launch(LaunchRequest::Compact(&request))
-            .await?;
-        let fingerprint = build_launch_fingerprint(&launch.spec, &cwd, "", &[]);
+        let launch = tokio::select! {
+            biased;
+            _ = request.cancellation.cancelled() => return Ok(json!({"outcome":"cancelled"})),
+            result = self.prepare_launch(LaunchRequest::Compact(&request)) => result?,
+        };
         let mut guard = self
-            .lock_session(&request.session_id, request.remote_generation)
+            .resume_existing(
+                &launch,
+                &cwd,
+                &request.session_id,
+                request.remote_generation,
+                &request.remote_session_id,
+            )
             .await?;
-        if guard.as_ref().is_none_or(|live| {
-            !live.client.is_alive()
-                || live.process_fingerprint != fingerprint
-                || live.acp_session_id != request.external_session.session_id
-        }) {
-            if let Some(old) = guard.take() {
-                old.client.session_close(&old.acp_session_id).await;
-                old.client
-                    .shutdown()
-                    .await
-                    .inspect_err(|fault| request.record_unconfirmed_cleanup(fault.clone()))?;
-            }
-            // Resume the original conversation without replacing its bound prompt.
-            // Utility work never binds executable Host tools. A later Turn restores
-            // the ordinary MCP declarations and refreshed prompt through the pool.
-            *guard = Some(
-                self.open_session(
-                    &launch,
-                    &cwd,
-                    fingerprint,
-                    Some(&request.external_session.session_id),
-                    "",
-                    &[],
-                )
-                .await?,
-            );
-        } else {
-            launch.check_current().await?;
-        }
         let live = guard.as_mut().expect("opened external conversation");
-        if let Err(fault) = apply_model_and_reasoning_strict(
-            &live.client,
-            &live.acp_session_id,
-            &mut live.config_options,
-            &provider_model,
-            request.config.reasoning,
-        )
-        .await
-        {
+        let configured = tokio::select! {
+            biased;
+            _ = request.cancellation.cancelled() => Err(crate::runner::cancelled()),
+            result = apply_model_and_reasoning_strict(
+                &live.client,
+                &live.acp_session_id,
+                &mut live.config_options,
+                &provider_model,
+                request.reasoning,
+            ) => result,
+        };
+        if let Err(fault) = configured {
             if let Some(old) = guard.take()
                 && let Err(cleanup) = self.discard(old.client).await
             {
-                request.record_unconfirmed_cleanup(cleanup);
+                request.sink.record_unconfirmed_cleanup(cleanup);
             }
             return Err(fault);
         }
@@ -95,60 +191,38 @@ impl AcpSessionManager {
             &live.acp_session_id,
             command,
             &request.cancellation,
-            Duration::from_millis(request.config.execution.model_timeout_ms),
+            request.model_timeout,
         )
         .await;
-        let context = report
-            .context
-            .filter(|_| matches!(&report.outcome, Ok(AcpCompactOutcome::Compacted { .. })))
-            .map(|(used_tokens, window_tokens)| ExternalContextSnapshot {
-                model: request.config.model.clone(),
-                external_session_id: live.acp_session_id.clone(),
-                used_tokens,
-                window_tokens,
-            });
-        let context_tokens = request
-            .context
-            .as_ref()
-            .zip(context.as_ref())
-            .filter(|(before, after)| {
-                before.model == after.model
-                    && before.external_session_id == after.external_session_id
-            })
-            .map(|(before, after)| CompactionContextTokens {
-                before_tokens: before.used_tokens,
-                after_tokens: after.used_tokens,
-            });
-        let outcome = match report.outcome {
+        if (report.outcome.is_err() || !live.client.is_alive())
+            && let Some(old) = guard.take()
+            && let Err(cleanup) = self.discard(old.client).await
+        {
+            request.sink.record_unconfirmed_cleanup(cleanup);
+        }
+        let mut result = match report.outcome {
             Ok(AcpCompactOutcome::Compacted {
                 compaction_id,
                 summary,
-            }) => CompactionOutcome::ExternalCompacted {
-                compaction: ExternalCompaction {
-                    compaction_id,
-                    summary,
-                    context_tokens,
-                },
-            },
-            Ok(AcpCompactOutcome::Cancelled) => CompactionOutcome::Cancelled {},
-            Err(fault) => {
-                // A failed/timed-out request must not leak work into the next Turn.
-                if let Some(old) = guard.take()
-                    && let Err(cleanup) = self.discard(old.client).await
-                {
-                    request.record_unconfirmed_cleanup(cleanup);
+            }) => {
+                let mut reply =
+                    json!({"outcome":"compacted","compaction":{"compaction_id":compaction_id}});
+                if let Some(summary) = summary {
+                    reply["compaction"]["summary"] = json!(summary);
                 }
-                CompactionOutcome::Failed { fault }
+                if let Some((used, window)) = report.context {
+                    reply["context"] = json!({"used_tokens":used,"window_tokens":window});
+                }
+                reply
+            }
+            Ok(AcpCompactOutcome::Cancelled) => json!({"outcome":"cancelled"}),
+            Err(fault) => {
+                json!({"outcome":"failed","reason":fault.message()})
             }
         };
-        Ok(ExternalAgentCompactionResult {
-            outcome,
-            context,
-            usage: report.usage.as_ref().map(acp_usage_to_runtime),
-            usage_source: Some(ModelUsageSource {
-                provider,
-                credential: ModelCredentialSource::Profile(launch.spec.profile_name),
-            }),
-        })
+        if let Some(usage) = report.usage.as_ref() {
+            result["usage"] = json!(acp_usage_to_runtime(usage));
+        }
+        Ok(result)
     }
 }

@@ -227,24 +227,19 @@ async fn agy_compaction_failures_are_honest_and_leave_no_model_turn() {
 
 #[tokio::test]
 async fn agy_compaction_is_exclusive_and_cancellable_without_a_turn() {
+    cancel_compaction("cancel").await;
+    cancel_compaction("late_success").await;
+}
+
+async fn cancel_compaction(behavior: &str) {
     let fixture = Fixture::new();
     let host = fixture.open().await;
     let connection = host.connect().unwrap();
     let caller = connection.caller();
-    let target = create(&fixture, &host, &caller, StorageMode::Memory, "cancel").await;
+    let target = create(&fixture, &host, &caller, StorageMode::Memory, behavior).await;
     let before = turn(&host, &caller, &target, "CONTEXT_BEFORE_CANCEL", 1).await;
     let operation_id = request(&host, &caller, &target);
-    tokio::time::timeout(Duration::from_secs(10), async {
-        while !fs::read_to_string(&fixture.log).ok().is_some_and(|text| {
-            text.lines()
-                .filter_map(|line| serde_json::from_str::<Value>(line).ok())
-                .any(|event| event["event"] == "compact_waiting")
-        }) {
-            tokio::task::yield_now().await;
-        }
-    })
-    .await
-    .unwrap();
+    wait_for_log_event(&fixture.log, "compact_waiting").await;
     assert!(
         host.session_state(&caller, &target)
             .unwrap()
@@ -263,34 +258,41 @@ async fn agy_compaction_is_exclusive_and_cancellable_without_a_turn() {
         )
         .unwrap_err();
     assert_eq!(busy.kind(), Some(FaultKind::SessionBusy));
-    let cancel = host
-        .session_compact_cancel(
-            &caller,
-            CompactCancelRequest {
-                target: target.clone(),
-                binding: BindingExpectation::Current {},
-                operation_id: OperationId::new().unwrap(),
-                target_operation_id: operation_id,
-            },
-        )
-        .unwrap();
-    assert!(cancel.result.cancel_claimed);
+    cancel(&host, &caller, &target, operation_id);
     let activity = finished(&host, &caller, &target).await;
-    assert!(matches!(
-        activity.state,
-        CompactionState::Finished {
-            result: CompactionOutcome::Cancelled {}
-        }
-    ));
     let after = crate::support::all_history(&host, &caller, &target)
         .await
         .unwrap();
     assert_eq!(ordinary_history(&after), ordinary_history(&before));
-    assert!(
-        !after
-            .iter()
-            .any(|row| matches!(row.item, HistoryItemData::ExternalCompaction { .. }))
-    );
+    if behavior == "late_success" {
+        let CompactionState::Finished {
+            result: CompactionOutcome::ExternalCompacted { compaction },
+        } = activity.state
+        else {
+            panic!("lost late checkpoint: {:?}", activity.state);
+        };
+        assert_eq!(compaction.compaction_id, "cmp-1");
+        assert_eq!(
+            activity.utility_usage[0].usage.unwrap().input_tokens(),
+            Some(100)
+        );
+        assert_eq!(after.len(), before.len() + 1);
+        assert!(
+            matches!(&after.last().unwrap().item, HistoryItemData::ExternalCompaction { compaction: saved } if saved == &compaction)
+        );
+    } else {
+        assert!(matches!(
+            activity.state,
+            CompactionState::Finished {
+                result: CompactionOutcome::Cancelled {}
+            }
+        ));
+        assert!(
+            !after
+                .iter()
+                .any(|row| matches!(row.item, HistoryItemData::ExternalCompaction { .. }))
+        );
+    }
     assert_eq!(
         read_log_events(&fixture.log)
             .iter()
@@ -301,8 +303,23 @@ async fn agy_compaction_is_exclusive_and_cancellable_without_a_turn() {
     stop(&host, &caller).await;
 }
 
+fn cancel(host: &Host, caller: &CallerContext, target: &SessionTarget, operation_id: OperationId) {
+    let cancel = host
+        .session_compact_cancel(
+            caller,
+            CompactCancelRequest {
+                target: target.clone(),
+                binding: BindingExpectation::Current {},
+                operation_id: OperationId::new().unwrap(),
+                target_operation_id: operation_id,
+            },
+        )
+        .unwrap();
+    assert!(cancel.result.cancel_claimed);
+}
+
 #[tokio::test]
-async fn agy_cold_compaction_accepts_command_catalog_after_resume_response() {
+async fn completed_checkpoint_survives_eof_before_prompt_reply() {
     let fixture = Fixture::new();
     let host = fixture.open().await;
     let connection = host.connect().unwrap();
@@ -312,9 +329,68 @@ async fn agy_cold_compaction_accepts_command_catalog_after_resume_response() {
         &host,
         &caller,
         StorageMode::Persistent,
-        "late_commands",
+        "completed_eof",
     )
     .await;
+    turn(&host, &caller, &target, "BEFORE_EOF", 1).await;
+    request(&host, &caller, &target);
+    let activity = finished(&host, &caller, &target).await;
+    let CompactionState::Finished {
+        result: CompactionOutcome::ExternalCompacted { compaction },
+    } = activity.state
+    else {
+        panic!("lost checkpoint at EOF: {:?}", activity.state);
+    };
+    assert_eq!(compaction.compaction_id, "cmp-eof-1");
+    assert_eq!(
+        compaction.summary.as_deref(),
+        Some("Checkpoint before EOF.")
+    );
+    let next = turn(&host, &caller, &target, "AFTER_EOF", 2).await;
+    assert!(
+        matches!(&next.last().unwrap().item, HistoryItemData::TurnFinished { terminal, remote_delivery: Some(RemoteDeliveryState::Delivered) } if terminal.outcome == TurnOutcome::Completed)
+    );
+    stop(&host, &caller).await;
+    let events = read_log_events(&fixture.log);
+    assert_eq!(
+        events.iter().filter(|e| e["event"] == "initialize").count(),
+        2
+    );
+    assert_eq!(
+        storage::conversation_calls(&events),
+        [
+            "session/new",
+            "session/prompt",
+            "session/prompt",
+            "session/resume",
+            "session/prompt"
+        ]
+    );
+    let reopened = fixture.open().await;
+    let connection = reopened.connect().unwrap();
+    let caller = connection.caller();
+    let restored = support::all_history(&reopened, &caller, &target)
+        .await
+        .unwrap();
+    let checkpoints = restored
+        .iter()
+        .filter_map(|row| match &row.item {
+            HistoryItemData::ExternalCompaction { compaction } => Some(compaction),
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(checkpoints, [&compaction]);
+    stop(&reopened, &caller).await;
+}
+
+async fn cold_session(
+    fixture: &Fixture,
+    behavior: &str,
+) -> (Arc<Host>, ConnectionHandle, SessionTarget) {
+    let host = fixture.open().await;
+    let connection = host.connect().unwrap();
+    let caller = connection.caller();
+    let target = create(fixture, &host, &caller, StorageMode::Persistent, behavior).await;
     turn(&host, &caller, &target, "CONTEXT_BEFORE_RESTART", 1).await;
     stop(&host, &caller).await;
 
@@ -345,6 +421,48 @@ async fn agy_cold_compaction_accepts_command_catalog_after_resume_response() {
     })
     .await
     .unwrap();
+    (reopened, connection, target)
+}
+
+#[tokio::test]
+async fn cancelled_during_resume_does_not_dispatch_compaction() {
+    let fixture = Fixture::new();
+    let (host, connection, target) = cold_session(&fixture, "cancel_prepare").await;
+    let caller = connection.caller();
+    let before = support::all_history(&host, &caller, &target).await.unwrap();
+    let operation_id = request(&host, &caller, &target);
+    wait_for_log_event(&fixture.log, "resume_waiting").await;
+    cancel(&host, &caller, &target, operation_id);
+    let activity = finished(&host, &caller, &target).await;
+    assert!(
+        matches!(
+            activity.state,
+            CompactionState::Finished {
+                result: CompactionOutcome::Cancelled {}
+            }
+        ),
+        "{:?}",
+        activity.state
+    );
+    let after = support::all_history(&host, &caller, &target).await.unwrap();
+    assert_eq!(
+        serde_json::to_value(&after).unwrap(),
+        serde_json::to_value(&before).unwrap()
+    );
+    stop(&host, &caller).await;
+    let events = read_log_events(&fixture.log);
+    assert_eq!(
+        storage::conversation_calls(&events),
+        ["session/new", "session/prompt", "session/resume"]
+    );
+    assert!(!events.iter().any(|e| e["text"] == "/compact"));
+}
+
+#[tokio::test]
+async fn agy_cold_compaction_accepts_command_catalog_after_resume_response() {
+    let fixture = Fixture::new();
+    let (reopened, connection, target) = cold_session(&fixture, "late_commands").await;
+    let caller = connection.caller();
     request(&reopened, &caller, &target);
     let activity = finished(&reopened, &caller, &target).await;
     assert!(

@@ -29,3 +29,57 @@ jobs:
       - run: cargo +stable doc --workspace --no-deps --locked
         env:
           RUSTDOCFLAGS: -D warnings
+
+  package:
+    name: Package (${{ matrix.target }})
+    needs: quality
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+          - os: macos-15-intel
+            target: x86_64-apple-darwin
+          - os: windows-2025
+            target: x86_64-pc-windows-msvc
+    defaults:
+      run:
+        shell: bash
+    env:
+      RUSTUP_TOOLCHAIN: stable
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Install stable Rust and verify native target
+        run: |
+          rustup toolchain install stable --profile minimal --target "${{ matrix.target }}" --no-self-update
+          rustc -vV | grep -Fx 'host: ${{ matrix.target }}'
+      - run: cargo build --release --locked --target "${{ matrix.target }}" --bin minicore-ext-agy
+      - name: Smoke test and stage package
+        id: stage
+        env:
+          EXE: ${{ runner.os == 'Windows' && '.exe' || '' }}
+        run: |
+          bin="minicore-ext-agy$EXE"
+          release=$("target/${{ matrix.target }}/release/$bin" --version)
+          echo "$release"
+          [[ "$release" == "minicore-ext-agy "?* ]]
+          version=${release#minicore-ext-agy }
+          echo "name=minicore-ext-agy-$version-${{ matrix.target }}" >> "$GITHUB_OUTPUT"
+          mkdir package
+          cp "target/${{ matrix.target }}/release/$bin" README.md package/
+          cd package
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            shasum -a 256 "$bin" README.md > SHA256SUMS
+          else
+            sha256sum "$bin" README.md > SHA256SUMS
+          fi
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: ${{ steps.stage.outputs.name }}
+          path: package/
+          if-no-files-found: error

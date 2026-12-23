@@ -5,10 +5,8 @@ use crate::{
 use futures_util::future::BoxFuture;
 use minicore_ext_acp::{
     AcpAdapter, AcpLaunchSpec, AcpPeerCapabilities, AcpPermissionDecision, AcpRecoveryScope,
-    NormalizedToolCall,
+    NormalizedToolCall, ToolEnvironmentExclusions,
 };
-use minicore_host_core::ToolEnvironmentExclusions;
-use minicore_host_core::extensions::ExternalConfigChangeEffect;
 use minicore_host_protocol::{
     ExternalAgentConfig, ExternalAgentId, ExternalResumeCapability, Fault,
 };
@@ -45,34 +43,6 @@ impl AcpAdapter for AgyAdapter {
     ) -> Result<Option<ExternalAgentConfig>, Fault> {
         raw.map(|raw| AgyConfig::decode(raw)?.canonical())
             .transpose()
-    }
-    fn classify_config_change(
-        &self,
-        old: Option<&ExternalAgentConfig>,
-        new: Option<&ExternalAgentConfig>,
-    ) -> ExternalConfigChangeEffect {
-        use ExternalConfigChangeEffect::*;
-        let decode = |raw: Option<&ExternalAgentConfig>| {
-            raw.map(AgyConfig::decode)
-                .transpose()
-                .map(Option::unwrap_or_default)
-        };
-        let (Ok(a), Ok(b)) = (decode(old), decode(new)) else {
-            return InvalidateRemote;
-        };
-        if a.profile_dir != b.profile_dir
-            || a.app_data_dir != b.app_data_dir
-            || a.command != b.command
-            || a.agent != b.agent
-            || a.uses_bridge_plugin() != b.uses_bridge_plugin()
-            || a.auth_method != b.auth_method
-            || account_env(&a) != account_env(&b)
-            || account_args(&a) != account_args(&b)
-        {
-            InvalidateRemote
-        } else {
-            PreserveRemote
-        }
     }
 
     fn resolve_launch(
@@ -131,42 +101,4 @@ impl From<AgyLaunchSpec> for AcpLaunchSpec {
             allow_builtin_tools: spec.builtin_tools == BuiltinToolsPolicy::Allow,
         }
     }
-}
-
-fn account_env(config: &AgyConfig) -> Vec<(&String, &String)> {
-    config
-        .env
-        .iter()
-        .filter(|(name, _)| {
-            matches!(
-                name.to_ascii_uppercase().as_str(),
-                "HOME"
-                    | "USERPROFILE"
-                    | "GEMINI_HOME"
-                    | "XDG_CONFIG_HOME"
-                    | "XDG_DATA_HOME"
-                    | "APPDATA"
-                    | "LOCALAPPDATA"
-                    | "GOOGLE_APPLICATION_CREDENTIALS"
-                    | "GOOGLE_API_KEY"
-                    | "GEMINI_API_KEY"
-                    | "AGY_CLI_FORCE_FILE_TOKEN_STORAGE"
-                    | "AGY_ACP_FORCE_FILE_STORAGE"
-            )
-        })
-        .collect()
-}
-fn account_args(config: &AgyConfig) -> Vec<&str> {
-    let mut args = config.args.iter().map(String::as_str);
-    let mut account = Vec::new();
-    while let Some(arg) = args.next() {
-        let (name, value) = arg
-            .split_once('=')
-            .map_or((arg, None), |(k, v)| (k, Some(v)));
-        if matches!(name, "--auth-method" | "--agent") {
-            account.push(name);
-            account.extend(value.or_else(|| args.next()));
-        }
-    }
-    account
 }

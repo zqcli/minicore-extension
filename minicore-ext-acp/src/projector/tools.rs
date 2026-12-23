@@ -22,6 +22,30 @@ fn has_tool_identity(update: &Value, normalized: &NormalizedToolCall) -> bool {
 }
 
 impl AcpTurnProjector<'_> {
+    /// Starts, output and finishes already advance the Host clock. Only signal
+    /// a silent advance on an observation that remains open across this update.
+    pub(super) async fn project_tool_update(
+        &mut self,
+        update: &Value,
+        advanced: bool,
+    ) -> Result<(), Fault> {
+        let id = update["toolCallId"].as_str().unwrap_or_default();
+        let before = self
+            .tools
+            .get(id)
+            .filter(|t| advanced && !t.settled)
+            .map(|t| t.emitted_output_len);
+        self.handle_tool_update(update).await?;
+        if let Some(bytes) = before
+            && let Some(tool) = self.tools.get(id)
+            && !tool.settled
+            && tool.emitted_output_len == bytes
+        {
+            self.sink.report_tool_progress(&tool.observation_id);
+        }
+        Ok(())
+    }
+
     pub(super) async fn handle_tool_update(&mut self, update: &Value) -> Result<(), Fault> {
         let Some(call_id) = update["toolCallId"]
             .as_str()

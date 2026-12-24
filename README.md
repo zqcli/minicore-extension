@@ -11,7 +11,7 @@ Antigravity CLI (`agy`), while Super-agent uses Python and SQLite.
 | `minicore-tui` ≥ 0.26.12 | Uses the process backend through Host. Independently launches `minicore-ext-agy quota` as an interactive terminal panel. |
 | [minicore-ext-agy](minicore-ext-agy/README.md) | Adapts `agy acp` to Host and queries `agy usage --json` for the panel. |
 | [minicore-ext-acp](minicore-ext-acp/README.md) | Reusable ACP driver library for extension authors; no separate executable to install. |
-| [minicore-ext-superagent](minicore-ext-superagent/README.md) | Independent Python process extension for Router, Workers, memory, tasks, prior-history recall and a TUI task board (Host/TUI 0.26.12, process protocol v4). |
+| [minicore-ext-superagent](minicore-ext-superagent/README.md) | Independent Python process extension for Router, Workers, memory, tasks, prior-history recall, independent asynchronous chat and a TUI project board (Host/TUI 0.26.12, process protocol v4). |
 
 **AGY upgrade order:** stop old clients, upgrade the TUI (and any standalone Host),
 then enable the process entry below. An older TUI with a static `agy` package
@@ -21,9 +21,9 @@ conflicts with a process package of the same ID. Keep the existing data root.
 
 [Super-agent](minicore-ext-superagent/README.md) is a separate Python 3
 process extension for a persistent Router, ephemeral native memory helpers,
-task-based persistent Workers, a rebuildable prior-history recall index, and a read-only SQLite-backed TUI board.
+project-based persistent Workers, a rebuildable prior-history recall index, and a unified TUI chat workspace with project board and activity sidebar.
 There is no Rust build or separate model service for this extension. The linked
-guide contains isolated installation, configuration and local verification
+guide contains isolated installation, existing-ledger upgrade, configuration and local verification
 commands, plus the current implementation limits.
 
 ## AGY adapter setup

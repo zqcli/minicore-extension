@@ -54,7 +54,7 @@ with tempfile.TemporaryDirectory(prefix="minicore-pty-test-") as td:
       assert b'No tasks' in stream
     if term=='xterm' and not no_color:
       assert b'\x1b[34m' in stream and b'38;5;' not in stream
-    for keys in ([b'l',b'j',b'\r',b'r',b'p',b'Alpha\r',b'\x1b[17~'] if cols>=15 else [b'l',b'j',b'q']):
+    for keys in ([b'l',b'j',b'\r',b'r',b'p',b'/',b'Alpha\r',b'\r',b'\x1b[17~'] if cols>=15 else [b'l',b'j',b'q']):
       os.write(master,keys); collect(.08)
     proc.wait(3); os.close(master)
     assert proc.returncode==0, (cols, proc.returncode,stream[-2048:])

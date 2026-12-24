@@ -1,4 +1,4 @@
-"""Rerun original behavior/scale assertions; rpc_load enforces the exact current five-tool manifest."""
+"""Rerun original behavior/scale assertions; rpc_load enforces the exact current seven-tool manifest."""
 from pathlib import Path
 import argparse, json, sys, time, tempfile
 HERE=Path(__file__).resolve().parent

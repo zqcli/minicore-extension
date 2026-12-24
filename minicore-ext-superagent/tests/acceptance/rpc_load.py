@@ -49,7 +49,7 @@ class Client:
         self.h=h;self.seq=itertools.count();self.w=Wire([sys.executable,'superagent.py','serve','--db',str(db)],ROOT,h)
         r=self.w.ask('ext.initialize',dict(ext_protocol_version=4,extension_id='superagent',instance_id='fixture',logging='off',
           host_capabilities=['automation'],grants=['tools','automation'],settings={'router_agent':RA,'worker_agents':[WA],'router_session':ROUTER}))
-        assert {x['name'] for x in r['result']['tools']}=={'superagent_task','superagent_assign','superagent_report','superagent_memory','superagent_recall'}
+        assert {x['name'] for x in r['result']['tools']}=={'superagent_task','superagent_assign','superagent_report','superagent_memory','superagent_recall','superagent_inbox','superagent_reply'}
         self.w.send(dict(method='ext.host_ready',params=dict(host_id=HOST,host_incarnation=INC,automation={'id':'superagent','agents':[RA,WA],'permissions':{}})))
         if autowait:self.waitready()
     def waitready(self):

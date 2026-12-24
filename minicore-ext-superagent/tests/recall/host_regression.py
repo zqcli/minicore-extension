@@ -13,7 +13,7 @@ from real_host_month import MonthModel, compact_read, until
 def install(d,url,ids=None):
     # Same original config helper, with strict expected inventory. New Router tool
     # must be registered by the shipped example, not quietly injected in the test.
-    expected={"superagent_task","superagent_assign","superagent_report","superagent_memory","superagent_recall"}
+    expected={"superagent_task","superagent_assign","superagent_report","superagent_memory","superagent_recall","superagent_inbox","superagent_reply"}
     actual=json.loads((TOP/'example/extensions.json').read_text())['extensions']['superagent']['backend']['required']['tools']
     assert set(actual)==expected,(actual,expected)
     old.FIX=list(actual)
@@ -188,6 +188,6 @@ if __name__=='__main__':
             if a.mode=="scenario":o=scenario(a.host,d)
             else:
                 old.FIX=list(json.loads((TOP/'example/extensions.json').read_text())['extensions']['superagent']['backend']['required']['tools'])
-                assert len(old.FIX)==5
+                assert len(old.FIX)==7
                 o=old.run(a.host,d);o["expected_extension_tools"]=old.FIX
         a.output.write_text(json.dumps(o,ensure_ascii=False,indent=2)+"\n");print(a.output)

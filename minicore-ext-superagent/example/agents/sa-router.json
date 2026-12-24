@@ -19,6 +19,12 @@
       },
       {
         "name": "superagent_recall"
+      },
+      {
+        "name": "superagent_inbox"
+      },
+      {
+        "name": "superagent_reply"
       }
     ],
     "execution": {
@@ -26,6 +32,7 @@
     },
     "workspace": {
       "path": "/absolute/path/to/an/existing/project-workspace"
-    }
+    },
+    "web_search": "off"
   }
 }

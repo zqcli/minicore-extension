@@ -20,7 +20,7 @@ import threading
 import time
 
 HERE = pathlib.Path(__file__).resolve().parents[1]
-FIX = ["superagent_task", "superagent_assign", "superagent_report", "superagent_memory", "superagent_recall"]
+FIX = ["superagent_task", "superagent_assign", "superagent_report", "superagent_memory", "superagent_recall", "superagent_inbox", "superagent_reply"]
 
 
 def uid():

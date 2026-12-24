@@ -54,6 +54,24 @@ CREATE INDEX IF NOT EXISTS effects_pending ON effects(state,created_at,id);
 CREATE INDEX IF NOT EXISTS effects_assignment ON effects(assignment_id);
 CREATE INDEX IF NOT EXISTS effects_report ON effects(json_extract(payload,'$.report_id')) WHERE kind='notify';
 CREATE UNIQUE INDEX IF NOT EXISTS effects_send_call ON effects(json_extract(payload,'$.source.session_id'),json_extract(payload,'$.source.turn_id'),json_extract(payload,'$.source.call_id')) WHERE kind='send';
+CREATE TABLE IF NOT EXISTS task_revisions (
+ task_id TEXT PRIMARY KEY REFERENCES tasks(id),revision INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS report_revisions (
+ report_id TEXT PRIMARY KEY REFERENCES reports(id),revision INTEGER,source_message_id TEXT);
+CREATE INDEX IF NOT EXISTS effects_host_request ON effects(json_extract(payload,'$.host_request_id')) WHERE kind='send';
+CREATE TABLE IF NOT EXISTS chat_mutations (
+ session_id TEXT NOT NULL,turn_id TEXT NOT NULL,call_id TEXT NOT NULL,
+ source_message_id TEXT NOT NULL,op TEXT NOT NULL,args TEXT NOT NULL,
+ PRIMARY KEY(session_id,turn_id,call_id));
+CREATE TABLE IF NOT EXISTS chat_helpers (
+ session_id TEXT PRIMARY KEY,agent_id TEXT NOT NULL,message_id TEXT NOT NULL UNIQUE,
+ source_message_id TEXT NOT NULL,member TEXT NOT NULL,state TEXT NOT NULL,
+ result_message_id TEXT UNIQUE,created_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS chat_helpers_active ON chat_helpers(created_at) WHERE state IN ('dispatched','unknown');
+CREATE TABLE IF NOT EXISTS task_chat_sources (
+ task_id TEXT NOT NULL REFERENCES tasks(id),message_id TEXT NOT NULL,
+ PRIMARY KEY(task_id,message_id));
+
 """
 
 def _now():
@@ -163,22 +181,83 @@ class Store:
         return self._one(f"""SELECT * FROM {table} WHERE json_extract(source,'$.session_id')=?
             AND json_extract(source,'$.turn_id')=? AND json_extract(source,'$.call_id')=?""",identity)
 
+
+    def task_revision(self, task_id):
+        row=self._one("SELECT revision FROM task_revisions WHERE task_id=?", (task_id,))
+        return row["revision"] if row else 1
+
+    def _chat_source(self, source):
+        return source.get("chat_message_id") if isinstance(source,dict) else None
+
+    def _chat_mutation(self, op, source, args):
+        """Inside the mutation transaction. False means an exact previously committed call."""
+        mid=self._chat_source(source)
+        if not mid: return True
+        identity=self._call_identity(source)
+        if not identity: raise ValueError("missing trusted chat call identity")
+        # Canonical arguments, not a lossy fingerprint.
+        data=json.dumps(args,ensure_ascii=False,sort_keys=True,separators=(",",":"))
+        old=self._one("SELECT * FROM chat_mutations WHERE session_id=? AND turn_id=? AND call_id=?",identity)
+        if old:
+            if (old["source_message_id"],old["op"],old["args"]) != (mid,op,data):
+                raise ValueError("chat call identity reused with different arguments")
+            return False
+        self.db.execute("INSERT INTO chat_mutations VALUES(?,?,?,?,?,?)",(*identity,mid,op,data))
+        return True
+
+    def _link_chat(self, task_id, source):
+        if self._chat_source(source):
+            self.db.execute("INSERT OR IGNORE INTO task_chat_sources VALUES(?,?)",(task_id,self._chat_source(source)))
+
+    def task_chat_source(self, task_id, message_id):
+        row=self._one("SELECT 1 FROM task_chat_sources WHERE task_id=? AND message_id=?",(task_id,message_id))
+        return row is not None or self._chat_source(self.get_task(task_id).get("source"))==message_id
+
+    def link_helper(self,session_id,agent_id,message_id,member,source):
+        with self.tx():
+            self._chat_mutation("helper.link",source,[session_id,agent_id,message_id,member])
+            old=self._one("SELECT * FROM chat_helpers WHERE session_id=?",(session_id,))
+            if old:
+                if (old["agent_id"],old["message_id"],old["source_message_id"],old["member"])!=(agent_id,message_id,self._chat_source(source),member):
+                    raise ValueError("helper already linked to different input")
+                return old
+            self.db.execute("INSERT INTO chat_helpers VALUES(?,?,?,?,?,'dispatched',NULL,?)",
+                (session_id,agent_id,message_id,self._chat_source(source),member,_now()))
+            return self._one("SELECT * FROM chat_helpers WHERE session_id=?",(session_id,))
+
+    def pending_helpers(self):
+        return self._all("SELECT * FROM chat_helpers WHERE state IN ('dispatched','unknown') ORDER BY created_at DESC LIMIT 128")
+
+    def pending_helper(self,session_id):
+        return self._one("SELECT * FROM chat_helpers WHERE session_id=? AND state IN ('dispatched','unknown')",(session_id,))
+
+    def helper_returned(self,session_id,result_message_id):
+        with self.tx():
+            row=self._one("SELECT * FROM chat_helpers WHERE session_id=?",(session_id,))
+            if row is None or row["result_message_id"] not in (None,result_message_id):
+                raise ValueError("helper result correlation mismatch")
+            self.db.execute("UPDATE chat_helpers SET state='returned',result_message_id=? WHERE session_id=?",(result_message_id,session_id))
+
     def create_task(self,title,goal,*,acceptance=None,scope="global",source=None,status="todo"):
         _text(title,"title",512); _text(goal,"goal",16384); _text(scope,"scope",512)
         if status not in TASK_STATES:
             raise ValueError("invalid task status")
         id,t = _id(),_now()
         with self.tx():
+            self._chat_mutation("task.create",source,[title,goal,acceptance,scope,status])
             prior=self._prior_call("tasks",source)
             if prior:
                 # A task may have been edited since creation; current authoritative row wins.
                 return {**prior,"duplicate":True}
             self.db.execute("INSERT INTO tasks VALUES(?,?,?,?,?,?,?,?,?,?)",
                 (id,title,goal,_json(acceptance if acceptance is not None else []),scope,_json(source),status,None,t,t))
+            self._link_chat(id,source)
         return self.get_task(id)
 
     def get_task(self,task_id):
-        return self._required("tasks",task_id)
+        row=self._one("SELECT t.*,coalesce(r.revision,1) AS revision FROM tasks t LEFT JOIN task_revisions r ON r.task_id=t.id WHERE t.id=?",(task_id,))
+        if row is None: raise ValueError("tasks not found")
+        return row
 
     def list_tasks(self,query=None,status=None,limit=30,scope=None):
         sql="SELECT * FROM tasks WHERE 1"; params=[]
@@ -217,7 +296,8 @@ class Store:
             parts.append(expr); params.extend(args)
         if kind=="report":
             joins=" JOIN assignments a ON a.id=r.assignment_id JOIN tasks t ON t.id=a.task_id"
-            active="a.status IN "+ACTIVE_SQL
+            active="(a.status IN "+ACTIVE_SQL+" AND (rr.report_id IS NULL OR rr.revision=coalesce(tr.revision,1)))"
+            joins+=" LEFT JOIN report_revisions rr ON rr.report_id=r.id LEFT JOIN task_revisions tr ON tr.task_id=t.id"
             select+=", a.task_id, t.status AS task_status, a.status AS assignment_status, "+active+" AS current"
             where("a.task_id=?",task_id)
             if current_only: where(active)
@@ -270,7 +350,7 @@ class Store:
             blocked+=row["blocked"]
         return {"counts":counts,"total":sum(counts.values()),"committed":sum(counts.values())-counts["backlog"],"done":counts["done"],"blocked":blocked}
 
-    def update_task(self,task_id,changes):
+    def update_task(self,task_id,changes,source=None):
         if not changes or set(changes)-{"title","goal","acceptance","scope","status","blocked_reason"}:
             raise ValueError("invalid task changes")
         changes=dict(changes)
@@ -280,7 +360,13 @@ class Store:
         if "status" in changes and changes["status"] not in TASK_STATES: raise ValueError("invalid task status")
         if "acceptance" in changes: changes["acceptance"]=_json(changes["acceptance"] if changes["acceptance"] is not None else [])
         with self.tx():
-            self.get_task(task_id)
+            old=self.get_task(task_id)
+            if not self._chat_mutation("task.update",source,[task_id,changes]):
+                return {**old,"duplicate":True}
+            material=any(k in changes and (changes[k] != (_json(old[k]) if k=="acceptance" else old[k])) for k in ("goal","acceptance","scope","status","blocked_reason"))
+            if material:
+                self.db.execute("INSERT INTO task_revisions VALUES(?,?) ON CONFLICT(task_id) DO UPDATE SET revision=excluded.revision",(task_id,old["revision"]+1))
+            self._link_chat(task_id,source)
             changes["updated_at"]=_now()
             self.db.execute("UPDATE tasks SET "+",".join(k+"=?" for k in changes)+" WHERE id=?",(*changes.values(),task_id))
         return self.get_task(task_id)
@@ -304,6 +390,7 @@ class Store:
         _text(worker_profile,"worker_profile",512); _text(prompt,"prompt",32768,empty=True)
         id,t=_id(),_now()
         with self.tx():
+            self._chat_mutation("assign.create",source,[task_id,worker_profile,prompt])
             prior=self._prior_call("assignments",source)
             if prior:
                 if (prior["task_id"],prior["worker_profile"],prior["prompt"])!=(task_id,worker_profile,prompt):
@@ -316,7 +403,8 @@ class Store:
                     (id,task_id,worker_profile,None,"pending",prompt,_json(source),t,t))
             except sqlite3.IntegrityError as e:
                 raise ValueError("task already has active assignment") from e
-            self._effect("create",id,{"worker_profile":worker_profile,"task_id":task_id})
+            self._link_chat(task_id,source)
+            self._effect("create",id,{"worker_profile":worker_profile,"task_id":task_id,"revision":task["revision"]})
         return self.get_assignment(id)
 
     def bind_assignment(self,assignment_id,session_id,effect_id=None,owner=None):
@@ -331,13 +419,16 @@ class Store:
                     raise ValueError("create effect ownership mismatch")
                 self.db.execute("UPDATE effects SET state='done',result=?,updated_at=? WHERE id=?",(_json({"session_id":session_id}),_now(),effect_id))
             self.db.execute("UPDATE assignments SET session_id=?,status='bound',updated_at=? WHERE id=?",(session_id,_now(),assignment_id))
-            self._effect("send",assignment_id,{"session_id":session_id,"prompt":a["prompt"],"source":a["source"]})
-            self.db.execute("UPDATE tasks SET status='in_progress',updated_at=? WHERE id=? AND status='todo'",(_now(),a["task_id"]))
+            revision=e["payload"].get("revision",1) if effect_id is not None else self.task_revision(a["task_id"])
+            self._effect("send",assignment_id,{"session_id":session_id,"prompt":a["prompt"],"source":a["source"],"revision":revision})
+            if revision==self.task_revision(a["task_id"]):
+                self.db.execute("UPDATE tasks SET status='in_progress',updated_at=? WHERE id=? AND status='todo'",(_now(),a["task_id"]))
         return self.get_assignment(assignment_id)
 
     def queue_send(self,assignment_id,prompt,source=None):
         _text(prompt,"prompt",32768)
         with self.tx():
+            self._chat_mutation("assign.send",source,[assignment_id,prompt])
             prior=self._prior_call("effects",source)
             if prior:
                 if prior["assignment_id"]!=assignment_id or prior["payload"]["prompt"]!=prompt:
@@ -348,20 +439,36 @@ class Store:
                 raise ValueError("assignment not available")
             task=self.get_task(a["task_id"])
             if task["status"] in {"backlog","done"}: raise ValueError("task not authorized to continue")
-            id=self._effect("send",assignment_id,{"session_id":a["session_id"],"prompt":prompt,"source":source})
+            self._link_chat(a["task_id"],source)
+            id=self._effect("send",assignment_id,{"session_id":a["session_id"],"prompt":prompt,"source":source,"revision":task["revision"]})
         return self._required("effects",id)
 
-    def transition_assignment(self,assignment_id,state):
+    def transition_assignment(self,assignment_id,state,source=None):
         if state not in ASSIGN_STATES: raise ValueError("invalid assignment state")
         with self.tx():
             a=self.get_assignment(assignment_id)
+            if not self._chat_mutation("assign.transition",source,[assignment_id,state]): return {**a,"duplicate":True}
+            self._link_chat(a["task_id"],source)
             if a["status"] not in ACTIVE and state!=a["status"]: raise ValueError("terminal assignment")
             if state in {"bound","dispatched","waiting"} and not a["session_id"]: raise ValueError("assignment not bound")
             if state=="pending" and a["status"]!="pending": raise ValueError("cannot return to pending")
             self.db.execute("UPDATE assignments SET status=?,updated_at=? WHERE id=?",(state,_now(),assignment_id))
         return self.get_assignment(assignment_id)
 
-    def add_report(self,session_id,turn_id,call_id,kind,summary,evidence=None,next_step=None):
+    def report_binding(self, assignment_id, message_id):
+        row=self._one("SELECT * FROM effects WHERE kind='send' AND assignment_id=? AND json_extract(payload,'$.host_request_id')=? AND state IN ('sent','dispatching','unknown')",(assignment_id,message_id))
+        if row:
+            return {"revision":row["payload"].get("revision"),"source_message_id":self._chat_source(row["payload"].get("source"))}
+        return None
+
+    def report_current(self, report_id):
+        row=self._one("SELECT a.status,rr.report_id,rr.revision,coalesce(tr.revision,1) AS task_revision FROM reports r JOIN assignments a ON a.id=r.assignment_id LEFT JOIN report_revisions rr ON rr.report_id=r.id LEFT JOIN task_revisions tr ON tr.task_id=a.task_id WHERE r.id=?",(report_id,))
+        return bool(row and row["status"] in ACTIVE and (row["report_id"] is None or row["revision"]==row["task_revision"]))
+
+    def report_provenance(self, report_id):
+        return self._one("SELECT revision,source_message_id FROM report_revisions WHERE report_id=?",(report_id,))
+
+    def add_report(self,session_id,turn_id,call_id,kind,summary,evidence=None,next_step=None,*,binding=None,strict_revision=False):
         for k,v in (("session_id",session_id),("turn_id",turn_id),("call_id",call_id)):
             _text(v,k,512)
         if kind not in REPORT_KINDS: raise ValueError("invalid report kind")
@@ -372,23 +479,29 @@ class Store:
             if a is None: raise ValueError("session has no assignment")
             existing=self._one("SELECT * FROM reports WHERE session_id=? AND turn_id=? AND call_id=?",(session_id,turn_id,call_id))
             if existing:
-                return {**existing,"duplicate":True,"current":a["status"] in ACTIVE}
+                if strict_revision and (existing["kind"],existing["summary"],existing["evidence"],existing["next_step"])!=(kind,summary,evidence,next_step):
+                    raise ValueError("report call identity reused with different arguments")
+                return {**existing,"duplicate":True,"current":self.report_current(existing["id"])}
             id,t=_id(),_now()
             self.db.execute("INSERT INTO reports VALUES(?,?,?,?,?,?,?,?,?,?)",(id,a["id"],session_id,turn_id,call_id,kind,summary,_json(evidence),next_step,t))
-            current=a["status"] in ACTIVE
             task=self.get_task(a["task_id"])
+            if strict_revision:
+                rev=(binding or {}).get("revision")
+                self.db.execute("INSERT INTO report_revisions VALUES(?,?,?)",(id,rev,(binding or {}).get("source_message_id")))
+            current=self.report_current(id)
             if current and task["status"] not in {"backlog","done"}:
                 if kind in {"ready","completed"}:
                     # A report is evidence to review, not acceptance.
                     self.db.execute("UPDATE tasks SET status='review',blocked_reason=NULL,updated_at=? WHERE id=?",(t,a["task_id"]))
                 elif kind in {"blocked","failed","question"}:
                     self.db.execute("UPDATE tasks SET blocked_reason=?,updated_at=? WHERE id=?",(summary,t,a["task_id"]))
-                if kind!="progress":
-                    self._effect("notify",a["id"],{"report_id":id,"task_id":a["task_id"],"assignment_id":a["id"]})
-            return {**self._required("reports",id),"duplicate":False,"current":current}
+            if kind!="progress" and a["status"] in ACTIVE and (current and task["status"] not in {"backlog","done"} or strict_revision):
+                self._effect("notify",a["id"],{"report_id":id,"task_id":a["task_id"],"assignment_id":a["id"]})
+            return {**self._required("reports",id),"duplicate":False,"current":current,**(self.report_provenance(id) or {})}
 
     def get_report(self,report_id):
-        return self._required("reports",report_id)
+        r=self._required("reports",report_id)
+        return {**r,"current":self.report_current(report_id),**(self.report_provenance(report_id) or {})}
 
     def list_reports(self,task_id,limit=30):
         return self._all("SELECT r.* FROM reports r JOIN assignments a ON a.id=r.assignment_id WHERE a.task_id=? ORDER BY r.created_at DESC,r.id DESC LIMIT ?",(task_id,_limit(limit)))
@@ -413,6 +526,7 @@ class Store:
         if source is None: raise ValueError("memory source required")
         with self.tx():
             old=self.get_memory(scope,key)
+            if not self._chat_mutation("memory.put",source,[scope,key,value,expected_revision]): return {**old,"duplicate":True}
             actual=old["revision"] if old else 0
             if expected_revision is not None and actual!=expected_revision: raise ValueError("memory revision conflict")
             if old and not old["active"] and not explicit: raise ValueError("forgotten memory cannot be automatically reinstated")
@@ -420,10 +534,11 @@ class Store:
             self.db.execute("INSERT INTO settings VALUES('memory_epoch',1) ON CONFLICT(key) DO UPDATE SET value=cast(value AS INTEGER)+1")
         return self.get_memory(scope,key)
 
-    def forget_memory(self,scope,key,expected_revision=None):
+    def forget_memory(self,scope,key,expected_revision=None,source=None):
         with self.tx():
             old=self.get_memory(scope,key)
             if old is None: raise ValueError("memory not found")
+            if not self._chat_mutation("memory.forget",source,[scope,key,expected_revision]): return {**old,"duplicate":True}
             if expected_revision is not None and old["revision"]!=expected_revision: raise ValueError("memory revision conflict")
             self.db.execute("UPDATE memory SET active=0,value='',source=NULL,revision=revision+1,updated_at=? WHERE scope=? AND key=?",(_now(),scope,key))
             self.db.execute("INSERT INTO settings VALUES('memory_epoch',1) ON CONFLICT(key) DO UPDATE SET value=cast(value AS INTEGER)+1")
@@ -472,11 +587,14 @@ class Store:
                     self.db.execute("UPDATE assignments SET status='unknown',updated_at=? WHERE id=?",(_now(),a["id"]))
                 elif e["kind"]=="send" and state=="sent":
                     self.db.execute("UPDATE assignments SET status='dispatched',updated_at=? WHERE id=?",(_now(),a["id"]))
+                    if e["payload"].get("revision",1)==self.task_revision(a["task_id"]):
+                        self.db.execute("UPDATE tasks SET status='in_progress',updated_at=? WHERE id=? AND status='todo'",(_now(),a["task_id"]))
                 elif state=="done" and isinstance(result,dict) and "rejected" in result:
                     status="failed" if e["kind"]=="create" else "waiting"
                     self.db.execute("UPDATE assignments SET status=?,updated_at=? WHERE id=?",(status,_now(),a["id"]))
-                    self.db.execute("UPDATE tasks SET blocked_reason=?,updated_at=? WHERE id=? AND status NOT IN ('backlog','done')",
-                        (("Host rejected "+e["kind"]+": "+str(result["rejected"]))[:2048],_now(),a["task_id"]))
+                    if e["payload"].get("revision",1)==self.task_revision(a["task_id"]):
+                        self.db.execute("UPDATE tasks SET blocked_reason=?,updated_at=? WHERE id=? AND status NOT IN ('backlog','done')",
+                            (("Host rejected "+e["kind"]+": "+str(result["rejected"]))[:2048],_now(),a["task_id"]))
         return self._required("effects",effect_id)
 
     def resolve_send(self,effect_id,message_id,turn_id):

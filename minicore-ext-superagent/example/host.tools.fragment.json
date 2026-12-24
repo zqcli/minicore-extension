@@ -20,6 +20,12 @@
     },
     {
       "name": "superagent_recall"
+    },
+    {
+      "name": "superagent_inbox"
+    },
+    {
+      "name": "superagent_reply"
     }
   ]
 }

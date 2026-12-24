@@ -19,7 +19,9 @@
           "router_session": "<ROUTER_SESSION_ID>",
           "worker_agents": [
             "<WORKER_AGENT_ID>"
-          ]
+          ],
+          "chat_enabled": true,
+          "helper_agent": "<HELPER_AGENT_ID>"
         },
         "grants": {
           "tools": true,
@@ -28,7 +30,8 @@
               "<ROUTER_AGENT_ID>",
               "<WORKER_AGENT_ID>"
             ]
-          }
+          },
+          "hooks_before_toolcall": true
         },
         "required": {
           "tools": [
@@ -36,7 +39,9 @@
             "superagent_assign",
             "superagent_report",
             "superagent_memory",
-            "superagent_recall"
+            "superagent_recall",
+            "superagent_inbox",
+            "superagent_reply"
           ]
         }
       },
@@ -56,6 +61,19 @@
               ],
               "width_percent": 96,
               "height_percent": 85
+            },
+            {
+              "id": "chat",
+              "title": "Super-agent",
+              "slot": "workspace",
+              "requires_backend": true,
+              "command": "/usr/bin/python3",
+              "args": [
+                "/opt/minicore/superagent/superagent.py",
+                "chat",
+                "--db",
+                "/var/lib/minicore/superagent/project.sqlite3"
+              ]
             }
           ]
         }

@@ -4,11 +4,13 @@ import json
 import os
 import re
 import sqlite3
+import sys
+import ctypes
 import unittest
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import patch, Mock
 
-from board import View, cells, clip, wrap, interactive, palette, RESET
+from board import Projects, View, cells, clip, wrap, interactive, palette, RESET, WindowsInput, windows_console
 from store import SCHEMA
 
 
@@ -103,10 +105,182 @@ class BoardTests(unittest.TestCase):
                     self.assertIn("Worker: Worker-A", frames)
                     self.assertIn("Report · Progress: First report", frames)
         view = View(self.db, None)
-        win = Screen(30, 36, [ord("p"),ord("q")], self.scope+"\r")
+        win = Screen(30, 36, [ord("p"),ord("/"),13,ord("q")], self.scope+"\r")
         win.render(view,C)
         self.assertEqual(view.scope,self.scope)
         self.assertEqual(view.total,1)
+
+    def test_mixed_cjk_wrap_uses_available_cells(self):
+        value = "Version " + "端内验收与下一版功能选型" * 12 + " 0.4.1"
+        lines = list(wrap(value, 40))
+        self.assertGreater(sum(map(cells, lines[0])), 30)
+        self.assertIn("端内验收", lines[0])
+        self.assertTrue(all(sum(map(cells, line)) <= 40 for line in lines))
+        self.assertEqual("".join("".join(lines).split()), "".join(value.split()))
+        self.assertEqual(cells("\ufe0f"), 0)
+
+    def test_windows_native_keys_cjk_filter_and_default_background(self):
+        # Simulated console input records; no Windows API is available on Linux.
+        # The same native-key adapter and ANSI renderer run on Windows.
+        keys = iter("\xe0M\xe0M\r\xe0Pp/" + self.scope + "\r\r\x00@")
+        keyboard = SimpleNamespace(kbhit=lambda: True, getwch=lambda: next(keys))
+        terminal = WindowsInput(keyboard, lambda: os.terminal_size((148, 30)))
+        output = io.StringIO()
+        view = View(self.db, None)
+        with patch.dict(os.environ, {}, clear=True):
+            interactive(terminal, view, terminal, output, ascii_chrome=True)
+        data = output.getvalue()
+        self.assertIn("In progress", data)
+        self.assertIn("First report", data)
+        self.assertIn("Project filter:", data)
+        self.assertEqual(view.scope, self.scope)
+        self.assertEqual(view.total, 1)
+        self.assertNotIn("─", data)
+        self.assertNotIn("│", data)
+        self.assertIn(RESET, data)
+        self.assertIn("\x1b[48;5;60m", data)
+        sizes = iter([os.terminal_size((148,30)), os.terminal_size((48,24))])
+        terminal = WindowsInput(SimpleNamespace(kbhit=lambda: False), lambda: next(sizes))
+        self.assertEqual(terminal.get_wch(), terminal.KEY_RESIZE)
+
+    def test_windows_console_modes_restore_on_error(self):
+        # Win32 boundary is mocked on Linux; this checks flags, restoration,
+        # alternate-screen lifetime, and that Windows never imports curses.
+        class Stream(io.StringIO):
+            def __init__(self, fd): super().__init__(); self.fd = fd
+            def fileno(self): return self.fd
+        stdin, stdout = Stream(0), Stream(1)
+        keyboard = SimpleNamespace(get_osfhandle=lambda fd: fd + 100)
+        modes = {100: 0x0247, 101: 0x0003}
+        original = dict(modes)
+        def get_mode(handle, pointer):
+            pointer._obj.value = modes[handle]
+            return 1
+        def set_mode(handle, mode):
+            modes[handle] = mode
+            return 1
+        kernel = SimpleNamespace(GetConsoleMode=Mock(side_effect=get_mode), SetConsoleMode=Mock(side_effect=set_mode))
+        with patch.dict(sys.modules, {"msvcrt":keyboard}), patch.object(ctypes, "WinDLL", return_value=kernel, create=True), patch.object(sys,"stdin", stdin), patch.object(sys,"stdout", stdout):
+            with self.assertRaisesRegex(RuntimeError, "fixture"):
+                with windows_console():
+                    self.assertEqual(modes, {100: 0x0081, 101: 0x0007})
+                    raise RuntimeError("fixture")
+        self.assertEqual(modes, original)
+        self.assertTrue(stdout.getvalue().startswith("\x1b[?1049h\x1b[?25l\x1b[?7l"))
+        self.assertTrue(stdout.getvalue().endswith(RESET + "\x1b[?7h\x1b[?25h\x1b[?1049l"))
+
+    def test_resize_after_concurrent_insert_preserves_task_and_scope(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as td:
+            path=Path(td)/"board.sqlite3"
+            writer=sqlite3.connect(path)
+            writer.executescript(SCHEMA)
+            def task(i, scope, n, status="todo"):
+                writer.execute("INSERT INTO tasks(id,title,goal,acceptance,scope,status,created_at,updated_at) VALUES(?,?,?,'[]',?,?,?,?)",
+                               (i,"Identical title","Goal",scope,status,n,n))
+                writer.commit()
+            task("A","Zulu",1)
+            task("X","Alpha",0)
+            reader=sqlite3.connect(path)
+            try:
+                view=View(reader,None)
+                rows,y=view.page(2,False)
+                self.assertEqual(rows[1][y][0],"A")
+                picker=Projects(reader,"Zulu")
+                self.assertEqual(picker.selected(3),"Zulu")
+                task("B","Aardvark",3)
+                # No explicit r: a change of viewport also re-anchors selection.
+                rows,y=view.page(3,True)
+                self.assertEqual(rows[view.col][y][0],"A")
+                self.assertEqual(picker.selected(2),"Zulu")
+                task("C","Aaron",4)
+                # External commit, then paging relative to the same selected ID.
+                self.assertTrue(view.sync())
+                self.assertEqual(view.y,2)
+                picker.sync()
+                self.assertEqual(picker.selected(2),"Zulu")
+                view.y+=1
+                rows,y=view.page(2,False)
+                self.assertEqual(rows[view.col][y][0],"X")
+                writer.execute("UPDATE tasks SET status='done',updated_at=9 WHERE id='X'")
+                writer.commit()
+                self.assertTrue(view.sync())
+                rows,y=view.page(2,False)
+                self.assertEqual((view.col,rows[4][y][0]),(4,"X"))
+                writer.execute("DELETE FROM tasks WHERE id='X'")
+                writer.commit()
+                self.assertFalse(view.sync())
+                self.assertIn(("Task","Missing. Press r to refresh."),view.detail("X"))
+            finally:
+                reader.close()
+                writer.close()
+
+    def test_literal_search_scope_restore_and_column_memory(self):
+        view=View(self.db,None)
+        view.col=1
+        view.y=1
+        rows,y=view.page(2,False)
+        task_id=rows[1][y][0]
+        view.col=4
+        view.page(2,False)
+        view.col=1
+        rows,y=view.page(2,False)
+        self.assertEqual(rows[1][y][0],task_id)
+        view.set_scope(self.scope)
+        self.assertEqual((view.total,view.col),(1,2))
+        view.page(2,False)
+        view.set_scope(None)
+        rows,y=view.page(2,False)
+        self.assertEqual(rows[1][y][0],task_id)
+        view.filter_tasks("goal")
+        self.assertEqual(view.total,9)
+        view.filter_tasks("Task 8")
+        self.assertEqual((view.total,view.col),(1,4))
+        view.filter_tasks("%_")
+        self.assertEqual(view.total,0)
+        view.filter_tasks("")
+        self.assertEqual(view.total,9)
+        picker=Projects(self.db,None)
+        picker.query="minicore"
+        picker.reload()
+        self.assertEqual((picker.total,picker.selected(3)),(1,"MiniCore"))
+        picker.query="长项目"
+        picker.reload()
+        self.assertEqual(picker.selected(1),self.scope)
+        picker.query="%_"
+        picker.reload()
+        self.assertEqual((picker.total,picker.selected(1)),(0,None))
+
+    def test_case_distinct_scopes_and_literal_all_projects(self):
+        for i,scope in enumerate(("All projects","ALPHA","alpha")):
+            self.db.execute("INSERT INTO tasks(id,title,goal,acceptance,scope,status,created_at,updated_at) VALUES(?,?,?,'[]',?,'todo',?,?)",
+                            ("extra"+str(i),"Equal title","Goal",scope,i,i))
+        picker=Projects(self.db,None)
+        self.assertIsNone(picker.selected(2))
+        picker.query="all projects"
+        picker.reload()
+        self.assertEqual(picker.selected(2),"All projects")
+        scoped=View(self.db,picker.selected(2))
+        self.assertEqual(scoped.total,1)
+        picker.query="alpha"
+        picker.reload()
+        self.assertEqual(picker.total,2)
+        self.assertEqual(picker.selected(2),"ALPHA")
+        picker.y=2
+        self.assertEqual(picker.selected(2),"alpha")
+
+    def test_projects_search_enter_back_and_task_filter(self):
+        view=View(self.db,None)
+        # Search specific project via /, Enter to open it; search for missing task,
+        # Escape clears the filter; p reopens chooser, Escape returns; q exits.
+        win=Screen(30,48,[ord("p"),ord("/"),13,ord("/"),27,ord("p"),27,ord("q")],
+                   self.scope+"\r%_\r")
+        data=win.render(view,C)
+        self.assertIn("Filter:",data)
+        self.assertIn("No matches",data)
+        self.assertIn("counts filtered",data)
+        self.assertEqual((view.scope,view.query,view.total),(self.scope,"",1))
 
     def test_palette_color_levels(self):
         c = SimpleNamespace(COLORS=256, has_colors=lambda: True)

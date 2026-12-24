@@ -1,0 +1,18 @@
+# Actual Async Chat integration
+
+Tested with unmodified Linux MiniCore Host and TUI 0.26.12, extension local test checkout and loopback scripted OpenAI-compatible SSE fixture (no live LLM, no real user data or external actions). Test database is temporary. Commands from plugin directory:
+
+```sh
+python3 tests/chat/real_chat.py --host /path/to/minicore-host --output tests/chat/real_chat.result.json
+python3 tests/chat/real_chat_tui.py --host /path/to/minicore-host --tui /path/to/minicore-tui --output tests/chat/actual_tui
+```
+
+Latest actual standalone Host test: 69 initial user inputs; 75 independent public replies; 4 concurrent Worker sessions, deliberately completed D/B/C/A; 4 reports and 1 native memory Helper result; 74 initial inbox events handled, zero pending/claimed/unknown and zero duplicate public rows at settle. 4 distinct tasks intentionally share the same title, but their scopes, sessions, reports and replies remain separate. Later recall/termination/recovery test inputs are separate from this count. The scripted model deliberately attempts invalid source identity, wrong report-to-task mapping, an unassigned Worker report, helper-origin task creation and finish without a durable reply. None persists an unauthorized record. A revised Task remains in progress after the delayed old Worker report. The native memory Helper returns only after the first Router Turn completes and other messages are handled; the fixture deliberately ends its first result Turn without inbox.claim, the backend recovers it from authoritative history, and a verified returned Helper event links the public result to its original user input. An exact chat recall in a separate Turn returns the initial user input and its two replies. Real SIGKILL during a claimed user input leaves it unknown without replay; a pending input submitted afterward is processed once after Host restart. BrokenPipe from the mock SSE connection on injected termination is expected and is not a retry or lost user input.
+
+Run result: local IPC acceptance p50 0.439ms, p95 1.154ms; first public reply appeared 55.617ms after releasing the deliberate scripted model gate, while other inbox work remained. These are local fixture figures only, not production drive or provider latency; filesystem is tmpfs. Router provider tool list had no shell/read/edit; actual model includes native agent and find_history for its own history.
+
+Separate **full TUI end-to-end** test: actual embedded Host + actual extension + local IPC + scripted SSE, four keyboard user messages and five independently associated public replies. Two inputs were queued during an intentionally blocked Router; replies rendered in the workspace without waiting on normal final transcript; F2 opened actual board, F6 left the workspace and reopening it accepted the next user message. ANSI captures and JSON result in actual_tui/.
+
+The initial late-Helper test exposed a real receipt-projection bug: Host history ToolResult uses `outcome: success`, not `completed`. The backend developer fixed this comparison; the repeated actual Host integration then passed. No production modifications were made by this independent test lane. This covers deterministic routing and protocol/state, not real LLM classification accuracy, OS isolation, or real-provider latency.
+
+Storage-boundary regression: `python3 tests/chat/effect_revision.py` independently injects delayed explicit create/send rejection for V1 after task update to V2. Both preserve V2 goal/status/blocker and record the factual old failure on its own effect. 2/2 passed; not a live Host RPC fault injection.

@@ -118,3 +118,19 @@ do not establish production accuracy, latency/token cost, cross-language
 semantic coverage, or Windows/macOS operation. A genuinely new blind
 evaluation needs an independent model to choose queries from unseen questions
 and another evidence-only model to answer; neither should be shown the oracle.
+
+## Unified chat workspace acceptance
+
+The public chat store and UI tests are part of unittest discovery. For the new independent
+message transport, task-revision/Helper association, and actual 0.26.12 Host/TUI integration,
+see [REAL_INTEGRATION](chat/REAL_INTEGRATION.md) and [VALIDATION_CHAT](../VALIDATION_CHAT.md).
+
+`python3 tests/chat/recall_horizon.py --output /tmp/chat-horizon.json` generates the previous
+30/90/180-day synthetic corpora and replays the frozen independent query plans against the
+new public message projection; it uses at most ten merged evidence episodes per query, not
+fresh model inference.
+
+`python3 tests/chat/ui_tui.py /absolute/path/minicore-tui /tmp/chat-ui-captures` exercises
+actual TUI workspace input/resize, real IPC and synthetic public messages.
+For genuine embedded Host + scripted native SSE use `tests/chat/real_chat_tui.py`;
+for high-frequency real Host use `tests/chat/real_chat.py`. Both expose command-line help.

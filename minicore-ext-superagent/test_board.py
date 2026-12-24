@@ -1,12 +1,14 @@
 """Focused board regressions; no production writes or fake model traffic."""
+import io
 import json
 import os
+import re
 import sqlite3
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from board import View, cells, clip, wrap, interactive, palette
+from board import View, cells, clip, wrap, interactive, palette, RESET
 from store import SCHEMA
 
 
@@ -15,25 +17,24 @@ class Screen:
         self.size = rows, cols
         self.keys = iter(keys)
         self.prompt = iter(prompt)
-        self.frames = []
-        self.frame = []
 
     def keypad(self, _): pass
     def getmaxyx(self): return self.size
     def getch(self): return next(self.keys)
     def get_wch(self): return next(self.prompt)
-    def erase(self): self.frame = []
-    def move(self, *_): pass
-    def clrtoeol(self): pass
-    def refresh(self): self.frames.append("\n".join(self.frame))
+    def refresh(self): pass
 
-    def addstr(self, y, x, text, _):
+    def render(self, view, c):
+        output = io.StringIO()
+        interactive(self, view, c, output)
+        data = output.getvalue()
         h, w = self.size
-        assert 0 <= y < h and x + sum(map(cells, text)) < w
-        self.frame.append(text)
+        for y, x, text in re.findall(r"\x1b\[(\d+);(\d+)H(?:\x1b\[[\d;]*m)+([^\x1b]+)", data):
+            assert 1 <= int(y) <= h and int(x) + sum(map(cells, text)) <= w
+        return data
 
 
-C = SimpleNamespace(A_BOLD=1, A_DIM=2, A_REVERSE=4, has_colors=lambda: False,
+C = SimpleNamespace(has_colors=lambda: False,
                     curs_set=lambda _: None,
                     KEY_LEFT=260, KEY_RIGHT=261, KEY_UP=259, KEY_DOWN=258,
                     KEY_NPAGE=338, KEY_PPAGE=339, KEY_ENTER=343,
@@ -91,8 +92,7 @@ class BoardTests(unittest.TestCase):
             with self.subTest(cols=cols):
                 view = View(self.db, None)
                 win = Screen(rows, cols, [ord("l"),ord("l"),13,ord("j"),ord("q")])
-                interactive(win, view, C)
-                frames = "\n".join(win.frames)
+                frames = win.render(view, C)
                 self.assertIn("Task board", frames)
                 if cols >= 48:
                     self.assertIn("Done 2/7", frames)
@@ -104,33 +104,34 @@ class BoardTests(unittest.TestCase):
                     self.assertIn("Report · Progress: First report", frames)
         view = View(self.db, None)
         win = Screen(30, 36, [ord("p"),ord("q")], self.scope+"\r")
-        interactive(win,view,C)
+        win.render(view,C)
         self.assertEqual(view.scope,self.scope)
         self.assertEqual(view.total,1)
 
     def test_palette_color_levels(self):
-        pairs = {}
-        c = SimpleNamespace(A_BOLD=1,A_DIM=2,A_REVERSE=4, COLORS=256,COLOR_PAIRS=64,
-                            COLOR_BLUE=4,COLOR_WHITE=7,COLOR_YELLOW=3,COLOR_GREEN=2,COLOR_RED=1,
-                            has_colors=lambda: True,start_color=lambda: None,use_default_colors=lambda: None,
-                            init_pair=lambda n,fg,bg: pairs.update({n:(fg,bg)}),color_pair=lambda n:n<<8)
+        c = SimpleNamespace(COLORS=256, has_colors=lambda: True)
         with patch.dict(os.environ, {}, clear=True):
-            palette(c)
-            self.assertEqual(pairs[1], (111,-1))
-            self.assertEqual(pairs[5], (151,-1))
-            self.assertEqual(pairs[7], (255,60))
+            dark = palette(c)
+            self.assertIn("\x1b[38;5;111m", dark["accent"])
+            self.assertIn("\x1b[38;5;151m", dark["done"])
+            self.assertIn("\x1b[48;5;60m", dark["selected"])
         with patch.dict(os.environ, {"COLORFGBG":"0;15"}, clear=True):
-            palette(c)
-            self.assertEqual(pairs[7], (16,153))
+            light = palette(c)
+            self.assertIn("\x1b[38;5;25m", light["accent"])
+            self.assertIn("\x1b[48;5;153m", light["selected"])
         with patch.dict(os.environ, {}, clear=True):
             c.COLORS=8
-            palette(c)
-            self.assertTrue(all(fg<8 and bg<8 for fg,bg in pairs.values()))
-        pairs.clear()
+            low = palette(c)
+            self.assertIn("\x1b[34m", low["accent"])
+            self.assertIn("\x1b[44m", low["selected"])
         with patch.dict(os.environ, {"NO_COLOR":""}, clear=True):
             plain = palette(c)
-            self.assertEqual(plain["selected"], c.A_REVERSE)
-            self.assertEqual(pairs, {})
+            self.assertEqual(plain["selected"], RESET + "\x1b[7m")
+        for styles in (dark, light, low, plain):
+            for name, sgr in styles.items():
+                self.assertTrue(sgr.startswith(RESET))
+                if name != "selected":
+                    self.assertNotRegex(sgr, r"\x1b\[(?:4[0-7]|48;[^m]*)m")
 
 
 if __name__ == "__main__":

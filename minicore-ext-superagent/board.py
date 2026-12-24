@@ -144,54 +144,72 @@ def plain(view):
             print("  " + ("! " if block else "") + clip(title, 100))
 
 
+RESET = "\x1b[0;39;49m"
+BOLD = RESET + "\x1b[1m"
+DIM = RESET + "\x1b[2m"
+
+
 def palette(c):
-    """Use native terminal colours, approximating MiniCore's dark palette in xterm-256."""
-    styles = dict(accent=c.A_BOLD, muted=c.A_DIM, divider=c.A_DIM,
-                  review=c.A_BOLD, done=c.A_BOLD, blocked=c.A_BOLD, selected=c.A_REVERSE)
-    if "NO_COLOR" in os.environ or not c.has_colors():
+    """Every non-focused span explicitly resets to the terminal's default background."""
+    styles = dict(accent=BOLD, muted=DIM, divider=DIM, review=BOLD,
+                  done=BOLD, blocked=BOLD, selected=RESET + "\x1b[7m")
+    if "NO_COLOR" in os.environ or not c.has_colors() or c.COLORS < 8:
         return styles
-    c.start_color()
-    if c.COLORS < 8 or c.COLOR_PAIRS < 8:
-        return styles
-    c.use_default_colors()
     if c.COLORS >= 256:
-        # Blue, subtext, divider, peach, green, red, focused row.
         light = os.environ.get("COLORFGBG", "").split(";")[-1] in (
             "7", "9", "10", "11", "12", "13", "14", "15", "231", "255")
         colors = ((25,60,146,130,28,124,16,153) if light else
                   (111,146,60,222,151,210,255,60))
+        fg_code, bg_code = lambda n: f"38;5;{n}", lambda n: f"48;5;{n}"
     else:
-        colors = (c.COLOR_BLUE,c.COLOR_WHITE,c.COLOR_WHITE,c.COLOR_YELLOW,
-                  c.COLOR_GREEN,c.COLOR_RED,c.COLOR_WHITE,c.COLOR_BLUE)
-    for n, (key, fg) in enumerate(zip(styles, colors), 1):
-        c.init_pair(n, fg, colors[-1] if key=="selected" else -1)
-        weight = c.A_BOLD if key in ("accent","review","done","blocked") else 0
-        if c.COLORS < 256 and key in ("muted","divider"):
-            weight = c.A_DIM
-        styles[key] = c.color_pair(n) | weight
+        colors = (4,7,7,3,2,1,7,4)
+        fg_code, bg_code = lambda n: str(30+n), lambda n: str(40+n)
+    for key, fg in zip(styles, colors):
+        color = RESET + f"\x1b[{fg_code(fg)}m"
+        if key == "selected":
+            color += f"\x1b[{bg_code(colors[-1])}m"
+        elif key in ("accent", "review", "done", "blocked"):
+            color += "\x1b[1m"
+        elif c.COLORS < 256:
+            color += "\x1b[2m"
+        styles[key] = color
     return styles
 
 
-def interactive(win, view, c):
+def interactive(win, view, c, output=None):
+    # Curses handles keyboard/resize only. Write explicit ANSI SGR rather than
+    # platform-specific ncurses colour-pair output, especially for nested PTYs.
+    output = output if output is not None else sys.stdout
     win.keypad(True)
     c.curs_set(0)
+    if c.has_colors():
+        c.use_default_colors()
+    win.refresh()
     colors = palette(c)
     accent, muted, divider, mark = (colors[k] for k in ("accent","muted","divider","selected"))
     done_style, blocked_style = colors["done"], colors["blocked"]
-    headings = (muted | c.A_BOLD,c.A_BOLD,accent,colors["review"],done_style)
+    headings = (muted + "\x1b[1m", BOLD, accent, colors["review"], done_style)
     expanded, detail_start = False, 0
+    frame = []
+
+    def flush():
+        output.write("".join(frame) + RESET)
+        output.flush()
+        frame.clear()
+
     while True:
         h, w = win.getmaxyx()
-        win.erase()
+        frame.extend((RESET, "\x1b[H\x1b[2J"))
 
-        def put(y, x, string, width=None, style=0, fill=False):
+        def put(y, x, string, width=None, style=RESET, fill=False):
             if 0 <= y < h and 0 <= x < w - 1:
                 room = min(w - 1 - x, width if width is not None else w)
                 if room > 0:
                     content = clip(string, room)
                     if fill:
                         content += " " * (room - sum(map(cells, content)))
-                    win.addstr(y, x, content, style)
+                    if content:
+                        frame.extend((f"\x1b[{y+1};{x+1}H", style, content))
 
         def rule(y, x=1, width=w-2, style=divider):
             put(y, x, "─" * max(0, width), style=style)
@@ -240,7 +258,7 @@ def interactive(win, view, c):
             rule(3, 1, sidebar-2)
             for j, name in enumerate(project_names[:list_rows]):
                 active = (j == 0 and not view.scope) or (j != 0 and name == view.scope)
-                put(4+j, 1, ("› " if active else "  ") + name, sidebar-2, mark if active else 0, fill=active)
+                put(4+j, 1, ("› " if active else "  ") + name, sidebar-2, mark if active else RESET, fill=active)
             for y in range(2, 4+list_rows):
                 put(y, sidebar-1, "│", style=divider)
         cell = (w - sidebar) // len(STATES) if wide else w
@@ -264,7 +282,7 @@ def interactive(win, view, c):
                 active = i == view.col and j == selected
                 prefix = "! " if block else "› " if active else "✓ " if state=="done" else "· "
                 y = 4+j*card_rows
-                put(y, x+1, prefix+title, cell-2, mark if active else 0, fill=active)
+                put(y, x+1, prefix+title, cell-2, mark if active else RESET, fill=active)
                 if not active:
                     put(y, x+1, prefix, style=blocked_style if block else done_style if state=="done" else muted)
                 if card_rows == 2:
@@ -302,7 +320,7 @@ def interactive(win, view, c):
                     if item is not None:
                         line, label = item
                         x = 1+i*(detail_width+2)
-                        put(y, x, line, detail_width, c.A_BOLD if label=="Task" else 0)
+                        put(y, x, line, detail_width, BOLD if label=="Task" else RESET)
                         if line.startswith(label+":") and label!="Task":
                             put(y, x, label+":", style=blocked_style if label=="Blocked" else muted)
         if footer_rows==2:
@@ -313,7 +331,7 @@ def interactive(win, view, c):
                 "←→ Columns  ↑↓ Tasks  PgUp/PgDn Page  Enter Details  p Project  r Refresh  F6 Back", style=muted)
         else:
             put(footer, 1, "q / F6 Back", style=muted)
-        win.refresh()
+        flush()
         k = win.getch()
         if k in (ord("q"), 27, getattr(c, "KEY_F6", 270), 3):
             break
@@ -337,15 +355,14 @@ def interactive(win, view, c):
             label = "Project (blank=all): " if w > 30 else "Project: "
             value = ""
             while True:
-                win.move(h-1, 0)
-                win.clrtoeol()
+                frame.extend((f"\x1b[{h};1H", RESET, "\x1b[K"))
                 room = w-len(label)-1
                 tail, size = len(value), 0
                 while tail and size + cells(value[tail-1]) <= room:
                     tail -= 1
                     size += cells(value[tail])
                 put(h-1, 0, label + value[tail:])
-                win.refresh()
+                flush()
                 ch = win.get_wch()
                 if ch in ("\n", "\r", c.KEY_ENTER):
                     view.scope, view.y, detail_start = value.strip() or None, 0, 0

@@ -1,0 +1,1531 @@
+{
+  "Q01": [
+    {
+      "query": "借用室 门卡",
+      "aliases": [
+        "白色门卡",
+        "白卡"
+      ],
+      "order": "oldest",
+      "since": "2026-01-01T00:00:00Z",
+      "until": "2026-01-02T00:00:00Z"
+    }
+  ],
+  "Q02": [
+    {
+      "query": "林楠",
+      "aliases": [
+        "临时门卡",
+        "刷卡凭证"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "Q03": [
+    {
+      "query": "借用室",
+      "aliases": [
+        "白色通行证",
+        "白卡"
+      ],
+      "order": "oldest"
+    }
+  ],
+  "Q04": [
+    {
+      "query": "北馆 门卡",
+      "aliases": [
+        "临时门卡",
+        "北馆卡"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "Q05": [
+    {
+      "query": "借用室 门卡",
+      "aliases": [
+        "白卡"
+      ],
+      "order": "oldest"
+    },
+    {
+      "query": "北馆 门卡",
+      "aliases": [
+        "北馆卡"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "Q06": [
+    {
+      "query": "东厂 打印机",
+      "aliases": [
+        "小票",
+        "归档袋"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "Q07": [
+    {
+      "query": "生产区域 凭证",
+      "aliases": [
+        "小票",
+        "归档袋",
+        "东厂"
+      ],
+      "order": "oldest"
+    }
+  ],
+  "Q08": [
+    {
+      "query": "行政室 小票",
+      "aliases": [
+        "小票袋",
+        "归档袋"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "Q09": [
+    {
+      "query": "东厂 青柠",
+      "aliases": [
+        "归档袋"
+      ],
+      "order": "relevance"
+    },
+    {
+      "query": "行政室 青柠",
+      "aliases": [
+        "小票袋"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "Q10": [
+    {
+      "query": "红茶饼干",
+      "aliases": [
+        "家里",
+        "收纳"
+      ],
+      "order": "oldest"
+    }
+  ],
+  "Q11": [
+    {
+      "query": "红茶饼干",
+      "aliases": [
+        "茶味点心",
+        "收纳"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "Q12": [
+    {
+      "query": "零售 展示篮",
+      "aliases": [
+        "展示篮"
+      ],
+      "order": "relevance"
+    },
+    {
+      "query": "家里 红茶饼干",
+      "aliases": [
+        "家中饼干"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "Q13": [
+    {
+      "query": "红茶饼干",
+      "aliases": [
+        "家里",
+        "收纳"
+      ],
+      "order": "latest"
+    }
+  ],
+  "Q14": [
+    {
+      "query": "绿桥站 咖啡",
+      "aliases": [
+        "咖啡店",
+        "拿铁"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "Q15": [
+    {
+      "query": "拿铁",
+      "aliases": [
+        "坚果",
+        "咖啡店",
+        "绿桥站"
+      ],
+      "order": "oldest"
+    }
+  ],
+  "Q16": [
+    {
+      "query": "绿桥站 咖啡",
+      "aliases": [
+        "拿铁",
+        "菜单编号"
+      ],
+      "order": "oldest"
+    }
+  ],
+  "Q17": [
+    {
+      "query": "模拟备份",
+      "aliases": [
+        "演练",
+        "副本",
+        "备份路径"
+      ],
+      "order": "oldest"
+    }
+  ],
+  "Q18": [
+    {
+      "query": "备份 演练",
+      "aliases": [
+        "副本",
+        "备份路径"
+      ],
+      "order": "oldest"
+    }
+  ],
+  "Q19": [
+    {
+      "query": "模拟备份",
+      "aliases": [
+        "演练",
+        "备份路径",
+        "quartz"
+      ],
+      "order": "oldest"
+    }
+  ],
+  "Q20": [
+    {
+      "query": "北馆 书架",
+      "aliases": [
+        "封面",
+        "借书"
+      ],
+      "order": "oldest",
+      "since": "2026-01-01T00:00:00Z",
+      "until": "2026-01-02T00:00:00Z"
+    }
+  ],
+  "Q21": [
+    {
+      "query": "北馆 封面",
+      "aliases": [
+        "图书",
+        "借阅",
+        "书架"
+      ],
+      "order": "oldest"
+    }
+  ],
+  "Q22": [
+    {
+      "query": "北馆 灯塔",
+      "aliases": [
+        "书架",
+        "封面"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "Q23": [
+    {
+      "query": "BETA-PLANT",
+      "aliases": [
+        "正式文档",
+        "语言"
+      ],
+      "order": "latest"
+    }
+  ],
+  "Q24": [
+    {
+      "query": "BETA-PLANT",
+      "aliases": [
+        "交付语言"
+      ],
+      "order": "oldest"
+    }
+  ],
+  "Q25": [
+    {
+      "query": "BETA-PLANT",
+      "aliases": [
+        "交付语言"
+      ],
+      "order": "latest",
+      "since": "2026-01-14T00:00:00Z",
+      "until": "2026-01-15T00:00:00Z"
+    }
+  ],
+  "Q26": [
+    {
+      "query": "BETA-PLANT",
+      "aliases": [
+        "正式文档",
+        "培训资料"
+      ],
+      "order": "latest"
+    }
+  ],
+  "Q27": [
+    {
+      "query": "BETA-PLANT",
+      "aliases": [
+        "正式文档",
+        "双语"
+      ],
+      "order": "latest"
+    }
+  ],
+  "Q28": [
+    {
+      "query": "PLC-ALPHA",
+      "aliases": [
+        "迁移窗口"
+      ],
+      "order": "latest"
+    }
+  ],
+  "Q29": [
+    {
+      "query": "PLC-ALPHA",
+      "aliases": [
+        "迁移窗口"
+      ],
+      "order": "oldest"
+    }
+  ],
+  "Q30": [
+    {
+      "query": "PLC-ALPHA",
+      "aliases": [
+        "迁移"
+      ],
+      "order": "oldest"
+    },
+    {
+      "query": "PLC-ALPHA",
+      "aliases": [
+        "迁移"
+      ],
+      "order": "latest"
+    }
+  ],
+  "Q31": [
+    {
+      "query": "PLC-ALPHA",
+      "aliases": [
+        "迁移窗口",
+        "切换"
+      ],
+      "order": "latest"
+    }
+  ],
+  "Q32": [
+    {
+      "query": "借用室 门牌",
+      "aliases": [
+        "临时门卡",
+        "领取房间"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "Q33": [
+    {
+      "query": "东厂 小票",
+      "aliases": [
+        "袋子材质",
+        "归档袋"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "Q34": [
+    {
+      "query": "红茶饼干",
+      "aliases": [
+        "配料",
+        "克"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "Q35": [
+    {
+      "query": "绿桥站 咖啡",
+      "aliases": [
+        "售价",
+        "招牌饮品",
+        "拿铁"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "Q36": [
+    {
+      "query": "绿桥站",
+      "aliases": [
+        "菜单编号",
+        "售价",
+        "拿铁"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "Q37": [
+    {
+      "query": "模拟备份",
+      "aliases": [
+        "保留天数",
+        "演练"
+      ],
+      "order": "oldest"
+    }
+  ],
+  "Q38": [
+    {
+      "query": "北馆 灯塔",
+      "aliases": [
+        "作者",
+        "封面"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "Q39": [
+    {
+      "query": "BETA-PLANT",
+      "aliases": [
+        "客户代表",
+        "终审",
+        "批准"
+      ],
+      "order": "latest"
+    }
+  ],
+  "Q40": [
+    {
+      "query": "PLC-ALPHA",
+      "aliases": [
+        "持续时间",
+        "迁移窗口"
+      ],
+      "order": "latest"
+    }
+  ],
+  "Q41": [
+    {
+      "query": "编号",
+      "aliases": [],
+      "order": "relevance"
+    }
+  ],
+  "Q42": [
+    {
+      "query": "LANTERN-482",
+      "aliases": [
+        "借用室",
+        "门卡"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "Q43": [
+    {
+      "query": "东厂 青柠",
+      "aliases": [
+        "归档袋",
+        "小票"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "Q44": [
+    {
+      "query": "家用储物柜",
+      "aliases": [
+        "柜子"
+      ],
+      "order": "relevance"
+    },
+    {
+      "query": "备份柜",
+      "aliases": [
+        "备份"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "Q45": [
+    {
+      "query": "PLC-ALPHA",
+      "aliases": [
+        "迁移窗口"
+      ],
+      "order": "oldest"
+    },
+    {
+      "query": "PLC-ALPHA",
+      "aliases": [
+        "作废",
+        "迁移"
+      ],
+      "order": "latest"
+    }
+  ],
+  "Q46": [
+    {
+      "query": "北馆 书架",
+      "aliases": [
+        "封面",
+        "图书",
+        "灯塔"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "Q47": [
+    {
+      "query": "借用室 门卡",
+      "aliases": [
+        "临时门卡",
+        "白卡"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "Q48": [
+    {
+      "query": "BETA-PLANT",
+      "aliases": [
+        "培训材料"
+      ],
+      "order": "latest"
+    },
+    {
+      "query": "BETA-PLANT",
+      "aliases": [
+        "交付语言"
+      ],
+      "order": "oldest"
+    }
+  ],
+  "Q49": [
+    {
+      "query": "绿桥站 拿铁",
+      "aliases": [
+        "咖啡"
+      ],
+      "order": "oldest"
+    }
+  ],
+  "Q50": [
+    {
+      "query": "林楠 门卡",
+      "aliases": [
+        "借用室",
+        "临时门卡"
+      ],
+      "order": "oldest",
+      "since": "2026-01-01T00:00:00Z",
+      "until": "2026-01-02T00:00:00Z"
+    }
+  ],
+  "Q51": [
+    {
+      "query": "小票 归档",
+      "aliases": [
+        "东厂",
+        "打印机"
+      ],
+      "order": "oldest",
+      "since": "2026-01-01T00:00:00Z",
+      "until": "2026-01-02T00:00:00Z"
+    }
+  ],
+  "Q52": [
+    {
+      "query": "BETA-PLANT",
+      "aliases": [
+        "交付语言"
+      ],
+      "order": "latest",
+      "since": "2026-01-14T00:00:00Z",
+      "until": "2026-01-29T00:00:00Z"
+    }
+  ],
+  "H001": [
+    {
+      "query": "南堤驿站 折叠轮椅",
+      "aliases": [
+        "归还柜格"
+      ],
+      "order": "oldest"
+    }
+  ],
+  "H002": [
+    {
+      "query": "东堤驿站 折叠轮椅",
+      "aliases": [
+        "归还柜格"
+      ],
+      "order": "oldest"
+    }
+  ],
+  "H003": [
+    {
+      "query": "南堤驿站 折叠轮椅",
+      "aliases": [
+        "归还柜格"
+      ],
+      "order": "latest"
+    }
+  ],
+  "H004": [
+    {
+      "query": "南堤驿站 折叠轮椅",
+      "aliases": [
+        "归还柜格"
+      ],
+      "order": "latest",
+      "until": "2026-03-02T00:00:00Z"
+    }
+  ],
+  "H005": [
+    {
+      "query": "南堤驿站 折叠轮椅",
+      "aliases": [],
+      "order": "oldest"
+    },
+    {
+      "query": "东堤驿站 折叠轮椅",
+      "aliases": [],
+      "order": "oldest"
+    }
+  ],
+  "H006": [
+    {
+      "query": "南堤驿站 折叠轮椅",
+      "aliases": [
+        "更正",
+        "修订"
+      ],
+      "order": "latest"
+    },
+    {
+      "query": "南堤驿站 折叠轮椅",
+      "aliases": [
+        "更正"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "H007": [
+    {
+      "query": "东堤驿站 折叠轮椅",
+      "aliases": [
+        "付款人",
+        "付款"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "H008": [
+    {
+      "query": "折叠轮椅",
+      "aliases": [],
+      "order": "relevance"
+    }
+  ],
+  "H009": [
+    {
+      "query": "槐荫小学 合唱队蓝围巾",
+      "aliases": [
+        "衣箱标签"
+      ],
+      "order": "oldest"
+    }
+  ],
+  "H010": [
+    {
+      "query": "白桦小学 合唱队蓝围巾",
+      "aliases": [
+        "衣箱标签"
+      ],
+      "order": "oldest"
+    }
+  ],
+  "H011": [
+    {
+      "query": "槐荫小学 合唱队蓝围巾",
+      "aliases": [
+        "衣箱标签"
+      ],
+      "order": "latest"
+    }
+  ],
+  "H012": [
+    {
+      "query": "槐荫小学 合唱队蓝围巾",
+      "aliases": [
+        "衣箱标签"
+      ],
+      "order": "latest",
+      "until": "2026-03-02T00:00:00Z"
+    }
+  ],
+  "H013": [
+    {
+      "query": "槐荫小学 合唱队蓝围巾",
+      "aliases": [],
+      "order": "oldest"
+    },
+    {
+      "query": "白桦小学 合唱队蓝围巾",
+      "aliases": [],
+      "order": "oldest"
+    }
+  ],
+  "H014": [
+    {
+      "query": "槐荫小学 合唱队蓝围巾",
+      "aliases": [
+        "更正",
+        "修订"
+      ],
+      "order": "latest"
+    },
+    {
+      "query": "槐荫小学 合唱队蓝围巾",
+      "aliases": [
+        "更正"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "H015": [
+    {
+      "query": "白桦小学 合唱队蓝围巾",
+      "aliases": [
+        "付款人",
+        "付款"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "H016": [
+    {
+      "query": "青禾仓库 恒温胶片",
+      "aliases": [
+        "密封套编号"
+      ],
+      "order": "oldest"
+    }
+  ],
+  "H017": [
+    {
+      "query": "青禾展厅 恒温胶片",
+      "aliases": [
+        "密封套编号"
+      ],
+      "order": "oldest"
+    }
+  ],
+  "H018": [
+    {
+      "query": "青禾仓库 恒温胶片",
+      "aliases": [
+        "密封套编号"
+      ],
+      "order": "latest"
+    }
+  ],
+  "H019": [
+    {
+      "query": "青禾仓库 恒温胶片",
+      "aliases": [
+        "密封套编号"
+      ],
+      "order": "latest",
+      "until": "2026-03-02T00:00:00Z"
+    }
+  ],
+  "H020": [
+    {
+      "query": "青禾仓库 恒温胶片",
+      "aliases": [],
+      "order": "oldest"
+    },
+    {
+      "query": "青禾展厅 恒温胶片",
+      "aliases": [],
+      "order": "oldest"
+    }
+  ],
+  "H021": [
+    {
+      "query": "青禾仓库 恒温胶片",
+      "aliases": [
+        "更正",
+        "修订"
+      ],
+      "order": "latest"
+    },
+    {
+      "query": "青禾仓库 恒温胶片",
+      "aliases": [
+        "更正"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "H022": [
+    {
+      "query": "青禾展厅 恒温胶片",
+      "aliases": [
+        "付款人",
+        "付款"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "H023": [
+    {
+      "query": "恒温胶片",
+      "aliases": [],
+      "order": "relevance"
+    }
+  ],
+  "H024": [
+    {
+      "query": "长桥社区 雨天接驳车",
+      "aliases": [
+        "上车站牌"
+      ],
+      "order": "oldest"
+    }
+  ],
+  "H025": [
+    {
+      "query": "短桥社区 雨天接驳车",
+      "aliases": [
+        "上车站牌"
+      ],
+      "order": "oldest"
+    }
+  ],
+  "H026": [
+    {
+      "query": "长桥社区 雨天接驳车",
+      "aliases": [
+        "上车站牌"
+      ],
+      "order": "latest"
+    }
+  ],
+  "H027": [
+    {
+      "query": "长桥社区 雨天接驳车",
+      "aliases": [
+        "上车站牌"
+      ],
+      "order": "latest",
+      "until": "2026-03-02T00:00:00Z"
+    }
+  ],
+  "H028": [
+    {
+      "query": "长桥社区 雨天接驳车",
+      "aliases": [],
+      "order": "oldest"
+    },
+    {
+      "query": "短桥社区 雨天接驳车",
+      "aliases": [],
+      "order": "oldest"
+    }
+  ],
+  "H029": [
+    {
+      "query": "长桥社区 雨天接驳车",
+      "aliases": [
+        "更正",
+        "修订"
+      ],
+      "order": "latest"
+    },
+    {
+      "query": "长桥社区 雨天接驳车",
+      "aliases": [
+        "更正"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "H030": [
+    {
+      "query": "短桥社区 雨天接驳车",
+      "aliases": [
+        "付款人",
+        "付款"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "H031": [
+    {
+      "query": "松石剧场 伴奏音轨",
+      "aliases": [
+        "拷贝卷标"
+      ],
+      "order": "oldest"
+    }
+  ],
+  "H032": [
+    {
+      "query": "松石排练厅 伴奏音轨",
+      "aliases": [
+        "拷贝卷标"
+      ],
+      "order": "oldest"
+    }
+  ],
+  "H033": [
+    {
+      "query": "松石剧场 伴奏音轨",
+      "aliases": [
+        "拷贝卷标"
+      ],
+      "order": "latest"
+    }
+  ],
+  "H034": [
+    {
+      "query": "松石剧场 伴奏音轨",
+      "aliases": [
+        "拷贝卷标"
+      ],
+      "order": "latest",
+      "until": "2026-03-02T00:00:00Z"
+    }
+  ],
+  "H035": [
+    {
+      "query": "松石剧场 伴奏音轨",
+      "aliases": [],
+      "order": "oldest"
+    },
+    {
+      "query": "松石排练厅 伴奏音轨",
+      "aliases": [],
+      "order": "oldest"
+    }
+  ],
+  "H036": [
+    {
+      "query": "松石剧场 伴奏音轨",
+      "aliases": [
+        "更正",
+        "修订"
+      ],
+      "order": "latest"
+    },
+    {
+      "query": "松石剧场 伴奏音轨",
+      "aliases": [
+        "更正"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "H037": [
+    {
+      "query": "松石排练厅 伴奏音轨",
+      "aliases": [
+        "付款人",
+        "付款"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "H038": [
+    {
+      "query": "伴奏音轨",
+      "aliases": [],
+      "order": "relevance"
+    }
+  ],
+  "H039": [
+    {
+      "query": "榆木茶室 焙火样茶",
+      "aliases": [
+        "瓷罐标记"
+      ],
+      "order": "oldest"
+    }
+  ],
+  "H040": [
+    {
+      "query": "榆木茶厂 焙火样茶",
+      "aliases": [
+        "瓷罐标记"
+      ],
+      "order": "oldest"
+    }
+  ],
+  "H041": [
+    {
+      "query": "榆木茶室 焙火样茶",
+      "aliases": [
+        "瓷罐标记"
+      ],
+      "order": "latest"
+    }
+  ],
+  "H042": [
+    {
+      "query": "榆木茶室 焙火样茶",
+      "aliases": [
+        "瓷罐标记"
+      ],
+      "order": "latest",
+      "until": "2026-03-02T00:00:00Z"
+    }
+  ],
+  "H043": [
+    {
+      "query": "榆木茶室 焙火样茶",
+      "aliases": [],
+      "order": "oldest"
+    },
+    {
+      "query": "榆木茶厂 焙火样茶",
+      "aliases": [],
+      "order": "oldest"
+    }
+  ],
+  "H044": [
+    {
+      "query": "榆木茶室 焙火样茶",
+      "aliases": [
+        "更正",
+        "修订"
+      ],
+      "order": "latest"
+    },
+    {
+      "query": "榆木茶室 焙火样茶",
+      "aliases": [
+        "更正"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "H045": [
+    {
+      "query": "榆木茶厂 焙火样茶",
+      "aliases": [
+        "付款人",
+        "付款"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "H046": [
+    {
+      "query": "秋实工坊 陶坯模具",
+      "aliases": [
+        "木盒编号"
+      ],
+      "order": "oldest"
+    }
+  ],
+  "H047": [
+    {
+      "query": "春实工坊 陶坯模具",
+      "aliases": [
+        "木盒编号"
+      ],
+      "order": "oldest"
+    }
+  ],
+  "H048": [
+    {
+      "query": "秋实工坊 陶坯模具",
+      "aliases": [
+        "木盒编号"
+      ],
+      "order": "latest"
+    }
+  ],
+  "H049": [
+    {
+      "query": "秋实工坊 陶坯模具",
+      "aliases": [
+        "木盒编号"
+      ],
+      "order": "latest",
+      "until": "2026-03-02T00:00:00Z"
+    }
+  ],
+  "H050": [
+    {
+      "query": "秋实工坊 陶坯模具",
+      "aliases": [],
+      "order": "oldest"
+    },
+    {
+      "query": "春实工坊 陶坯模具",
+      "aliases": [],
+      "order": "oldest"
+    }
+  ],
+  "H051": [
+    {
+      "query": "秋实工坊 陶坯模具",
+      "aliases": [
+        "更正",
+        "修订"
+      ],
+      "order": "latest"
+    },
+    {
+      "query": "秋实工坊 陶坯模具",
+      "aliases": [
+        "更正"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "H052": [
+    {
+      "query": "春实工坊 陶坯模具",
+      "aliases": [
+        "付款人",
+        "付款"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "H053": [
+    {
+      "query": "陶坯模具",
+      "aliases": [],
+      "order": "relevance"
+    }
+  ],
+  "H054": [
+    {
+      "query": "山谷农园 柚子苗",
+      "aliases": [
+        "育苗畦牌"
+      ],
+      "order": "oldest"
+    }
+  ],
+  "H055": [
+    {
+      "query": "河谷农园 柚子苗",
+      "aliases": [
+        "育苗畦牌"
+      ],
+      "order": "oldest"
+    }
+  ],
+  "H056": [
+    {
+      "query": "山谷农园 柚子苗",
+      "aliases": [
+        "育苗畦牌"
+      ],
+      "order": "latest"
+    }
+  ],
+  "H057": [
+    {
+      "query": "山谷农园 柚子苗",
+      "aliases": [
+        "育苗畦牌"
+      ],
+      "order": "latest",
+      "until": "2026-03-02T00:00:00Z"
+    }
+  ],
+  "H058": [
+    {
+      "query": "山谷农园 柚子苗",
+      "aliases": [],
+      "order": "oldest"
+    },
+    {
+      "query": "河谷农园 柚子苗",
+      "aliases": [],
+      "order": "oldest"
+    }
+  ],
+  "H059": [
+    {
+      "query": "山谷农园 柚子苗",
+      "aliases": [
+        "更正",
+        "修订"
+      ],
+      "order": "latest"
+    },
+    {
+      "query": "山谷农园 柚子苗",
+      "aliases": [
+        "更正"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "H060": [
+    {
+      "query": "河谷农园 柚子苗",
+      "aliases": [
+        "付款人",
+        "付款"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "H061": [
+    {
+      "query": "星河食堂 无麸点心",
+      "aliases": [
+        "备餐托盘编号"
+      ],
+      "order": "oldest"
+    }
+  ],
+  "H062": [
+    {
+      "query": "星河餐厅 无麸点心",
+      "aliases": [
+        "备餐托盘编号"
+      ],
+      "order": "oldest"
+    }
+  ],
+  "H063": [
+    {
+      "query": "星河食堂 无麸点心",
+      "aliases": [
+        "备餐托盘编号"
+      ],
+      "order": "latest"
+    }
+  ],
+  "H064": [
+    {
+      "query": "星河食堂 无麸点心",
+      "aliases": [
+        "备餐托盘编号"
+      ],
+      "order": "latest",
+      "until": "2026-03-02T00:00:00Z"
+    }
+  ],
+  "H065": [
+    {
+      "query": "星河食堂 无麸点心",
+      "aliases": [],
+      "order": "oldest"
+    },
+    {
+      "query": "星河餐厅 无麸点心",
+      "aliases": [],
+      "order": "oldest"
+    }
+  ],
+  "H066": [
+    {
+      "query": "星河食堂 无麸点心",
+      "aliases": [
+        "更正",
+        "修订"
+      ],
+      "order": "latest"
+    },
+    {
+      "query": "星河食堂 无麸点心",
+      "aliases": [
+        "更正"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "H067": [
+    {
+      "query": "星河餐厅 无麸点心",
+      "aliases": [
+        "付款人",
+        "付款"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "H068": [
+    {
+      "query": "无麸点心",
+      "aliases": [],
+      "order": "relevance"
+    }
+  ],
+  "H069": [
+    {
+      "query": "泽兰书社 蓝晒底版",
+      "aliases": [
+        "纸夹编号"
+      ],
+      "order": "oldest"
+    }
+  ],
+  "H070": [
+    {
+      "query": "泽兰画社 蓝晒底版",
+      "aliases": [
+        "纸夹编号"
+      ],
+      "order": "oldest"
+    }
+  ],
+  "H071": [
+    {
+      "query": "泽兰书社 蓝晒底版",
+      "aliases": [
+        "纸夹编号"
+      ],
+      "order": "latest"
+    }
+  ],
+  "H072": [
+    {
+      "query": "泽兰书社 蓝晒底版",
+      "aliases": [
+        "纸夹编号"
+      ],
+      "order": "latest",
+      "until": "2026-03-02T00:00:00Z"
+    }
+  ],
+  "H073": [
+    {
+      "query": "泽兰书社 蓝晒底版",
+      "aliases": [],
+      "order": "oldest"
+    },
+    {
+      "query": "泽兰画社 蓝晒底版",
+      "aliases": [],
+      "order": "oldest"
+    }
+  ],
+  "H074": [
+    {
+      "query": "泽兰书社 蓝晒底版",
+      "aliases": [
+        "更正",
+        "修订"
+      ],
+      "order": "latest"
+    },
+    {
+      "query": "泽兰书社 蓝晒底版",
+      "aliases": [
+        "更正"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "H075": [
+    {
+      "query": "泽兰画社 蓝晒底版",
+      "aliases": [
+        "付款人",
+        "付款"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "H076": [
+    {
+      "query": "海风码头 风速探头",
+      "aliases": [
+        "校准架标签"
+      ],
+      "order": "oldest"
+    }
+  ],
+  "H077": [
+    {
+      "query": "海风船坞 风速探头",
+      "aliases": [
+        "校准架标签"
+      ],
+      "order": "oldest"
+    }
+  ],
+  "H078": [
+    {
+      "query": "海风码头 风速探头",
+      "aliases": [
+        "校准架标签"
+      ],
+      "order": "latest"
+    }
+  ],
+  "H079": [
+    {
+      "query": "海风码头 风速探头",
+      "aliases": [
+        "校准架标签"
+      ],
+      "order": "latest",
+      "until": "2026-03-02T00:00:00Z"
+    }
+  ],
+  "H080": [
+    {
+      "query": "海风码头 风速探头",
+      "aliases": [],
+      "order": "oldest"
+    },
+    {
+      "query": "海风船坞 风速探头",
+      "aliases": [],
+      "order": "oldest"
+    }
+  ],
+  "H081": [
+    {
+      "query": "海风码头 风速探头",
+      "aliases": [
+        "更正",
+        "修订"
+      ],
+      "order": "latest"
+    },
+    {
+      "query": "海风码头 风速探头",
+      "aliases": [
+        "更正"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "H082": [
+    {
+      "query": "海风船坞 风速探头",
+      "aliases": [
+        "付款人",
+        "付款"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "H083": [
+    {
+      "query": "风速探头",
+      "aliases": [],
+      "order": "relevance"
+    }
+  ],
+  "H084": [
+    {
+      "query": "桔灯营地 备用睡袋",
+      "aliases": [
+        "收纳袋标签"
+      ],
+      "order": "oldest"
+    }
+  ],
+  "H085": [
+    {
+      "query": "桔灯基地 备用睡袋",
+      "aliases": [
+        "收纳袋标签"
+      ],
+      "order": "oldest"
+    }
+  ],
+  "H086": [
+    {
+      "query": "桔灯营地 备用睡袋",
+      "aliases": [
+        "收纳袋标签"
+      ],
+      "order": "latest"
+    }
+  ],
+  "H087": [
+    {
+      "query": "桔灯营地 备用睡袋",
+      "aliases": [
+        "收纳袋标签"
+      ],
+      "order": "latest",
+      "until": "2026-03-02T00:00:00Z"
+    }
+  ],
+  "H088": [
+    {
+      "query": "桔灯营地 备用睡袋",
+      "aliases": [],
+      "order": "oldest"
+    },
+    {
+      "query": "桔灯基地 备用睡袋",
+      "aliases": [],
+      "order": "oldest"
+    }
+  ],
+  "H089": [
+    {
+      "query": "桔灯营地 备用睡袋",
+      "aliases": [
+        "更正",
+        "修订"
+      ],
+      "order": "latest"
+    },
+    {
+      "query": "桔灯营地 备用睡袋",
+      "aliases": [
+        "更正"
+      ],
+      "order": "relevance"
+    }
+  ],
+  "H090": [
+    {
+      "query": "桔灯基地 备用睡袋",
+      "aliases": [
+        "付款人",
+        "付款"
+      ],
+      "order": "relevance"
+    }
+  ]
+}

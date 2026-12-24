@@ -1,0 +1,31 @@
+{
+  "key": "sa-router",
+  "name": "User-facing project coordinator",
+  "role": "sa-router",
+  "session_defaults": {
+    "model": "REPLACE_WITH_CONFIGURED_NATIVE_MODEL",
+    "tools": [
+      {
+        "name": "agent"
+      },
+      {
+        "name": "superagent_task"
+      },
+      {
+        "name": "superagent_assign"
+      },
+      {
+        "name": "superagent_memory"
+      },
+      {
+        "name": "superagent_recall"
+      }
+    ],
+    "execution": {
+      "approval": "ask"
+    },
+    "workspace": {
+      "path": "/absolute/path/to/an/existing/project-workspace"
+    }
+  }
+}

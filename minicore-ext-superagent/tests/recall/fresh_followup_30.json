@@ -1,0 +1,29 @@
+{
+  "Q30": [
+    {
+      "query": "PLC-ALPHA 迁移窗口 最初方案 原定时间",
+      "require": [
+        "PLC-ALPHA",
+        "窗口"
+      ],
+      "order": "oldest"
+    },
+    {
+      "query": "PLC-ALPHA 迁移窗口 改为 最新计划",
+      "require": [
+        "PLC-ALPHA",
+        "窗口"
+      ],
+      "order": "latest"
+    }
+  ],
+  "Q13": [
+    {
+      "query": "家里 红茶饼干 柜子 储物格 原始收纳位置",
+      "require": [
+        "红茶饼干"
+      ],
+      "order": "oldest"
+    }
+  ]
+}

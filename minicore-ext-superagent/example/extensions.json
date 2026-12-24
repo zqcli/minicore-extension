@@ -1,0 +1,65 @@
+{
+  "extensions": {
+    "superagent": {
+      "enabled": true,
+      "backend": {
+        "kind": "process",
+        "process": {
+          "command": "/usr/bin/python3",
+          "args": [
+            "-u",
+            "/opt/minicore/superagent/superagent.py",
+            "serve",
+            "--db",
+            "/var/lib/minicore/superagent/project.sqlite3"
+          ]
+        },
+        "settings": {
+          "router_agent": "<ROUTER_AGENT_ID>",
+          "router_session": "<ROUTER_SESSION_ID>",
+          "worker_agents": [
+            "<WORKER_AGENT_ID>"
+          ]
+        },
+        "grants": {
+          "tools": true,
+          "automation": {
+            "agents": [
+              "<ROUTER_AGENT_ID>",
+              "<WORKER_AGENT_ID>"
+            ]
+          }
+        },
+        "required": {
+          "tools": [
+            "superagent_task",
+            "superagent_assign",
+            "superagent_report",
+            "superagent_memory",
+            "superagent_recall"
+          ]
+        }
+      },
+      "ui": {
+        "tui": {
+          "panels": [
+            {
+              "id": "board",
+              "title": "Task board",
+              "slot": "modal",
+              "command": "/usr/bin/python3",
+              "args": [
+                "/opt/minicore/superagent/superagent.py",
+                "board",
+                "--db",
+                "/var/lib/minicore/superagent/project.sqlite3"
+              ],
+              "width_percent": 96,
+              "height_percent": 85
+            }
+          ]
+        }
+      }
+    }
+  }
+}

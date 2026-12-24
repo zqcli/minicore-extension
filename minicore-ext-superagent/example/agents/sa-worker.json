@@ -1,0 +1,25 @@
+{
+  "key": "sa-worker",
+  "name": "Durable assignment executor",
+  "role": "sa-worker",
+  "session_defaults": {
+    "model": "REPLACE_WITH_CONFIGURED_NATIVE_MODEL",
+    "tools": [
+      {
+        "name": "superagent_report"
+      },
+      {
+        "name": "read"
+      },
+      {
+        "name": "superagent_memory"
+      }
+    ],
+    "execution": {
+      "approval": "ask"
+    },
+    "workspace": {
+      "path": "/absolute/path/to/an/existing/project-workspace"
+    }
+  }
+}

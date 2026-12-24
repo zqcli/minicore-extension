@@ -1,0 +1,19 @@
+{
+  "key": "sa-helper",
+  "name": "Disposable read-only helper",
+  "role": "sa-helper",
+  "session_defaults": {
+    "model": "REPLACE_WITH_CONFIGURED_NATIVE_MODEL",
+    "tools": [
+      {
+        "name": "read"
+      }
+    ],
+    "execution": {
+      "approval": "ask"
+    },
+    "workspace": {
+      "path": "/absolute/path/to/an/existing/project-workspace"
+    }
+  }
+}

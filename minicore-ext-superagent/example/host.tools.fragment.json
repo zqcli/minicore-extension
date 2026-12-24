@@ -1,0 +1,25 @@
+{
+  "tools": [
+    {
+      "name": "agent"
+    },
+    {
+      "name": "read"
+    },
+    {
+      "name": "superagent_task"
+    },
+    {
+      "name": "superagent_assign"
+    },
+    {
+      "name": "superagent_report"
+    },
+    {
+      "name": "superagent_memory"
+    },
+    {
+      "name": "superagent_recall"
+    }
+  ]
+}

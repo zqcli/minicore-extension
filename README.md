@@ -1,8 +1,9 @@
 # minicore-extension 0.26.12
 
-This workspace ships independent process extensions. Neither `minicore-host` nor
-`minicore-tui` compiles in the AGY adapter. Install **one** `minicore-ext-agy`
-binary and a separate Antigravity CLI (`agy`).
+This repository ships independent process extensions for MiniCore. Install only
+the extensions you need; neither Host nor TUI compiles in these standalone
+extensions. The AGY adapter uses one `minicore-ext-agy` binary and a separate
+Antigravity CLI (`agy`), while Super-agent uses Python and SQLite.
 
 | Component | Compatibility and responsibility |
 | --- | --- |
@@ -10,12 +11,24 @@ binary and a separate Antigravity CLI (`agy`).
 | `minicore-tui` ≥ 0.26.12 | Uses the process backend through Host. Independently launches `minicore-ext-agy quota` as an interactive terminal panel. |
 | [minicore-ext-agy](minicore-ext-agy/README.md) | Adapts `agy acp` to Host and queries `agy usage --json` for the panel. |
 | [minicore-ext-acp](minicore-ext-acp/README.md) | Reusable ACP driver library for extension authors; no separate executable to install. |
+| [minicore-ext-superagent](minicore-ext-superagent/README.md) | Independent Python process extension for Router, Workers, memory, tasks, prior-history recall and a TUI task board (Host/TUI 0.26.12, process protocol v4). |
 
-**Upgrade order:** stop old clients, upgrade the TUI (and any standalone Host),
+**AGY upgrade order:** stop old clients, upgrade the TUI (and any standalone Host),
 then enable the process entry below. An older TUI with a static `agy` package
 conflicts with a process package of the same ID. Keep the existing data root.
 
-## 1. Check prerequisites
+## Super-agent
+
+[Super-agent](minicore-ext-superagent/README.md) is a separate Python 3
+process extension for a persistent Router, ephemeral native memory helpers,
+task-based persistent Workers, a rebuildable prior-history recall index, and a read-only SQLite-backed TUI board.
+There is no Rust build or separate model service for this extension. The linked
+guide contains isolated installation, configuration and local verification
+commands, plus the current implementation limits.
+
+## AGY adapter setup
+
+### 1. Check prerequisites
 
 Run as the account that will launch MiniCore. Record the absolute CLI path with
 `command -v agy` (macOS/Linux) or `(Get-Command agy -CommandType Application).Source`
@@ -38,7 +51,7 @@ verification. On a fresh installation run `minicore-tui` once with the chosen
 flags to scaffold missing starter files (exit 1 when it creates `host.json`).
 Review the generated provider settings and `roles/coding.json` before editing.
 
-## 2. Build or download, then install
+### 2. Build or download, then install
 
 For a source build use stable Rust (minimum 1.90) from this workspace root.
 The commands assume Cargo's default target directory. For a prebuilt binary,
@@ -87,7 +100,7 @@ Host does not scan these directories. Explicitly configure the absolute path
 in `extensions.json`. Use expanded paths, e.g.
 `C:/Users/alex/.minicore/extensions/agy/minicore-ext-agy.exe` on Windows.
 
-## 3. Merge configuration
+### 3. Merge configuration
 
 **Back up the active configuration. Never overwrite existing files or entire
 collections with these examples.** Merge extensions and providers by map key,
@@ -201,7 +214,7 @@ before the trailing `"--"`. For an existing Agent retain its original `key`,
 Host Session to its original AGY conversation. A failed resume stops the Turn;
 it never creates a substitute conversation. Use `/new` for a fresh Session.
 
-## 4. Verify the complete path
+### 4. Verify the complete path
 
 1. Start `minicore-tui --config-dir ~/.minicore/config` with your actual flags.
    Use `/reload` after edits. Success proves only that Host published the

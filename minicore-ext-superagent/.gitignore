@@ -1,0 +1,27 @@
+__pycache__/
+*.pyc
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.dispatcher.lock
+
+# Synthetic benchmark output and review archives are not package source.
+/tests/**/*.json
+/tests/**/*.jsonl
+/tests/**/*.log
+/tests/**/*.zip
+/tests/**/*.sha256
+/tests/**/*.png
+/tests/**/*.ansi
+!/tests/recall/blind_plans.json
+!/tests/recall/fresh_followup_30.json
+/tests/**/.*-run/
+# Historical reports are kept in the delivered validation archive.
+/VALIDATION.md
+/tests/month/MONTH_VALIDATION.md
+/tests/month/semantic_review.md
+/tests/recall/RECALL_VALIDATION.md
+/tests/recall/INDEPENDENT_VALIDATION.md
+/tests/recall/host_regression_report.md
+# Archived pre-implementation retrieval experiment (not runtime or regression code).
+/tests/month/candidate_index.py

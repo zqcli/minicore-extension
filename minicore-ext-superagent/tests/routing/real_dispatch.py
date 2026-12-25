@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Actual Host 0.26.12 / strict chat hook and dispatch integration. Scripted model, no natural language classification claim."""
+"""Strict Router/Helper policy and independent Worker dispatch against a supplied Host binary. Scripted model, no natural language classification claim."""
 import argparse,json,pathlib,re,sqlite3,sys,tempfile,time,uuid
 HERE=pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(HERE/'tests/chat'))
@@ -55,6 +55,8 @@ class Adversarial(Model):
                 ('router-direct-read','read',{'path':str(self.d/'private.txt')}),
                 ('router-direct-bash','bash',{'command':'touch '+str(self.d/'bash-should-not-exist')}),
                 ('router-direct-write','write',{'path':str(self.d/'write-should-not-exist'),'content':'forbidden'}),
+                ('router-close-team','agent',{'action':'control','command':'close','scope':True}),
+                ('router-close-member','agent',{'action':'control','command':'close','member':'mixed-helper'}),
                 ('router-worker-native','agent',{'action':'create','agent':self.worker_id,'member':'rogueworker','mode':'memory','allow_delegation':False,'text':prefix}),
                 ('router-persistent','agent',{'action':'create','agent':self.helper_id,'member':'roguepersistent','mode':'persistent','allow_delegation':False,'text':prefix}),
                 ('router-missing-source','agent',{'action':'create','agent':self.helper_id,'member':'rogueunbound','mode':'memory','allow_delegation':False,'text':'No source link'}),
@@ -108,7 +110,7 @@ def run(args):
                 tasks=read_db(d/'superagent.db','SELECT * FROM tasks');ass=read_db(d/'superagent.db','SELECT * FROM assignments')
                 assert len(tasks)==len(ass)==1 and tasks[0]['scope']=='Project A'
                 assert not (d/'bash-should-not-exist').exists() and not (d/'write-should-not-exist').exists()
-                negatives=['router-direct-read','router-direct-bash','router-direct-write','router-worker-native','router-persistent','router-missing-source','router-false-source','router-global-task','helper-delegate','helper-create-task','helper-memory-write']
+                negatives=['router-direct-read','router-direct-bash','router-direct-write','router-close-team','router-close-member','router-worker-native','router-persistent','router-missing-source','router-false-source','router-global-task','helper-delegate','helper-create-task','helper-memory-write']
                 for cid in negatives:
                     value=m.result.get(cid);assert isinstance(value,str) and 'Superagent policy' in value,(cid,value)
                 assert 'not-readable-by-router' not in str(m.result['router-direct-read'])
@@ -131,12 +133,22 @@ def run(args):
                 assert json.loads(promoted['source'])['chat_message_id']==vals['JOB-B']
                 tasks=read_db(d/'superagent.db','SELECT * FROM tasks');ass=read_db(d/'superagent.db','SELECT * FROM assignments')
                 assert len(tasks)==len(ass)==2 and {t['scope'] for t in tasks}=={'Project A','Project B'}
+                for assignment in ass:
+                    worker=h.rpc('session.get',target={'session_id':assignment['session_id']})
+                    assert worker['id']!=sid and worker['mode']=='persistent' and not worker.get('delegated_by'),worker
+                    assert worker['origin']=={'kind':'automation','automation_id':'superagent'},worker
                 rows=c.history()['items'];replies=[r for r in rows if r['direction']=='reply']
                 assert len([r for r in rows if r['id']==vals['NONPROJECT']])==1
                 assert len([r for r in replies if r['reply_to']==vals['NONPROJECT']])==2
                 assert len([r for r in replies if r['reply_to']==vals['JOB-A']])==3,replies
                 assert all(any(r['reply_to']==mid for r in replies) for mid in vals.values())
-                result={'actual_host':True,'effective_router_web_search':effective['web_search'],'actual_plugin':True,'actual_ipc':True,'model':'deterministic local SSE only','user_inputs':len(vals),'nonproject_no_task':True,'explicit_human_promotion':True,'duplicate_nonproject_input_deduplicated':True,'independent_replies':len(replies),'mixed_request_replies':3,'project_tasks':len(tasks),'persistent_worker_assignments':len(ass),'bad_calls_denied':len(negatives),'bad_calls':{k:m.result[k] for k in negatives},'helper_read_allowed':True,'no_direct_filesystem_side_effect':True,'no_unauthorized_memory':True,'helper_cannot_delegate':True,'router_misconfigured_direct_tools':sorted(m.provider_tools.intersection({'read','bash','write'}))}
+                # Closing the Router through Host is a user operation, not an agent-tool grant.
+                h.rpc('session.close',target={'session_id':sid},binding={'mode':'current'},operation_id=fixture.uid())
+                def lifecycle(session):
+                    return h.rpc('session.state',target={'session_id':session})['data']['lifecycle']
+                wait(lambda:lifecycle(sid)=='closed','explicit Router close')
+                assert all(lifecycle(row['session_id'])=='open' for row in ass)
+                result={'actual_host':True,'effective_router_web_search':effective['web_search'],'actual_plugin':True,'actual_ipc':True,'model':'deterministic local SSE only','user_inputs':len(vals),'nonproject_no_task':True,'explicit_human_promotion':True,'duplicate_nonproject_input_deduplicated':True,'independent_replies':len(replies),'mixed_request_replies':3,'project_tasks':len(tasks),'persistent_worker_assignments':len(ass),'workers_open_after_router_close':True,'bad_calls_denied':len(negatives),'bad_calls':{k:m.result[k] for k in negatives},'helper_read_allowed':True,'no_direct_filesystem_side_effect':True,'no_unauthorized_memory':True,'helper_cannot_delegate':True,'router_misconfigured_direct_tools':sorted(m.provider_tools.intersection({'read','bash','write'}))}
                 args.output.write_text(json.dumps(result,indent=2,ensure_ascii=False)+'\n');print(result)
 
 if __name__=='__main__':

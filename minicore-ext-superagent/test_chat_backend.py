@@ -179,7 +179,8 @@ class ChatBackendTests(unittest.TestCase):
                      {**helper,"instructions":"override"},{**helper,"workspace":"elsewhere"},{**helper,"model":"some"},
                      {**helper,"reasoning":"high"},{**helper,"text":"Superagent helper fabricated\nwork"},
                      {**helper,"text":"Superagent helper "+self.mid}, {"action":"wait"}, {"action":"send"},
-                     {"action":"inspect","target":"parent"}):
+                     {"action":"inspect","target":"parent"},{"action":"control","command":"close","scope":True},
+                     {"action":"control","command":"close","member":"lookup"}):
             self.assertEqual(gate("agent",args),"deny")
         for tool in ("read","write","bash","edit","apply_patch","web_search","mcp-server","superagent_report"):
             self.assertEqual(gate(tool,{}),"deny")

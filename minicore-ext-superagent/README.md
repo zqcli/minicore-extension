@@ -1,6 +1,6 @@
 # MiniCore Super-agent
 
-A process extension for one long-lived Router conversation, disposable lookup helpers, and trackable Worker assignments. Host owns model execution, Session histories, native delegation, compaction and usage. The extension owns the independent public chat, project board, reports and explicitly recorded preferences in one authoritative SQLite ledger. Rebuildable FTS5 projections retrieve public chat question/reply episodes and native Host history separately. **No Host/TUI source changes, public network listener, or separate model provider.** Intended baseline: Host/TUI 0.26.12 (process extension protocol v4).
+A process extension for one long-lived Router conversation, disposable lookup helpers, and trackable Worker assignments. Host owns model execution, Session histories, native delegation, compaction and usage. The extension owns the independent public chat, project board, reports and explicitly recorded preferences in one authoritative SQLite ledger. Rebuildable FTS5 projections retrieve public chat question/reply episodes and native Host history separately. **No Host/TUI source changes, public network listener, or separate model provider.** Minimum Host/TUI: 0.26.12 (process extension protocol v4). Project Workers are separate persistent root Sessions, not members of the Router’s team; the Router hook does not grant team or member close.
 
 ## Install locally (do not replace your current configuration)
 

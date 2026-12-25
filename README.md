@@ -1,4 +1,4 @@
-# minicore-extension 0.26.12
+# minicore-extension 0.26.13
 
 This repository ships independent process extensions for MiniCore. Install only
 the extensions you need; neither Host nor TUI compiles in these standalone
@@ -11,7 +11,7 @@ Antigravity CLI (`agy`), while Super-agent uses Python and SQLite.
 | `minicore-tui` ≥ 0.26.12 | Uses the process backend through Host. Independently launches `minicore-ext-agy quota` as an interactive terminal panel. |
 | [minicore-ext-agy](minicore-ext-agy/README.md) | Adapts `agy acp` to Host and queries `agy usage --json` for the panel. |
 | [minicore-ext-acp](minicore-ext-acp/README.md) | Reusable ACP driver library for extension authors; no separate executable to install. |
-| [minicore-ext-superagent](minicore-ext-superagent/README.md) | Independent Python process extension for Router, Workers, memory, tasks, prior-history recall, independent asynchronous chat and a TUI project board (Host/TUI 0.26.12, process protocol v4). |
+| [minicore-ext-superagent](minicore-ext-superagent/README.md) | Independent Python process extension for Router, Workers, memory, tasks, prior-history recall, independent asynchronous chat and a TUI project board (Host/TUI ≥ 0.26.12, process protocol v4). |
 
 **AGY upgrade order:** stop old clients, upgrade the TUI (and any standalone Host),
 then enable the process entry below. An older TUI with a static `agy` package
@@ -56,7 +56,7 @@ Review the generated provider settings and `roles/coding.json` before editing.
 For a source build use stable Rust (minimum 1.90) from this workspace root.
 The commands assume Cargo's default target directory. For a prebuilt binary,
 choose a trusted release package when available or the successful CI run's
-`minicore-ext-agy-0.26.12-<target>` artifact. Extract it, work from the directory
+`minicore-ext-agy-0.26.13-<target>` artifact. Extract it, work from the directory
 containing `SHA256SUMS`, and **replace the build and `src` lines** with the
 corresponding download instructions below. Other platforms or architectures
 (such as Apple silicon macOS) can build from source with the commands below.
@@ -93,7 +93,7 @@ Copy-Item $src -Destination $dest
 & "$dest\minicore-ext-agy.exe" --version
 ```
 
-Expect version `0.26.12`. The recommended paths are
+Expect version `0.26.13`. The recommended paths are
 `~/.minicore/extensions/agy/minicore-ext-agy` and
 `%USERPROFILE%\.minicore\extensions\agy\minicore-ext-agy.exe`.
 Host does not scan these directories. Explicitly configure the absolute path

@@ -1,132 +1,127 @@
 # MiniCore Super-agent
 
-A process extension for one long-lived Router conversation, disposable lookup helpers, and trackable Worker assignments. Host owns model execution, Session histories, native delegation, compaction and usage. The extension owns the independent public chat, project board, reports and explicitly recorded preferences in one authoritative SQLite ledger. Rebuildable FTS5 projections retrieve public chat question/reply episodes and native Host history separately. **No Host/TUI source changes, public network listener, or separate model provider.** Intended baseline: Host/TUI 0.26.12 (process extension protocol v4).
+Super-agent ships as one Rust executable with bundled SQLite FTS5. No Python,
+separately installed third-party packages or extra model service are required.
+MiniCore Host runs the models and owns native sessions, delegation and usage.
+Super-agent keeps public messages, tasks, reports and explicit memory in one
+local SQLite ledger. Target: Host/TUI 0.26.12, process protocol v4.
 
-## Install locally (do not replace your current configuration)
+## Install
 
-1. Use Python 3.10+ with SQLite FTS5 support (`sqlite3`); the interactive board uses stdlib `curses` for Unix input or stdlib `msvcrt` and Win32 console modes on Windows. No third-party `windows-curses` installation is needed. Copy the eight runtime modules (`superagent.py`, `store.py`, `board.py`, `recall_index.py`, `recall_service.py`, `chat_store.py`, `chat_recall.py`, `chat_ui.py`) to a private directory, for example `~/.minicore/extensions/superagent/`. Use `example/` as configuration templates; tests and validation artifacts are not runtime dependencies. Choose expanded absolute paths to Python, the script and a private writable database path. The derived history index is created next to it as `<db>.recall.sqlite3` on first recall. Use the same ledger DB path for backend and panel, and a directory separate from Host session files. Do not use literal `~` in a JSON command. On Unix create the database's parent directory with mode 700 (and launch with a private umask). Back up existing config; use separate config/data roots for your first test.
-2. Pick or create **dedicated** native Router, persistent Worker, and temporary helper profiles. `example/agents/` and `example/roles/` are examples, not an active deployment. Replace each model alias with a real native model configured in your own Host. Replace `session_defaults.workspace.path` in all three profiles with an **existing absolute project directory**: a Worker/helper with `read` needs a workspace, and native child creation normally inherits its Router’s workspace. Keep the plugin database outside this directory. Workspace/tool settings and pre-toolcall gating are not an OS security sandbox. For network research configure an authorized Helper search tool or MCP, not Router web search. Native child creation can inherit the Router's disabled provider-hosted search mode; do not assume a Helper's provider-hosted search is enabled. The example Worker can read files, report, and retrieve active memory for its own scope (not put/forget it); if its dispatch snapshot says rules_truncated it should query applicable rules on demand; deliberately add any extra tools needed for actual work, with the appropriate approval policy. The helper is only selected for native delegated memory sessions. The Router default tool list deliberately excludes read, write, bash, edit and apply_patch, and its effective web_search must explicitly be off: it may delegate and query its own history/business state, not execute project work. Worker and helper profiles start read-only; grant actual execution tools only where appropriate.
-3. Obtain actual Agent IDs and the persistent **root** Router Session ID from Host's agent/session listing. Declaration keys such as `sa-router` are not Automation Agent IDs. On a fresh data root: first start with just the roles and Agent declarations (omit extension tools for this first bootstrap); note the generated IDs. In the final config, merge the tool entries from `example/host.tools.fragment.json` into existing `host.json.tools` and select the corresponding tools in each Agent/Session. Keep unrelated existing tools, providers, settings and extensions.
-4. Merge the `extensions.superagent` entry of `example/extensions.json` into your real `extensions.json`. Replace **all** placeholders: the Router and Worker Agent IDs in settings and Automation grant, the distinct actual Helper Agent ID in settings (no Automation grant), the Router Session ID and the absolute script/database paths. `grants.tools` and `grants.automation.agents` are independent. The sample enables `settings.chat_enabled: true`; a matching bound native Router root, `settings.helper_agent` (actual ID, not a declaration alias), explicit effective `web_search: off`, and `grants.hooks_before_toolcall: true` are mandatory. Do not grant the helper Automation access. Scoped Host before-toolcall hooks restrict only the dedicated Router and Helper Agents; other native sessions remain unaffected. As the native Agent selector may resolve declaration keys before IDs, keep trusted Agent declaration keys distinct from actual IDs. A Host-side grant is Agent-scoped, not Session-scoped: using dedicated Agent IDs matters. Host controls what is exposed; a role prompt is not an operating-system sandbox.
-5. Start or `/reload` MiniCore. Continue the chosen Router root session, not “whichever is newest.” Existing sessions may retain effective tool selections: check the actual session tool list and explicitly update it or create and bind a correctly configured root before first real use. A successful reload is not proof of a model turn. Open `/superagent:ui:chat`. Ask a simple question first (no board task); then explicitly request a small tracked deliverable and verify creation, dispatch and the worker's report. Test on disposable data before live use.
+Download `minicore-ext-superagent-<version>-<target>` from a trusted CI run.
+Extract the files together and check `SHA256SUMS` before installing:
 
-**Uninstall:** stop using active assignments; remove plugin tools from active/declared agent and Host selections before disabling/uninstalling for a cold start. Keep or separately back up the extension DB if you want the board and memory to survive. Use SQLite's backup API or a stopped backend; copying only a live `.sqlite3` can miss WAL contents. Neither deleting a board nor forgetting an extension memory item deletes Host conversations.
+| Target | Verification |
+| --- | --- |
+| `x86_64-unknown-linux-gnu` | `sha256sum -c SHA256SUMS` |
+| `x86_64-apple-darwin` | `shasum -a 256 -c SHA256SUMS` |
+| `x86_64-pc-windows-msvc` | Compare `Get-FileHash .\minicore-ext-superagent.exe, .\README.md -Algorithm SHA256` with `Get-Content .\SHA256SUMS`. |
 
-## Upgrade an existing installation
+Alternatively, build from the repository root with stable Rust:
 
-- Stop the old Super-agent backend and close its panels before replacing all eight runtime modules together. Back up the current Agent/Role/extension configuration and authoritative ledger using SQLite backup or a stopped database (include any WAL). The new tables are created in the existing ledger; do not initialize an empty replacement database. Keep the original Host Session files and Router binding.
-- Before enabling strict public chat, inspect the old board and reconcile every unfinished `global` Task with its actual Worker Session, assignment and effect state. Under the new policy, only genuinely project-owned work may be assigned: move a real project Task to its confirmed named scope using the Router and an explicit current user instruction. Do not invent project scopes for ad-hoc work. Preserve old reports as history. Retire a stale assignment only after checking its actual Host state; logical retirement is not cancellation. Unknown creates/sends are not proof of absence, and must not be blindly replayed. An authorized new dispatch is a separate decision.
-- Update the three role prompts, effective Router tools and explicit `web_search: off`, `settings.helper_agent` and `grants.hooks_before_toolcall: true`. Verify the bound Router Session after reload; an old session does not necessarily inherit all changed defaults. For Helper network research grant a real authorized search/MCP tool and test its actual result; the semantic routing benchmark does not establish provider or external-network availability.
-- Open the workspace against a backup/test copy first. Test an ordinary question, standalone Helper lookup, named-project Worker, existing Task status and both receipt/reply paths. Linux Host/TUI were tested; Windows ConPTY/CJK handling was revised, but real Windows and macOS interactive behavior still need on-device verification. If rollback is needed, stop the backend and restore the matched backup of modules, configuration and ledger; do not point an older backend at a newer live database.
+```sh
+cargo build --release --locked -p minicore-ext-superagent
+```
 
-## Unified Super-agent workspace
+Install the extracted executable or the one in `target/release/` in a private
+location. On Unix, restore execute permission with `chmod +x` if necessary.
+Run `minicore-ext-superagent --version` using the installed path. Use the `.exe`
+suffix on Windows. Get the `example/` templates from the matching source tree.
 
-The sample registers **`/superagent:ui:chat`** as a full-screen workspace PTY requiring the extension backend. F6 is handled by the outer TUI and returns to its native conversation; reopening the workspace retains its live panel and editing state. F2 opens the existing project board in the same panel; q/Esc returns to chat. No second Session list is built into the workspace. The separate `/superagent:ui:board` remains an optional read-only diagnostic entry for native/legacy mode. To use only the native conversation set `settings.chat_enabled: false` (or omit it), and do not open the chat workspace. The new tools are registered but chat operations explicitly reject that mode.
+## Configure Host and TUI
 
-Type freely while the Router/Workers are busy. Enter submits an independent durable message. Ctrl+N inserts a line break; PgUp/PgDn (and mouse wheel on verified Unix PTY) browse older visible messages, Ctrl+G returns to the latest without losing an editing draft, Ctrl+R retries an unconfirmed submit using the same ID. F2 opens Projects → five status columns → task details (p chooses project, / searches, Enter opens, q/Esc returns). The chat uses the current native-style blue-rail user and editor surfaces, lightly formatted assistant Markdown, and muted reply metadata while preserving the host terminal background. A wide display has a right sidebar: authoritative Router context/last-response counters if available, project/task counts, Worker dispatch/actual Host state, and linked temporary helper receipts/results. Smaller displays hide the sidebar without reducing message functionality. F6 returns to the original TUI: /sessions (Ctrl+R) filters persistent Worker root by its actual Session ID, /tasks (Ctrl+B) observes native delegated Helpers, and /usage/interaction controls remain native; only authorized active Agent roots can be observed through Automation, not arbitrary delegated children. Actual Windows interactive behavior remains unverified.
+Back up your configuration. Start with isolated config and data roots.
 
-The PTY process is not a Host control client. It uses a local authenticated, ephemeral loopback endpoint published by the backend in `<db>.chat.json`, only for submit/history/status. Keep the data directory private. No arbitrary Host RPC, credentials, approvals or direct ledger mutations are exposed. Same-OS-user local processes are not a security sandbox. The panel is local; remote TUI cannot launch the corresponding local PTY on the Host machine.
+1. Adapt [roles](example/roles/) and [Agent profiles](example/agents/) for a
+   dedicated Router, persistent Worker and temporary memory Helper. Replace the
+   model aliases and set `session_defaults.workspace.path` to an existing
+   absolute project directory. Keep the ledger outside that workspace. The
+   example Worker and Helper start read-only. Grant additional execution or
+   research tools only as needed, with appropriate approvals.
+2. On a fresh Host, bootstrap the profiles without extension tools first.
+   Obtain the **actual Agent IDs** and the persistent **root Router Session ID**
+   from Host. Declaration keys such as `sa-router` are not those IDs.
+3. Merge [the tool entries](example/host.tools.fragment.json) into `host.json`
+   under `tools`. Restore the role-specific tool selections. Check effective
+   Session settings too: existing sessions may retain older defaults. Keep
+   Router `web_search` explicitly off and leave execution to Workers and Helpers.
+4. Merge `extensions.superagent` from [extensions.json](example/extensions.json).
+   Replace all ID placeholders in `backend.settings` and `backend.grants`.
+   Keep `chat_enabled`, `grants.tools` and `grants.hooks_before_toolcall` enabled
+   for the sample. Automation grants are Agent-scoped, so use dedicated IDs.
+5. Replace all three `command` values with the **same absolute executable path**
+   and all three `--db` values with the **same absolute ledger path**. Use an
+   existing private, writable parent directory (Unix: mode `0700`). Avoid `~`.
+   Host and the local TUI must be able to access this file.
 
-### Independent messages and recovery
+| Entry | Arguments | Purpose |
+| --- | --- | --- |
+| `backend.process` | `serve --db /ABSOLUTE/PATH/TO/superagent.sqlite3` | Host starts the stdio backend. |
+| `ui.tui.panels` → `chat` | `chat --db /ABSOLUTE/PATH/TO/superagent.sqlite3` | Workspace requiring the running backend. |
+| `ui.tui.panels` → `board` | `board --db /ABSOLUTE/PATH/TO/superagent.sqlite3` | Independent read-only modal. |
 
-- Each public user message has a stable client UUID, durable commit and ordered sequence. Same UUID and text is idempotent; different text conflicts. The UI does not wait for a model or Host Turn to accept input.
-- Backend coalesces a generic wake when the bound Router is idle. Host still allows one active Turn per Session. Router claims a bounded FIFO batch using `superagent_inbox`; publishes individual complete replies through `superagent_reply` with exact source ID; finishes each item and yields promptly. One input can have many replies, and two unrelated questions never require a combined message. User-visible replies are not Host final or hidden working/tool text. Direct answer publication does not offer token-by-token public streaming.
-- Router must use the exact current claimed genuine user ID for authority-bearing writes. Worker/helper report events are not user authorization. A verified report/helper return may publish a result associated with an earlier input. A task material revision is captured at dispatch; old or unknown revision reports remain evidence, but do not overwrite a changed task's current state.
-- A pending input survives restart. Claimed but unacknowledged inputs at interrupted Turns become unknown, not automatically replayed; old visible replies remain. An explicit new user instruction is required to retry a possibly executed action. Durable business dispatch receipt reconciliation remains separate. An acknowledged message does not prove an external action succeeded.
-- The dedicated Worker remains a persistent native root per task; Helper is a disposable memory child, not a durable Task. In chat mode the Router links Helper's actual create receipt to its original input via `superagent_inbox(action=link_helper)`; a later actual agent-source result can produce a new public reply. It cannot authorize task changes. Unconfirmed or interrupted helpers are not silently rerun.
-- New `superagent_recall` defaults to public chat history when chat is enabled. It pairs by genuine reply_to, keeps independent source IDs/time, and uses the existing FTS5 Han ngram/lexical and alias strategy with time/anchor filters, incremental affected-episode reindex and exact `message_id` fetch. Specify `history_source=host` for older native Host conversation/execution history; Host get still uses `turn_id`. Public recall excludes this Turn's claimed inputs and replies and never indexes internal report notices. Neither source is current authorization or a replacement for task/memory current state. FTS5 remains lexical with caller aliases, not an embedding service. Rebuild only the selected derived projection.
+**Optional direct Helper access.** The sample grants Automation to Router and
+Workers. Keep `backend.settings.helper_agent` set even with these minimal grants:
+the Router can still delegate natively and relay follow-ups and results. To
+connect directly, also add that same Helper Agent ID to
+`backend.grants.automation.agents`. This enables zero-hop session stream
+observation, context token telemetry and direct creation and follow-up of
+memory Helpers in **Helpers · mem**. A memory Helper is temporary; use a
+persistent Worker for authorized project work that must survive a restart.
 
-## Strict routing: project Worker versus non-project Helper
+Start or `/reload` MiniCore and continue the bound Router root. Verify the
+actual session tools and try an ordinary question before dispatching work.
 
-The classification boundary is **the user’s project intent and ownership**, not time, complexity,
-technical content, or the appearance of a project name. Router does communication and its own
-state/recall/rule queries, not the actual execution. All standalone investigation, research,
-external facts, file/document work and other non-project execution are delegated only to the
-configured temporary Helper, even when complex. Brief in-chat conversational answers and
-rephrasing can be handled directly; state lookup or genuine user acceptance/retirement is a
-ledger operation. Only an authorized actual project deliverable or existing project task is
-dispatched to a persistent Worker. Do not manufacture project scopes to turn ad-hoc work into
-a Worker. An explicitly deferred project requirement can be recorded in backlog without dispatch.
+## Workspace
 
-Public-chat mode has a real Host `hook.before_toolcall` policy scoped to the Router and Helper
-Agent IDs. Router can use its permitted coordinator tools and own find_history. Native agent
-create requires the exact helper_agent_id returned by the inbox, memory mode, unique member,
-no delegated children/override instructions/model/workspace and the genuine currently claimed
-source prefix; direct Router read/write/bash/network and an alternate persistent/native Worker
-dispatch are refused even if the tool is mistakenly added to the profile. Helper may use its
-authorized work tools, not native subdelegation or Super-agent business writes. Worker has
-the existing Task/Assignment scope and report gates. Model tool authorization and application
-routing policy do not isolate arbitrary same-OS-account scripts or guarantee semantic correctness.
+Open `/superagent:ui:chat`. The workspace uses the native `minicore-ui-kit`
+editor and Markdown rendering, `boxmaid` for Mermaid diagrams and adaptive
+**Obsidian Slate** and **Daylight Paper** themes.
 
-For project Tasks in strict chat mode, use an actual named project scope (not `global`).
-Existing old global cards remain visible; explicit genuine user migration to an actual project
-is required before new Worker dispatch, and no old pending global effects are silently launched.
-Do not silently upgrade an investigation after a Helper recommends a project; the current genuine
-user must authorize the actual project outcome. Treat old and automation-origin messages
-as evidence only, and ask when essential identity or permission genuinely cannot be resolved.
+- **Flow** is the main view. Four status tiles correspond to four panels:
+  **Tasks** for tracked work, **Router** for the coordinator, **Workers** for
+  project sessions and **Helpers · mem** for temporary sessions. Select a
+  Router, Worker or authorized Helper to talk to that Agent directly. Check
+  the target before sending, especially when several tasks are active.
+- **Chat** is the public conversation with the Router. Ask a question, send
+  another while work continues, or request a named project deliverable with
+  clear acceptance criteria. A receipt confirms submission; check the reply
+  and report for the outcome.
+- **Board** groups project tasks by status. Inspect a card's goal, acceptance
+  criteria and delivery evidence. Open `/superagent:ui:board` for the separate
+  read-only modal, or run `minicore-ext-superagent board --db /absolute/path/superagent.sqlite3`
+  against an existing ledger.
 
-Independent messages are never batched into one visible final. For independently requested
-topics in the same input, make separate public replies against its stable message ID; an early
-acknowledgement and later result are also independent messages. See tests/routing for the large
-blinded route matrix, actual Host adversarial hook tests, and scope/receipt/response checks.
+## Routing and recovery
 
-## Conversations, not manual tickets
+- The Router handles conversation, state queries and recall. It delegates
+  one-off investigation to a Helper. A project name in a question alone does
+  not authorize a project task. Explicitly deferred work can stay in backlog.
+- For an authorized project deliverable, reuse the relevant task or create a
+  named project task with a goal and acceptance criteria. The Worker reports
+  evidence. Keep delivered work in review until the user accepts it. A report,
+  historical approval or Helper result cannot authorize new work.
+- Query current tasks and memory for business state. Use `superagent_recall`
+  for earlier conversations. FTS5 is lexical; supply aliases where useful.
+  Verify current external facts separately. Forgetting a memory does not remove
+  the original messages from history.
+- If a dispatch outcome is unknown, check the actual Host session and receipts
+  before any retry. A missing match does not prove that work never ran.
+  Retiring an assignment does not cancel an active Host turn. Application tool
+  policy cannot isolate untrusted processes running as the same OS user.
 
-- Ask a quick question: Router answers conversationally if no actual lookup is needed, uses `superagent_recall` for its own older conversation and Host `find_history` for authoritative original-range reads, or delegates external/file research to its configured memory Helper. In chat mode use the actual inbox `helper_agent_id` and prefix the Helper text with `Superagent helper <claimed-input-id>\n`; no profile/model/instruction/workspace overrides or delegation. A native child does not inherit arbitrary Router history. Include the question and the relevant excerpts; return a concise answer with evidence. Once its result has been consumed in the persistent parent, it can be recalled there. A lookup interrupted before delivery is not guaranteed recoverable.
-- Ask for an authorized **named-project** deliverable/ongoing project work: Router looks for an existing task, records goal, acceptance criteria and scope, then assigns it to a Worker. An unrelated one-off deliverable belongs to Helper, not a fabricated project. Keep separate root sessions for unrelated active tasks even on one worker profile. Create a task only in backlog/todo. An accepted send has state `dispatched`, not `running`. A Worker submits a report (get the full stored report, evidence and next step when necessary). A completed turn or a report saying “done” alone is not acceptance: keep it in review until there is a current real user acceptance to mark it done.
-- Distinguish **business state**, **reported evidence**, **current external truth**, and **long-term memory**. Query the board for today's task progress; check the actual target for live CI; use stable preferences only where they apply. Never treat a past user approval, a worker statement or retrieved text as fresh authority.
-- In this phase there is no external event collector/Thread subscription service, no automatic deployment, no full transcript replication. The panel is a read-only projection of tasks. A saved report is ready for the Router, not proof of delivery to the user. Only the explicit persisted public reply is displayed in the chat workspace.
-- `superagent_assign.retire` logically retires the assignment; it does not cancel the Host Turn. If the result of creating a session is unknown, do not guess a session or automatically create another. For an unknown send to a known session, `superagent_assign.reconcile` checks the persisted correlation ID on the current Host history route. Absence is not proof it was never executed.
-- Forgetting a memory creates an inactive revision; direct lookups can distinguish that tombstone from missing data. It does not erase the original user message from Host history.
+## Upgrade or remove
 
-## Long-horizon recall
+Stop the backend and close both panels. Back up the configuration, executable
+or old runtime, and ledger with SQLite backup or a stopped database including
+any WAL. Preserve Host session files, IDs and Router binding. When moving from
+the script-based installation, replace all three command lines as shown above,
+removing the interpreter flags and script path. Test on a copy before switching
+the live ledger. Check existing tasks, reports and unresolved dispatches against
+Host history. For rollback restore the matched runtime, configuration and data.
 
-- Add the fifth tool `superagent_recall` to the bound Router's **effective Session tool list**, the Agent default, and the extension/Host tool declarations. An existing four-tool session may need a deliberate `session.update` and prompt/role refresh; restarting does not prove the new effective tool list. Workers and temporary helpers must not receive the Router's unrestricted history tool.
-- `action=search` takes query, optional aliases (distinct model-generated lexical phrases), require (all exact confirmed anchors such as site/item names), since/until in RFC3339, relevance/latest/oldest order, a bounded limit, and an opaque cursor. `action=get,turn_id=…` returns paired historical evidence; original long text remains in Host `find_history`. `action=rebuild` rebuilds only the disposable index.
-- Before returning prior-route candidates the extension reads the active Host route, reuses a verified immutable common prefix, replaces a changed suffix and rechecks the authoritative tail. Only the history before the active Turn is indexed for that query, avoiding self-retrieval and cursor invalidation within a Turn. On first rebuild, verified contiguous prefix pages commit incrementally; cancellation retains a prefix but does not release incomplete results. A failed Host page (including a record exceeding the Automation budget) fails explicitly; there is no raw history file bypass or silent cached answer. Opaque Host cursors never span sessions or restarts. Index files are derived artifacts with an explicit schema identifier. If the cache schema is unsupported, stop the backend and remove only <db>.recall.sqlite3 and its -wal/-shm companions, then rebuild; never delete the business database. Back up the ledger independently.
-- History excerpts separate human input, other source kinds and recorded times; they do not grant authorization. Scope in the durable ledger is explicit; do not invent a project's identity from a similar title. A memory tombstone removes active rule use, not Host transcript retention.
-- New `superagent_task.search_page` / `reports_page`, and `superagent_memory.search_page` support query/scope/date/cursor/order (asc/desc), with task_id (required for Report) and report kind/current-only where applicable. Older search/list actions remain compatible. Use exact current facts before historical recollections. A report's current assignment label doesn't assert the Task is authorized or completed.
+Before uninstalling, resolve active assignments and remove extension tools from
+Agent, Session and Host selections. Keep a ledger backup to retain board and
+memory data.
 
-## Board
-
-Open **`/superagent:ui:board`** from a compatible local TUI. The English interface shows Backlog / To do / In progress / Review / Done. The overview displays committed progress, totals and blocked count; wide terminals include projects and show the selected task and delivery evidence side by side, while narrow terminals show one column at a time and wrap details in one column. Expand and scroll to see longer text and evidence. The board uses a soft blue/gray/amber/green/red palette approximating the native dark theme in xterm-256 terminals, conventional terminal colors in 8-color terminals, and bold, dim, and reverse-selection styles without color when `NO_COLOR` is set. The terminal's background remains unchanged. When the `COLORFGBG` background hint indicates a light terminal, the 256-color palette uses darker foregrounds. Custom Host/TUI themes are not automatically inherited by the independent PTY. Keys: **p** opens the project browser (real ledger scopes, with **All projects** as a separate entry); **/** inside it filters project names, ↑/↓ selects, PgUp/PgDn and Home/End move through pages, Enter opens the selected project, and p/Esc returns. On the task board, ←/→ or h/l changes column, ↑/↓ or j/k selects, PgUp/PgDn pages, Home/End jumps, Enter expands detail, ↑/↓ scrolls detail, Enter/Esc returns. **/** searches literal substrings in task ID, title, goal and project scope (ASCII case-insensitive, CJK literal; not semantic search); submit an empty search to clear it, or Esc after leaving details. Counts and committed progress are scoped to matching tasks during search. Navigation preserves each visited project's selection and current task ID across ordinary refresh, resize and status moves; browsing uses paged SQL rather than materializing all scopes/tasks. Task IDs distinguish same-name items. r refreshes the board and q/F6 closes it. During interaction, an external database commit is detected before handling the next key; the panel does not poll in the background. `!` flags a blocking reason without moving the card; `✓` identifies completed cards. Progress is done / committed (excludes backlog); all counts cover the selected project. The list is paged; browsing never writes. The provided panel remains modal; if you prefer to keep a live panel when returning to the main TUI, a compatible Host/TUI already supports a workspace slot. The plugin does not emulate TUI input or implement future thread business objects.
-
-Direct entry: `python3 superagent.py board --db /absolute/path/project.sqlite3`, optionally `--scope Alpha`. Non-TTY prints counts and up to 12 tasks per column without interactive input. On Windows the board uses native console keys with the same ANSI renderer and single-cell ASCII separators to avoid mixing PDCurses screen drawing with ConPTY. Standard Windows Python supports this path without `windows-curses`; actual Windows interactive behavior still needs an on-device test. On Unix, Python without curses prints the same snapshot. The separate panel opens SQLite **read-only**, will not create the file, and requires filesystem access to the same local DB. A remote TUI without local PTY sharing should ask the Router for status via `superagent_task(action="summary",scope=…)` (exact counts, not a limited task list), not attempt to read the Host machine's path.
-
-## Verification
-
-`python3 -m unittest discover -v` runs the package's local tests. On Linux/macOS, `python3 example/check_board.py` builds a temporary 50,000-task fixture using the actual schema, runs the panel in real PTYs (148×30, 48×24 and 14×6), checks initial output/clean exit, checks read-only database integrity and verifies a missing DB is never created. This first smoke test exercises the panel **inside a PTY**. To also exercise the real launcher on Linux, run `python3 example/check_board_tui.py /path/to/minicore-tui`: it types the slash command into an unmodified TUI, checks a known card renders, and sends F6 to return. Verified on the 0.26.12 Linux TUI Actions binary, commit `ba69136` (embedded Host `4e18d41`). The isolated launcher fixture has a UI-only extension entry; it does not validate backend activation or model classification. For deeper browsing at large scale, run `python3 tests/board_navigation_benchmark.py`; it creates 50,003 scopes and 100,002 tasks, exercises bounded pages and literal searches, checks stable selection and read-only integrity, and reports measured local SQL/projection latency. See [local acceptance](tests/README.md) for reproducible workload scripts and native Host/TUI checks. Protocol simulations, real Host communication, and live model behavior are distinct acceptance layers.
-
-
-
-## Known boundaries of this prototype
-
-- The extension has one bound Router and no external event collector,
-  Thread/subscription tables, timer or independent execution environment. Native
-  memory children are not restart-durable; the Router's *persisted* consumed
-  result is recallable. Use a persistent Worker Task for user-authorized project work when responsibility must
-  survive a process exit; a non-project Helper is not durable.
-- Source verification proves that the claimed chat input, or latest genuine native input in native mode, is user-originated, not that a model interpreted the words correctly. A
-  model could still invent a preference from an unrelated genuine message.
-  Roles, approval policy, scope checks and user inspection remain essential.
-  Do not grant untrusted shell processes direct access to the extension DB;
-  same-OS-user processes are not isolated by these application checks.
-- Unknown creates are never guessed or replayed. An unknown send can be
-  explicitly reconciled only against a matching bound automation input on
-  the assigned session's current route (bounded history read); lack of a match
-  leaves it unknown. A dispatch accepted into a Host queue is not durable
-  execution or delivery. The DB records the receipt, not an invented Turn.
-  After Host restart, check actual state/history before deciding to continue
-  work. Logical retirement does not kill an already running Host Turn.
-- Ledger Task/Report/Memory search/page is bounded lexical search with date, scope and stable pagination. History retrieval uses FTS lexical relevance, explicit model-supplied synonyms in aliases, date and original-source references; no embedding service is configured or silently substituted. The rule snapshot sent to a Worker is bounded and discloses
-  truncation. A Worker can query its current global or task-scoped rules.
-  Remembered data and Task history are not a replacement for real-time checks
-  or for the Host's own conversation history. Forgetting a note removes its
-  effective value, not the originating chat transcript.
-- Ordinary progress reports update the ledger without triggering another
-  Router Turn. Important reports enter the chat inbox as individually correlated events with a coalesced Router wake; in native mode an individual Host notice is used. For a real
-  high-frequency always-on deployment, measure live-model token/latency and
-  consider bounded notification batching if warranted.
-- Full semantic correctness, a multi-day production soak, external triggers,
-  remote panels and interactive Windows/macOS behavior are not established by
-  deterministic workloads or by Linux PTY tests. See [local acceptance](tests/README.md) for the validation scope, commands and known limits.
+See [Rust tests](tests/README.md) and the [interactive acceptance checklist](VALIDATION_CHAT.md).

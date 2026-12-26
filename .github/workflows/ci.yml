@@ -58,28 +58,43 @@ jobs:
         run: |
           rustup toolchain install stable --profile minimal --target "${{ matrix.target }}" --no-self-update
           rustc -vV | grep -Fx 'host: ${{ matrix.target }}'
-      - run: cargo build --release --locked --target "${{ matrix.target }}" --bin minicore-ext-agy
-      - name: Smoke test and stage package
+      - run: >-
+          cargo build --release --locked --target "${{ matrix.target }}"
+          -p minicore-ext-agy -p minicore-ext-superagent
+          --bin minicore-ext-agy --bin minicore-ext-superagent
+      - name: Smoke test and stage packages
         id: stage
         env:
           EXE: ${{ runner.os == 'Windows' && '.exe' || '' }}
         run: |
-          bin="minicore-ext-agy$EXE"
-          release=$("target/${{ matrix.target }}/release/$bin" --version)
-          echo "$release"
-          [[ "$release" == "minicore-ext-agy "?* ]]
-          version=${release#minicore-ext-agy }
-          echo "name=minicore-ext-agy-$version-${{ matrix.target }}" >> "$GITHUB_OUTPUT"
-          mkdir package
-          cp "target/${{ matrix.target }}/release/$bin" README.md package/
-          cd package
-          if [[ "$RUNNER_OS" == macOS ]]; then
-            shasum -a 256 "$bin" README.md > SHA256SUMS
-          else
-            sha256sum "$bin" README.md > SHA256SUMS
-          fi
+          stage() (
+            name="minicore-ext-$1"
+            bin="$name$EXE"
+            src="target/${{ matrix.target }}/release/$bin"
+            release=$("$src" --version)
+            release=${release%$'\r'}
+            echo "$release"
+            [[ "$release" == "$name "?* ]]
+            version=${release#"$name "}
+            echo "$1=$name-$version-${{ matrix.target }}" >> "$GITHUB_OUTPUT"
+            mkdir -p "package/$1"
+            cp "$src" "$2" "package/$1/"
+            cd "package/$1"
+            if [[ "$RUNNER_OS" == macOS ]]; then
+              shasum -a 256 "$bin" README.md > SHA256SUMS
+            else
+              sha256sum "$bin" README.md > SHA256SUMS
+            fi
+          )
+          stage agy README.md
+          stage superagent minicore-ext-superagent/README.md
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
-          name: ${{ steps.stage.outputs.name }}
-          path: package/
+          name: ${{ steps.stage.outputs.agy }}
+          path: package/agy/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: ${{ steps.stage.outputs.superagent }}
+          path: package/superagent/
           if-no-files-found: error

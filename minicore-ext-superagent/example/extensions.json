@@ -5,13 +5,11 @@
       "backend": {
         "kind": "process",
         "process": {
-          "command": "/usr/bin/python3",
+          "command": "/ABSOLUTE/PATH/TO/minicore-ext-superagent",
           "args": [
-            "-u",
-            "/opt/minicore/superagent/superagent.py",
             "serve",
             "--db",
-            "/var/lib/minicore/superagent/project.sqlite3"
+            "/ABSOLUTE/PATH/TO/superagent.sqlite3"
           ]
         },
         "settings": {
@@ -52,12 +50,11 @@
               "id": "board",
               "title": "Task board",
               "slot": "modal",
-              "command": "/usr/bin/python3",
+              "command": "/ABSOLUTE/PATH/TO/minicore-ext-superagent",
               "args": [
-                "/opt/minicore/superagent/superagent.py",
                 "board",
                 "--db",
-                "/var/lib/minicore/superagent/project.sqlite3"
+                "/ABSOLUTE/PATH/TO/superagent.sqlite3"
               ],
               "width_percent": 96,
               "height_percent": 85
@@ -67,12 +64,11 @@
               "title": "Super-agent",
               "slot": "workspace",
               "requires_backend": true,
-              "command": "/usr/bin/python3",
+              "command": "/ABSOLUTE/PATH/TO/minicore-ext-superagent",
               "args": [
-                "/opt/minicore/superagent/superagent.py",
                 "chat",
                 "--db",
-                "/var/lib/minicore/superagent/project.sqlite3"
+                "/ABSOLUTE/PATH/TO/superagent.sqlite3"
               ]
             }
           ]

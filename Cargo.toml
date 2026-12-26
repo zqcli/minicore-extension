@@ -1,5 +1,5 @@
 [workspace]
-members = ["minicore-ext-acp", "minicore-ext-agy"]
+members = ["minicore-ext-acp", "minicore-ext-agy", "minicore-ext-superagent"]
 resolver = "3"
 
 [workspace.package]
@@ -9,12 +9,17 @@ license = "MIT OR Apache-2.0"
 rust-version = "1.90"
 
 [workspace.dependencies]
+rusqlite = { version = "0.37", features = ["bundled"] }
+base64 = "0.22"
 crossterm = { version = "0.29", features = ["event-stream"] }
 jiff = { version = "0.2", default-features = false, features = ["std", "tz-system", "tzdb-zoneinfo", "tzdb-concatenated", "tzdb-bundle-platform"] }
 ratatui = { version = "0.30", default-features = false, features = ["crossterm"] }
 unicode-width = "0.2"
+unicode-segmentation = "1"
+unicode-normalization = "0.1"
 vt100 = { version = "0.18.1", default-features = false }
 minicore-ext-acp = { path = "minicore-ext-acp", version = "0.26.12" }
+minicore-ui-kit = { path = "../minicore-tui/crates/minicore-ui-kit", version = "0.26.12" }
 minicore-host = { git = "https://github.com/zqcli/minicore-host", rev = "4e18d41953de25ac6a346737e04eeb1860c5f778", version = "0.26.12", default-features = false }
 minicore-host-core = { git = "https://github.com/zqcli/minicore-host", rev = "4e18d41953de25ac6a346737e04eeb1860c5f778", version = "0.26.12" }
 minicore-host-protocol = { git = "https://github.com/zqcli/minicore-host", rev = "4e18d41953de25ac6a346737e04eeb1860c5f778", version = "0.26.12" }

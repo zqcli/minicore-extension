@@ -19,7 +19,7 @@ unicode-segmentation = "1"
 unicode-normalization = "0.1"
 vt100 = { version = "0.18.1", default-features = false }
 minicore-ext-acp = { path = "minicore-ext-acp", version = "0.26.12" }
-minicore-ui-kit = { path = "../minicore-tui/crates/minicore-ui-kit", version = "0.26.12" }
+minicore-ui-kit = { git = "https://github.com/zqcli/minicore-tui", rev = "cad7a856d4c73fe98940963abd41f96a6470278e", version = "0.28.0" }
 minicore-host = { git = "https://github.com/zqcli/minicore-host", rev = "4e18d41953de25ac6a346737e04eeb1860c5f778", version = "0.26.12", default-features = false }
 minicore-host-core = { git = "https://github.com/zqcli/minicore-host", rev = "4e18d41953de25ac6a346737e04eeb1860c5f778", version = "0.26.12" }
 minicore-host-protocol = { git = "https://github.com/zqcli/minicore-host", rev = "4e18d41953de25ac6a346737e04eeb1860c5f778", version = "0.26.12" }

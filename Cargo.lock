@@ -1290,7 +1290,8 @@ dependencies = [
 
 [[package]]
 name = "minicore-ui-kit"
-version = "0.26.12"
+version = "0.28.0"
+source = "git+https://github.com/zqcli/minicore-tui?rev=cad7a856d4c73fe98940963abd41f96a6470278e#cad7a856d4c73fe98940963abd41f96a6470278e"
 dependencies = [
  "base64 0.22.1",
  "boxmaid",

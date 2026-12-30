@@ -1,7 +1,7 @@
 # minicore-ext-acp
 
 > - **Purpose**: Overview of the reusable ACP driver.
-> - **Baseline**: `0.26.12` · **Updated**: `2026-12-23`
+> - **Baseline**: `0.26.13` · **Updated**: `2026-12-25`
 > - **Update when**: Driver responsibilities or adapter registration change.
 
 This library runs inside an independent extension process. Implement
@@ -10,6 +10,9 @@ call `minicore_ext_acp::serve(adapter).await` from the executable's `serve`
 command. The library owns session pooling, Turn projection, compaction and
 the loopback Streamable HTTP MCP bridge. The AGY executable's `quota` command
 runs independently of this driver.
+
+A successful `driver.turn` reply always includes its actual `delivery` state.
+Host 0.26.13 treats a missing field as a protocol error, not as proof of delivery.
 
 Keep stdout exclusively for the Host v4 JSON-RPC stream. The Host boundary
 limits each encoded frame to 4 MiB. The driver splits model deltas and observed

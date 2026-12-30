@@ -51,6 +51,34 @@ fn paused_authority(
     )
 }
 
+fn review_dispatch_authority(
+    c: &Connection,
+    sid: &str,
+    tid: &str,
+    rid: &str,
+    assignment_id: &str,
+) -> Db<Value> {
+    required(
+        one(c, &format!("SELECT r.* FROM reports r
+            JOIN assignments a ON a.id=r.assignment_id AND a.task_id=r.task_id
+            JOIN tasks t ON t.id=r.task_id
+            JOIN task_review_grants g ON g.task_id=t.id AND g.status='active'
+            JOIN assignments ra ON ra.id=g.reviewer_assignment_id
+            JOIN tasks rt ON rt.id=ra.task_id AND rt.id=g.reviewer_task_id
+            WHERE r.id=?1 AND ra.id=?2 AND ra.status='active' AND lower(ra.role)='reviewer'
+              AND ra.worker_session_id=g.reviewer_worker_session_id
+              AND rt.status IN ('todo','in_progress','review') AND rt.scope=g.scope AND rt.revision=g.reviewer_revision
+              AND t.scope=g.scope AND t.revision=g.authorized_revision AND {}
+              AND a.id!=ra.id AND a.worker_session_id!=ra.worker_session_id
+              AND EXISTS(SELECT 1 FROM settings WHERE key='router_session' AND value=?3)
+              AND EXISTS(SELECT 1 FROM chat_messages m WHERE m.direction='report' AND m.event_kind='worker_report'
+                  AND m.state='claimed' AND m.claim_session=?3 AND m.claim_turn=?4
+                  AND m.report_id=r.id AND m.reply_to=r.source_user_message_id)", approvable_report_sql()),
+            [rid, assignment_id, sid, tid])?,
+        "active review grant with claimed approvable ready report",
+    )
+}
+
 fn worker_target(c: &Connection, host_id: &str, aid: &str) -> Db<Value> {
     let a = tasks::assignment(c, aid)?;
     if a["host_id"] != host_id || !rotation_eligible(s(&a, "status"), s(&a, "task_status")) {
@@ -171,6 +199,12 @@ impl Store {
                 ("worker_delegate", None, None) if ctx["chat_source"] != true => {
                     format!("native:{tid}")
                 }
+                ("worker_delegate", None, Some(rid)) => {
+                    let report = review_dispatch_authority(c, sid, tid, rid, assignment_id)?;
+                    let mid = s(&report, "source_user_message_id");
+                    tasks::verify_project(c, mid, s(&a, "scope"))?;
+                    mid.to_owned()
+                }
                 ("clarify", None, Some(rid)) => {
                     let mid = s(
                         &paused_authority(c, sid, tid, rid, Some(assignment_id))?,
@@ -180,7 +214,7 @@ impl Store {
                     tasks::verify_project(c, &mid, s(&a, "scope"))?;
                     mid
                 }
-                _ => return Err("worker_delegate requires source_message_id; clarify requires report_id".into()),
+                _ => return Err("worker_delegate requires source_message_id or a review report_id; clarify requires report_id".into()),
             };
             if assignment_has_live_run(c, assignment_id)? {
                 return Err("Worker already has a live run or unresolved intent".into());
@@ -319,15 +353,21 @@ impl Store {
                     tasks::verify_project(c, src_mid, s(&a, "scope"))?;
                 }
             }
-            if let Some(rid) = i["clarified_report_id"].as_str() {
-                paused_authority(c, router_session_id, router_turn_id, rid, aid)?;
-            } else if !is_native_turn {
-                verify_claimed_router_user_in_tx(
-                    c,
-                    router_session_id,
-                    router_turn_id,
-                    src_mid,
-                )?;
+            match (s(i, "kind"), i["clarified_report_id"].as_str()) {
+                ("clarify", Some(rid)) => {
+                    paused_authority(c, router_session_id, router_turn_id, rid, aid)?;
+                }
+                ("worker_delegate", Some(rid)) => {
+                    let aid = aid.ok_or("review dispatch requires Reviewer assignment")?;
+                    review_dispatch_authority(c, router_session_id, router_turn_id, rid, aid)?;
+                }
+                (_, Some(rid)) => {
+                    paused_authority(c, router_session_id, router_turn_id, rid, None)?;
+                }
+                _ if !is_native_turn => {
+                    verify_claimed_router_user_in_tx(c, router_session_id, router_turn_id, src_mid)?;
+                }
+                _ => (),
             }
             c.execute("UPDATE pending_agent_intents SET state='gate_bound',tool_call_id=?,updated_at=? WHERE id=? AND state='prepared'", params![tool_call_id, now(), id])?;
             intent_row(c, id)
@@ -504,7 +544,7 @@ fn observe(c: &Connection, snap: &Value, recovery: Option<&str>) -> Db<Option<Va
             "UPDATE pending_agent_intents SET state='accepted',updated_at=?,error=NULL WHERE id=?",
             params![ts, s(&intent, "id")],
         )?;
-        if aid.is_some() && !intent["clarified_report_id"].is_null() {
+        if s(&intent, "kind") == "clarify" {
             c.execute(
                 "UPDATE tasks SET blocked_reason=NULL,status='in_progress',updated_at=?1 WHERE status IN ('in_progress','todo') AND revision=?2
                 AND id=(SELECT task_id FROM assignments WHERE id=?3 AND status='active')
@@ -515,6 +555,20 @@ fn observe(c: &Connection, snap: &Value, recovery: Option<&str>) -> Db<Option<Va
                     aid,
                     intent["clarified_report_id"].as_str()
                 ],
+            )?;
+        } else if s(&intent, "kind") == "worker_delegate"
+            && intent["clarified_report_id"].is_string()
+        {
+            c.execute(
+                "UPDATE tasks SET blocked_reason=NULL,updated_at=?1
+                WHERE status IN ('in_progress','todo') AND revision=?2
+                  AND id=(SELECT task_id FROM assignments WHERE id=?3 AND status='active')
+                  AND blocked_reason=(
+                    SELECT CASE WHEN kind='failed' THEN summary END
+                    FROM reports WHERE assignment_id=?3 AND task_revision=?2 AND kind!='progress'
+                    ORDER BY seq DESC LIMIT 1
+                  )",
+                params![ts, intent["task_revision"].as_i64(), aid],
             )?;
         }
         id

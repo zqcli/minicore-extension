@@ -731,7 +731,12 @@ impl App {
         Ok(run)
     }
 
-    fn session_agent(&self, kind: &str, sid: &str, run: &Value) -> Result<String, String> {
+    fn session_agent(
+        &self,
+        kind: &str,
+        sid: &str,
+        run: &Value,
+    ) -> Result<(String, Option<u64>), String> {
         if !run.is_null()
             && (run["kind"] != kind
                 || run["target_session_id"] != sid
@@ -739,10 +744,12 @@ impl App {
         {
             return Err("run does not belong to this Host, session and kind".into());
         }
+        let mut revision = None;
         let agent = match kind {
             "router" if self.router_session().as_deref() == Some(sid) => self.router.clone(),
             "worker" => {
                 let w = self.db().get_worker_session_by_host_session(sid)?;
+                revision = w["binding_revision"].as_u64();
                 let profile = if w.is_null() && !run.is_null() {
                     need(run, "target_agent_id")?
                 } else if w["host_id"] == self.host_id {
@@ -761,7 +768,7 @@ impl App {
         if !run.is_null() && run["target_agent_id"] != agent {
             return Err("run target Agent mismatch".into());
         }
-        Ok(agent)
+        Ok((agent, revision))
     }
 
     fn worker_target(&self, target: &str) -> Result<(Value, Value), String> {
@@ -863,13 +870,19 @@ impl App {
         Ok(receipt)
     }
 
-    fn cancel_turn(&self, sid: &str, agent: &str, tid: &str) -> Result<Value, String> {
+    fn cancel_turn(
+        &self,
+        sid: &str,
+        agent: &str,
+        tid: &str,
+        binding_revision: u64,
+    ) -> Result<Value, String> {
         let receipt = self.control_receipt(
             "turn.cancel",
             sid,
             agent,
             json!({
-                "turn_id":tid,"binding":{"mode":"current"},"keep_inbox":true
+                "turn_id":tid,"binding":{"mode":"revision","binding_revision":binding_revision},"keep_inbox":true
             }),
         )?;
         let result = &receipt["result"];
@@ -903,7 +916,10 @@ impl App {
                 "frozen Worker target belongs to another Host incarnation or profile".into(),
             );
         }
-        self.cancel_turn(need(target, "host_session_id")?, agent, tid)
+        let rev = target["binding_revision"]
+            .as_u64()
+            .ok_or("invalid Worker binding_revision")?;
+        self.cancel_turn(need(target, "host_session_id")?, agent, tid, rev)
     }
 
     fn cancel_task(
@@ -1216,7 +1232,7 @@ impl ChatIpcBackend for App {
             .map(|id| self.db().get_run(id))
             .transpose()?
             .unwrap_or_default();
-        let agent = self.session_agent(kind, sid, &run)?;
+        let agent = self.session_agent(kind, sid, &run)?.0;
         let anchor = if run_id.is_some() {
             str_field(&run, "execution_turn_id")
         } else {
@@ -1277,6 +1293,12 @@ impl ChatIpcBackend for App {
             return Err("extension not ready".into());
         }
         if kind == "task" {
+            if run_id.is_some() || expected_turn_id.is_some() {
+                return Err(
+                    "task cancellation accepts expected_revision, not run_id or expected_turn_id"
+                        .into(),
+                );
+            }
             return self.cancel_task(target, expected_revision, reason);
         }
         if kind == "router" {
@@ -1284,15 +1306,15 @@ impl ChatIpcBackend for App {
             if run_id.is_some() || (!target.is_empty() && target != sid) {
                 return Err("Router target changed".into());
             }
-            let state;
+            let state = self.snapshot("session.state", &sid, &self.router)?;
+            let rev = state["binding_revision"]
+                .as_u64()
+                .ok_or("invalid Router binding_revision")?;
             let tid = match expected_turn_id {
                 Some(tid) => tid,
-                None => {
-                    state = self.snapshot("session.state", &sid, &self.router)?;
-                    need(&state, "active_turn_id")?
-                }
+                None => need(&state, "active_turn_id")?,
             };
-            return self.cancel_turn(&sid, &self.router, tid);
+            return self.cancel_turn(&sid, &self.router, tid, rev);
         }
         let run_id = if kind == "run" {
             if run_id.is_some_and(|id| id != target) {
@@ -1302,8 +1324,9 @@ impl ChatIpcBackend for App {
         } else {
             run_id
         };
-        if let Some(id) = run_id {
-            let run = self.db().get_run(id)?;
+        let run;
+        let (kind, sid, tid) = if let Some(id) = run_id {
+            run = self.db().get_run(id)?;
             let sid = need(&run, "target_session_id")?;
             let tid = need(&run, "execution_turn_id")?;
             if (kind != "run" && (kind != run["kind"] || target != sid))
@@ -1312,15 +1335,21 @@ impl ChatIpcBackend for App {
             {
                 return Err("run, session or expected Turn changed".into());
             }
-            let agent = self.session_agent(need(&run, "kind")?, sid, &run)?;
-            return self.cancel_turn(sid, &agent, tid);
-        }
-        let agent = self.session_agent(kind, target, &Value::Null)?;
-        self.cancel_turn(
-            target,
-            &agent,
-            expected_turn_id.ok_or("run_id or expected_turn_id required")?,
-        )
+            (need(&run, "kind")?, sid, tid)
+        } else {
+            run = Value::Null;
+            let tid = expected_turn_id.ok_or("run_id or expected_turn_id required")?;
+            (kind, target, tid)
+        };
+        let (agent, revision) = self.session_agent(kind, sid, &run)?;
+        let rev = if kind == "helper" {
+            self.info(sid, &agent, "memory", &BACKGROUND)?["binding_revision"]
+                .as_u64()
+                .ok_or("invalid Helper binding_revision")?
+        } else {
+            revision.ok_or("invalid Worker binding_revision")?
+        };
+        self.cancel_turn(sid, &agent, tid, rev)
     }
 }
 

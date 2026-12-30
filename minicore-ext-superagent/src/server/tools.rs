@@ -86,9 +86,18 @@ impl App {
     fn gate_peer(&self, p: &Value, agent: &str) -> Result<(), String> {
         let a = &p["arguments"];
         fields(a, &["target", "text", "mode", "in_reply_to"])?;
-        if a["action"] != "send" || a["mode"] != "follow_up" {
-            return Err("Workers may only send peer messages with explicit mode=follow_up".into());
+        if a["action"] != "send" {
+            return Err("Workers may only send peer messages".into());
         }
+        let mode = match a.get("mode").and_then(Value::as_str) {
+            None | Some("steer") => "steer",
+            Some("follow_up") => "follow_up",
+            _ => {
+                return Err(
+                    "Workers may only send peer messages with mode=steer or follow_up".into(),
+                );
+            }
+        };
         let sid = need(p, "session_id")?;
         let target = need(a, "target")?;
         if matches!(target, "parent" | "children" | "self" | "overview") {
@@ -121,7 +130,7 @@ impl App {
             sid,
             need(p, "turn_id")?,
             need(p, "tool_call_id")?,
-            "follow_up",
+            mode,
             a.get("in_reply_to")
                 .map(|_| need(a, "in_reply_to"))
                 .transpose()?,
@@ -400,7 +409,7 @@ impl App {
         let ctx = json!({"host_id":self.host_id,"agent_id":agent,"session_id":sid,"turn_id":tid,
             "call_id":need(p,"call_id")?,"chat_source":chat,"task_message_id":c["task_message_id"]});
         if name == "superagent_message" && a["action"] == "send" {
-            return Err("use native agent(action=\"send\", target=<host_session_id>, mode=\"follow_up\", text=...)".into());
+            return Err("use native agent(action=\"send\", target=<host_session_id>, mode=\"steer\", text=...)".into());
         }
         let tool = decls()
             .as_array()
@@ -534,9 +543,11 @@ impl App {
                 let n = limit(a, 20)?;
                 let mut page = if action == "reports_page" {
                     db.reports_page(
-                        task()?,
+                        a["task_id"].as_str(),
+                        scope,
                         a["report_kind"].as_str(),
                         a["current_only"] == true,
+                        a["approvable_only"] == true,
                         since,
                         until,
                         order,
@@ -554,7 +565,7 @@ impl App {
                 page["items"] = match (name, action) {
                     (_, "reports_page") => preview(
                         rows,
-                        "id kind assignment_id assignment_status run_id current task_status task_revision summary waiting_for reviewed_report_ids created_at",
+                        "id kind task_id task_title assignment_id assignment_status run_id current approvable task_status task_revision summary waiting_for reviewed_report_ids created_at",
                         &[("summary", 1024)],
                     ),
                     ("superagent_task", _) => preview(
@@ -620,12 +631,20 @@ impl App {
             }
             ("superagent_assign", "create") => self.assign_worker(&source()?, a, cancel),
             ("superagent_assign", "prepare" | "clarify") => {
-                let (src, report) = if action == "clarify" {
-                    (ctx.clone(), Some(need(a, "report_id")?))
+                let (src, kind, report) = if action == "clarify" {
+                    (ctx.clone(), "clarify", Some(need(a, "report_id")?))
+                } else if a.get("report_id").is_some() {
+                    if a.get("source_message_id").is_some() {
+                        return Err(
+                            "prepare accepts either source_message_id or report_id, not both"
+                                .into(),
+                        );
+                    }
+                    (ctx.clone(), "worker_delegate", Some(need(a, "report_id")?))
                 } else {
-                    (source()?, None)
+                    (source()?, "worker_delegate", None)
                 };
-                self.prepare_existing(&src, assignment()?, report, cancel)
+                self.prepare_existing(&src, assignment()?, kind, report, cancel)
             }
             ("superagent_assign", "retire") => {
                 let src = source()?;
@@ -688,6 +707,11 @@ impl App {
     }
 
     fn assign_worker(&self, src: &Value, a: &Value, cancel: &AtomicBool) -> Result<Value, String> {
+        let defer = match a.get("defer_dispatch") {
+            None | Some(Value::Null) => false,
+            Some(Value::Bool(b)) => *b,
+            Some(_) => return Err("defer_dispatch must be boolean".into()),
+        };
         let db = self.db();
         let task_id = need(a, "task_id")?;
         let task = db.get_task(task_id)?;
@@ -739,9 +763,19 @@ impl App {
         if db.get_task(task_id)?["revision"] != task["revision"] {
             return Err("task changed while verifying Worker; refresh before binding".into());
         }
-        let assignment =
-            db.bind_assignment(task_id, need(&worker, "id")?, prompt, role, label, src)?;
-        let mut result = self.prepare_dispatch(src, assignment, None)?;
+        let assignment = db.bind_assignment(
+            task_id,
+            need(&worker, "id")?,
+            prompt,
+            role,
+            label,
+            defer,
+            src,
+        )?;
+        if defer {
+            return Ok(json!({"assignment":assignment,"worker_session":worker,"deferred":true}));
+        }
+        let mut result = self.prepare_dispatch(src, assignment, "worker_delegate", None)?;
         result["worker_session"] = worker;
         Ok(result)
     }
@@ -872,6 +906,7 @@ impl App {
         &self,
         src: &Value,
         aid: &str,
+        kind: &str,
         report: Option<&str>,
         cancel: &AtomicBool,
     ) -> Result<Value, String> {
@@ -900,24 +935,20 @@ impl App {
         {
             return Err("assignment changed while verifying Worker".into());
         }
-        self.prepare_dispatch(src, current, report)
+        self.prepare_dispatch(src, current, kind, report)
     }
 
     fn prepare_dispatch(
         &self,
         src: &Value,
         assignment: Value,
+        kind: &str,
         report: Option<&str>,
     ) -> Result<Value, String> {
         let aid = need(&assignment, "id")?;
         if !self.workers.contains(need(&assignment, "worker_profile")?) {
             return Err("assignment Worker profile no longer configured".into());
         }
-        let kind = if report.is_some() {
-            "clarify"
-        } else {
-            "worker_delegate"
-        };
         let intent = self
             .db()
             .prepare_worker_intent(

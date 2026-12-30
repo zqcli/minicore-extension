@@ -13,6 +13,7 @@ use tempfile::{TempDir, tempdir};
 const USER: &str = "0123456789abcdef0123456789abcdef";
 const OTHER: &str = "abcdef0123456789abcdef0123456789";
 const THREAD: &str = "project:alpha";
+const STOP_REPORT: &str = "stale or mismatched Worker assignment: assignment no longer active or task closed; stop work on this task and do not retry superagent_report";
 type Receipt = Result<Value, String>;
 
 fn field<'a>(row: &'a Value, key: &str) -> &'a str {
@@ -82,11 +83,12 @@ fn bind(db: &Store, task: &str, worker: &str, role: &str) -> Receipt {
         "work",
         Some(role),
         None,
+        false,
         &source(&format!("bind-{task}")),
     )
 }
 
-fn assign(db: &Store, session: &str, role: &str) -> Value {
+fn worker(db: &Store, session: &str, role: &str) -> Value {
     let reserved = db
         .find_or_reserve_worker_session(
             "host",
@@ -99,9 +101,12 @@ fn assign(db: &Store, session: &str, role: &str) -> Value {
         )
         .unwrap();
     assert_eq!(reserved["action"], "reserved");
-    let worker = db
-        .confirm_worker_session(id(&reserved["worker_session"]), session, session, None, 1)
-        .unwrap();
+    db.confirm_worker_session(id(&reserved["worker_session"]), session, session, None, 1)
+        .unwrap()
+}
+
+fn assign(db: &Store, session: &str, role: &str) -> Value {
+    let worker = worker(db, session, role);
     bind(db, id(&task(db, session)), id(&worker), role).unwrap()
 }
 
@@ -392,10 +397,7 @@ fn g11_reused_worker_rejects_late_a_report_while_b_is_running() {
     let second = start(&db, &b, "B");
     let before = db.get_task(id(&b_task)).unwrap();
     assert_eq!(before["status"], "in_progress");
-    rejected(
-        report(&db, &first, "failed", "late", &[]),
-        "stale or mismatched",
-    );
+    rejected(report(&db, &first, "failed", "late", &[]), STOP_REPORT);
     assert_eq!(db.get_task(id(&b_task)).unwrap(), before);
     assert!(db.list_reports(id(&b_task), 10).unwrap().is_empty());
     assert_eq!(db.list_reports(task_id(&a), 10).unwrap().len(), 1);
@@ -506,10 +508,7 @@ fn retiring_worker_keeps_history_but_cannot_report_or_be_approved() {
     let retired = db.retire_assignment(id(&a), &source("retire")).unwrap();
     assert_eq!(retired["status"], "retiring");
     assert_eq!(grant_state(&db, &r), "revoked");
-    rejected(
-        report(&db, &snap, "ready", "late", &[]),
-        "stale or mismatched",
-    );
+    rejected(report(&db, &snap, "ready", "late", &[]), STOP_REPORT);
     assert_eq!(id(&ready(&db, &snap)), id(&r));
     let history = flow(&db).reports;
     assert_eq!(history.len(), 1);
@@ -523,6 +522,26 @@ fn retiring_worker_keeps_history_but_cannot_report_or_be_approved() {
     rejected(
         db.authorize_review(task_id(&a), id(&reviewer), &source("renew")),
         "distinct active Workers",
+    );
+}
+
+#[test]
+fn cancellation_freezes_binding_and_stops_only_the_matching_turn() {
+    let (_dir, db) = fixture();
+    let a = assign(&db, "builder", "dev");
+    let mut snap = start(&db, &a, "build");
+    let saved = ready(&db, &snap);
+    let result = db.cancel_task_ui(task_id(&a), Some(1), None).unwrap();
+    assert_eq!(result["task"]["revision"], 2);
+    assert_eq!(result["cancel_targets"][0]["binding_revision"], 1);
+    rejected(report(&db, &snap, "failed", "late", &[]), STOP_REPORT);
+    let replay = ready(&db, &snap);
+    assert_eq!(id(&replay), id(&saved));
+    assert_eq!(replay["duplicate"], true);
+    snap["execution"]["turn_id"] = json!("wrong");
+    assert_eq!(
+        report(&db, &snap, "ready", "deliver", &[]).unwrap_err(),
+        "stale or mismatched Worker run, assignment or task revision"
     );
 }
 
@@ -699,7 +718,7 @@ fn authorize(db: &Store, target: &Value, reviewer: &Value) -> Value {
         .authorize_review(
             task_id(target),
             id(reviewer),
-            &source(&format!("grant-{}", id(reviewer))),
+            &source(&format!("grant-{}-{}", id(reviewer), task_id(target))),
         )
         .unwrap();
     assert_eq!(grant["status"], "active");
@@ -924,6 +943,348 @@ fn g16_explicit_coverage_and_fresh_claim_are_required_for_atomic_grant_consumpti
 }
 
 #[test]
+fn claimed_result_can_dispatch_only_its_preauthorized_reviewer_after_user_ack() {
+    let (_dir, db) = fixture();
+    let dev = assign(&db, "builder", "dev");
+    let reviewer = assign(&db, "auditor", "reviewer");
+    let other = assign(&db, "other", "reviewer");
+    authorize(&db, &dev, &reviewer);
+    let snap = start(&db, &dev, "build");
+    db.reply_chat(
+        &router("ack"),
+        USER,
+        "started",
+        "ack",
+        None,
+        None,
+        None,
+        true,
+    )
+    .unwrap();
+    let target = ready(&db, &snap);
+    event(&db, &settle(&db, &snap, "completed"));
+    let mut ctx = router("prepare-review");
+    ctx["turn_id"] = json!("result-turn");
+    let dispatch = |a: &Value| {
+        db.prepare_worker_intent(
+            "host",
+            "inc",
+            &ctx,
+            "worker_delegate",
+            id(a),
+            None,
+            Some(id(&target)),
+        )
+    };
+    let denied = "active review grant with claimed approvable ready report";
+    rejected(dispatch(&reviewer), denied);
+    let inbox = db.claim_inbox(&ctx, "host", "inc", None, 16).unwrap();
+    assert_eq!(inbox["items"].as_array().unwrap().len(), 1);
+    assert_eq!(inbox["items"][0]["report_id"], id(&target));
+    rejected(dispatch(&dev), denied);
+    rejected(dispatch(&other), denied);
+    let intent = dispatch(&reviewer).unwrap();
+    assert_eq!(intent["source_user_message_id"], USER);
+    assert_eq!(intent["clarified_report_id"], id(&target));
+    let bound = db
+        .bind_intent_in_gate(
+            "host",
+            "inc",
+            "router",
+            "result-turn",
+            "audit",
+            "delegate",
+            Some("auditor"),
+            None,
+            Some(field(&intent, "expected_agent_id")),
+        )
+        .unwrap();
+    assert_eq!(id(&bound), id(&intent));
+    assert_eq!(bound["state"], "gate_bound");
+}
+
+#[test]
+fn review_retry_clears_only_its_own_failure_on_first_host_acceptance() {
+    for expected in [Value::Null, json!("manual hold")] {
+        let (_dir, db) = fixture();
+        let dev = assign(&db, "builder", "dev");
+        let reviewer = assign(&db, "auditor", "reviewer");
+        authorize(&db, &dev, &reviewer);
+        let build = start(&db, &dev, "build");
+        let target = ready(&db, &build);
+        event(&db, &settle(&db, &build, "completed"));
+        claim(&db);
+        let dispatch = |call| {
+            db.prepare_worker_intent(
+                "host",
+                "inc",
+                &router(call),
+                "worker_delegate",
+                id(&reviewer),
+                None,
+                Some(id(&target)),
+            )
+            .unwrap()
+        };
+        let task = task_id(&reviewer);
+        let blocked = || db.get_task(task).unwrap()["blocked_reason"].clone();
+        let set_reason = |reason: &str| {
+            let changes = json!({"blocked_reason":reason});
+            db.update_task(task, &changes, None, None, &source(reason))
+                .unwrap();
+        };
+        let first = gate(&db, &dispatch("first"), "audit");
+        observe(&db, &first);
+        report(&db, &first, "failed", "audit failed", &[]).unwrap();
+        report(&db, &first, "progress", "details", &[]).unwrap();
+        settle(&db, &first, "completed");
+        assert_eq!(blocked(), "audit failed");
+        let intent = dispatch("retry");
+        assert_eq!(blocked(), "audit failed");
+        let retry = gate(&db, &intent, "retry");
+        assert_eq!(blocked(), "audit failed");
+        if let Some(reason) = expected.as_str() {
+            set_reason(reason);
+        }
+        observe(&db, &retry);
+        assert_eq!(blocked(), expected);
+        set_reason("audit failed");
+        assert!(db.upsert_delegation_snapshot(&retry).unwrap().is_none());
+        settle(&db, &retry, "completed");
+        assert_eq!(blocked(), "audit failed");
+    }
+}
+
+#[test]
+fn ordinary_redispatch_preserves_coordinator_pause_and_failure() {
+    for kind in ["paused", "failed"] {
+        let (_dir, db) = fixture();
+        let dev = assign(&db, "builder", "dev");
+        let snap = start(&db, &dev, "build");
+        report(&db, &snap, kind, "need input", &[]).unwrap();
+        settle(&db, &snap, "completed");
+        let intent = prepare(&db, &dev, "retry");
+        assert!(intent["clarified_report_id"].is_null());
+        observe(&db, &gate(&db, &intent, "retry"));
+        let task = db.get_task(task_id(&dev)).unwrap();
+        assert_eq!(task["blocked_reason"], "need input");
+    }
+}
+
+#[test]
+fn review_dispatch_rechecks_grant_and_latest_decision_at_gate() {
+    for change in ["revoked", "failed", "paused"] {
+        let (_dir, db) = fixture();
+        let dev = assign(&db, "builder", "dev");
+        let reviewer = assign(&db, "auditor", "reviewer");
+        authorize(&db, &dev, &reviewer);
+        let snap = start(&db, &dev, "build");
+        let target = ready(&db, &snap);
+        event(&db, &settle(&db, &snap, "completed"));
+        claim(&db);
+        let dispatch = |call| {
+            db.prepare_worker_intent(
+                "host",
+                "inc",
+                &router(call),
+                "worker_delegate",
+                id(&reviewer),
+                None,
+                Some(id(&target)),
+            )
+        };
+        let intent = dispatch("prepare-review").unwrap();
+        if change == "revoked" {
+            db.revoke_review(task_id(&dev), &source("revoke")).unwrap();
+        } else {
+            report(&db, &snap, change, "replacement", &[]).unwrap();
+        }
+        let denied = "active review grant with claimed approvable ready report";
+        rejected(dispatch("prepare-again"), denied);
+        rejected(
+            db.bind_intent_in_gate(
+                "host",
+                "inc",
+                "router",
+                "turn",
+                "audit",
+                "delegate",
+                Some("auditor"),
+                None,
+                Some(field(&intent, "expected_agent_id")),
+            ),
+            denied,
+        );
+    }
+}
+
+#[test]
+fn review_authorization_rejects_direct_and_transitive_cycles() {
+    let (_dir, db) = fixture();
+    let a = assign(&db, "a", "reviewer");
+    let b = assign(&db, "b", "reviewer");
+    let c = assign(&db, "c", "reviewer");
+    let circular = "circular review authorization is forbidden";
+    authorize(&db, &a, &b);
+    rejected(
+        db.authorize_review(task_id(&b), id(&a), &source("reverse")),
+        circular,
+    );
+    authorize(&db, &b, &c);
+    rejected(
+        db.authorize_review(task_id(&c), id(&a), &source("cycle")),
+        circular,
+    );
+    // Revoking the middle edge breaks the chain and permits the same request.
+    db.revoke_review(task_id(&b), &source("break-chain"))
+        .unwrap();
+    db.authorize_review(task_id(&c), id(&a), &source("cycle"))
+        .unwrap();
+    assert_eq!(grant_state(&db, &c), "active");
+}
+
+#[test]
+fn legacy_mutual_review_cannot_auto_approve_both_tasks() {
+    let (_dir, db) = fixture();
+    let a = assign(&db, "a", "reviewer");
+    let b = assign(&db, "b", "reviewer");
+    let grant = authorize(&db, &a, &b);
+    // Seed the reverse edge from an older ledger, bypassing the new cycle guard.
+    Connection::open(db.path()).unwrap().execute(
+        "INSERT INTO task_review_grants(task_id,scope,authorized_revision,reviewer_assignment_id,
+          reviewer_worker_session_id,reviewer_task_id,reviewer_revision,source_message_id,status,
+          authorized_after_report_seq,authorized_at,created_at,updated_at)
+         SELECT reviewer_task_id,scope,reviewer_revision,?1,?2,task_id,authorized_revision,
+          source_message_id,status,authorized_after_report_seq,authorized_at,created_at,updated_at
+         FROM task_review_grants WHERE task_id=?3",
+        [id(&a), field(&a, "worker_session_id"), task_id(&a)],
+    ).unwrap();
+    let build = start(&db, &a, "build");
+    let target = ready(&db, &build);
+    settle(&db, &build, "completed");
+    let audit = review_snapshot(&db, &b, &grant, "audit");
+    let review = review_report(&db, &audit, &target);
+    event(&db, &settle(&db, &audit, "completed"));
+    claim(&db);
+    assert_eq!(
+        consume(&db, &target, &review, "accept").unwrap()["status"],
+        "done"
+    );
+    assert_eq!(grant_state(&db, &b), "revoked");
+    assert_eq!(db.get_task(task_id(&b)).unwrap()["status"], "review");
+    assert_eq!(db.get_assignment(id(&b)).unwrap()["status"], "active");
+}
+
+#[test]
+fn accepting_nested_review_first_leaves_the_original_target_unapproved() {
+    let (_dir, db) = fixture();
+    let a = assign(&db, "builder", "dev");
+    let b = assign(&db, "auditor", "reviewer");
+    let c = assign(&db, "independent", "reviewer");
+    let grant = authorize(&db, &a, &b);
+    let nested = authorize(&db, &b, &c);
+    let build = start(&db, &a, "build");
+    let target = ready(&db, &build);
+    settle(&db, &build, "completed");
+    let audit = review_snapshot(&db, &b, &grant, "audit");
+    let review = review_report(&db, &audit, &target);
+    event(&db, &settle(&db, &audit, "completed"));
+    let last = review_snapshot(&db, &c, &nested, "audit-2");
+    let final_review = review_report(&db, &last, &review);
+    event(&db, &settle(&db, &last, "completed"));
+    claim(&db);
+    consume(&db, &review, &final_review, "accept-review").unwrap();
+    assert_eq!(grant_state(&db, &a), "revoked");
+    rejected(
+        consume(&db, &target, &review, "accept-target"),
+        "active review grant",
+    );
+    let original = db.get_task(task_id(&a)).unwrap();
+    assert_eq!(original["status"], "review");
+    assert!(original["accepted_report_id"].is_null());
+}
+
+#[test]
+fn reviewer_with_its_own_pending_review_requires_independent_approval() {
+    let (_dir, db) = fixture();
+    let dev = assign(&db, "builder", "dev");
+    let reviewer = assign(&db, "auditor", "reviewer");
+    let second = assign(&db, "independent", "reviewer");
+    let grant = authorize(&db, &dev, &reviewer);
+    let nested = authorize(&db, &reviewer, &second);
+    let build = start(&db, &dev, "build");
+    let target = ready(&db, &build);
+    settle(&db, &build, "completed");
+    let first = review_snapshot(&db, &reviewer, &grant, "first-review");
+    let review = review_report(&db, &first, &target);
+    event(&db, &settle(&db, &first, "completed"));
+    claim(&db);
+    consume(&db, &target, &review, "accept-build").unwrap();
+    assert_eq!(grant_state(&db, &reviewer), "active");
+    assert_eq!(db.get_task(task_id(&reviewer)).unwrap()["status"], "review");
+    assert_eq!(
+        db.get_assignment(id(&reviewer)).unwrap()["status"],
+        "active"
+    );
+    let last = review_snapshot(&db, &second, &nested, "second-review");
+    let final_review = review_report(&db, &last, &review);
+    event(&db, &settle(&db, &last, "completed"));
+    claim(&db);
+    consume(&db, &review, &final_review, "accept-review").unwrap();
+    assert_eq!(grant_state(&db, &reviewer), "consumed");
+    for report in [&review, &final_review] {
+        let done = db.get_task(task_id(report)).unwrap();
+        assert_eq!(done["status"], "done");
+        assert_eq!(done["accepted_report_id"], id(report));
+    }
+}
+
+#[test]
+fn reviewer_closes_only_after_the_last_active_grant_is_consumed() {
+    let (_dir, db) = fixture();
+    let deliver = |name| {
+        let worker = assign(&db, name, "dev");
+        let snap = start(&db, &worker, name);
+        let target = ready(&db, &snap);
+        settle(&db, &snap, "completed");
+        target
+    };
+    let a = deliver("first");
+    let b = deliver("second");
+    let reviewer = assign(&db, "auditor", "reviewer");
+    authorize(&db, &a, &reviewer);
+    let grant = authorize(&db, &b, &reviewer);
+    let snap = review_snapshot(&db, &reviewer, &grant, "audit");
+    let review = report(
+        &db,
+        &snap,
+        "ready",
+        "verified",
+        &[id(&a).into(), id(&b).into()],
+    )
+    .unwrap();
+    event(&db, &settle(&db, &snap, "completed"));
+    claim(&db);
+
+    let first = consume(&db, &a, &review, "accept-first").unwrap();
+    assert_eq!(first["accepted_report_id"], id(&a));
+    assert_eq!(grant_state(&db, &b), "active");
+    assert_eq!(db.get_task(task_id(&reviewer)).unwrap()["status"], "review");
+    assert_eq!(
+        db.get_assignment(id(&reviewer)).unwrap()["status"],
+        "active"
+    );
+
+    let second = consume(&db, &b, &review, "accept-second").unwrap();
+    assert_eq!(second["accepted_report_id"], id(&b));
+    assert_eq!(grant_state(&db, &b), "consumed");
+    let done = db.get_task(task_id(&reviewer)).unwrap();
+    assert_eq!(done["status"], "done");
+    assert_eq!(done["accepted_report_id"], id(&review));
+    assert_eq!(db.get_assignment(id(&reviewer)).unwrap()["status"], "ended");
+}
+
+#[test]
 fn g17_ready_report_and_failed_execution_are_independent_facts() {
     let (_dir, db) = fixture();
     let a = assign(&db, "builder", "dev");
@@ -973,6 +1334,106 @@ fn g17_new_dispatch_invalidates_ready_even_before_the_new_run_reports() {
         db.approve_task_with_report(task_id(&a), 1, Some(id(&new)))
             .unwrap()["status"],
         "done"
+    );
+}
+
+#[test]
+fn reports_page_filters_current_deliveries_by_project_and_binds_the_cursor() {
+    let (_dir, db) = fixture();
+    let a = assign(&db, "builder", "dev");
+    let old = start(&db, &a, "old");
+    ready(&db, &old);
+    settle(&db, &old, "completed");
+    let first = ready(&db, &start(&db, &a, "new"));
+    let b = assign(&db, "designer", "dev");
+    let second = ready(&db, &start(&db, &b, "design"));
+    let page = |task, scope, cursor, limit| {
+        db.reports_page(
+            task,
+            scope,
+            Some("ready"),
+            true,
+            false,
+            None,
+            None,
+            "asc",
+            cursor,
+            limit,
+        )
+    };
+    rejected(page(None, None, None, 10), "task_id or scope required");
+    let all = page(None, Some("alpha"), None, 10).unwrap();
+    let items = all["items"].as_array().unwrap();
+    assert_eq!(items.len(), 2);
+    for (item, report, title) in [
+        (&items[0], &first, "builder"),
+        (&items[1], &second, "designer"),
+    ] {
+        assert_eq!(id(item), id(report));
+        assert_eq!(task_id(item), task_id(report));
+        assert_eq!(item["task_title"], title);
+    }
+    assert_eq!(
+        page(None, Some("beta"), None, 10).unwrap()["items"],
+        json!([])
+    );
+    assert_eq!(
+        page(Some(task_id(&a)), Some("beta"), None, 10).unwrap()["items"],
+        json!([])
+    );
+    let head = page(None, Some("alpha"), None, 1).unwrap();
+    let cursor = Some(field(&head, "next_cursor"));
+    assert_eq!(
+        page(None, Some("alpha"), cursor, 1).unwrap()["items"][0]["id"],
+        id(&second)
+    );
+    rejected(
+        page(None, Some("beta"), cursor, 1),
+        "mismatched ledger cursor",
+    );
+    rejected(
+        page(Some(task_id(&a)), Some("alpha"), cursor, 1),
+        "mismatched ledger cursor",
+    );
+}
+
+#[test]
+fn reports_page_distinguishes_current_from_approvable_within_a_dispatch() {
+    let (_dir, db) = fixture();
+    for change in ["failed", "paused", "progress"] {
+        let dev = assign(&db, change, "dev");
+        let snap = start(&db, &dev, change);
+        ready(&db, &snap);
+        report(&db, &snap, change, "later", &[]).unwrap();
+    }
+    let page = |only, cursor, limit| {
+        db.reports_page(
+            None,
+            Some("alpha"),
+            Some("ready"),
+            true,
+            only,
+            None,
+            None,
+            "asc",
+            cursor,
+            limit,
+        )
+    };
+    let all = page(false, None, 10).unwrap();
+    let items = all["items"].as_array().unwrap();
+    assert_eq!(items.len(), 3);
+    for item in items {
+        assert_eq!(item["current"], true);
+        assert_eq!(item["approvable"], item["task_title"] == "progress");
+    }
+    let filtered = page(true, None, 10).unwrap();
+    assert_eq!(filtered["items"].as_array().unwrap().len(), 1);
+    assert_eq!(filtered["items"][0]["task_title"], "progress");
+    let first = page(false, None, 1).unwrap();
+    rejected(
+        page(true, Some(field(&first, "next_cursor")), 1),
+        "mismatched ledger cursor",
     );
 }
 
@@ -1174,7 +1635,7 @@ fn g14_peer_five_states_count_only_receipts_and_project_inbound_by_exact_turn() 
     let a = assign(&db, "sender", "dev");
     let b = assign(&db, "receiver", "dev");
     start(&db, &a, "send");
-    start(&db, &b, "receive");
+    let receive = start(&db, &b, "receive");
     let run = |mid| db.get_run_by_task_message("host", "inc", mid).unwrap();
     let from = run("send");
     let to = run("receive");
@@ -1201,7 +1662,11 @@ fn g14_peer_five_states_count_only_receipts_and_project_inbound_by_exact_turn() 
                 "sender",
                 "exec-send",
                 call,
-                "follow_up",
+                if call == "bound" {
+                    "steer"
+                } else {
+                    "follow_up"
+                },
                 None,
                 call,
             )
@@ -1246,6 +1711,11 @@ fn g14_peer_five_states_count_only_receipts_and_project_inbound_by_exact_turn() 
         !db.confirm_peer_message_bound("receiver", "bound", "other-turn", None, 31)
             .unwrap()
     );
+    // Same assignment, same request: a later wave must not adopt the earlier Peer turn.
+    settle(&db, &receive, "completed");
+    let mut later = gate(&db, &prepare(&db, &b, "later"), "later");
+    later["accepted_at"] = json!(40);
+    observe(&db, &later);
     let detail = flow(&db);
     let peers: Vec<_> = detail.runs[0]
         .steps
@@ -1268,6 +1738,8 @@ fn g14_peer_five_states_count_only_receipts_and_project_inbound_by_exact_turn() 
     assert_eq!(incoming.summary, "bound");
     assert_eq!(incoming.status, "bound");
     assert_eq!(incoming.run_id.as_deref(), Some(id(&to)));
+    assert_eq!(incoming.parent_executor_id.as_deref(), Some(id(&to)));
+    assert_eq!(incoming.semantic_kind.as_deref(), Some("steer"));
     assert_eq!(incoming.run_turn_id.as_deref(), Some("exec-receive"));
     let independent = peers
         .iter()
@@ -1277,11 +1749,82 @@ fn g14_peer_five_states_count_only_receipts_and_project_inbound_by_exact_turn() 
     assert_eq!(independent.session_id.as_deref(), Some("receiver"));
     assert_eq!(independent.run_turn_id.as_deref(), Some("peer-turn-b1"));
     assert_eq!(independent.run_id, None);
-    assert_eq!(independent.parent_executor_id, None);
+    assert_eq!(independent.parent_executor_id.as_deref(), Some(id(&to)));
     assert_eq!(independent.task_message_id, None);
     for a in [&a, &b] {
         assert_eq!(db.get_assignment(id(a)).unwrap()["peer_msg_count"], 3);
         assert_eq!(db.get_task(task_id(a)).unwrap()["peer_msg_count"], 3);
+    }
+}
+
+#[test]
+fn peer_to_an_undispatched_assignment_has_no_execute_parent() {
+    let (_dir, db) = fixture();
+    let a = assign(&db, "sender", "dev");
+    let b = assign(&db, "idle", "dev");
+    start(&db, &a, "send");
+    let from = db.get_run_by_task_message("host", "inc", "send").unwrap();
+    let send = |mode, call| {
+        db.record_peer_gated(
+            "alpha",
+            Some(USER),
+            Some(id(&from)),
+            id(&a),
+            task_id(&a),
+            "sender",
+            id(&b),
+            task_id(&b),
+            "idle",
+            "sender",
+            "exec-send",
+            call,
+            mode,
+            None,
+            call,
+        )
+    };
+    rejected(send("invalid", "call"), "invalid peer mode");
+    send("follow_up", "call").unwrap();
+    assert!(
+        db.confirm_peer_tool_result("sender", "exec-send", "call", Some("ping"), true)
+            .unwrap()
+    );
+    assert!(
+        db.confirm_peer_message_bound("idle", "ping", "peer-turn", None, 30)
+            .unwrap()
+    );
+    let detail = flow(&db);
+    let incoming = detail.runs[0]
+        .steps
+        .iter()
+        .find(|s| s.direction.as_deref() == Some("in"))
+        .unwrap();
+    assert_eq!(incoming.run_id, None);
+    assert_eq!(incoming.parent_executor_id, None);
+    assert_eq!(incoming.session_id.as_deref(), Some("idle"));
+    assert_eq!(incoming.run_turn_id.as_deref(), Some("peer-turn"));
+
+    let mut snap = gate(&db, &prepare(&db, &b, "future"), "future");
+    snap["accepted_at"] = json!(40);
+    let future = observe(&db, &snap);
+    send("follow_up", "later").unwrap();
+    assert!(
+        db.confirm_peer_tool_result("sender", "exec-send", "later", Some("later"), true)
+            .unwrap()
+    );
+    assert!(
+        db.confirm_peer_message_bound("idle", "later", "peer-later", None, 40)
+            .unwrap()
+    );
+    let detail = flow(&db);
+    for (turn, parent) in [("peer-turn", None), ("peer-later", Some(id(&future)))] {
+        let step = detail.runs[0]
+            .steps
+            .iter()
+            .find(|s| s.run_turn_id.as_deref() == Some(turn))
+            .unwrap();
+        assert_eq!(step.run_id, None);
+        assert_eq!(step.parent_executor_id.as_deref(), parent);
     }
 }
 
@@ -1324,7 +1867,7 @@ fn peer_turn_and_its_reply_stay_with_the_request_before_redispatch() {
         db.confirm_peer_message_bound("receiver", "independent", "peer-turn-b1", Some(7), 30)
             .unwrap()
     );
-    settle(&db, &first, "completed");
+    let first_run = settle(&db, &first, "completed");
     db.submit_in_thread_reply(OTHER, "Another pass", Some(THREAD), None)
         .unwrap();
     claim(&db);
@@ -1420,6 +1963,17 @@ fn peer_turn_and_its_reply_stay_with_the_request_before_redispatch() {
         reply("peer-turn-b1", "reply-unknown-mid", Some("no-such-mid"))["run_request_id"].is_null()
     );
     let detail = flow(&db);
+    for (direction, body) in [("in", "independent"), ("out", "reply")] {
+        let step = detail.runs[0]
+            .steps
+            .iter()
+            .find(|s| s.direction.as_deref() == Some(direction) && s.summary == body)
+            .unwrap();
+        assert_eq!(step.parent_executor_id.as_deref(), Some(id(&first_run)));
+        assert_eq!(step.run_id, None);
+        assert_eq!(step.session_id.as_deref(), Some("receiver"));
+        assert_eq!(step.run_turn_id.as_deref(), Some("peer-turn-b1"));
+    }
     let owners = |direction: &str, body: &str| {
         detail
             .runs
@@ -1443,6 +1997,51 @@ fn peer_turn_and_its_reply_stay_with_the_request_before_redispatch() {
     assert_eq!(owners("out", "reply-to-b"), [OTHER]);
     assert!(owners("out", "reply-ambiguous").is_empty());
     assert!(owners("out", "reply-unknown-mid").is_empty());
+}
+
+fn check_assignment_replay(ctx: &Value) {
+    for deferred in [false, true] {
+        let (_dir, db) = fixture();
+        let worker = worker(&db, "builder", "dev");
+        let task = task(&db, "build");
+        let bind = |defer| {
+            db.bind_assignment(
+                id(&task),
+                id(&worker),
+                "work",
+                Some("dev"),
+                None,
+                defer,
+                ctx,
+            )
+        };
+        let original = bind(deferred).unwrap();
+        let replay = bind(deferred).unwrap();
+        assert_eq!(id(&original), id(&replay));
+        assert_eq!(replay["duplicate"], true);
+        rejected(
+            bind(!deferred),
+            "conflicting retry for the same call identity",
+        );
+        let count: i64 = Connection::open(db.path())
+            .unwrap()
+            .query_row("SELECT count(*) FROM assignments", [], |row| row.get(0))
+            .unwrap();
+        assert_eq!(count, 1);
+    }
+}
+
+#[test]
+fn assignment_replay_requires_the_original_dispatch_choice() {
+    check_assignment_replay(&source("bind"));
+}
+
+#[test]
+fn native_assignment_replay_requires_the_original_dispatch_choice() {
+    let mut ctx = json!({"session_id":"native", "turn_id":"turn", "call_id":"bind"});
+    check_assignment_replay(&ctx);
+    ctx["chat_source"] = json!(false);
+    check_assignment_replay(&ctx);
 }
 
 #[test]
@@ -1507,6 +2106,7 @@ fn handled_input_replays_completed_calls_but_grants_no_new_authority() {
             "work",
             None,
             None,
+            false,
             &source("bind"),
         ),
         claimed,
@@ -1754,6 +2354,26 @@ fn clarify_requires_claimed_pause_and_unblocks_only_on_host_acceptance() {
     let snap = start(&db, &a, "job");
     let pause = report(&db, &snap, "paused", "need input", &[]).unwrap();
     event(&db, &settle(&db, &snap, "completed"));
+    let check_pause = |resolved: bool| {
+        let detail = flow(&db);
+        let run = &detail.runs[0];
+        let step = run
+            .steps
+            .iter()
+            .find(|s| s.stage == StepStage::Execute && s.task_message_id.as_deref() == Some("job"))
+            .unwrap();
+        assert_eq!(step.resolved, resolved);
+        if resolved {
+            assert_eq!(step.status, "done");
+            assert_eq!(step.badge.as_deref(), Some("resolved"));
+            assert_eq!(run.rollup.paused, 0);
+            assert_ne!(run.status, "paused");
+        } else {
+            assert_eq!(step.status, "paused");
+            assert_eq!(run.rollup.paused, 1);
+        }
+    };
+    check_pause(false);
     let clarify = |call| {
         db.prepare_worker_intent(
             "host",
@@ -1780,6 +2400,7 @@ fn clarify_requires_claimed_pause_and_unblocks_only_on_host_acceptance() {
     assert_eq!(observe(&db, &snap)["clarified_report_id"], id(&pause));
     assert!(blocked().is_null());
     assert!(!projected(&db, &pause).current);
+    check_pause(true);
     assert_eq!(id(&clarify("clarify").unwrap()), id(&intent));
     rejected(clarify("again"), "claimed current paused report");
 }

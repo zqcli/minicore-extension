@@ -487,6 +487,15 @@ pub(crate) fn current_report_sql() -> &'static str {
         ), 0)"
 }
 
+pub(crate) fn approvable_report_sql() -> String {
+    format!(
+        "(r.kind='ready' AND t.status='review' AND {} AND r.seq=(
+            SELECT max(r2.seq) FROM reports r2 WHERE r2.assignment_id=r.assignment_id
+            AND r2.kind!='progress' AND NOT (r2.kind='paused' AND r2.waiting_for IS 'dependency')))",
+        current_report_sql()
+    )
+}
+
 pub(crate) fn normalize_report_value(mut row: Value) -> Value {
     if let Some(raw) = row["kind"].as_str().map(str::to_owned) {
         let norm = normalize_report_kind(&raw);

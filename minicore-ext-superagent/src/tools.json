@@ -1,7 +1,7 @@
 [
   {
     "name": "superagent_task",
-    "description": "Router ledger for named project work. Search before creating a todo or backlog task. Use the exact claimed human source_message_id for chat writes. Cancel with update(changes.status=cancelled); closing a task does not stop Host execution. Only on explicit user pre-authorization, authorize_review(task_id, reviewer_assignment_id, source_message_id); revoke_review withdraws it. Auto-release requires target_worker_session_id != reviewer_worker_session_id and an independent Reviewer ready report submitted after authorization with the current target report_id in reviewed_report_ids. Verify both current reports in the ledger after native results; use update(changes.status=done, report_id, reviewer_report_id) without source_message_id for covered tasks.",
+    "description": "Router ledger for named project work. Search before creating a todo or backlog task. Use reports_page with task_id or scope. Before review or closeout, use scope, report_kind=\"ready\", approvable_only=true to fetch decisive ready reports, excluding deliveries superseded by failed or paused reports. Use the exact claimed human source_message_id for chat writes. Cancel with update(changes.status=cancelled); closing a task does not stop Host execution. Only on explicit user pre-authorization, authorize_review(task_id, reviewer_assignment_id, source_message_id); revoke_review withdraws it. Auto-release requires target_worker_session_id != reviewer_worker_session_id and an independent Reviewer ready report submitted after authorization with the current target report_id in reviewed_report_ids. Verify both reports in the ledger after native results; use update(changes.status=done, report_id, reviewer_report_id) without source_message_id for covered tasks.",
     "input_schema": {
       "type": "object",
       "properties": {
@@ -133,7 +133,12 @@
           "type": "string"
         },
         "current_only": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "Filter reports_page to current reports. Provide task_id or scope; each item includes task_id and task_title."
+        },
+        "approvable_only": {
+          "type": "boolean",
+          "description": "Return only currently approvable ready reports in reports_page. Each item includes approvable even when this filter is off."
         }
       },
       "required": [
@@ -144,7 +149,7 @@
   },
   {
     "name": "superagent_assign",
-    "description": "Router only. workers lists the fixed project roster. create finds or creates a persistent Worker using its profile defaults without overrides and binds it to a task. prepare continues an assignment; clarify answers an eligible paused report within its existing scope. Each returns assignment_id, worker_session_id, host_session_id and task_revision and records a one-use intent for this Router Turn. Dispatch separately via agent(action=\"delegate\", target=<host_session_id>, text=...). retire ends the binding. To stop execution use agent(action=\"control\", command=\"cancel\", target=<host_session_id>, task_message_id=...).",
+    "description": "Router only. workers lists the project roster. create binds a persistent Worker using profile defaults. create(..., defer_dispatch=true) only binds; use assignment.id for authorization. Otherwise create, prepare and clarify record a one-use intent for this Turn. prepare(assignment_id, source_message_id) continues authorized work. In a later result Turn, prepare(assignment_id, report_id) uses a claimed approvable target ready report to dispatch its pre-authorized Reviewer without source_message_id. clarify answers an eligible paused report within scope. Dispatch separately via agent(action=\"delegate\", target=<host_session_id>, text=...). retire ends the binding. To stop execution use agent(action=\"control\", command=\"cancel\", target=<host_session_id>, task_message_id=...).",
     "input_schema": {
       "type": "object",
       "properties": {
@@ -167,6 +172,10 @@
         "assignment_id": {
           "type": "string"
         },
+        "defer_dispatch": {
+          "type": "boolean",
+          "description": "create only: bind without preparing a delegation intent (default false)."
+        },
         "worker_profile": {
           "type": "string",
           "description": "Configured Worker Agent ID with the project workspace as its default."
@@ -188,7 +197,7 @@
         },
         "report_id": {
           "type": "string",
-          "description": "Current paused report ID for clarify."
+          "description": "Current paused report for clarify, or a claimed target ready report for pre-authorized Reviewer prepare. Do not combine with source_message_id."
         },
         "source_message_id": {
           "type": "string",
@@ -457,7 +466,7 @@
   },
   {
     "name": "superagent_message",
-    "description": "Read-only Worker directory of active same-project peers: assignment_id, host_session_id, role, label, task_id, task_title, last_report_kind and waiting_for. Coordinate via agent(action=\"send\", target=<peer_host_session_id>, mode=\"follow_up\", text=...).",
+    "description": "Read-only Worker directory of active same-project peers: assignment_id, host_session_id, role, label, task_id, task_title, last_report_kind and waiting_for. Coordinate via agent(action=\"send\", target=<peer_host_session_id>, mode=\"steer\", text=...).",
     "input_schema": {
       "type": "object",
       "properties": {

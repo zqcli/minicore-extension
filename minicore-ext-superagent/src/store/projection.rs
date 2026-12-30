@@ -343,29 +343,23 @@ fn reports(c: &Connection, ids: &[&str], latest_only: bool) -> Db<Vec<TaskReport
         "SELECT * FROM candidates"
     };
     let sql = format!("WITH candidates AS (
-            SELECT r.seq,r.task_id,{} AS current FROM reports r
+            SELECT r.seq,r.task_id,{} AS current,{} AS approvable FROM reports r
             JOIN assignments a ON a.id=r.assignment_id JOIN tasks t ON t.id=r.task_id
             WHERE r.task_id IN (SELECT value FROM json_each(?))
         ), chosen AS ({select})
-        SELECT r.*,c.current,t.status task_status,t.accepted_report_id,
+        SELECT r.*,c.current,c.approvable,t.accepted_report_id,
                r.task_revision revision,r.source_user_message_id source_message_id,
-               (SELECT max(seq) FROM reports WHERE assignment_id=r.assignment_id
-                  AND {DECISIVE_REPORT}) latest_decision_seq,
                (SELECT json_group_array(target_report_id ORDER BY target_report_id)
-                FROM review_coverage WHERE reviewer_report_id=r.id) coverage
+                FROM review_coverage WHERE reviewer_report_id=r.id) reviewed_report_ids
         FROM chosen c JOIN reports r ON r.seq=c.seq JOIN tasks t ON t.id=r.task_id ORDER BY r.seq DESC",
-        current_report_sql());
+        current_report_sql(), approvable_report_sql());
     rows(c, &sql, [serde_json::to_string(ids)?])?
         .into_iter()
         .map(|mut v| {
             let task_id = s(&v, "task_id").to_owned();
-            let review = v["task_status"] == "review";
-            let latest_decision = v["seq"] == v["latest_decision_seq"];
             let accepted = v["accepted_report_id"].as_str() == v["id"].as_str();
-            v["reviewed_report_ids"] = serde_json::from_str(s(&v, "coverage"))?;
+            tasks::decode_report(&mut v)?;
             let mut report: ReportRow = serde_json::from_value(normalize_report_value(v))?;
-            report.approvable =
-                report.current && report.kind == "ready" && review && latest_decision;
             report.accepted = accepted;
             Ok(TaskReport { task_id, report })
         })
@@ -524,6 +518,13 @@ fn execution_from() -> String {
 }
 
 impl Execution {
+    fn is_resolved_paused(&self) -> bool {
+        self.execution_status == "completed"
+            && self.kind != "helper"
+            && !self.current
+            && self.report_kind.as_deref().map(normalize_report_kind) == Some("paused")
+    }
+
     fn status(&self) -> &'static str {
         match self.execution_status.as_str() {
             "queued" => return "queued",
@@ -541,6 +542,9 @@ impl Execution {
                 "not_applicable" => "ended",
                 _ => "unknown",
             };
+        }
+        if self.is_resolved_paused() {
+            return "done";
         }
         // A later wave may have finished the task. Only the accepted report's
         // own delegation is entitled to project that business completion.
@@ -1075,8 +1079,10 @@ impl Delegation {
             u64::try_from(end.saturating_sub(self.started_at.unwrap_or(self.created_at))).ok()
         });
         step.semantic_kind = Some(e.kind.clone());
+        step.resolved = e.is_resolved_paused();
         step.badge = Some(
             match status {
+                "done" if step.resolved => "resolved",
                 "ended" => "ended_no_delivery",
                 "waiting" => "waiting_peer",
                 "failed" if e.execution_status == "not_executed" => "not_executed",
@@ -1449,6 +1455,8 @@ struct Peer {
     id: String,
     request_id: Option<String>,
     from_run_id: Option<String>,
+    from_session_id: String,
+    call_turn: String,
     from_assignment_id: String,
     to_assignment_id: String,
     to_run_id: Option<String>,
@@ -1494,6 +1502,11 @@ impl Peer {
         step.semantic_kind = Some(self.mode.clone());
         step
     }
+}
+
+fn resolve_assignment_exec<'a>(list: &[&'a Delegation], ts: i64) -> Option<&'a Delegation> {
+    let count = list.partition_point(|d| d.created_at <= ts);
+    count.checked_sub(1).and_then(|i| list.get(i).copied())
 }
 
 fn workflow(
@@ -1546,10 +1559,18 @@ fn workflow(
         [&ids],
     )?;
     let mut by_id = HashMap::new();
+    // The query orders each assignment's dispatches by creation time, then rowid.
+    let mut by_assignment = HashMap::new();
     let mut helpers = Vec::new();
     for d in &delegations {
         let e = &d.exec;
         by_id.insert(e.id.as_str(), d);
+        if let Some(a) = d.assignment_id.as_deref() {
+            by_assignment
+                .entry((e.source_user_message_id.as_str(), a))
+                .or_insert_with(Vec::new)
+                .push(d);
+        }
         let run = &mut runs[index[e.source_user_message_id.as_str()]];
         let worker = d.assignment_id.as_ref().and_then(|a| workers.get(a));
         run.steps.push(d.execute(worker));
@@ -1564,7 +1585,7 @@ fn workflow(
     // Only a unique turn match can override the request frozen at Gate.
     let peers = typed::<Peer>(c, "WITH observations AS (
         SELECT p.id,p.run_request_id request_id,p.from_run_id,p.from_assignment_id,p.to_assignment_id,
-            p.to_session_id,p.bound_turn_id,p.state,p.mode,p.text,p.created_at,p.bound_at,dest.id to_run_id,
+            p.from_session_id,p.call_turn,p.to_session_id,p.bound_turn_id,p.state,p.mode,p.text,p.created_at,p.bound_at,dest.id to_run_id,
             CASE WHEN p.state='bound' AND p.bound_turn_id IS NOT NULL
                 THEN coalesce(dest.source_user_message_id,p.to_request_id) END to_request_id
         FROM peer_observations p
@@ -1575,20 +1596,33 @@ fn workflow(
            OR to_request_id IN (SELECT value FROM json_each(?1))
         ORDER BY created_at,id", [&ids])?;
     for p in peers {
-        if let Some(&i) = p.request_id.as_deref().and_then(|id| index.get(id)) {
-            let mut step = p.step(false, &workers);
-            if let Some(d) = p.from_run_id.as_deref().and_then(|id| by_id.get(id)) {
-                d.bind(&mut step);
-            }
-            runs[i].steps.push(step);
-        }
-        if let Some(&i) = p.to_request_id.as_deref().and_then(|id| index.get(id)) {
-            let mut step = p.step(true, &workers);
-            if let Some(d) = p.to_run_id.as_deref().and_then(|id| by_id.get(id)) {
+        for (incoming, request, run_id, assignment) in [
+            (false, &p.request_id, &p.from_run_id, &p.from_assignment_id),
+            (true, &p.to_request_id, &p.to_run_id, &p.to_assignment_id),
+        ] {
+            let Some(&i) = request.as_deref().and_then(|id| index.get(id)) else {
+                continue;
+            };
+            let mut step = p.step(incoming, &workers);
+            if let Some(d) = run_id.as_deref().and_then(|id| by_id.get(id)) {
                 d.bind(&mut step);
             } else {
-                step.session_id = Some(p.to_session_id.clone());
-                step.run_turn_id = p.bound_turn_id;
+                // A standalone turn can nest under an Execute without sharing its identity.
+                if incoming {
+                    step.session_id = Some(p.to_session_id.clone());
+                    step.run_turn_id = p.bound_turn_id.clone();
+                } else {
+                    step.session_id = Some(p.from_session_id.clone());
+                    step.run_turn_id = Some(p.call_turn.clone());
+                }
+                if run_id.is_none() {
+                    step.parent_executor_id = by_assignment
+                        .get(&(runs[i].request_id.as_str(), assignment.as_str()))
+                        .and_then(|list| {
+                            resolve_assignment_exec(list, step.timestamp_ms.unwrap_or(p.created_at))
+                        })
+                        .map(|d| d.exec.id.clone());
+                }
             }
             runs[i].steps.push(step);
         }

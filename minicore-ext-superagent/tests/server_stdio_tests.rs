@@ -26,11 +26,14 @@ const W3: &str = "00000000000000000024";
 const H1: &str = "00000000000000000025";
 const H2: &str = "00000000000000000026";
 const RT: &str = "00000000000000000031";
+const RT2: &str = "00000000000000000035";
+const RT3: &str = "00000000000000000036";
 const TA: &str = "00000000000000000032";
 const TB: &str = "00000000000000000033";
 const TC: &str = "00000000000000000034";
 const MA: &str = "00000000000000000041";
 const MB: &str = "00000000000000000042";
+const MC: &str = "00000000000000000043";
 const RA: &str = "00000000000000000051";
 const RB: &str = "00000000000000000052";
 const U1: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
@@ -268,6 +271,11 @@ impl Host {
     fn reply(&mut self, f: &Value, result: Value) {
         self.emit(json!({"jsonrpc":"2.0","id":f["id"],"result":result}));
     }
+    fn forbidden(&mut self, f: &Value) {
+        self.emit(json!({"jsonrpc":"2.0","id":f["id"],"error":{"code":-32000,
+            "message":"Business operation failed","data":{"code":1004,"type":"HOST_ACCESS_FORBIDDEN",
+            "message":"forbidden"}}}));
+    }
     fn receive(&mut self, want_router_state: bool) -> Input {
         loop {
             let event = self
@@ -276,6 +284,15 @@ impl Host {
                 .expect("timeout waiting for process");
             if let Input::Frame(f) = &event {
                 assert_eq!(f["jsonrpc"], "2.0");
+                let p = &f["params"];
+                if f["method"] == "turn.cancel"
+                    && (p["binding"]["mode"] != "revision"
+                        || !p["binding"]["binding_revision"].is_u64()
+                        || p["keep_inbox"] != true)
+                {
+                    self.forbidden(f);
+                    continue;
+                }
                 if !want_router_state && f["method"] == "session.state" && f["params"] == target(RS)
                 {
                     // The simulated Router is already in this Turn: pending chat needs no wake message.
@@ -297,6 +314,26 @@ impl Host {
         assert_eq!(f["method"], method, "unexpected reverse RPC: {f}");
         assert!(!f["id"].is_null());
         f
+    }
+    fn expect_cancel(&mut self, sid: &str, tid: &str, rev: u64) -> Value {
+        let f = self.frame(sid == RS);
+        assert_eq!(f["method"], "turn.cancel", "{f}");
+        assert!(!f["id"].is_null());
+        let op = f["params"]["operation_id"].as_str().unwrap();
+        assert_eq!(
+            f["params"],
+            json!({"operation_id":op,"target":{"session_id":sid},
+            "turn_id":tid,"binding":{"mode":"revision","binding_revision":rev},"keep_inbox":true})
+        );
+        f
+    }
+    fn finished_cancel(&mut self, f: &Value, sid: &str, tid: &str) {
+        self.reply(
+            f,
+            json!({"host_id":HOST,"host_incarnation":INC,"agent_id":agent(sid),
+            "session_id":sid,"turn_id":tid,"operation_id":f["params"]["operation_id"],
+            "result":{"cancel_claimed":false,"turn_state":"finished","controller_revision":16}}),
+        );
     }
     fn answer(&mut self, method: &str, params: Value, result: Value) {
         let f = self.expect(method);
@@ -736,6 +773,59 @@ fn g01_path_y_creates_without_overrides_or_initial_message_and_checks_reuse() {
 }
 
 #[test]
+fn assign_create_replay_cannot_change_dispatch_mode() {
+    for defer in [true, false] {
+        let mut h = Host::start(true);
+        h.users();
+        let task = h.task(U1, "Review cache");
+        let mut call = json!({"context":router(),"call_id":"bind-reviewer","workspace":ROOT,
+            "name":"superagent_assign","arguments":{"action":"create","task_id":task["id"],
+            "worker_profile":QA,"worker_key":W2,"role":"reviewer","source_message_id":U1,
+            "defer_dispatch":defer}});
+        // Claim also prepares Helper intents. Count only new intents from this call.
+        let baseline = h.count("pending_agent_intents");
+        let expected = baseline + i64::from(!defer);
+        h.begin("tools.call", call.clone());
+        h.create_worker(W2);
+        h.verify_worker(W2);
+        let first = completed(h.finish());
+        assert_eq!(h.count("pending_agent_intents"), expected);
+
+        h.begin("tools.call", call.clone());
+        h.verify_worker(W2);
+        let replay = completed(h.finish());
+        assert_eq!(replay["assignment"]["id"], first["assignment"]["id"]);
+        assert_eq!(replay["assignment"]["duplicate"], true);
+        if defer {
+            assert_eq!(replay["deferred"], true);
+            assert!(replay.get("intent").is_none());
+        } else {
+            assert_eq!(replay["intent"]["id"], first["intent"]["id"]);
+            assert_eq!(replay["intent"]["state"], "prepared");
+        }
+        assert_eq!(h.count("pending_agent_intents"), expected);
+
+        call["arguments"]["defer_dispatch"] = (!defer).into();
+        h.begin("tools.call", call);
+        h.verify_worker(W2);
+        failed(h.finish(), "conflicting retry for the same call identity");
+        assert_eq!(h.count("assignments"), 1);
+        assert_eq!(h.count("pending_agent_intents"), expected);
+        if !defer {
+            assert_eq!(
+                h.field(
+                    "SELECT state FROM pending_agent_intents WHERE id=?",
+                    first["intent"]["id"].as_str().unwrap()
+                ),
+                "prepared"
+            );
+            h.delegate(W2, "review");
+        }
+        h.stop();
+    }
+}
+
+#[test]
 fn g01_created_worker_must_still_be_open_before_confirmation() {
     let mut h = Host::start(true);
     h.users();
@@ -1040,6 +1130,241 @@ fn g07_report_overtakes_subscription_and_recovers_exact_task_on_the_tool_thread(
 }
 
 #[test]
+fn reports_page_lists_current_ready_reports_by_project_with_task_identity() {
+    let mut h = Host::start(true);
+    h.users();
+    let mut expected = Vec::new();
+    for (sid, user, mid, tid) in [(W1, U1, MA, TA), (W2, U1, MB, TB), (W3, U2, MC, TC)] {
+        let a = h.assign(sid, user);
+        h.delegate(sid, sid);
+        h.observe(running(sid, sid, mid, tid));
+        h.tool(
+            worker_context(sid, tid, mid),
+            "superagent_report",
+            json!({"kind":"ready","summary":"green","evidence":["checks passed"]}),
+        );
+        let report = completed(h.finish());
+        if user == U1 {
+            expected.push((
+                a["assignment"]["task_id"].clone(),
+                sid,
+                report["id"].clone(),
+            ));
+        }
+    }
+    let mut query = json!({"action":"reports_page","scope":"alpha","report_kind":"ready",
+        "current_only":true,"approvable_only":true});
+    let page = h.run("superagent_task", query.clone());
+    let rows = page["items"].as_array().unwrap();
+    assert_eq!(rows.len(), 2);
+    for (task, title, id) in expected {
+        let row = rows.iter().find(|r| r["task_id"] == task).unwrap();
+        assert_eq!(row["task_title"], title);
+        assert_eq!(row["id"], id);
+        assert_eq!(row["kind"], "ready");
+        assert_eq!(row["current"], true);
+        assert_eq!(row["approvable"], true);
+    }
+    h.tool(
+        worker_context(W1, TA, MA),
+        "superagent_report",
+        json!({"kind":"failed","summary":"late check failed"}),
+    );
+    completed(h.finish());
+    let filtered = h.run("superagent_task", query.clone());
+    assert_eq!(filtered["items"].as_array().unwrap().len(), 1);
+    assert_eq!(filtered["items"][0]["task_title"], W2);
+    query["approvable_only"] = false.into();
+    let all = h.run("superagent_task", query);
+    let superseded = all["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|r| r["task_title"] == W1)
+        .unwrap();
+    assert_eq!(superseded["approvable"], false);
+    h.tool(
+        router(),
+        "superagent_task",
+        json!({"action":"reports_page"}),
+    );
+    failed(h.finish(), "task_id or scope required");
+    h.stop();
+}
+
+fn claim_result(h: &mut Host, tid: &str, snap: Value, report: &Value, pos: usize) -> Value {
+    let mut input = result_input(&snap, "ready", pos);
+    input["turn_id"] = tid.into();
+    h.tool(
+        context(RS, tid),
+        "superagent_inbox",
+        json!({"action":"claim"}),
+    );
+    h.history(RS, anchor(tid, 50), json!([input]), None);
+    let batch = completed(h.finish());
+    assert_eq!(batch["items"].as_array().unwrap().len(), 1, "{batch}");
+    let item = &batch["items"][0];
+    assert_eq!(item["report_id"], report["id"]);
+    assert_eq!(item["report_kind"], "ready");
+    item.clone()
+}
+
+fn deferred_review(h: &mut Host, authorize: bool) -> (Value, Value) {
+    let request = if authorize {
+        "[Project:alpha] Build cache and accept after independent review"
+    } else {
+        "[Project:alpha] Build cache and reserve a reviewer; await approval"
+    };
+    h.client.submit(U1, request).unwrap();
+    assert_eq!(h.claim(json!([]))[0]["message_id"], U1);
+    let dev = h.assign(W1, U1);
+    let review = h.task(U1, "Review cache");
+    let intents = h.count("pending_agent_intents");
+    h.tool(
+        router(),
+        "superagent_assign",
+        json!({"action":"create","task_id":review["id"],"role":"reviewer",
+            "worker_profile":QA,"worker_key":W2,"defer_dispatch":true,"source_message_id":U1}),
+    );
+    h.create_worker(W2);
+    h.verify_worker(W2);
+    let binding = completed(h.finish());
+    assert_eq!(binding["deferred"], true);
+    assert_eq!(binding["worker_session"]["session_id"], W2);
+    assert_eq!(h.count("pending_agent_intents"), intents);
+    let reviewer = &binding["assignment"];
+    if authorize {
+        h.run(
+            "superagent_task",
+            json!({"action":"authorize_review","task_id":dev["assignment"]["task_id"],
+                "reviewer_assignment_id":reviewer["id"],"source_message_id":U1}),
+        );
+    }
+    h.delegate(W1, "dispatch");
+    h.observe(worker_run());
+    h.run(
+        "superagent_reply",
+        json!({"kind":"ack","reply_to":U1,"text":"Development dispatched","finish":true}),
+    );
+    assert_eq!(
+        h.field("SELECT state FROM chat_messages WHERE id=?", U1),
+        "handled"
+    );
+    h.tool(
+        worker_context(W1, TA, MA),
+        "superagent_report",
+        json!({"kind":"ready","summary":"built"}),
+    );
+    let report = completed(h.finish());
+    let item = claim_result(h, RT2, settled(worker_run(), RA), &report, 20);
+    (reviewer.clone(), item)
+}
+
+#[test]
+fn preauthorized_review_dispatches_from_result_turn_after_user_finish() {
+    let mut h = Host::start(true);
+    let (reviewer, item) = deferred_review(&mut h, true);
+    let ctx = context(RS, RT2);
+    h.tool(
+        ctx.clone(),
+        "superagent_task",
+        json!({"action":"reports_page","scope":"alpha","report_kind":"ready","approvable_only":true}),
+    );
+    let page = completed(h.finish());
+    assert_eq!(page["items"].as_array().unwrap().len(), 1);
+    assert_eq!(page["items"][0]["id"], item["report_id"]);
+    h.tool(
+        ctx.clone(),
+        "superagent_assign",
+        json!({"action":"prepare","assignment_id":reviewer["id"],"report_id":item["report_id"]}),
+    );
+    h.verify_worker(W2);
+    let prepared = completed(h.finish());
+    assert_eq!(prepared["host_session_id"], W2);
+    assert_eq!(prepared["intent"]["kind"], "worker_delegate");
+    h.gate(
+        ctx.clone(),
+        "review",
+        "agent",
+        json!({"action":"delegate","target":W2,"text":format!("Review {}", item["report_id"])}),
+        "allow",
+    );
+    let mut run = running(W2, "review", MB, TB);
+    run["origin"]["turn_id"] = RT2.into();
+    // Host acceptance must not predate the grant; anchor it to the later intent.
+    let accepted = prepared["intent"]["created_at"].as_i64().unwrap();
+    let timestamp = jiff::Timestamp::from_millisecond(accepted)
+        .unwrap()
+        .to_string();
+    run["accepted_at"] = json!(timestamp);
+    run["started_at"] = json!(timestamp);
+    h.observe(run.clone());
+    h.tool(
+        ctx,
+        "superagent_inbox",
+        json!({"action":"finish","message_id":item["message_id"]}),
+    );
+    completed(h.finish());
+    h.tool(
+        worker_context(W2, TB, MB),
+        "superagent_report",
+        json!({"kind":"ready","summary":"verified","reviewed_report_ids":[item["report_id"]]}),
+    );
+    let report = completed(h.finish());
+    let checked = claim_result(&mut h, RT3, settled(run, RB), &report, 30);
+    h.tool(
+        context(RS, RT3),
+        "superagent_task",
+        json!({"action":"update","task_id":item["task_id"],"changes":{"status":"done"},
+            "report_id":item["report_id"],"reviewer_report_id":checked["report_id"]}),
+    );
+    completed(h.finish());
+    for task in [&item["task_id"], &reviewer["task_id"]] {
+        h.tool(
+            context(RS, RT3),
+            "superagent_task",
+            json!({"action":"get","task_id":task}),
+        );
+        assert_eq!(completed(h.finish())["status"], "done");
+    }
+    h.stop();
+}
+
+#[test]
+fn reviewer_prepare_rejects_mixed_sources_ungranted_and_superseded_results() {
+    for authorized in [false, true] {
+        let mut h = Host::start(true);
+        let (reviewer, item) = deferred_review(&mut h, authorized);
+        let mut args = json!({"action":"prepare","assignment_id":reviewer["id"],
+            "report_id":item["report_id"]});
+        if authorized {
+            // A late failure invalidates the ready report even after claim.
+            h.tool(
+                worker_context(W1, TA, MA),
+                "superagent_report",
+                json!({"kind":"failed","summary":"late check failed"}),
+            );
+            completed(h.finish());
+        } else {
+            args["source_message_id"] = U1.into();
+            h.tool(context(RS, RT2), "superagent_assign", args.clone());
+            failed(
+                h.finish(),
+                "either source_message_id or report_id, not both",
+            );
+            args.as_object_mut().unwrap().remove("source_message_id");
+        }
+        h.tool(context(RS, RT2), "superagent_assign", args);
+        h.verify_worker(W2);
+        failed(
+            h.finish(),
+            "active review grant with claimed approvable ready report not found",
+        );
+        h.stop();
+    }
+}
+
+#[test]
 fn g08_partial_push_and_history_extend_old_claims_and_reply_once_per_topic() {
     for messages in [true, false] {
         let mut h = Host::start(messages);
@@ -1310,29 +1635,27 @@ fn g12_cancel_freezes_a_even_when_b_starts_before_the_receipt() {
         TC
     );
     let task = a["assignment"]["task_id"].as_str().unwrap().to_owned();
-    let cancel = h.ipc(
-        move |c| c.cancel_target("task", &task, None, Some("stop A")),
-        |h| {
-            let f = h.expect("turn.cancel");
-            let op = f["params"]["operation_id"].as_str().unwrap();
-            assert_eq!(f["params"], json!({"operation_id":op,"target":{"session_id":W1},
-                "turn_id":TA,"binding":{"mode":"current"},"keep_inbox":true}));
-            // Hold the receipt across settlement, reuse and another actual dispatch.
-            h.observe(settled(worker_run(), RA));
-            let b = h.task(U1, "B");
-            h.start_assign(&b, U1, W1);
-            h.verify_worker(W1);
-            assert_eq!(completed(h.finish())["assignment"]["task_id"], b["id"]);
-            h.delegate(W1, "second");
-            h.observe(running(W1, "second", MB, TB));
-            h.barrier();
-            let result = json!({"cancel_claimed":false,"turn_state":"finished","controller_revision":16});
-            h.reply(&f, json!({"host_id":HOST,"host_incarnation":INC,"agent_id":DEV,
-                "session_id":W1,"turn_id":TA,"operation_id":op,"result":result}));
-        },
-    ).unwrap();
+    let cancel = h
+        .ipc(
+            move |c| c.cancel_target("task", &task, None, Some("stop A")),
+            |h| {
+                let f = h.expect_cancel(W1, TA, 7);
+                // Hold the receipt across settlement, reuse and another actual dispatch.
+                h.observe(settled(worker_run(), RA));
+                let b = h.task(U1, "B");
+                h.start_assign(&b, U1, W1);
+                h.verify_worker(W1);
+                assert_eq!(completed(h.finish())["assignment"]["task_id"], b["id"]);
+                h.delegate(W1, "second");
+                h.observe(running(W1, "second", MB, TB));
+                h.barrier();
+                h.finished_cancel(&f, W1, TA);
+            },
+        )
+        .unwrap();
     assert_eq!(cancel["host_cancel"], "not_claimed");
     assert_eq!(cancel["cancel_targets"][0]["execution_turn_id"], TA);
+    assert_eq!(cancel["cancel_targets"][0]["binding_revision"], 7);
     assert_eq!(cancel["task"]["status"], "cancelled");
     assert_eq!(h.run_field("execution_status", MB), "running");
     h.stop();
@@ -1359,6 +1682,116 @@ fn g12_queued_without_a_turn_is_pending_and_never_closes_the_session() {
 }
 
 #[test]
+fn g12_session_and_run_cancel_use_the_target_binding() {
+    for (kind, sid, tid, rev) in [
+        ("worker", W1, TA, 7),
+        ("helper", H1, TA, 0),
+        ("router", RS, RT, 7),
+    ] {
+        let mut h = Host::start(true);
+        if sid == W1 {
+            h.worker();
+            h.observe(worker_run());
+            h.barrier();
+        } else if sid == H1 {
+            two_helpers(&mut h);
+        }
+        for expected in [Some(tid), None] {
+            let (kind, id) = if expected.is_none() && sid != RS {
+                ("run", h.run_field("id", MA))
+            } else {
+                (kind, sid.to_owned())
+            };
+            let result = h
+                .ipc(
+                    move |c| c.cancel_target_checked(kind, &id, None, None, expected, None),
+                    |h| {
+                        if sid == RS {
+                            h.router_state(expected.is_none().then_some(RT));
+                        } else if sid == H1 {
+                            let mut info = session(sid);
+                            info["binding_revision"] = rev.into();
+                            h.answer("session.get", target(sid), info);
+                        }
+                        let f = h.expect_cancel(sid, tid, rev);
+                        h.finished_cancel(&f, sid, tid);
+                    },
+                )
+                .unwrap();
+            assert_eq!(result["host_cancel"], "not_claimed");
+        }
+        h.stop();
+    }
+}
+
+#[test]
+fn g12_invalid_binding_never_sends_cancel() {
+    let mut h = Host::start(true);
+    two_helpers(&mut h);
+    let mut info = session(H1);
+    info.as_object_mut().unwrap().remove("binding_revision");
+    let err = h
+        .ipc(
+            |c| c.cancel_target_checked("helper", H1, None, None, Some(TA), None),
+            |h| h.answer("session.get", target(H1), info),
+        )
+        .unwrap_err();
+    assert!(err.contains("invalid Helper binding_revision"), "{err}");
+    h.stop();
+}
+
+#[test]
+fn g12_local_cancel_survives_host_rejection_or_invalid_receipt() {
+    for outcome in ["failed", "unknown"] {
+        let mut h = Host::start(true);
+        let a = h.worker();
+        h.observe(worker_run());
+        h.barrier();
+        let id = a["assignment"]["task_id"].as_str().unwrap().to_owned();
+        let result = h
+            .ipc(
+                move |c| c.cancel_target("task", &id, None, None),
+                |h| {
+                    let f = h.expect_cancel(W1, TA, 7);
+                    if outcome == "failed" {
+                        h.forbidden(&f);
+                    } else {
+                        h.finished_cancel(&f, W1, TB);
+                    }
+                },
+            )
+            .unwrap();
+        assert_eq!(result["cancelled_locally"], true);
+        assert_eq!(result["host_cancel"], outcome);
+        h.stop();
+    }
+}
+
+#[test]
+fn g12_task_rejects_turn_selectors_before_mutation() {
+    let mut h = Host::start(true);
+    let a = h.worker();
+    h.observe(worker_run());
+    let get = json!({"action":"get","task_id":a["assignment"]["task_id"]});
+    let before = h.run("superagent_task", get.clone());
+    for (run, turn) in [(Some(h.run_field("id", MA)), None), (None, Some(TA))] {
+        let id = get["task_id"].as_str().unwrap().to_owned();
+        let err = h
+            .ipc(
+                move |c| c.cancel_target_checked("task", &id, None, run.as_deref(), turn, None),
+                |_| {},
+            )
+            .unwrap_err();
+        assert!(
+            err.contains("task cancellation accepts expected_revision"),
+            "{err}"
+        );
+        assert_eq!(h.run("superagent_task", get.clone()), before);
+    }
+    h.stop();
+}
+
+#[test]
 fn g13_peer_or_direct_turn_may_not_borrow_the_workers_assignment_to_report() {
     let mut h = Host::start(true);
     h.worker();
@@ -1379,7 +1812,7 @@ fn peer_send(target: &str, mode: &str) -> Value {
 fn peer_event(mid: &str, bound: bool) -> Value {
     let mut frame = envelope(
         W2,
-        json!({"received_at":NOW,"mode":"follow_up","queue":"next-turn",
+        json!({"received_at":NOW,"mode":"steer","queue":"next-step",
         "order":12,"controller_revision":21,"in_reply_to":null,"text":"check the contract",
         "source":{"kind":"agent","source":{"agent_id":DEV,"session_id":W1},"relation":"peer","message_kind":"message"}}),
     );
@@ -1400,19 +1833,20 @@ fn g14_worker_gate_limits_peer_sends_and_correlates_receipts_and_delivery_facts(
     h.worker();
     h.observe(worker_run());
     h.assign(W2, U1);
+    h.delegate(W2, "qa");
+    h.observe(running(W2, "qa", MC, TB));
     h.assign(W3, U2);
     let ctx = worker_context(W1, TA, MA);
     for (i, args) in [
         json!({"action":"create","agent":QA,"text":"work"}),
         json!({"action":"delegate","target":W2,"text":"work"}),
         json!({"action":"control","target":W2,"command":"cancel"}),
-        peer_send("parent", "follow_up"),
-        peer_send("children", "follow_up"),
-        peer_send("qa-alias", "follow_up"),
-        peer_send(W2, "steer"),
-        peer_send(W3, "follow_up"),
-        peer_send(W1, "follow_up"),
-        json!({"action":"send","target":W2,"text":"no explicit mode"}),
+        peer_send("parent", "steer"),
+        peer_send("children", "steer"),
+        peer_send("qa-alias", "steer"),
+        peer_send(W2, "memory"),
+        peer_send(W3, "steer"),
+        peer_send(W1, "steer"),
     ]
     .into_iter()
     .enumerate()
@@ -1420,15 +1854,33 @@ fn g14_worker_gate_limits_peer_sends_and_correlates_receipts_and_delivery_facts(
         h.gate(ctx.clone(), &format!("deny-{i}"), "agent", args, "deny");
     }
     assert_eq!(h.count("peer_observations"), 0);
-    let send = peer_send(W2, "follow_up");
+    let mode_sql = "SELECT mode FROM peer_observations WHERE call_id=?";
+    h.gate(
+        ctx.clone(),
+        "default",
+        "agent",
+        json!({"action":"send","target":W2,"text":"no explicit mode"}),
+        "allow",
+    );
+    assert_eq!(h.field(mode_sql, "default"), "steer");
+    h.gate(
+        ctx.clone(),
+        "later",
+        "agent",
+        peer_send(W2, "follow_up"),
+        "allow",
+    );
+    assert_eq!(h.field(mode_sql, "later"), "follow_up");
+    let send = peer_send(W2, "steer");
     h.gate(ctx.clone(), "peer", "agent", send.clone(), "allow");
     assert_eq!(h.peer("peer"), "gated");
     // Host assigns the MessageId. A message event by itself cannot guess the call.
     h.push(peer_event(MB, false));
     h.barrier();
     assert_eq!(h.peer("peer"), "gated");
-    let receipt = accepted(W2, MB).to_string();
-    h.push(finished(W1, TA, "peer", "success", &receipt));
+    let mut receipt = accepted(W2, MB);
+    receipt["result"]["queue"] = "next-step".into();
+    h.push(finished(W1, TA, "peer", "success", &receipt.to_string()));
     h.barrier();
     assert_eq!(h.peer("peer"), "accepted");
     assert_eq!(
@@ -1444,12 +1896,14 @@ fn g14_worker_gate_limits_peer_sends_and_correlates_receipts_and_delivery_facts(
     h.push(peer_event(MB, true));
     h.barrier();
     assert_eq!(h.peer("peer"), "bound");
+    assert_eq!(h.field(mode_sql, "peer"), "steer");
+    assert_eq!(h.run_field("execution_status", MC), "running");
     assert_eq!(
         h.field(
             "SELECT bound_turn_id FROM peer_observations WHERE host_message_id=?",
             MB
         ),
-        TB
+        h.run_field("execution_turn_id", MC)
     );
     for outcome in ["denied", "failed"] {
         h.gate(ctx.clone(), outcome, "agent", send.clone(), "allow");
@@ -1457,7 +1911,7 @@ fn g14_worker_gate_limits_peer_sends_and_correlates_receipts_and_delivery_facts(
         h.barrier();
         assert_eq!(h.peer(outcome), "rejected");
     }
-    assert_eq!(h.count("peer_observations"), 3);
+    assert_eq!(h.count("peer_observations"), 5);
     h.stop();
 }
 

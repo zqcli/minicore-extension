@@ -46,9 +46,8 @@ fn ready(c: &Connection, task_id: &str, expected: Option<&str>) -> Db<Value> {
         &format!(
             "SELECT r.id,r.assignment_id,r.kind,a.worker_session_id
          FROM reports r JOIN assignments a ON a.id=r.assignment_id JOIN tasks t ON t.id=r.task_id
-         WHERE t.id=? AND t.status='review' AND {} AND r.kind!='progress'
-         AND NOT (r.kind='paused' AND r.waiting_for IS 'dependency') ORDER BY r.seq DESC LIMIT 1",
-            current_report_sql()
+         WHERE t.id=? AND {}",
+            approvable_report_sql()
         ),
         [task_id],
     )?;
@@ -90,7 +89,8 @@ fn consume_grant(
                AND r.seq>g.authorized_after_report_seq AND d.accepted_at>=g.authorized_at)",
         [task_id, sid, tid, rid, reviewer_rid])?, "active review grant with claimed trigger and explicit coverage")?;
     let target = ready(c, task_id, Some(rid))?;
-    let reviewer = ready(c, s(&grant, "reviewer_task_id"), Some(reviewer_rid))?;
+    let reviewer_task_id = s(&grant, "reviewer_task_id");
+    let reviewer = ready(c, reviewer_task_id, Some(reviewer_rid))?;
     if reviewer["assignment_id"] != grant["reviewer_assignment_id"]
         || target["worker_session_id"] == reviewer["worker_session_id"]
     {
@@ -101,7 +101,24 @@ fn consume_grant(
     }
     let ts = now();
     c.execute("UPDATE task_review_grants SET status='consumed',consumed_report_id=?,consumed_reviewer_report_id=?,updated_at=? WHERE task_id=? AND status='active'", params![rid, reviewer_rid, ts, task_id])?;
-    approve(c, task_id, &target, ts)
+    // Approving the target can revoke the reverse edge of a legacy review cycle.
+    let reviewer_has_own_grant: bool = c.query_row(
+        "SELECT EXISTS(SELECT 1 FROM task_review_grants WHERE task_id=?1 AND status='active')",
+        [reviewer_task_id],
+        |row| row.get(0),
+    )?;
+    let approved = approve(c, task_id, &target, ts)?;
+    let remaining: i64 = c.query_row(
+        "SELECT count(*) FROM task_review_grants WHERE reviewer_assignment_id=?1 AND status='active'",
+        [s(&grant, "reviewer_assignment_id")],
+        |row| row.get(0),
+    )?;
+    // The grant and ready() above pin the independent reviewer's revision,
+    // review status and current report throughout this write transaction.
+    if remaining == 0 && !reviewer_has_own_grant {
+        approve(c, reviewer_task_id, &reviewer, ts)?;
+    }
+    Ok(approved)
 }
 
 impl Store {
@@ -296,7 +313,20 @@ impl Store {
             if n != 1 {
                 return Err("review requires distinct active Workers and an active reviewer in the same project".into());
             }
-            one(c, "SELECT * FROM task_review_grants WHERE task_id=?", [task_id])
+            let grant = one(c, "SELECT * FROM task_review_grants WHERE task_id=?", [task_id])?;
+            // UNION also terminates when the ledger already contains a cycle.
+            if c.query_row(
+                "WITH RECURSIVE chain(tid) AS (
+                    SELECT ?1 UNION
+                    SELECT g.task_id FROM task_review_grants g JOIN chain c ON g.reviewer_task_id=c.tid
+                    WHERE g.status='active'
+                ) SELECT EXISTS(SELECT 1 FROM chain WHERE tid=?2)",
+                [task_id, s(&grant, "reviewer_task_id")],
+                |row| row.get::<_, bool>(0),
+            )? {
+                return Err("circular review authorization is forbidden".into());
+            }
+            Ok(grant)
         })
     }
 
@@ -341,7 +371,8 @@ impl Store {
                 return Err("task already in terminal status".into());
             }
             let targets = rows(c, "SELECT d.id run_id,d.host_id,d.host_incarnation,d.task_message_id,d.execution_turn_id,
-                a.id assignment_id,a.host_session_id,a.worker_profile FROM delegation_runs d JOIN assignments a ON a.id=d.assignment_id
+                a.id assignment_id,a.host_session_id,a.worker_profile,w.binding_revision FROM delegation_runs d JOIN assignments a ON a.id=d.assignment_id
+                JOIN worker_sessions w ON w.id=a.worker_session_id
                 WHERE a.task_id=? AND a.status IN ('active','retiring') AND d.execution_status IN ('queued','running','unknown')", [task_id])?;
             let ts = now();
             c.execute("UPDATE tasks SET status='cancelled',blocked_reason=NULL,revision=revision+1,accepted_assignment_id=NULL,accepted_report_id=NULL,updated_at=? WHERE id=?", params![ts, task_id])?;
@@ -698,6 +729,7 @@ impl Store {
         self.read(|c| roster(c, project_scope, include_retired))
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub fn bind_assignment(
         &self,
         task_id: &str,
@@ -705,6 +737,7 @@ impl Store {
         prompt: &str,
         role: Option<&str>,
         label: Option<&str>,
+        defer_dispatch: bool,
         source: &Value,
     ) -> Result<Value, String> {
         let args = json!([
@@ -713,9 +746,10 @@ impl Store {
             worker_session_id,
             prompt,
             role,
-            label
+            label,
+            defer_dispatch
         ]);
-        self.mutation(source, args, |c| {
+        let write = |c: &Connection| -> Db<Value> {
             if prompt.len() > 32768 {
                 return Err("assignment prompt too long".into());
             }
@@ -736,7 +770,11 @@ impl Store {
             if source["chat_source"] == true {
                 require_user(c, source, Some(s(&task, "scope")))?;
             }
-            let existing = one(c, "SELECT * FROM assignments WHERE status IN ('active','retiring') AND (task_id=? OR worker_session_id=?)", [task_id, worker_session_id])?;
+            let existing = one(
+                c,
+                "SELECT * FROM assignments WHERE status IN ('active','retiring') AND (task_id=? OR worker_session_id=?)",
+                [task_id, worker_session_id],
+            )?;
             if !existing.is_null() {
                 return Err("task or Worker already has a live assignment".into());
             }
@@ -765,7 +803,22 @@ impl Store {
             c.execute("UPDATE tasks SET status=CASE WHEN status='todo' THEN 'in_progress' ELSE status END,updated_at=? WHERE id=?", params![ts, task_id])?;
             link_task_source(c, task_id, source)?;
             assignment(c, &id)
-        })
+        };
+        // Both native and Chat tool calls bind before preparing an intent.
+        // Only internal operations without a tool identity bypass the receipt.
+        if source["chat_source"] != true
+            && ["session_id", "turn_id", "call_id"]
+                .iter()
+                .any(|key| source[*key].is_null())
+        {
+            return self.tx(write);
+        }
+        self.call_tx(
+            identity(source).map_err(err)?,
+            "call",
+            json!([source["source_message_id"], args]),
+            write,
+        )
     }
 
     pub fn retire_assignment(&self, assignment_id: &str, source: &Value) -> Result<Value, String> {
@@ -841,12 +894,18 @@ impl Store {
 
 fn report_sql() -> String {
     format!("SELECT r.*,r.task_revision revision,r.source_user_message_id source_message_id,
-        t.status task_status,a.status assignment_status,{} AS current,
+        t.title task_title,t.status task_status,a.status assignment_status,{} AS current,{} AS approvable,
         (SELECT json_group_array(target_report_id ORDER BY target_report_id) FROM review_coverage WHERE reviewer_report_id=r.id) reviewed_report_ids
-        FROM reports r JOIN assignments a ON a.id=r.assignment_id JOIN tasks t ON t.id=r.task_id", current_report_sql())
+        FROM reports r JOIN assignments a ON a.id=r.assignment_id JOIN tasks t ON t.id=r.task_id", current_report_sql(), approvable_report_sql())
 }
 
-fn decode_coverage(row: &mut Value) -> Db<()> {
+pub(super) fn decode_report(row: &mut Value) -> Db<()> {
+    row["approvable"] = json!(
+        row["approvable"]
+            .as_i64()
+            .ok_or("invalid approvable flag")?
+            != 0
+    );
     row["reviewed_report_ids"] = serde_json::from_str(s(row, "reviewed_report_ids"))?;
     Ok(())
 }
@@ -856,7 +915,7 @@ fn report(c: &Connection, id: &str) -> Db<Value> {
         one(c, &format!("{} WHERE r.id=?", report_sql()), [id])?,
         "report",
     )?;
-    decode_coverage(&mut r)?;
+    decode_report(&mut r)?;
     Ok(r)
 }
 
@@ -957,7 +1016,7 @@ impl Page<'_> {
         };
         for item in &mut items {
             if reports {
-                decode_coverage(item)?;
+                decode_report(item)?;
             } else {
                 item.as_object_mut().unwrap().remove("_rid");
                 enrich_task(c, item)?;
@@ -1012,9 +1071,11 @@ impl Store {
     #[allow(clippy::too_many_arguments)]
     pub fn reports_page(
         &self,
-        task_id: &str,
+        task_id: Option<&str>,
+        scope: Option<&str>,
         report_kind: Option<&str>,
         current_only: bool,
+        approvable_only: bool,
         since: Option<i64>,
         until: Option<i64>,
         order: &str,
@@ -1022,27 +1083,37 @@ impl Store {
         limit: usize,
     ) -> Result<Value, String> {
         self.read(|db| {
-            text(task_id, "task_id", 512)?;
+            if task_id.is_none() && scope.is_none() {
+                return Err("task_id or scope required".into());
+            }
+            if let Some(id) = task_id {
+                text(id, "task_id", 512)?;
+            }
+            let scope = scope.map(validate_project_scope).transpose()?;
             if report_kind.is_some_and(|k| !REPORTS.contains(&k)) {
                 return Err("invalid report kind".into());
             }
             let filters = json!([
                 "report",
                 null,
-                null,
+                scope,
                 task_id,
                 null,
                 report_kind,
                 since,
                 until,
                 order,
-                current_only
+                current_only,
+                approvable_only
             ]);
             let mut sql = format!(
-                "{} WHERE r.task_id=?1 AND (?2 IS NULL OR r.kind=?2)",
+                "{} WHERE (?1 IS NULL OR r.task_id=?1) AND (?2 IS NULL OR t.scope=?2) AND (?3 IS NULL OR r.kind=?3)",
                 report_sql()
             );
-            if current_only {
+            if approvable_only {
+                sql.push_str(" AND ");
+                sql.push_str(&approvable_report_sql());
+            } else if current_only {
                 sql.push_str(" AND ");
                 sql.push_str(current_report_sql());
             }
@@ -1058,7 +1129,7 @@ impl Store {
                 &c,
                 filters,
                 &sql,
-                vec![task_id.to_owned().into(), sql_text_opt(report_kind)],
+                vec![sql_text_opt(task_id), sql_text_opt(scope), sql_text_opt(report_kind)],
                 true,
             )
         })
@@ -1078,7 +1149,7 @@ impl Store {
                 params![task_id, bounded(limit, 100)?],
             )?;
             for row in &mut list {
-                decode_coverage(row)?;
+                decode_report(row)?;
             }
             Ok(list)
         })
@@ -1144,13 +1215,18 @@ impl Store {
             }
             let aid = s(&run, "assignment_id");
             let a = assignment(c, aid)?;
-            if a["status"] != "active"
-                || !dispatchable_status(s(&a, "task_status"))
-                || run["task_revision"] != a["task_revision"]
-                || run["task_id"] != a["task_id"]
+            if run["task_id"] != a["task_id"]
                 || a["host_session_id"] != sid
                 || run["execution_turn_id"].as_str().is_some_and(|t| t != tid)
                 || run["execution_status"] == "not_executed"
+            {
+                return Err("stale or mismatched Worker run, assignment or task revision".into());
+            }
+            if a["status"] != "active" || matches!(s(&a, "task_status"), "cancelled" | "done") {
+                return Err("stale or mismatched Worker assignment: assignment no longer active or task closed; stop work on this task and do not retry superagent_report".into());
+            }
+            if !dispatchable_status(s(&a, "task_status"))
+                || run["task_revision"] != a["task_revision"]
                 || c.query_row("SELECT EXISTS(SELECT 1 FROM delegation_runs WHERE assignment_id=? AND dispatch_seq>?)", params![aid, run["dispatch_seq"].as_i64()], |r| {
                     r.get::<_, bool>(0)
                 })?
@@ -1414,6 +1490,9 @@ impl Store {
     ) -> Result<Value, String> {
         self.tx(|c| {
             text(body, "peer message", 32768)?;
+            if !matches!(mode, "steer" | "follow_up") {
+                return Err("invalid peer mode".into());
+            }
             if from_session_id != call_session || from_session_id == to_session_id {
                 return Err("invalid peer sender or target".into());
             }

@@ -1128,13 +1128,9 @@ pub fn is_helper_step_expired(
     }
     // If this Thread rotated to a newer Helper session and this older session is
     // absent from live host overlays while Router IPC is connected, it is expired.
-    if app.snapshot.router_status.connected
+    app.snapshot.router_status.connected
         && thread.primary_helper_session_id.as_deref().is_some()
         && thread.primary_helper_session_id.as_deref() != Some(sid)
-    {
-        return true;
-    }
-    false
 }
 
 /// Matches explicit Host session-missing / session-expired errors while

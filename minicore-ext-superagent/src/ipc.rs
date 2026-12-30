@@ -21,7 +21,12 @@ const MAX_HANDLERS: usize = 32;
 const TIMEOUT: Duration = Duration::from_millis(1500);
 
 pub trait ChatIpcBackend: Send + Sync + 'static {
-    fn rotate_session(&self, target_kind: &str, target_id: &str) -> Result<Value, String>;
+    fn rotate_session(
+        &self,
+        target_kind: &str,
+        target_id: &str,
+        expected_session_id: Option<&str>,
+    ) -> Result<Value, String>;
     fn status_extra(&self) -> Value;
     fn wake(&self);
     fn search_public(&self, query: &str, limit: usize) -> Result<Value, String>;
@@ -30,6 +35,8 @@ pub trait ChatIpcBackend: Send + Sync + 'static {
         kind: &str,
         session_id: &str,
         cursor: Option<&str>,
+        anchor_turn_id: Option<&str>,
+        run_id: Option<&str>,
         limit: usize,
     ) -> Result<Value, String>;
     fn send_agent(
@@ -38,12 +45,16 @@ pub trait ChatIpcBackend: Send + Sync + 'static {
         target_id: &str,
         message_id: &str,
         text: &str,
+        thread_id: Option<&str>,
+        expected_assignment_id: Option<&str>,
     ) -> Result<Value, String>;
     fn cancel_target(
         &self,
         target_kind: &str,
         target_id: &str,
         expected_revision: Option<i64>,
+        run_id: Option<&str>,
+        expected_turn_id: Option<&str>,
         reason: Option<&str>,
     ) -> Result<Value, String>;
 }
@@ -113,6 +124,8 @@ enum Request {
     RotateSession {
         target_kind: String,
         target_id: String,
+        #[serde(default)]
+        expected_session_id: Option<String>,
     },
     History {
         after_seq: Option<i64>,
@@ -170,6 +183,10 @@ enum Request {
         kind: String,
         session_id: String,
         cursor: Option<String>,
+        #[serde(default)]
+        anchor_turn_id: Option<String>,
+        #[serde(default)]
+        run_id: Option<String>,
         limit: Option<usize>,
     },
     SendAgent {
@@ -179,12 +196,18 @@ enum Request {
         text: String,
         #[serde(default)]
         thread_id: Option<String>,
+        #[serde(default)]
+        expected_assignment_id: Option<String>,
     },
     CancelTarget {
         target_kind: String,
         target_id: String,
         #[serde(default)]
         expected_revision: Option<i64>,
+        #[serde(default)]
+        run_id: Option<String>,
+        #[serde(default)]
+        expected_turn_id: Option<String>,
         #[serde(default)]
         reason: Option<String>,
     },
@@ -214,7 +237,10 @@ fn dispatch(store: &Store, backend: &dyn ChatIpcBackend, token: &str, mut req: V
         Request::RotateSession {
             target_kind,
             target_id,
-        } => Ok(backend.rotate_session(&target_kind, &target_id)?),
+            expected_session_id,
+        } => {
+            Ok(backend.rotate_session(&target_kind, &target_id, expected_session_id.as_deref())?)
+        }
         Request::Status {} => {
             let mut status = store.status()?;
             let extra = backend.status_extra();
@@ -273,11 +299,15 @@ fn dispatch(store: &Store, backend: &dyn ChatIpcBackend, token: &str, mut req: V
             kind,
             session_id,
             cursor,
+            anchor_turn_id,
+            run_id,
             limit,
         } => Ok(backend.inspect_session(
             &kind,
             &session_id,
             cursor.as_deref(),
+            anchor_turn_id.as_deref(),
+            run_id.as_deref(),
             limit.unwrap_or(30),
         )?),
         Request::SendAgent {
@@ -286,22 +316,32 @@ fn dispatch(store: &Store, backend: &dyn ChatIpcBackend, token: &str, mut req: V
             message_id,
             text,
             thread_id,
+            expected_assignment_id,
         } => match target_kind.as_str() {
             "router" => submit(&message_id, &text, thread_id.as_deref(), None),
-            "worker" | "helper" => {
-                Ok(backend.send_agent(&target_kind, &target_id, &message_id, &text)?)
-            }
+            "worker" | "helper" => Ok(backend.send_agent(
+                &target_kind,
+                &target_id,
+                &message_id,
+                &text,
+                thread_id.as_deref(),
+                expected_assignment_id.as_deref(),
+            )?),
             _ => Err("invalid target_kind".into()),
         },
         Request::CancelTarget {
             target_kind,
             target_id,
             expected_revision,
+            run_id,
+            expected_turn_id,
             reason,
         } => Ok(backend.cancel_target(
             &target_kind,
             &target_id,
             expected_revision,
+            run_id.as_deref(),
+            expected_turn_id.as_deref(),
             reason.as_deref(),
         )?),
     }
@@ -509,9 +549,21 @@ impl ChatClient {
             .ok_or_else(|| "invalid chat IPC response".into())
     }
     pub fn rotate_session(&self, target_kind: &str, target_id: &str) -> Result<Value, String> {
+        self.rotate_session_checked(target_kind, target_id, None)
+    }
+    pub fn rotate_session_checked(
+        &self,
+        target_kind: &str,
+        target_id: &str,
+        expected_session_id: Option<&str>,
+    ) -> Result<Value, String> {
         self.call(
             "rotate_session",
-            json!({"target_kind":target_kind,"target_id":target_id}),
+            json!({
+                "target_kind": target_kind,
+                "target_id": target_id,
+                "expected_session_id": expected_session_id
+            }),
         )
     }
     pub fn status(&self) -> Result<Value, String> {
@@ -620,9 +672,27 @@ impl ChatClient {
         cursor: Option<&str>,
         limit: usize,
     ) -> Result<Value, String> {
+        self.inspect_session_anchored(kind, session_id, cursor, None, None, limit)
+    }
+    pub fn inspect_session_anchored(
+        &self,
+        kind: &str,
+        session_id: &str,
+        cursor: Option<&str>,
+        anchor_turn_id: Option<&str>,
+        run_id: Option<&str>,
+        limit: usize,
+    ) -> Result<Value, String> {
         self.call(
             "inspect_session",
-            json!({"kind":kind,"session_id":session_id,"cursor":cursor,"limit":limit}),
+            json!({
+                "kind": kind,
+                "session_id": session_id,
+                "cursor": cursor,
+                "anchor_turn_id": anchor_turn_id,
+                "run_id": run_id,
+                "limit": limit
+            }),
         )
     }
     pub fn send_agent(
@@ -632,7 +702,28 @@ impl ChatClient {
         message_id: &str,
         text: &str,
     ) -> Result<Value, String> {
-        self.call("send_agent",json!({"target_kind":target_kind,"target_id":target_id,"message_id":message_id,"text":text}))
+        self.send_agent_with_context(target_kind, target_id, message_id, text, None, None)
+    }
+    pub fn send_agent_with_context(
+        &self,
+        target_kind: &str,
+        target_id: &str,
+        message_id: &str,
+        text: &str,
+        thread_id: Option<&str>,
+        expected_assignment_id: Option<&str>,
+    ) -> Result<Value, String> {
+        self.call(
+            "send_agent",
+            json!({
+                "target_kind": target_kind,
+                "target_id": target_id,
+                "message_id": message_id,
+                "text": text,
+                "thread_id": thread_id,
+                "expected_assignment_id": expected_assignment_id
+            }),
+        )
     }
     pub fn cancel_target(
         &self,
@@ -641,12 +732,32 @@ impl ChatClient {
         expected_revision: Option<i64>,
         reason: Option<&str>,
     ) -> Result<Value, String> {
+        self.cancel_target_checked(
+            target_kind,
+            target_id,
+            expected_revision,
+            None,
+            None,
+            reason,
+        )
+    }
+    pub fn cancel_target_checked(
+        &self,
+        target_kind: &str,
+        target_id: &str,
+        expected_revision: Option<i64>,
+        run_id: Option<&str>,
+        expected_turn_id: Option<&str>,
+        reason: Option<&str>,
+    ) -> Result<Value, String> {
         self.call(
             "cancel_target",
             json!({
                 "target_kind": target_kind,
                 "target_id": target_id,
                 "expected_revision": expected_revision,
+                "run_id": run_id,
+                "expected_turn_id": expected_turn_id,
                 "reason": reason
             }),
         )

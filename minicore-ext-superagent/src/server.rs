@@ -12,7 +12,7 @@ use std::{
     io,
     path::{Path, PathBuf},
     sync::{
-        Arc, Mutex, OnceLock,
+        Arc, Mutex, OnceLock, RwLock,
         atomic::{AtomicBool, Ordering},
     },
     thread,
@@ -23,6 +23,10 @@ static BACKGROUND: AtomicBool = AtomicBool::new(false);
 const ALPHABET: &[u8] = b"0123456789abcdefghjkmnpqrstvwxyz";
 const ROUTER_HOOK: &str = "superagent-router-policy";
 const HELPER_HOOK: &str = "superagent-helper-policy";
+const WORKER_HOOK_PREFIX: &str = "superagent-worker-policy-";
+pub(super) fn worker_hook_id(agent_id: &str) -> String {
+    format!("{WORKER_HOOK_PREFIX}{agent_id}")
+}
 pub(crate) fn need<'a>(v: &'a Value, k: &str) -> Result<&'a str, String> {
     v[k].as_str()
         .filter(|s| !s.trim().is_empty())
@@ -53,6 +57,9 @@ impl Config {
             || !includes(&p["host_capabilities"], "automation")
         {
             return Err("requires protocol v4 tools + automation".into());
+        }
+        if !includes(g, "hooks.before_toolcall") {
+            return Err("Router and Worker policies require hooks.before_toolcall grant".into());
         }
         let s = &p["settings"];
         let router = need(s, "router_agent")?.to_owned();
@@ -86,12 +93,8 @@ impl Config {
                 || !h.bytes().all(|b| ALPHABET.contains(&b))
                 || h == router
                 || workers.contains(h)
-                || !includes(g, "hooks.before_toolcall")
             {
-                return Err(
-                    "public chat requires distinct Helper AgentId and hooks.before_toolcall grant"
-                        .into(),
-                );
+                return Err("public chat requires distinct Helper AgentId".into());
             }
             Some(h.to_owned())
         } else {
@@ -106,12 +109,25 @@ impl Config {
         })
     }
     fn declarations(&self) -> Value {
-        let hooks = match &self.helper {
-            Some(h) => {
-                json!([{"hook_id":ROUTER_HOOK,"point":"toolcall.before","scope":{"agent":self.router}},{"hook_id":HELPER_HOOK,"point":"toolcall.before","scope":{"agent":h}}])
-            }
-            None => json!([]),
-        };
+        let mut hooks = vec![json!({
+            "hook_id": ROUTER_HOOK,
+            "point": "toolcall.before",
+            "scope": {"agent": self.router}
+        })];
+        for w in &self.workers {
+            hooks.push(json!({
+                "hook_id": worker_hook_id(w),
+                "point": "toolcall.before",
+                "scope": {"agent": w}
+            }));
+        }
+        if let Some(h) = &self.helper {
+            hooks.push(json!({
+                "hook_id": HELPER_HOOK,
+                "point": "toolcall.before",
+                "scope": {"agent": h}
+            }));
+        }
         json!({"ext_protocol_version":4,"tools":decls(),"hooks":hooks,"commands":[],"automation":{}})
     }
 }
@@ -119,14 +135,15 @@ impl Config {
 pub(crate) struct App {
     pub(crate) path: PathBuf,
     pub(crate) rpc: Arc<Rpc>,
-    pub(crate) host: Value,
+    pub(crate) host_id: String,
+    pub(crate) host_incarnation: String,
     pub(crate) router: String,
-    pub(crate) router_session: OnceLock<String>,
+    pub(crate) router_session: RwLock<Option<String>>,
     pub(crate) workers: BTreeSet<String>,
     pub(crate) helper: Option<String>,
     pub(crate) helper_granted: bool,
+    pub(crate) message_events_granted: bool,
     extension: String,
-    owner: String,
     ready: AtomicBool,
     store: OnceLock<Store>,
     mutation: Mutex<()>,
@@ -136,7 +153,13 @@ pub(crate) struct App {
 }
 impl App {
     fn new(path: &Path, rpc: Arc<Rpc>, c: &Config, host: Value) -> Result<Self, String> {
-        need(&host, "host_id")?;
+        let host_id = need(&host, "host_id")?.to_owned();
+        let host_incarnation = host["host_incarnation"]
+            .as_str()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .unwrap_or(&host_id)
+            .to_owned();
         let a = &host["automation"];
         if a["id"] != c.extension
             || !includes(&a["agents"], &c.router)
@@ -145,23 +168,39 @@ impl App {
             return Err("Automation grant missing configured Agents or identity mismatch".into());
         }
         let helper_granted = c.helper.as_ref().is_some_and(|h| includes(&a["agents"], h));
+        if c.helper.is_some() && !helper_granted {
+            return Err(
+                "public chat requires helper_agent in automation.agents grant (Host 0.28.0 endpoint filtering)"
+                    .into(),
+            );
+        }
+        let message_events_granted = a["permissions"]["allow_message_events"]
+            .as_bool()
+            .unwrap_or(false);
         Ok(Self {
             path: path.to_owned(),
             rpc,
-            host,
+            host_id,
+            host_incarnation,
             router: c.router.clone(),
-            router_session: c.session.clone().map(OnceLock::from).unwrap_or_default(),
+            router_session: RwLock::new(c.session.clone()),
             workers: c.workers.clone(),
             helper: c.helper.clone(),
             helper_granted,
+            message_events_granted,
             extension: c.extension.clone(),
-            owner: new_host_id()?,
             ready: AtomicBool::new(false),
             store: OnceLock::new(),
             mutation: Mutex::new(()),
             scheduler: OnceLock::new(),
             lease: OnceLock::new(),
-            observations: Mutex::new(json!({"subscriptions":{},"sessions":{}})),
+            observations: Mutex::new(json!({
+                "subscription": null,
+                "sessions": {},
+                "turn_results": {},
+                "resync_needed": false,
+                "subscription_error": null
+            })),
         })
     }
     pub(crate) fn wake(&self) {
@@ -174,6 +213,12 @@ impl App {
     }
     pub(crate) fn db(&self) -> &Store {
         self.store.get().expect("store initialized")
+    }
+    pub(crate) fn router_session(&self) -> Option<String> {
+        self.router_session.read().unwrap().clone()
+    }
+    pub(crate) fn set_router_session(&self, sid: String) {
+        *self.router_session.write().unwrap() = Some(sid);
     }
 }
 
@@ -218,7 +263,7 @@ pub fn serve(path: &Path) -> Result<(), String> {
                     )?);
                     app = Some(a.clone());
                     scheduler = Some(thread::spawn(move || {
-                        if let Err(e) = a.dispatch() {
+                        if let Err(e) = a.clone().dispatch() {
                             eprintln!("superagent scheduler stopped: {e}")
                         }
                         a.ready.store(false, Ordering::Release);

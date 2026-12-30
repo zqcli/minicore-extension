@@ -4606,16 +4606,29 @@ impl UiApp {
         let Some(node) = self.flow_nodes.get(self.selected_flow_node).cloned() else {
             return;
         };
-        let target_step_id = node.exec_step_id.or(node.step_id);
-        let (Some(run_seq), Some(step_id)) = (node.run_seq, target_step_id) else {
+        let Some(run_seq) = node.run_seq else {
             return;
         };
-        if let Some(run) = detail.runs.iter().find(|r| r.run_seq == run_seq)
-            && let Some(step) = run.steps.iter().find(|s| s.id == step_id).cloned()
-            && flow::has_full_process_inspector(&step)
-            && !flow::is_unbound_worker_step_in_context(self, &detail, run, &step)
+        let Some(run) = detail.runs.iter().find(|r| r.run_seq == run_seq) else {
+            return;
+        };
+        let mut candidates = Vec::with_capacity(2);
+        if let Some(sid) = node.step_id {
+            candidates.push(sid);
+        }
+        if let Some(eid) = node.exec_step_id
+            && !candidates.iter().any(|s| s == &eid)
         {
-            self.open_inspector(detail.thread.id.clone(), run_seq, step);
+            candidates.push(eid);
+        }
+        for step_id in candidates {
+            if let Some(step) = run.steps.iter().find(|s| s.id == step_id).cloned()
+                && flow::has_full_process_inspector(&step)
+                && !flow::is_unbound_worker_step_in_context(self, &detail, run, &step)
+            {
+                self.open_inspector(detail.thread.id.clone(), run_seq, step);
+                return;
+            }
         }
     }
 

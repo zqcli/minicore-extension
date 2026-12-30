@@ -689,7 +689,7 @@ fn peer_states_are_visible_under_their_sender_and_only_bound_creates_a_receipt()
     let before = render(&mut app);
     shows(
         row(&before, "Peer", "payload-bound"),
-        &["◇ accepted · ↗ to"],
+        &["◇ ↗ to", "(follow-up · accepted)"],
     );
     assert!(!before.contains("↙ from"));
 
@@ -726,14 +726,14 @@ fn peer_states_are_visible_under_their_sender_and_only_bound_creates_a_receipt()
     assert_eq!(incoming.session_id.as_deref(), Some("review-sid"));
     assert_eq!(incoming.run_turn_id.as_deref(), Some(peer_turn));
     assert_eq!(incoming.run_id, None);
-    assert_eq!(incoming.parent_executor_id, None);
+    assert_eq!(incoming.parent_executor_id.as_deref(), Some("runR"));
     assert!(!is_worker_step_live(&app, Some(detail), incoming));
     assert_eq!(inspector_session_target(incoming), None);
     let receipt_id = incoming.id.clone();
     assert_eq!(screen.matches("↙ from").count(), 1);
     shows(
         row(&screen, "↙ from", "payload-bound"),
-        &["Peer", "✓ bound", "(follow-up)"],
+        &["Peer", "✓ ↙ from", "(follow-up)"],
     );
     for (state, glyph) in states {
         let payload = format!("payload-{state}");
@@ -747,11 +747,20 @@ fn peer_states_are_visible_under_their_sender_and_only_bound_creates_a_receipt()
             assert_eq!(incoming.target_ref, outgoing.target_ref);
             let observation = outgoing.target_ref.as_deref().unwrap();
             assert_eq!(receipt_id, format!("peer-in:{observation}"));
+            shows(
+                row(&screen, "↗ to", &payload),
+                &["Peer", "✓ ↗ to", "(follow-up)"],
+            );
+        } else {
+            shows(
+                row(&screen, "↗ to", &payload),
+                &[
+                    "Peer",
+                    &format!("{glyph} ↗ to"),
+                    &format!("(follow-up · {state})"),
+                ],
+            );
         }
-        shows(
-            row(&screen, "↗ to", &payload),
-            &["Peer", &format!("{glyph} {state} ·")],
-        );
     }
     let rejected_id = peers
         .iter()
@@ -759,16 +768,34 @@ fn peer_states_are_visible_under_their_sender_and_only_bound_creates_a_receipt()
         .unwrap()
         .id
         .clone();
+    assert!(
+        app.flow_nodes
+            .iter()
+            .filter(|node| {
+                node.step_id
+                    .as_deref()
+                    .is_some_and(|id| id.starts_with("peer"))
+            })
+            .all(|node| node.exec_step_id.is_some())
+    );
     app.flow_focus = FlowFocus::Process;
     app.selected_flow_node = app
         .flow_nodes
         .iter()
         .position(|node| node.step_id.as_ref() == Some(&receipt_id))
         .unwrap();
-    assert_eq!(app.flow_nodes[app.selected_flow_node].exec_step_id, None);
+    assert_eq!(
+        app.flow_nodes[app.selected_flow_node]
+            .exec_step_id
+            .as_deref(),
+        Some("run:runR")
+    );
     key(&mut app, KeyCode::Enter);
     let expanded = render(&mut app);
-    shows(row(&expanded, "Peer", "↙ from"), &["[Full ↗]"]);
+    shows(
+        &expanded,
+        &["Session: review-sid", peer_turn, "(peer turn)", "[Full ↗]"],
+    );
     key(&mut app, KeyCode::Char('f'));
     assert_eq!(app.inspector.as_ref().unwrap().step.id, receipt_id);
     shows(
@@ -869,13 +896,16 @@ fn peer_receipt_and_reply_render_under_the_original_request_after_redispatch() {
     assert_eq!(original.request_id, "req2");
     let incoming = original.steps.iter().find(|s| s.id == receipt).unwrap();
     assert_eq!(incoming.run_turn_id.as_deref(), Some("peer-turn-b1"));
+    assert_eq!(incoming.run_id, None);
+    assert_eq!(incoming.parent_executor_id.as_deref(), Some("runR"));
     let outgoing = original
         .steps
         .iter()
         .find(|s| s.summary == "audit answer")
         .unwrap();
     assert_eq!(outgoing.direction.as_deref(), Some("out"));
-    assert_eq!(outgoing.parent_executor_id, None);
+    assert_eq!(outgoing.run_id, None);
+    assert_eq!(outgoing.parent_executor_id.as_deref(), Some("runR"));
     assert_eq!(detail.runs[2].request_id, "req3");
     assert!(
         detail.runs[2]
@@ -884,8 +914,14 @@ fn peer_receipt_and_reply_render_under_the_original_request_after_redispatch() {
             .all(|s| s.stage != StepStage::Peer)
     );
     let screen = render(&mut app);
-    shows(row(&screen, "↙ from", "audit question"), &["✓ bound"]);
-    shows(row(&screen, "↗ to", "audit answer"), &["◇ accepted"]);
+    shows(
+        row(&screen, "↙ from", "audit question"),
+        &["✓ ↙ from", "(follow-up)"],
+    );
+    shows(
+        row(&screen, "↗ to", "audit answer"),
+        &["◇ ↗ to", "(follow-up · accepted)"],
+    );
 }
 
 #[test]
@@ -1677,4 +1713,279 @@ fn rotate_session_checks_expected_host_identity_and_rejects_unknown_targets() {
     submit(&mut app, "/rotate-session nonexistent");
     assert!(actions(&mut app).is_empty());
     shows(&render(&mut app), &["Worker binding unavailable"]);
+}
+
+#[test]
+fn peer_steer_interleaves_chronologically_and_hides_unattached_peers_from_run_root() {
+    let f = Fixture::new();
+    f.seed(REVIEWER);
+    // Add a teammate with an active assignment in the project but NO Execute in req2.
+    f.seed(
+        r#"
+        INSERT INTO tasks(id,title,scope,goal,acceptance,status,revision,created_at,updated_at)
+        VALUES ('gamma','Task Gamma','atlas','Assist','[]','in_progress',1,205,205);
+        INSERT INTO task_chat_sources(task_id,message_id) VALUES ('gamma','req2');
+        INSERT INTO worker_sessions(id,host_id,project_scope,worker_key,worker_profile,
+                                    session_id,lifecycle,created_at,updated_at)
+        VALUES ('helper-slot','host','atlas','assist','builder','gamma-sid','ready',206,206);
+        INSERT INTO assignments(id,task_id,worker_session_id,host_session_id,worker_profile,
+                                source_user_message_id,status,created_at,updated_at)
+        VALUES ('bindG','gamma','helper-slot','gamma-sid','builder','req1','active',207,207);
+        "#,
+    );
+    let store = Store::open(&f.path).unwrap();
+    // 1) Outgoing steer from run2 -> audit (placed BEFORE readyB report at 225).
+    store
+        .record_peer_gated(
+            "atlas",
+            Some("req2"),
+            Some("run2"),
+            "bindB",
+            "beta",
+            "fixed",
+            "bindR",
+            "audit",
+            "review-sid",
+            "fixed",
+            "turn2",
+            "steer-out",
+            "steer",
+            None,
+            "steer-before-report",
+        )
+        .unwrap();
+    assert!(
+        store
+            .confirm_peer_tool_result("fixed", "turn2", "steer-out", Some("m-out"), true)
+            .unwrap()
+    );
+    assert!(
+        store
+            .confirm_peer_message_bound("review-sid", "m-out", "turnR", Some(3), 221)
+            .unwrap()
+    );
+    // 2) Incoming steer from runR -> beta/run2 (placed AFTER readyB report at 225).
+    store
+        .record_peer_gated(
+            "atlas",
+            Some("req2"),
+            Some("runR"),
+            "bindR",
+            "audit",
+            "review-sid",
+            "bindB",
+            "beta",
+            "fixed",
+            "review-sid",
+            "turnR",
+            "steer-in",
+            "steer",
+            None,
+            "steer-after-report",
+        )
+        .unwrap();
+    assert!(
+        store
+            .confirm_peer_tool_result("review-sid", "turnR", "steer-in", Some("m-in"), true)
+            .unwrap()
+    );
+    assert!(
+        store
+            .confirm_peer_message_bound("fixed", "m-in", "turn2", Some(4), 230)
+            .unwrap()
+    );
+    // 3) Outgoing steer from run2 -> gamma (no Execute in req2; bound to standalone peer turn).
+    store
+        .record_peer_gated(
+            "atlas",
+            Some("req2"),
+            Some("run2"),
+            "bindB",
+            "beta",
+            "fixed",
+            "bindG",
+            "gamma",
+            "gamma-sid",
+            "fixed",
+            "turn2",
+            "steer-orphan",
+            "steer",
+            None,
+            "steer-to-no-exec",
+        )
+        .unwrap();
+    assert!(
+        store
+            .confirm_peer_tool_result("fixed", "turn2", "steer-orphan", Some("m-orphan"), true)
+            .unwrap()
+    );
+    assert!(
+        store
+            .confirm_peer_message_bound("gamma-sid", "m-orphan", "gamma-peer-turn", Some(5), 240)
+            .unwrap()
+    );
+    f.seed(
+        r#"
+        UPDATE peer_observations SET created_at = 220 WHERE call_id = 'steer-out';
+        UPDATE peer_observations SET created_at = 228 WHERE call_id = 'steer-in';
+        UPDATE peer_observations SET created_at = 235 WHERE call_id = 'steer-orphan';
+        "#,
+    );
+    let mut app = f.threads();
+    app.process_pane_mode = ProcessPaneMode::Expanded;
+    app.process_fold_mode = ProcessFoldMode::ExpandedAll;
+    let screen = render(&mut app);
+
+    // Attached peers: 3 under run2 (out audit, in audit, out gamma) + 2 under runR = 5 attached;
+    // gamma's incoming peer has no Execute in req2, so it is NOT rendered outside Run and NOT counted in [Peers (N)].
+    shows(&screen, &["[Peers (5)]"]);
+    let (_, process) = screen.split_once("[Peers (5)]").unwrap();
+    shows(
+        row(process, "↗ to", "steer-before-report"),
+        &["✓ ↗ to", "(steer)"],
+    );
+    shows(
+        row(process, "↙ from", "steer-after-report"),
+        &["✓ ↙ from", "(steer)"],
+    );
+    shows(
+        row(process, "↗ to", "steer-to-no-exec"),
+        &["✓ ↗ to", "(steer)"],
+    );
+    assert!(
+        !process
+            .lines()
+            .any(|line| line.contains("↙ from") && line.contains("steer-to-no-exec")),
+        "unattached peer receipt must not render outside Execute:\n{screen}"
+    );
+    assert!(
+        app.flow_nodes
+            .iter()
+            .filter(|node| {
+                node.step_id
+                    .as_deref()
+                    .is_some_and(|id| id.starts_with("peer"))
+            })
+            .all(|node| node.exec_step_id.is_some())
+    );
+    // Chronological interleaving under run2: steer-out (220) < readyB report (225) < steer-in (230) < steer-orphan (235).
+    let p_out = process.find("steer-before-report").unwrap();
+    let p_rep = process.find("Build checked").unwrap();
+    let p_in = process.find("steer-after-report").unwrap();
+    let p_orphan = process.find("steer-to-no-exec").unwrap();
+    assert!(p_out < p_rep && p_rep < p_in && p_in < p_orphan);
+
+    // Adding gamma's first Execute in req2 later (t=260 > peer bound_at=240) must NOT
+    // retroactively attach the earlier standalone peer, render it outside Run, or count it.
+    f.seed(
+        r#"
+        INSERT INTO delegation_runs(id,host_id,host_incarnation,task_message_id,router_agent_id,
+            router_session_id,router_turn_id,tool_call_id,target_agent_id,target_session_id,
+            kind,assignment_id,task_id,source_user_message_id,task_revision,dispatch_seq,
+            execution_status,execution_turn_id,delivery_status,accepted_at,started_at,settled_at,updated_at)
+        VALUES ('runG','host','inc','msgG','router','root','route2','callG','builder','gamma-sid',
+                'worker','bindG','gamma','req2',1,1,'completed','turnG','accepted',260,261,270,270);
+        "#,
+    );
+    f.refresh(&mut app);
+    let detail = app.explicit_selected_thread_detail().unwrap();
+    let early_peer = detail.runs[1]
+        .steps
+        .iter()
+        .find(|s| {
+            s.stage == StepStage::Peer
+                && s.direction.as_deref() == Some("in")
+                && s.summary == "steer-to-no-exec"
+        })
+        .unwrap();
+    assert_eq!(early_peer.run_id, None);
+    assert_eq!(early_peer.parent_executor_id, None);
+
+    let after = render(&mut app);
+    shows(&after, &["[Peers (5)]"]);
+    let (_, process_after) = after.split_once("[Peers (5)]").unwrap();
+    assert!(
+        !process_after
+            .lines()
+            .any(|line| line.contains("↙ from") && line.contains("steer-to-no-exec")),
+        "pre-execute standalone peer must not attach to future Execute or render outside Run:\n{after}"
+    );
+    assert!(
+        app.flow_nodes
+            .iter()
+            .filter(|node| {
+                node.step_id
+                    .as_deref()
+                    .is_some_and(|id| id.starts_with("peer"))
+            })
+            .all(|node| node.exec_step_id.is_some())
+    );
+}
+
+#[test]
+fn historical_paused_execute_is_resolved_when_superseded_by_new_wave_or_completion() {
+    let f = Fixture::new();
+    f.seed(
+        r#"
+        UPDATE delegation_runs
+        SET execution_status = 'completed', delivery_status = 'accepted', settled_at = 225, updated_at = 225
+        WHERE id = 'run2';
+        INSERT INTO reports(id,run_id,assignment_id,task_id,session_id,turn_id,call_id,kind,
+                            summary,task_revision,source_user_message_id,created_at)
+        VALUES ('pauseB','run2','bindB','beta','fixed','turn2','pause-call','paused','Need credentials',7,'req2',224);
+        INSERT INTO delegation_runs(id,host_id,host_incarnation,task_message_id,router_agent_id,
+            router_session_id,router_turn_id,tool_call_id,target_agent_id,target_session_id,
+            kind,assignment_id,task_id,source_user_message_id,task_revision,dispatch_seq,
+            execution_status,execution_turn_id,delivery_status,accepted_at,started_at,settled_at,updated_at)
+        VALUES ('run2b','host','inc','msg2b','router','root','route2','call2b','builder','fixed',
+                'worker','bindB','beta','req2',8,2,'completed','turn2b','accepted',240,241,260,260);
+        INSERT INTO reports(id,run_id,assignment_id,task_id,session_id,turn_id,call_id,kind,
+                            summary,task_revision,source_user_message_id,created_at)
+        VALUES ('readyB2','run2b','bindB','beta','fixed','turn2b','ready-call','ready','Build finished',8,'req2',255);
+        UPDATE tasks
+        SET status = 'done', revision = 8, accepted_assignment_id = 'bindB', accepted_report_id = 'readyB2', updated_at = 260
+        WHERE id = 'beta';
+        "#,
+    );
+    f.backend.status.lock().unwrap()["sessions"]["fixed"] =
+        json!({"host_status":"idle","session_live":true,"direct_chat_capable":true});
+    let mut app = f.threads();
+    app.process_pane_mode = ProcessPaneMode::Expanded;
+    app.process_fold_mode = ProcessFoldMode::ExpandedAll;
+    let detail = app.explicit_selected_thread_detail().unwrap();
+    let run = &detail.runs[1];
+    assert_eq!(run.request_id, "req2");
+    assert_ne!(run.status, "paused");
+    assert_eq!(run.rollup.paused, 0);
+    let old_exec = step(detail, "run:run2");
+    assert_eq!(old_exec.status, "done");
+    assert!(old_exec.resolved);
+    assert_eq!(old_exec.badge.as_deref(), Some("resolved"));
+
+    let screen = render(&mut app);
+    let (_, process) = screen.split_once("[All]").unwrap();
+    let run_hdr = row(process, "Run #2", "2 done");
+    assert!(
+        !run_hdr.contains("paused"),
+        "Run header should not be paused:\n{screen}"
+    );
+    let exec_rows: Vec<&str> = process
+        .lines()
+        .filter(|line| line.contains("Execute") && line.contains("Task Beta"))
+        .collect();
+    assert_eq!(exec_rows.len(), 2, "expected both waves:\n{screen}");
+    for exec_line in exec_rows {
+        assert!(
+            !exec_line.contains("paused"),
+            "Execute row should not show paused:\n{exec_line}"
+        );
+        assert!(
+            exec_line.contains("done") || exec_line.contains("resolved"),
+            "Execute row should show done/resolved:\n{exec_line}"
+        );
+    }
+    shows(
+        row(process, "Report", "Need credentials"),
+        &["paused → resolved"],
+    );
 }

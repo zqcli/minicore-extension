@@ -3791,10 +3791,18 @@ fn draw_process_toolbar(
         if !is_run_expanded(app, &detail.thread.id, run, total_runs) {
             continue;
         }
+        let exec_keys: HashSet<&str> = run
+            .steps
+            .iter()
+            .filter(|s| s.stage == StepStage::Execute)
+            .map(canonical_exec_key)
+            .collect();
         for step in &run.steps {
             match step.stage {
                 StepStage::Report => report_count += 1,
-                StepStage::Peer => peer_count += 1,
+                StepStage::Peer if executor_id(step).is_some_and(|eid| exec_keys.contains(eid)) => {
+                    peer_count += 1;
+                }
                 _ => {}
             }
         }
@@ -6258,13 +6266,20 @@ fn canonical_exec_key(step: &WorkflowStepRow) -> &str {
     executor_id(step).unwrap_or(&step.id)
 }
 
-/// A standalone follow-up has its own receipt, not an Execute transcript.
+/// A standalone peer turn has its own turn log rather than sharing an Execute transcript.
 pub(super) fn has_full_process_inspector(step: &WorkflowStepRow) -> bool {
     matches!(step.stage, StepStage::Route | StepStage::Execute)
         || (step.stage == StepStage::Peer
-            && step.direction.as_deref() == Some("in")
-            && step.status == "bound"
-            && executor_id(step).is_none())
+            && step.run_id.is_none()
+            && (step.direction.as_deref() == Some("out") || step.status == "bound")
+            && step
+                .session_id
+                .as_deref()
+                .is_some_and(|s| !s.trim().is_empty())
+            && step
+                .run_turn_id
+                .as_deref()
+                .is_some_and(|t| !t.trim().is_empty()))
 }
 
 fn append_wrapped_action_buttons(
@@ -6560,8 +6575,7 @@ fn peer_glyph_and_style(status: &str, theme: &ThemeBundle) -> (&'static str, Sty
     }
 }
 
-fn format_peer_relation_label(step: &WorkflowStepRow) -> String {
-    let verb = peer_semantic_verb(step);
+fn peer_direction_target(step: &WorkflowStepRow) -> String {
     if matches!(step.target_kind.as_str(), "clarify" | "broadcast") {
         let from = step
             .from_label
@@ -6569,7 +6583,7 @@ fn format_peer_relation_label(step: &WorkflowStepRow) -> String {
             .map(str::trim)
             .filter(|s| !s.is_empty())
             .unwrap_or("Router");
-        return format!("↙ from {from} ({verb})");
+        return format!("↙ from {from}");
     }
     if step.direction.as_deref() == Some("in") {
         let from = step
@@ -6578,7 +6592,7 @@ fn format_peer_relation_label(step: &WorkflowStepRow) -> String {
             .map(str::trim)
             .filter(|s| !s.is_empty())
             .unwrap_or("peer");
-        format!("↙ from {from} ({verb})")
+        format!("↙ from {from}")
     } else {
         let to = step
             .to_label
@@ -6586,7 +6600,24 @@ fn format_peer_relation_label(step: &WorkflowStepRow) -> String {
             .map(str::trim)
             .filter(|s| !s.is_empty())
             .unwrap_or("peer");
-        format!("↗ to {to} ({verb})")
+        format!("↗ to {to}")
+    }
+}
+
+fn format_peer_relation_label(step: &WorkflowStepRow) -> String {
+    let verb = peer_semantic_verb(step);
+    let dir_target = peer_direction_target(step);
+    format!("{dir_target} ({verb})")
+}
+
+fn format_peer_child_label(step: &WorkflowStepRow) -> String {
+    let verb = peer_semantic_verb(step);
+    let dir_target = peer_direction_target(step);
+    let status = step.status.trim();
+    if status == "bound" || status.is_empty() {
+        format!("{dir_target} ({verb})")
+    } else {
+        format!("{dir_target} ({verb} · {status})")
     }
 }
 
@@ -8669,7 +8700,7 @@ fn append_workflow_run(
             let slot = executor_id(step).and_then(|eid| exec_slot_by_id.get(eid).copied());
             if let Some(s_idx) = slot {
                 children_by_slot[s_idx].push(step);
-            } else {
+            } else if step.stage == StepStage::Report {
                 orphan_steps.push(step);
             }
         }
@@ -8678,7 +8709,7 @@ fn append_workflow_run(
         let keep = match app.process_filter {
             ProcessFilter::All => true,
             ProcessFilter::Reports => orphan.stage == StepStage::Report,
-            ProcessFilter::Peers => orphan.stage == StepStage::Peer,
+            ProcessFilter::Peers => false,
         };
         if keep {
             top_steps.push(orphan);
@@ -9246,11 +9277,7 @@ fn append_workflow_run(
                 let (cglyph, cstyle, kind_target) = match child.stage {
                     StepStage::Peer => {
                         let (g, st) = peer_glyph_and_style(&child.status, theme);
-                        (
-                            g,
-                            st,
-                            format!("{} · {}", child.status, format_peer_relation_label(child)),
-                        )
+                        (g, st, format_peer_child_label(child))
                     }
                     _ => {
                         let sem = child
@@ -9409,7 +9436,9 @@ fn append_workflow_run(
                         .max(rails::MIN_WIDTH);
                     let mut subdoc = RenderedDoc::default();
                     match child.stage {
-                        StepStage::Peer => build_peer_subdoc(&mut subdoc, child, inner_w, app),
+                        StepStage::Peer => {
+                            build_peer_subdoc(&mut subdoc, run.run_seq, child, inner_w, app)
+                        }
                         StepStage::Report if is_alert_step(child) => {
                             build_alert_subdoc(&mut subdoc, child, inner_w, app)
                         }
@@ -9735,7 +9764,7 @@ fn append_workflow_run(
                     );
                 }
                 StepStage::Peer => {
-                    build_peer_subdoc(&mut subdoc, step, inner_w, app);
+                    build_peer_subdoc(&mut subdoc, run.run_seq, step, inner_w, app);
                 }
                 StepStage::Report if is_alert_step(step) => {
                     build_alert_subdoc(&mut subdoc, step, inner_w, app);
@@ -10084,7 +10113,7 @@ fn draw_inspector_pane(
             build_route_subdoc(&mut doc, &insp.step, doc_w, merged_override.as_ref(), app);
         }
         StepStage::Peer => {
-            build_peer_subdoc(&mut doc, &insp.step, doc_w, app);
+            build_peer_subdoc(&mut doc, insp.run_seq, &insp.step, doc_w, app);
         }
         StepStage::Report if is_alert_step(&insp.step) => {
             build_alert_subdoc(&mut doc, &insp.step, doc_w, app);
@@ -11323,7 +11352,13 @@ fn build_alert_subdoc_inner(
     }
 }
 
-fn build_peer_subdoc(doc: &mut RenderedDoc, step: &WorkflowStepRow, width: usize, app: &UiApp) {
+fn build_peer_subdoc(
+    doc: &mut RenderedDoc,
+    run_seq: usize,
+    step: &WorkflowStepRow,
+    width: usize,
+    app: &UiApp,
+) {
     let theme = &app.theme;
     let tz = app.display_time_zone();
     let rel_lbl = format_peer_relation_label(step);
@@ -11355,11 +11390,26 @@ fn build_peer_subdoc(doc: &mut RenderedDoc, step: &WorkflowStepRow, width: usize
         doc.push_line(rails::rail_row(
             theme.styles.card_rail(),
             vec![Span::styled(
-                format!(" Session: {session} · Turn: {turn}"),
+                format!(" Session: {session} · Turn: {turn} (peer turn)"),
                 theme.styles.meta(),
             )],
             width,
         ));
+        if app.inspector.as_ref().is_none_or(|i| i.step.id != step.id) {
+            append_wrapped_action_buttons(
+                doc,
+                vec![(
+                    "[Full ↗]",
+                    theme.styles.accent(),
+                    DetailActionKind::OpenStepFullInspector {
+                        run_seq,
+                        step_id: step.id.clone(),
+                    },
+                )],
+                width,
+                theme,
+            );
+        }
     }
     if let Some(peer_task) = step
         .peer_task_title

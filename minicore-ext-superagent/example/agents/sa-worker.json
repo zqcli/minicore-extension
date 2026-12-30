@@ -21,6 +21,9 @@
         "name": "bash"
       },
       {
+        "name": "agent"
+      },
+      {
         "name": "superagent_report"
       },
       {

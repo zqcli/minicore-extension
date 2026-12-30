@@ -26,8 +26,10 @@
           "automation": {
             "agents": [
               "<ROUTER_AGENT_ID>",
-              "<WORKER_AGENT_ID>"
-            ]
+              "<WORKER_AGENT_ID>",
+              "<HELPER_AGENT_ID>"
+            ],
+            "allow_message_events": true
           },
           "hooks_before_toolcall": true
         },
@@ -39,7 +41,8 @@
             "superagent_memory",
             "superagent_recall",
             "superagent_inbox",
-            "superagent_reply"
+            "superagent_reply",
+            "superagent_message"
           ]
         }
       },

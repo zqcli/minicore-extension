@@ -4,45 +4,41 @@ Super-agent ships as one Rust executable with bundled SQLite FTS5. No Python,
 separately installed third-party packages or extra model service are required.
 MiniCore Host runs the models and owns native sessions, delegation and usage.
 Super-agent keeps public messages, tasks, reports and explicit memory in one
-local SQLite ledger. Target: Host/TUI 0.26.12, process protocol v4.
+local SQLite ledger. Requires Host 0.28.0 (process protocol v4).
 
-## V12.3 collaboration
+**Breaking ledger change: schema v2.** Back up the stopped database and its WAL.
+Choose a new `--db` path for all three processes or rebuild the old ledger from
+scratch. There is no in-place upgrade. Keep the original data for rollback.
 
-Reply to any public message to inherit its thread. Router claims include a short
-`quoted` preview. PROCESS shows both sides of peer messages, Router prompts and
-resolved pauses. Session inspection reports bounded usage and indicates when the
-history scan is incomplete; missing cache data has no hit percentage.
+## Native collaboration
 
-Workers can message `to="peers"` in their named project. Router can `inspect` an
-assignment, `cancel` its current turn without closing the task, or `broadcast`
-to active Workers outside review. Sends default to `follow_up`; `steer` is opt-in.
-Peer messages and clarifications have no per-revision quota. For a claimed pause,
-the Router may dispatch a read-only `Superagent helper report-<report_id>\n...`,
-finish the event, then claim the result and `clarify` within the original authority.
+Host owns delivery, cancellation and delegation results. Super-agent binds tasks
+and reports to the actual Worker Session, task revision and delegation.
 
-## V12.4 identity, silent peer waits, and two-phase Ack
-
-Assignments carry optional first-class `role` (e.g. `dev`, `reviewer`, `qa`) and
-`label` (e.g. `Reviewer`, `Dev·Calendar`) fields. `superagent_message(action="list")`
-returns each peer's `role`, `label`, `last_report_kind`, and `waiting_for` so
-Workers can discover teammates and the project's Reviewer directly without waiting
-serially for UUID handoffs.
-
-Three-tier reporting keeps peer coordination quiet: `progress` and
-`paused(waiting_for="dependency")` are persisted for ledger audit without waking
-the Router, setting `blocked_reason`, or raising `needs_you` / `paused` alarms;
-`PROCESS` renders peer messages with `<label> #<short6>` identities and projects
-`waiting_peer` waits cleanly until resolved. `superagent_inbox(action="claim")`
-includes an `active_assignments` global snapshot (up to 24 active assignments with
-identity, latest report summary, and `peer_msg_count`), and `superagent_task` /
-`superagent_assign` queries expose the same live status fields. For multi-task
-batch dispatches, the Router sends a lightweight `superagent_reply(kind="ack", finish=false)`
-receipt immediately after claim, followed by the full dispatch summary with
-`finish=true`. When the user explicitly pre-authorizes auto-release upon
-independent Reviewer approval, the Router records revision-bound grants via
-`superagent_task(action="authorize_review")` (revocable via `revoke_review` or
-automatically on rework/rotation/cancellation) and consumes them in the later
-Reviewer report turn via `superagent_task(action="update", changes={"status":"done"}, report_id=..., reviewer_report_id=...)`.
+- Router calls `superagent_inbox(action="claim")` to synchronize all native
+  `<delegation-result>` inputs bound to this Turn. Handle each separately.
+  A batch containing only `progress` or `paused(waiting_for="dependency")`
+  needs no public reply. Publish user-facing replies with `superagent_reply`.
+- For one-off work, use the claimed input's Turn-scoped `helper_alias` in
+  `agent(action="create", agent=<helper_agent_id>, mode="memory", alias=<helper_alias>, allow_delegation=false, text=...)`.
+  Send plain instructions. Memory Helpers disappear on restart.
+- **Path Y: fixed Worker roster.** Look up `superagent_assign(action="workers")`.
+  Within a project, reuse stable `worker_key` values across tasks. `create`
+  finds or creates a persistent Session without overrides and binds a task;
+  `prepare` continues a binding and `clarify` answers an eligible paused report.
+  Each prepares one delegation for this Router Turn. Dispatch using
+  `agent(action="delegate", target=<host_session_id>, text=...)`. To stop an
+  active delegation, use `agent(action="control", command="cancel", target=<host_session_id>, task_message_id=...)`.
+- Workers discover same-project peers with `superagent_message(action="list")`
+  and coordinate with `agent(action="send", target=<peer_host_session_id>, mode="follow_up", text=...)`.
+  Only a delegated Turn with `task_message_id` can submit a formal report.
+  Peer and Direct Turns cannot.
+- For explicit user pre-authorization, record `authorize_review` for each
+  target. An independent Reviewer in a different Worker Session must submit a
+  subsequent `ready` report listing the verified target `report_id` values in
+  `reviewed_report_ids`. Check current revisions and coverage before calling
+  `superagent_task(action="update", changes={"status":"done"}, report_id=..., reviewer_report_id=...)`.
+  Use `revoke_review` to withdraw a grant.
 
 ## Install
 
@@ -74,9 +70,10 @@ Back up your configuration. Start with isolated config and data roots.
    dedicated Router, persistent Worker and temporary memory Helper. Replace the
    model aliases and set `session_defaults.workspace.path` to an existing
    absolute project directory. Keep the ledger outside that workspace. The
-   example Helper starts read-only. The Worker uses `read`, `write`, `edit`,
-   `apply_patch`, `bash`, `superagent_report`, `superagent_memory` and
-   `superagent_message`; review the workspace and approval settings first.
+   example Helper starts read-only. Router and Worker need the native
+   `agent` tool. Keep approval set to `ask`. Configure each Worker profile's
+   default workspace for its intended project before creating Sessions. A task
+   scope does not change the workspace. Use separate profiles for distinct roots.
 2. On a fresh Host, bootstrap the profiles without extension tools first.
    Obtain the **actual Agent IDs** and the persistent **root Router Session ID**
    from Host. Declaration keys such as `sa-router` are not those IDs.
@@ -86,15 +83,11 @@ Back up your configuration. Start with isolated config and data roots.
    Router `web_search` explicitly off and leave execution to Workers and Helpers.
 4. Merge `extensions.superagent` from [extensions.json](example/extensions.json).
    Replace all ID placeholders in `backend.settings` and `backend.grants`.
-   You may omit `router_session` (remove the key): startup validates the saved
-   binding first, or discovers the newest eligible user-created persistent
-   Router root with native `web_search: off`. If unavailable, check the IPC
-   `scheduler_error`, create a suitable Router session and restart. Existing
-   bindings are protected against implicit replacement. Worker configuration
-   drift appears in `worker_config_drifts`; rotate an idle Worker to apply new
-   defaults. Rotation does not replay past prompts; send new work explicitly.
-   Keep `chat_enabled`, `grants.tools` and `grants.hooks_before_toolcall` enabled
-   for the sample. Automation grants are Agent-scoped, so use dedicated IDs.
+   List the Router, all Worker profiles and the Helper in
+   `backend.grants.automation.agents`: Host checks both message endpoints.
+   Set `backend.grants.automation.allow_message_events` to `true`. Keep
+   `chat_enabled`, `grants.tools` and `grants.hooks_before_toolcall` enabled.
+   Use dedicated Agent IDs because Automation access is Agent-scoped.
 5. Replace all three `command` values with the **same absolute executable path**
    and all three `--db` values with the **same absolute ledger path**. Use an
    existing private, writable parent directory (Unix: mode `0700`). Avoid `~`.
@@ -105,15 +98,6 @@ Back up your configuration. Start with isolated config and data roots.
 | `backend.process` | `serve --db /ABSOLUTE/PATH/TO/superagent.sqlite3` | Host starts the stdio backend. |
 | `ui.tui.panels` → `chat` | `chat --db /ABSOLUTE/PATH/TO/superagent.sqlite3` | Workspace requiring the running backend. |
 | `ui.tui.panels` → `board` | `board --db /ABSOLUTE/PATH/TO/superagent.sqlite3` | Independent read-only modal. |
-
-**Optional direct Helper access.** The sample grants Automation to Router and
-Workers. Keep `backend.settings.helper_agent` set even with these minimal grants:
-the Router can still delegate natively and relay follow-ups and results. To
-connect directly, also add that same Helper Agent ID to
-`backend.grants.automation.agents`. This enables zero-hop session stream
-observation, context token telemetry and direct creation and follow-up of
-memory Helpers in **Helpers · mem**. A memory Helper is temporary; use a
-persistent Worker for authorized project work that must survive a restart.
 
 Start or `/reload` MiniCore and continue the bound Router root. Verify the
 actual session tools and try an ordinary question before dispatching work.
@@ -189,7 +173,7 @@ editor and Markdown rendering, `boxmaid` for Mermaid diagrams and adaptive
   not authorize a project task. Explicitly deferred work can stay in backlog.
 - For an authorized project deliverable, reuse the relevant task or create a
   named project task with a goal and acceptance criteria. The Worker reports
-  evidence. Keep delivered work in review until the user accepts it. A report,
+  evidence. Keep work in review until user acceptance or authorized independent approval. A report,
   historical approval or Helper result cannot authorize new work.
 - Query current tasks and memory for business state. Use `superagent_recall`
   for earlier conversations. FTS5 is lexical; supply aliases where useful.
@@ -202,13 +186,10 @@ editor and Markdown rendering, `boxmaid` for Mermaid diagrams and adaptive
 
 ## Upgrade or remove
 
-Stop the backend and close both panels. Back up the configuration, executable
-or old runtime, and ledger with SQLite backup or a stopped database including
-any WAL. Preserve Host session files, IDs and Router binding. When moving from
-the script-based installation, replace all three command lines as shown above,
-removing the interpreter flags and script path. Test on a copy before switching
-the live ledger. Check existing tasks, reports and unresolved dispatches against
-Host history. For rollback restore the matched runtime, configuration and data.
+Close both panels and stop the backend before changing databases. Preserve the
+matching executable, configuration, Host Session files and ledger backup for
+rollback. A fresh ledger does not restore earlier tasks, grants or assignments.
+Check Host history before reissuing work.
 
 Before uninstalling, resolve active assignments and remove extension tools from
 Agent, Session and Host selections. Keep a ledger backup to retain board and

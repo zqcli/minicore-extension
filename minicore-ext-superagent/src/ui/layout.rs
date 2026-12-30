@@ -1,6 +1,8 @@
 //! Unified design system, global frame chrome, hit-test registry, typography,
 //! and scrollable document viewport with lossless mouse selection.
 
+use std::collections::HashMap;
+
 use jiff::tz::TimeZone;
 use minicore_ui_kit::chrome::{self, highlight_line, spans_width};
 use minicore_ui_kit::markdown;
@@ -57,6 +59,10 @@ impl ThemeBundle {
             surface,
         }
     }
+
+    pub fn cache_key(&self) -> (ThemeKind, bool) {
+        (self.kind, self.styles.accent() == Style::default())
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -74,6 +80,44 @@ pub struct Toast {
     pub ticks_left: u8,
 }
 
+/// Identifies which scrollable document owns a clickable Mermaid preview.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MermaidSource {
+    ThreadDetail,
+    ThreadProcess,
+    Chat,
+    BoardLeft,
+    BoardRight,
+    BoardCombined,
+}
+
+/// Filter chips shown in the fixed 1-row toolbar above the `PROCESS` viewport.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum ProcessFilter {
+    #[default]
+    All,
+    Reports,
+    Peers,
+}
+
+impl ProcessFilter {
+    pub fn next(self) -> Self {
+        match self {
+            Self::All => Self::Reports,
+            Self::Reports => Self::Peers,
+            Self::Peers => Self::All,
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::All => "All",
+            Self::Reports => "Reports",
+            Self::Peers => "Peers",
+        }
+    }
+}
+
 /// Interactive actions embedded inside detail panes and transcript rows.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum DetailActionKind {
@@ -83,10 +127,38 @@ pub enum DetailActionKind {
         thread_id: String,
         pinned: bool,
     },
-    StartPromoteThread(String),
-    ToggleTaskContract,
+    ArchiveThread {
+        thread_id: String,
+        archived: bool,
+    },
+    ToggleTasksDrawer,
+    ToggleTaskDrawerItem(String),
+    ToggleTriggersDrawer,
+    ApproveTask {
+        task_id: String,
+        expected_revision: i64,
+        report_id: Option<String>,
+    },
+    ReworkTask {
+        task_id: String,
+    },
+    CancelTask {
+        task_id: String,
+        expected_revision: i64,
+    },
+    ToggleMemorySection,
+    ForgetMemory {
+        scope: String,
+        key: String,
+        revision: Option<i64>,
+    },
     ToggleRunCollapse(usize),
     ToggleStepInline {
+        run_seq: usize,
+        step_id: String,
+    },
+    ToggleProcessExecutorGroup(String),
+    ToggleProcessSessionInline {
         run_seq: usize,
         step_id: String,
     },
@@ -100,7 +172,18 @@ pub enum DetailActionKind {
         session_id: Option<String>,
         label: String,
     },
+    ToggleFullReport(String),
+    ToggleAck(String),
+    ToggleDecision(String),
+    ToggleReportProgress(String),
+    ToggleExecutorLane(String),
+    JumpToRunTrace(usize),
     CloseInspector,
+    LoadOlderInspector {
+        kind: String,
+        session_id: String,
+        cursor: String,
+    },
     RetryUnconfirmed(String),
     DismissUnconfirmed(String),
     DismissHelper(String),
@@ -116,12 +199,75 @@ pub enum DetailActionKind {
         scope: String,
         item_idx: usize,
     },
-    OpenMermaid(usize),
+    ToggleUserMessage(String),
+    OpenMermaid {
+        source: MermaidSource,
+        index: usize,
+    },
     ChatReplyQuote {
         target_id: String,
-        return_scroll: usize,
+    },
+    StartReply {
+        message_id: String,
+        thread_id: Option<String>,
+        label: String,
+        preview: String,
     },
     JumpToLatest,
+    JumpToLatestProcess,
+}
+
+impl DetailActionKind {
+    /// Returns `true` for state-mutating / destructive actions whose inline hit
+    /// rectangles must never be registered if horizontally clipped at viewport edges.
+    pub fn is_write_action(&self) -> bool {
+        matches!(
+            self,
+            Self::ApproveTask { .. }
+                | Self::ReworkTask { .. }
+                | Self::CancelTask { .. }
+                | Self::ForgetMemory { .. }
+                | Self::ArchiveThread { .. }
+                | Self::PinThread { .. }
+                | Self::RetryUnconfirmed(_)
+                | Self::DismissUnconfirmed(_)
+                | Self::DismissHelper(_)
+        )
+    }
+
+    /// Stable focus key for safe, non-mutating keyboard-navigable controls in `RESULTS`.
+    /// Strictly excludes all write / destructive actions.
+    pub fn safe_focus_key(&self) -> Option<String> {
+        match self {
+            Self::ToggleExecutorLane(k) => Some(format!("exec:{k}")),
+            Self::ToggleAck(k) => Some(format!("ack:{k}")),
+            Self::ToggleDecision(k) => Some(format!("dec:{k}")),
+            Self::ToggleReportProgress(k) => Some(format!("prog:{k}")),
+            Self::ToggleFullReport(k) => Some(format!("full:{k}")),
+            Self::ToggleUserMessage(k) => Some(format!("user:{k}")),
+            Self::ToggleTasksDrawer => Some("drawer:tasks".to_owned()),
+            Self::ToggleTaskDrawerItem(k) => Some(format!("task:{k}")),
+            Self::ToggleTriggersDrawer => Some("drawer:triggers".to_owned()),
+            Self::ToggleMemorySection => Some("drawer:memory".to_owned()),
+            Self::JumpToRunTrace(seq) => Some(format!("trace:{seq}")),
+            Self::OpenMermaid { source, index } => Some(format!("mermaid:{source:?}:{index}")),
+            Self::ToggleToolCard { scope, card_idx } => {
+                Some(format!("tool-card:{scope}:{card_idx}"))
+            }
+            Self::ToggleToolStep { scope, step_idx } => {
+                Some(format!("tool-step:{scope}:{step_idx}"))
+            }
+            Self::ToggleAutomationPrompt { scope, item_idx } => {
+                Some(format!("auto-prompt:{scope}:{item_idx}"))
+            }
+            Self::LoadOlderInspector {
+                kind,
+                session_id,
+                cursor,
+            } => Some(format!("older:{kind}:{session_id}:{cursor}")),
+            _ => None,
+        }
+    }
 }
 
 /// Screen hit targets rebuilt cleanly on every frame.
@@ -134,14 +280,29 @@ pub enum HitTarget {
     FlowListRow(usize),
     FlowBackToList,
     DetailAction(DetailActionKind),
-    DetailViewport,
+    ResultsViewport,
+    HeaderDrawerViewport,
+    ProcessViewport,
+    ProcessPaneDivider,
+    ProcessPaneToggleCollapse,
+    ProcessPaneToggleExpand,
+    ProcessSetFilter(ProcessFilter),
+    ProcessToggleCollapseAll,
+    SlashPaletteMask,
+    SlashPaletteItem(usize),
+    BoardDetailLeftViewport,
+    BoardDetailRightViewport,
     ComposerClearDirectAgent,
+    ComposerClearReply,
+    ComposerRestoreRejectedConflict(usize),
+    ComposerDismissRejectedConflict(usize),
     ComposerArea,
     BoardProject(usize),
     BoardSearchToggle,
     BoardColumnTask { col: usize, row: usize },
     BoardViewInThreads(String),
     ChatSearchToggle,
+    ChatSearchInput,
     ChatSearchHit(usize),
     ChatReturnBack,
     ChatViewport,
@@ -194,6 +355,15 @@ pub struct InlineAction {
     pub action: DetailActionKind,
 }
 
+/// Active quote-reply target attached to the Composer (`↩ Reply to <label>: "<preview>"`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ReplyTarget {
+    pub message_id: String,
+    pub thread_id: Option<String>,
+    pub label: String,
+    pub preview: String,
+}
+
 /// Optional per-line copy-selection metadata used when splicing nested subdocs
 /// behind tree rails (`│   ` / `    `) so mouse selection skips outer rails,
 /// inner card rails, and chrome spans cleanly.
@@ -212,6 +382,10 @@ pub struct RenderedDoc {
     pub mermaid_rows: Vec<(usize, usize)>,
     pub inline_actions: Vec<InlineAction>,
     pub highlighted_row: Option<usize>,
+    pub fold_defaults: HashMap<String, bool>,
+    /// Rendered row spans `[start_row, end_row)` for every public replyable message
+    /// (User / Ack / Decision / Final; strictly excluding Direct Runs).
+    pub reply_message_spans: Vec<(usize, usize, ReplyTarget)>,
 }
 
 impl RenderedDoc {
@@ -301,6 +475,61 @@ impl RenderedDoc {
             });
         }
     }
+
+    pub fn push_reply_message_span(
+        &mut self,
+        start_row: usize,
+        end_row: usize,
+        target: ReplyTarget,
+    ) {
+        if end_row > start_row {
+            self.reply_message_spans.push((start_row, end_row, target));
+        }
+    }
+
+    /// Tags every [`DetailActionKind::OpenMermaid`] inside this document with
+    /// its owning [`MermaidSource`] so clicks always open the right diagram.
+    pub fn with_mermaid_source(mut self, source: MermaidSource) -> Self {
+        self.set_mermaid_source(source);
+        self
+    }
+
+    pub fn set_mermaid_source(&mut self, source: MermaidSource) {
+        for act in &mut self.inline_actions {
+            if let DetailActionKind::OpenMermaid { source: slot, .. } = &mut act.action {
+                *slot = source;
+            }
+        }
+    }
+
+    /// Concatenates `other` onto `self`, preserving and remapping `line_chrome`,
+    /// `mermaid_blocks`, `mermaid_rows`, and `inline_actions` row & Mermaid
+    /// index offsets losslessly (used for narrow single-column Board detail).
+    pub fn append_doc(&mut self, other: RenderedDoc) {
+        let base_row = self.lines.len();
+        let mermaid_offset = self.mermaid_blocks.len();
+        self.line_chrome.resize(base_row, LineChrome::default());
+
+        let added_len = other.lines.len();
+        self.lines.extend(other.lines);
+        let mut other_chrome = other.line_chrome;
+        other_chrome.resize(added_len, LineChrome::default());
+        self.line_chrome.extend(other_chrome);
+
+        self.mermaid_blocks.extend(other.mermaid_blocks);
+        for (row, idx) in other.mermaid_rows {
+            self.mermaid_rows
+                .push((base_row + row, mermaid_offset + idx));
+        }
+        for mut act in other.inline_actions {
+            act.row += base_row;
+            if let DetailActionKind::OpenMermaid { index, .. } = &mut act.action {
+                *index += mermaid_offset;
+            }
+            self.inline_actions.push(act);
+        }
+        self.fold_defaults.extend(other.fold_defaults);
+    }
 }
 
 /// Scrollable document viewport with tracked scrollbar, auto-follow tail mode,
@@ -310,6 +539,8 @@ pub struct DocViewport {
     pub doc: RenderedDoc,
     pub scroll_top: usize,
     pub following: bool,
+    pub allow_follow: bool,
+    pub jump_label_active: bool,
     pub area: Rect,
     pub scrollbar: Option<ScrollbarGeom>,
     pub selection_anchor: Option<(usize, u16)>,
@@ -318,12 +549,34 @@ pub struct DocViewport {
 }
 
 impl DocViewport {
-    pub fn set_doc(&mut self, doc: RenderedDoc, follow_tail: bool) {
+    /// Replaces the displayed document. When `allow_follow` is `false` (static
+    /// overview, Board detail, or finished Inspector), tail-following is
+    /// strictly disabled instead of inheriting `following = true` from a prior
+    /// streaming document.
+    pub fn set_doc(&mut self, doc: RenderedDoc, allow_follow: bool) {
         self.doc = doc;
-        if follow_tail && self.following {
+        self.sync_follow(allow_follow);
+    }
+
+    /// Updates tail-following and clamps `scroll_top` without replacing `self.doc`.
+    pub fn sync_follow(&mut self, allow_follow: bool) {
+        self.allow_follow = allow_follow;
+        if !allow_follow {
+            self.following = false;
+            self.clamp_scroll();
+        } else if self.following {
             self.jump_to_bottom();
         } else {
             self.clamp_scroll();
+        }
+    }
+
+    pub fn visible_content_rows(&self) -> usize {
+        let height = usize::from(self.area.height);
+        if self.jump_label_active && height > 1 {
+            height - 1
+        } else {
+            height
         }
     }
 
@@ -345,23 +598,23 @@ impl DocViewport {
         let max = self.max_scroll();
         let next = self.scroll_top.saturating_add_signed(delta).min(max);
         self.scroll_top = next;
-        self.following = next >= max;
+        self.following = self.allow_follow && next >= max;
     }
 
     pub fn jump_to_top(&mut self) {
         self.scroll_top = 0;
-        self.following = self.max_scroll() == 0;
+        self.following = self.allow_follow && self.max_scroll() == 0;
     }
 
     pub fn jump_to_bottom(&mut self) {
         self.scroll_top = self.max_scroll();
-        self.following = true;
+        self.following = self.allow_follow;
     }
 
     pub fn jump_to_row(&mut self, row: usize) {
         let max = self.max_scroll();
         self.scroll_top = row.saturating_sub(2).min(max);
-        self.following = self.scroll_top >= max;
+        self.following = self.allow_follow && self.scroll_top >= max;
     }
 
     pub fn has_selection(&self) -> bool {
@@ -373,8 +626,19 @@ impl DocViewport {
         self.selection_end = None;
     }
 
+    fn content_bottom_y(&self) -> u16 {
+        if self.jump_label_active && self.area.height > 1 {
+            self.area.bottom().saturating_sub(1)
+        } else {
+            self.area.bottom()
+        }
+    }
+
     pub fn screen_to_doc(&self, col: u16, row: u16) -> Option<(usize, u16)> {
-        if !self.area.contains((col, row).into()) || self.doc.lines.is_empty() {
+        if !self.area.contains((col, row).into())
+            || row >= self.content_bottom_y()
+            || self.doc.lines.is_empty()
+        {
             return None;
         }
         let rel_row = usize::from(row - self.area.y);
@@ -394,7 +658,8 @@ impl DocViewport {
         if self.selection_anchor.is_none() || self.doc.lines.is_empty() {
             return;
         }
-        let clamped_row = row.clamp(self.area.y, self.area.bottom().saturating_sub(1));
+        let bottom = self.content_bottom_y().saturating_sub(1).max(self.area.y);
+        let clamped_row = row.clamp(self.area.y, bottom);
         let clamped_col = col.clamp(self.area.x, self.area.right().saturating_sub(1));
         let rel_row = usize::from(clamped_row.saturating_sub(self.area.y));
         let doc_row = (self.scroll_top + rel_row).min(self.doc.lines.len().saturating_sub(1));
@@ -446,27 +711,39 @@ impl DocViewport {
         (!joined.is_empty()).then_some(joined)
     }
 
-    /// First Mermaid block visible inside the current viewport (for keyboard `Enter`).
+    /// First Mermaid block strictly visible inside the current content rows
+    /// (excluding any detached-tail Jump pill row). Never falls back off-screen.
     pub fn visible_mermaid_index(&self) -> Option<usize> {
-        let end = self.scroll_top + usize::from(self.area.height);
+        let visible = self.visible_content_rows();
+        if visible == 0 {
+            return None;
+        }
+        let end = self.scroll_top + visible;
         self.doc
             .mermaid_rows
             .iter()
             .find(|&&(row, _)| row >= self.scroll_top && row < end)
             .map(|&(_, idx)| idx)
-            .or_else(|| self.doc.mermaid_rows.first().map(|&(_, idx)| idx))
     }
 
-    /// First actionable inline control visible in the viewport (for keyboard `Enter`).
+    /// First safe, strictly visible actionable inline control in the current
+    /// viewport (excluding any Jump pill row). Never falls back off-screen and
+    /// never triggers destructive / retry actions (`RetryUnconfirmed`,
+    /// `DismissUnconfirmed`, `DismissHelper`) via global `Enter`.
     pub fn visible_primary_action(&self) -> Option<DetailActionKind> {
-        let end = self.scroll_top + usize::from(self.area.height);
-        let visible = || {
+        let visible = self.visible_content_rows();
+        if visible == 0 {
+            return None;
+        }
+        let end = self.scroll_top + visible;
+        let is_safe_primary = |a: &InlineAction| !a.action.is_write_action();
+        let visible_iter = || {
             self.doc
                 .inline_actions
                 .iter()
-                .filter(|a| a.row >= self.scroll_top && a.row < end)
+                .filter(|a| a.row >= self.scroll_top && a.row < end && is_safe_primary(a))
         };
-        if let Some(act) = visible().find(|a| {
+        if let Some(act) = visible_iter().find(|a| {
             matches!(
                 a.action,
                 DetailActionKind::ToggleToolCard { .. } | DetailActionKind::ToggleToolStep { .. }
@@ -474,10 +751,80 @@ impl DocViewport {
         }) {
             return Some(act.action.clone());
         }
-        visible()
-            .next()
-            .map(|a| a.action.clone())
-            .or_else(|| self.doc.inline_actions.first().map(|a| a.action.clone()))
+        if let Some(act) = visible_iter().find(|a| {
+            matches!(
+                a.action,
+                DetailActionKind::ToggleExecutorLane(_)
+                    | DetailActionKind::ToggleAck(_)
+                    | DetailActionKind::ToggleDecision(_)
+                    | DetailActionKind::ToggleReportProgress(_)
+                    | DetailActionKind::ToggleFullReport(_)
+                    | DetailActionKind::ToggleUserMessage(_)
+                    | DetailActionKind::LoadOlderInspector { .. }
+            )
+        }) {
+            return Some(act.action.clone());
+        }
+        visible_iter().next().map(|a| a.action.clone())
+    }
+
+    /// Returns all safe, keyboard-navigable actions in strict document `(row, col_start)` order,
+    /// including fold controls, Trace jumps, and Mermaid previews without Mermaid preemption.
+    pub fn safe_actions_in_doc_order(&self) -> Vec<(usize, String, DetailActionKind)> {
+        let mut items: Vec<(usize, usize, String, DetailActionKind)> = self
+            .doc
+            .inline_actions
+            .iter()
+            .filter_map(|a| {
+                let key = a.action.safe_focus_key()?;
+                Some((a.row, a.col_start, key, a.action.clone()))
+            })
+            .collect();
+        items.sort_by_key(|(row, col, _, _)| (*row, *col));
+        let mut out: Vec<(usize, String, DetailActionKind)> = Vec::with_capacity(items.len());
+        for (row, _, key, act) in items {
+            if out.last().is_some_and(|(r, k, _)| *r == row && *k == key) {
+                continue;
+            }
+            out.push((row, key, act));
+        }
+        out
+    }
+
+    /// Finds a safe action by its [`DetailActionKind::safe_focus_key`].
+    pub fn find_safe_action_by_key(&self, focus_key: &str) -> Option<(usize, DetailActionKind)> {
+        self.safe_actions_in_doc_order()
+            .into_iter()
+            .find(|(_, k, _)| k == focus_key)
+            .map(|(row, _, act)| (row, act))
+    }
+
+    /// Returns the first safe action strictly visible inside the current content viewport
+    /// ordered by document row (Mermaid participates on equal footing with fold controls).
+    pub fn first_visible_safe_action(&self) -> Option<(usize, String, DetailActionKind)> {
+        let visible = self.visible_content_rows();
+        if visible == 0 {
+            return None;
+        }
+        let end = self.scroll_top + visible;
+        self.safe_actions_in_doc_order()
+            .into_iter()
+            .find(|(row, _, _)| *row >= self.scroll_top && *row < end)
+    }
+
+    /// Minimally adjusts `scroll_top` so `row` is visible inside the viewport.
+    pub fn ensure_row_visible(&mut self, row: usize) {
+        let visible = self.visible_content_rows();
+        if visible == 0 {
+            return;
+        }
+        self.following = false;
+        if row < self.scroll_top {
+            self.scroll_top = row;
+        } else if row >= self.scroll_top + visible {
+            self.scroll_top = (row + 1).saturating_sub(visible);
+        }
+        self.clamp_scroll();
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -493,12 +840,14 @@ impl DocViewport {
     ) {
         self.area = area;
         self.scrollbar = None;
+        self.jump_label_active = false;
         if area.is_empty() {
             return;
         }
         let height = usize::from(area.height);
         let total = self.doc.lines.len();
-        if self.following {
+        let is_process_vp = viewport_target == HitTarget::ProcessViewport;
+        if self.following && self.allow_follow {
             self.scroll_top = total.saturating_sub(height);
         } else {
             self.clamp_scroll();
@@ -508,6 +857,7 @@ impl DocViewport {
 
         let selection = self.normalized_selection();
         let jump_active = show_jump_label && !self.following && total > height;
+        self.jump_label_active = jump_active;
         let visible_rows = if jump_active && height > 1 {
             height - 1
         } else {
@@ -555,8 +905,14 @@ impl DocViewport {
             }
 
             // Register inline interactive hits for visible row.
+            // Defense-in-depth (H1): never register a write/mutating action if
+            // its rendered span was horizontally clipped by the viewport edge.
+            let area_w = usize::from(area.width);
             for act in &self.doc.inline_actions {
                 if act.row == doc_row {
+                    if act.action.is_write_action() && act.col_end > area_w {
+                        continue;
+                    }
                     let start = (act.col_start as u16).min(area.width);
                     let end = (act.col_end as u16).min(area.width);
                     if end > start {
@@ -572,10 +928,12 @@ impl DocViewport {
         if jump_active
             && let Some(pill_rect) = scrollbar::draw_jump_label_buf(buf, area, theme.styles)
         {
-            hits.push(
-                pill_rect,
-                HitTarget::DetailAction(DetailActionKind::JumpToLatest),
-            );
+            let jump_act = if is_process_vp {
+                DetailActionKind::JumpToLatestProcess
+            } else {
+                DetailActionKind::JumpToLatest
+            };
+            hits.push(pill_rect, HitTarget::DetailAction(jump_act));
         }
 
         let geom = ScrollbarGeom {
@@ -931,6 +1289,43 @@ pub fn single_line_preview(text: &str, max_cells: usize) -> String {
     wrap::truncate(&collapsed, max_cells)
 }
 
+/// Formats a Router reply `kind` (`"ack"`, `"question"`, `"decision"`, `"final"`, ...)
+/// into a consistent English UI label (`"Router · Ack"`, `"Router · Decision"`, `"Router · Final"`).
+pub fn format_router_kind_label(kind: Option<&str>) -> String {
+    match kind.map(str::trim).filter(|s| !s.is_empty()) {
+        Some("ack") => "Router · Ack".to_owned(),
+        Some("question" | "decision") => "Router · Decision".to_owned(),
+        Some("final" | "reply" | "direct") | None => "Router · Final".to_owned(),
+        Some(other) => {
+            let mut chars = other.chars();
+            match chars.next() {
+                Some(first) => {
+                    format!("Router · {}{}", first.to_ascii_uppercase(), chars.as_str())
+                }
+                None => "Router · Final".to_owned(),
+            }
+        }
+    }
+}
+
+/// Locates the exact terminal cell column range `(start, end)` of `needle` inside
+/// a rendered [`Line`], returning `None` if not found inside a single span.
+pub fn find_substring_col_range(line: &Line<'_>, needle: &str) -> Option<(usize, usize)> {
+    if needle.is_empty() {
+        return None;
+    }
+    let mut col = 0usize;
+    for span in &line.spans {
+        if let Some(byte_idx) = span.content.find(needle) {
+            let start = col + wrap::width(&span.content[..byte_idx]);
+            let end = start + wrap::width(needle);
+            return Some((start, end));
+        }
+        col += wrap::width(&span.content);
+    }
+    None
+}
+
 /// Parses an optional leading `[Project: <scope> | Task: #<short>]` or
 /// `[Project: <scope>]` scope prefix from a user message, returning
 /// `(Some((scope, optional_task_short)), clean_body)` or `(None, text)`.
@@ -1099,17 +1494,19 @@ pub fn status_glyph_and_style(
         return ("!", theme.styles.failure().add_modifier(Modifier::BOLD));
     }
     match status {
-        "blocked" | "failed" | "unknown" => {
+        "blocked" | "failed" | "unknown" | "alert" => {
             ("!", theme.styles.failure().add_modifier(Modifier::BOLD))
         }
+        "paused" => ("⏸", theme.styles.warning()),
+        "queued" => ("◌", theme.styles.warning()),
         "review" | "waiting" | "pending" | "needs_you" => ("◆", theme.styles.warning()),
+        "ended_no_delivery" => ("·", theme.styles.warning()),
         "in_progress" | "running" | "routing" | "dispatched" | "bound" | "claimed" | "active" => {
             ("●", theme.styles.accent())
         }
         "done" | "handled" | "returned" | "completed" | "ready" => ("✓", theme.styles.success()),
-        "cancelled" | "ended" | "dismissed" | "backlog" | "expired" | "skipped" => {
-            ("·", theme.styles.faint())
-        }
+        "cancelled" => ("⊘", theme.styles.meta()),
+        "ended" | "dismissed" | "backlog" | "expired" | "skipped" => ("·", theme.styles.faint()),
         "todo" => ("○", theme.styles.dim()),
         _ => ("·", theme.styles.dim()),
     }
@@ -1155,12 +1552,472 @@ pub fn append_markdown_to_doc(
                 row_idx,
                 cols.start + inset,
                 cols.end + inset,
-                DetailActionKind::OpenMermaid(global_idx),
+                DetailActionKind::OpenMermaid {
+                    source: MermaidSource::ThreadDetail,
+                    index: global_idx,
+                },
             );
             local_mermaid_idx += 1;
         }
         doc.push_line(final_line);
     }
+}
+
+/// Single CommonMark enclosing container layer active when a fenced code block opens.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum FenceContainer {
+    Blockquote,
+    ListIndent(usize),
+}
+
+/// Active fenced code block state tracked during compact-Markdown blank-line
+/// protection, including enclosing CommonMark container nesting (`>` blockquotes
+/// and list-item content indentation).
+struct CompactFenceState {
+    ch: char,
+    len: usize,
+    is_mermaid: bool,
+    containers: Vec<FenceContainer>,
+    blank_prefix: String,
+}
+
+/// Consumes leading spaces/tabs up to `target_cols` visual columns (tabs expand
+/// to 4-column stops per CommonMark). Returns `Some(remainder)` if at least
+/// `target_cols` columns of leading whitespace were present.
+fn consume_indent_cols(s: &str, target_cols: usize) -> Option<&str> {
+    if target_cols == 0 {
+        return Some(s);
+    }
+    let mut cols = 0usize;
+    for (b_idx, ch) in s.char_indices() {
+        match ch {
+            ' ' => cols += 1,
+            '\t' => cols += 4 - (cols % 4),
+            _ => break,
+        }
+        if cols >= target_cols {
+            return Some(&s[b_idx + 1..]);
+        }
+    }
+    None
+}
+
+/// Counts leading spaces (with tabs expanded to 4-column stops) and returns
+/// `(cols, byte_offset)` before the first non-whitespace byte.
+fn leading_ws_cols(s: &str) -> (usize, usize) {
+    let mut cols = 0usize;
+    let mut idx = 0usize;
+    for (b_idx, ch) in s.char_indices() {
+        match ch {
+            ' ' => {
+                cols += 1;
+                idx = b_idx + 1;
+            }
+            '\t' => {
+                cols += 4 - (cols % 4);
+                idx = b_idx + 1;
+            }
+            _ => break,
+        }
+    }
+    (cols, idx)
+}
+
+/// Strips one optional CommonMark blockquote marker (`0..=3` leading spaces, `>`,
+/// optional single space) from `s`.
+fn strip_one_blockquote(s: &str) -> Option<(usize, &str)> {
+    let (sp, idx) = leading_ws_cols(s);
+    if sp > 3 || s.as_bytes().get(idx) != Some(&b'>') {
+        return None;
+    }
+    let after_gt = &s[idx + 1..];
+    let rest = after_gt.strip_prefix(' ').unwrap_or(after_gt);
+    Some((sp, rest))
+}
+
+/// Attempts to strip one CommonMark unordered or ordered list item marker
+/// (`0..=3` leading spaces + `-`/`*`/`+` or `1..=9` digits + `.`/`)` + whitespace/EOL).
+/// Returns `(content_indent_cols, remainder)` per CommonMark list-item continuation rules.
+fn strip_one_list_marker(s: &str) -> Option<(usize, &str)> {
+    let (sp, idx) = leading_ws_cols(s);
+    if sp > 3 {
+        return None;
+    }
+    let after_sp = &s[idx..];
+    let bytes = after_sp.as_bytes();
+    let marker_len = if matches!(bytes.first(), Some(b'-' | b'*' | b'+')) {
+        1usize
+    } else {
+        let digits = after_sp.bytes().take_while(u8::is_ascii_digit).count();
+        if (1..=9).contains(&digits) && matches!(bytes.get(digits), Some(b'.' | b')')) {
+            digits + 1
+        } else {
+            return None;
+        }
+    };
+    let after_marker = &after_sp[marker_len..];
+    if after_marker.is_empty() {
+        return Some((sp + marker_len + 1, after_marker));
+    }
+    let (post_cols, post_idx) = leading_ws_cols(after_marker);
+    if post_cols == 0 {
+        return None;
+    }
+    if after_marker[post_idx..].is_empty() {
+        return Some((sp + marker_len + 1, &after_marker[post_idx..]));
+    }
+    if post_cols <= 4 {
+        Some((sp + marker_len + post_cols, &after_marker[post_idx..]))
+    } else {
+        // CommonMark indented-code-in-list rule: >4 spaces after marker means
+        // list continuation indent is marker width + 1, leaving >=4 spaces for content.
+        let rest = consume_indent_cols(after_marker, 1).unwrap_or(after_marker);
+        Some((sp + marker_len + 1, rest))
+    }
+}
+
+/// Checks whether `line` remains inside all enclosing `containers` of an active
+/// fenced code block.
+/// - For a blank line (only whitespace after matching blockquote prefixes), list
+///   indentation is NOT required per CommonMark; returns `Ok((true, after_bq))`.
+/// - For a non-blank line, every `Blockquote` and `ListIndent` layer MUST match;
+///   otherwise returns `Err(())`, meaning the enclosing container closed and the
+///   fenced code block has terminated before `line`.
+fn match_fence_containers<'a>(
+    line: &'a str,
+    containers: &[FenceContainer],
+) -> Result<(bool, &'a str), ()> {
+    let mut rest = line;
+    let mut idx = 0usize;
+    while idx < containers.len() {
+        match containers[idx] {
+            FenceContainer::Blockquote => {
+                let (_, next) = strip_one_blockquote(rest).ok_or(())?;
+                rest = next;
+            }
+            FenceContainer::ListIndent(cols) => {
+                if rest.trim().is_empty() {
+                    // Blank line inside list item: still requires no deeper blockquotes
+                    // after this point (if there are deeper blockquotes, they must match).
+                    if containers[idx + 1..]
+                        .iter()
+                        .any(|c| matches!(c, FenceContainer::Blockquote))
+                    {
+                        return Err(());
+                    }
+                    return Ok((true, rest));
+                }
+                rest = consume_indent_cols(rest, cols).ok_or(())?;
+            }
+        }
+        idx += 1;
+    }
+    Ok((rest.trim().is_empty(), rest))
+}
+
+/// Tracks active enclosing container stack (blockquotes + list continuation
+/// indents) across non-fence lines so indented fenced code blocks opened inside
+/// a list item (e.g. `- Header\n  ```sh`) inherit their list continuation indent.
+fn advance_open_containers(line: &str, active: &[FenceContainer]) -> Vec<FenceContainer> {
+    if line.trim().is_empty() {
+        return active.to_vec();
+    }
+    // Keep the maximal prefix of `active` containers still matched by `line`.
+    let mut kept = Vec::new();
+    let mut rest = line;
+    for &c in active {
+        match c {
+            FenceContainer::Blockquote => {
+                if let Some((_, next)) = strip_one_blockquote(rest) {
+                    kept.push(c);
+                    rest = next;
+                } else {
+                    break;
+                }
+            }
+            FenceContainer::ListIndent(cols) => {
+                if let Some(next) = consume_indent_cols(rest, cols) {
+                    kept.push(c);
+                    rest = next;
+                } else {
+                    break;
+                }
+            }
+        }
+    }
+    // Append any newly opened blockquote or list-item markers on this line.
+    loop {
+        if let Some((_, next)) = strip_one_blockquote(rest) {
+            kept.push(FenceContainer::Blockquote);
+            rest = next;
+            continue;
+        }
+        if let Some((indent, next)) = strip_one_list_marker(rest) {
+            kept.push(FenceContainer::ListIndent(indent));
+            rest = next;
+            continue;
+        }
+        break;
+    }
+    kept
+}
+
+/// Attempts to parse a CommonMark opening code fence (`>= 3` backticks with no
+/// backtick in info string, or `>= 3` tildes) from `line`, respecting enclosing
+/// `active_containers` and CommonMark's `<= 3` relative indentation limit.
+fn parse_compact_fence_open(
+    line: &str,
+    active_containers: &[FenceContainer],
+) -> Option<CompactFenceState> {
+    let mut rest = line;
+    let mut containers = Vec::new();
+    let mut blank_prefix = String::new();
+
+    // First match any continuing outer containers (blockquotes / list items).
+    for &c in active_containers {
+        match c {
+            FenceContainer::Blockquote => {
+                if let Some((sp, next)) = strip_one_blockquote(rest) {
+                    containers.push(c);
+                    blank_prefix.push_str(&" ".repeat(sp));
+                    blank_prefix.push_str("> ");
+                    rest = next;
+                } else {
+                    break;
+                }
+            }
+            FenceContainer::ListIndent(cols) => {
+                if let Some(next) = consume_indent_cols(rest, cols) {
+                    containers.push(c);
+                    blank_prefix.push_str(&" ".repeat(cols));
+                    rest = next;
+                } else {
+                    break;
+                }
+            }
+        }
+    }
+
+    // Then consume any newly opened blockquote or list-item containers on this line.
+    loop {
+        if let Some((sp, next)) = strip_one_blockquote(rest) {
+            containers.push(FenceContainer::Blockquote);
+            blank_prefix.push_str(&" ".repeat(sp));
+            blank_prefix.push_str("> ");
+            rest = next;
+            continue;
+        }
+        if let Some((indent, next)) = strip_one_list_marker(rest) {
+            containers.push(FenceContainer::ListIndent(indent));
+            blank_prefix.push_str(&" ".repeat(indent));
+            rest = next;
+            continue;
+        }
+        break;
+    }
+
+    // CommonMark: opening fence may be indented at most 3 columns inside its container.
+    let (rel_sp, rel_idx) = leading_ws_cols(rest);
+    if rel_sp > 3 {
+        return None;
+    }
+    if rel_sp > 0 {
+        blank_prefix.push_str(&" ".repeat(rel_sp));
+    }
+    let fence_rest = &rest[rel_idx..];
+    let ch = fence_rest
+        .chars()
+        .next()
+        .filter(|&c| c == '`' || c == '~')?;
+    let count = fence_rest.chars().take_while(|&c| c == ch).count();
+    if count < 3 {
+        return None;
+    }
+    let info = fence_rest[count..].trim();
+    if ch == '`' && info.contains('`') {
+        return None;
+    }
+    let lang = info.split_whitespace().next().unwrap_or("");
+    let is_mermaid = lang.eq_ignore_ascii_case("mermaid");
+    Some(CompactFenceState {
+        ch,
+        len: count,
+        is_mermaid,
+        containers,
+        blank_prefix,
+    })
+}
+
+/// Renders Markdown compactly into `doc`, stripping blank separator lines
+/// between paragraphs and lists while preserving inline styles, real line
+/// breaks, list items, fenced code-block blank lines (both visually and in
+/// drag-copy selection), Mermaid previews, and wrapping (used inside
+/// `Router · Ack`, `Router · Decision`, and expanded Worker report cards so
+/// vertical rails never display hollow blank lines between prose paragraphs).
+pub fn append_compact_markdown_to_doc(
+    doc: &mut RenderedDoc,
+    text: &str,
+    width: usize,
+    inset: usize,
+    base: Style,
+    theme: &ThemeBundle,
+) {
+    // Pick a Private-Use sentinel absent from `text` to preserve real blank lines
+    // inside non-mermaid fenced code blocks (including list/quote container code blocks).
+    let mut sentinel_cp = 0xE000u32;
+    while let Some(ch) = char::from_u32(sentinel_cp) {
+        if !text.contains(ch) {
+            break;
+        }
+        sentinel_cp += 1;
+    }
+    let sentinel = char::from_u32(sentinel_cp).unwrap_or('\u{E000}');
+
+    let mut active_containers: Vec<FenceContainer> = Vec::new();
+    let mut in_fence: Option<CompactFenceState> = None;
+    let mut has_protected_blank = false;
+    let mut preprocessed: Vec<String> = Vec::new();
+    for raw_line in text.split('\n') {
+        let line_no_cr = raw_line.strip_suffix('\r').unwrap_or(raw_line);
+        let mut handled = false;
+        if let Some(fence) = in_fence.as_ref() {
+            match match_fence_containers(line_no_cr, &fence.containers) {
+                Err(()) => {
+                    // Enclosing blockquote or list container ended before this line;
+                    // terminate the fenced code block and re-evaluate `line_no_cr`.
+                    in_fence = None;
+                }
+                Ok((is_blank, after_containers)) => {
+                    if is_blank {
+                        if !fence.is_mermaid {
+                            has_protected_blank = true;
+                            let mut protected = fence.blank_prefix.clone();
+                            protected.push(sentinel);
+                            preprocessed.push(protected);
+                        } else {
+                            preprocessed.push(line_no_cr.to_owned());
+                        }
+                    } else {
+                        // CommonMark: closing fence must be indented <= 3 columns
+                        // relative to its enclosing container.
+                        let (rel_sp, rel_idx) = leading_ws_cols(after_containers);
+                        let candidate = &after_containers[rel_idx..];
+                        let count = candidate.chars().take_while(|&c| c == fence.ch).count();
+                        if rel_sp <= 3 && count >= fence.len && candidate[count..].trim().is_empty()
+                        {
+                            in_fence = None;
+                        }
+                        preprocessed.push(line_no_cr.to_owned());
+                    }
+                    handled = true;
+                }
+            }
+        }
+        if !handled {
+            if let Some(opened) = parse_compact_fence_open(line_no_cr, &active_containers) {
+                active_containers = opened.containers.clone();
+                in_fence = Some(opened);
+            } else {
+                active_containers = advance_open_containers(line_no_cr, &active_containers);
+            }
+            preprocessed.push(line_no_cr.to_owned());
+        }
+    }
+    let render_input_owned;
+    let render_input = if has_protected_blank {
+        render_input_owned = preprocessed.join("\n");
+        render_input_owned.as_str()
+    } else {
+        text
+    };
+
+    let render_w = width.saturating_sub(inset + 3).max(4);
+    let (lines, _links) =
+        markdown::render_with_links(render_input, render_w, &theme.styles, base, true);
+    let mut local_mermaid_idx = 0usize;
+    for line in lines {
+        let had_sentinel =
+            has_protected_blank && line.spans.iter().any(|s| s.content.contains(sentinel));
+        if had_sentinel {
+            let mut cleaned_line = line;
+            for span in &mut cleaned_line.spans {
+                if span.content.contains(sentinel) {
+                    span.content = span.content.replace(sentinel, "").into();
+                }
+            }
+            // Defense in depth: only mark a sentinel line as a copyable blank code
+            // separator when stripping the sentinel leaves zero real prose/code
+            // characters (allowing only whitespace and vertical code/quote rails).
+            // If real content remains on the line, preserve normal copyable text!
+            let has_real_content = cleaned_line.spans.iter().any(|s| {
+                s.content
+                    .chars()
+                    .any(|c| !c.is_whitespace() && c != '│' && c != '▎')
+            });
+            if !has_real_content {
+                let final_line = if inset == 0 {
+                    cleaned_line
+                } else {
+                    rails::indent(cleaned_line, inset)
+                };
+                doc.push_line_with_chrome(
+                    final_line,
+                    LineChrome {
+                        content: Some(0..0),
+                        is_blank_separator: true,
+                    },
+                );
+                continue;
+            }
+            let final_line = if inset == 0 {
+                cleaned_line
+            } else {
+                rails::indent(cleaned_line, inset)
+            };
+            doc.push_line(final_line);
+            continue;
+        }
+        if line.spans.is_empty() || line.to_string().trim().is_empty() {
+            continue;
+        }
+        let row_idx = doc.lines.len();
+        let preview_cols = markdown::preview_columns(&line);
+        let final_line = if inset == 0 {
+            line
+        } else {
+            rails::indent(line, inset)
+        };
+        if let Some(cols) = preview_cols
+            && let Some(source) = markdown::preview_source(text, local_mermaid_idx)
+        {
+            let global_idx = doc.mermaid_blocks.len();
+            doc.mermaid_blocks.push(source);
+            doc.mermaid_rows.push((row_idx, global_idx));
+            doc.push_inline_action(
+                row_idx,
+                cols.start + inset,
+                cols.end + inset,
+                DetailActionKind::OpenMermaid {
+                    source: MermaidSource::ThreadDetail,
+                    index: global_idx,
+                },
+            );
+            local_mermaid_idx += 1;
+        }
+        doc.push_line(final_line);
+    }
+}
+
+/// Counts wrapped body rows inside a flush `rails::render_user_card` so Chat
+/// and Stream renderers can detect long user messages (`> 12` rows) and attach
+/// in-place expand/collapse toggles matching `minicore-tui`.
+pub fn count_user_card_rows(text: &str, width: usize) -> usize {
+    let inner = rails::text_width(width.max(rails::MIN_WIDTH));
+    let sanitized = wrap::sanitize(text);
+    sanitized
+        .split('\n')
+        .map(|logical| wrap::breaks(logical, inner).len())
+        .sum()
 }
 
 /// Appends a compact transparent callout (`▎` rail on terminal canvas) into `doc`.

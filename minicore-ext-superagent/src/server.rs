@@ -81,7 +81,6 @@ impl Config {
             .map_or(Some(false), Value::as_bool)
             .ok_or("chat_enabled must be boolean")?
         {
-            need(s, "router_session")?;
             let h = need(s, "helper_agent")?;
             if h.len() != 20
                 || !h.bytes().all(|b| ALPHABET.contains(&b))
@@ -122,7 +121,7 @@ pub(crate) struct App {
     pub(crate) rpc: Arc<Rpc>,
     pub(crate) host: Value,
     pub(crate) router: String,
-    pub(crate) router_session: Option<String>,
+    pub(crate) router_session: OnceLock<String>,
     pub(crate) workers: BTreeSet<String>,
     pub(crate) helper: Option<String>,
     pub(crate) helper_granted: bool,
@@ -151,7 +150,7 @@ impl App {
             rpc,
             host,
             router: c.router.clone(),
-            router_session: c.session.clone(),
+            router_session: c.session.clone().map(OnceLock::from).unwrap_or_default(),
             workers: c.workers.clone(),
             helper: c.helper.clone(),
             helper_granted,

@@ -9,24 +9,52 @@ fn check(cancel: &AtomicBool) -> Result<(), String> {
     }
 }
 pub(super) fn project(scope: &str) -> Result<&str, String> {
-    let s = scope.trim();
-    if s.is_empty() || s.eq_ignore_ascii_case("global") {
-        Err("Worker tasks require a named project scope; use Helper for non-project work".into())
-    } else {
-        Ok(s)
-    }
+    crate::store::validate_project_scope(scope).map_err(|_| {
+        "Worker tasks require a named project scope; use Helper for non-project work".into()
+    })
 }
 fn helper_mid<'a>(a: &'a Value, helper: &str) -> Result<&'a str, String> {
-    let len = a.as_object().ok_or("invalid agent arguments")?.len();
-    match a["action"].as_str(){
-        Some("create") if len==6 && a["agent"]==helper && a["mode"]=="memory" && a["allow_delegation"]==false=>{need(a,"member")?;},
-        Some("send") if len==3=>{need(a,"target")?;},
-        _=>return Err("only configured memory Helper, delegation=false, no overrides, or linked Helper send allowed".into())
+    let args = a.as_object().ok_or("invalid agent arguments")?;
+    let action = need(a, "action")?;
+    let allowed: &[&str] = match action {
+        "create" => &[
+            "action",
+            "agent",
+            "mode",
+            "allow_delegation",
+            "member",
+            "text",
+        ],
+        "send" => &["action", "target", "text", "mode"],
+        _ => {
+            return Err(
+                "only configured memory Helper create or linked Helper send allowed".into(),
+            );
+        }
+    };
+    if let Some(key) = args.keys().find(|k| !allowed.contains(&k.as_str())) {
+        return Err(format!(
+            "Helper {action}: field {key} not allowed (no overrides)"
+        ));
+    }
+    if action == "create" {
+        need(a, "member")?;
+        if a["agent"] != helper || a["mode"] != "memory" || a["allow_delegation"] != false {
+            return Err(
+                "only configured memory Helper, delegation=false, no overrides allowed".into(),
+            );
+        }
+    } else {
+        need(a, "target")?;
+        if args.contains_key("mode") && !matches!(a["mode"].as_str(), Some("steer" | "follow_up")) {
+            return Err("Helper send mode must be steer or follow_up".into());
+        }
     }
     let (mid, _) = need(a, "text")?
         .strip_prefix("Superagent helper ")
         .and_then(|v| v.split_once('\n'))
         .filter(|(id, body)| {
+            let id = id.strip_prefix("report-").unwrap_or(id);
             id.len() == 32
                 && id
                     .bytes()
@@ -85,7 +113,10 @@ impl App {
         }
         if p["hook_id"] != ROUTER_HOOK
             || p["agent_id"] != self.router
-            || p["session_id"].as_str() != self.router_session.as_deref()
+            || self
+                .router_session
+                .get()
+                .is_none_or(|sid| p["session_id"] != *sid)
             || p["source"] != "native"
         {
             return Err("not the configured native Router session".into());
@@ -107,7 +138,7 @@ impl App {
             return Err("Router cannot execute general tools".into());
         }
         if a["action"] == "inspect"
-            && a["target"] == "team"
+            && (a["target"].is_null() || a["target"] == "team")
             && a.as_object().is_some_and(|o| {
                 o.keys()
                     .all(|k| matches!(k.as_str(), "action" | "target" | "limit" | "cursor"))
@@ -118,13 +149,44 @@ impl App {
         let mid = helper_mid(a, helper)?;
         let mut c = p.clone();
         c["call_id"] = need(p, "tool_call_id")?.into();
-        self.db().source(&c, mid)?;
+        let paused = mid.strip_prefix("report-");
+        if let Some(rid) = paused {
+            self.db().verify_helper_report(&c, rid)?;
+        } else {
+            self.db().source(&c, mid)?;
+        }
         let direct = self.db().all("SELECT session_id,state FROM agent_direct_messages WHERE id=? AND target_kind='helper'",[mid])?;
         if a["action"] == "send" {
-            let members = self.db().all("SELECT session_id FROM chat_helpers WHERE member=? AND agent_id=? AND source_message_id NOT LIKE 'direct-%' LIMIT 2",[need(a,"target")?,helper])?;
+            let target = need(a, "target")?;
+            let mut members = if let Some(inc) = self.host["host_incarnation"].as_str() {
+                self.db().all(
+                    "SELECT session_id FROM chat_helpers
+                     WHERE member=?1 AND agent_id=?2
+                       AND source_message_id NOT LIKE 'direct-%'
+                       AND state!='dismissed'
+                       AND host_incarnation=?3
+                     LIMIT 2",
+                    rusqlite::params![target, helper, inc],
+                )?
+            } else {
+                Vec::new()
+            };
+            if members.is_empty() {
+                members = self.db().all(
+                    "SELECT session_id FROM chat_helpers
+                     WHERE member=?1 AND agent_id=?2
+                       AND source_message_id NOT LIKE 'direct-%'
+                       AND state!='dismissed'
+                       AND host_incarnation IS NULL
+                     LIMIT 2",
+                    [target, helper],
+                )?;
+            }
             if members.len() != 1 {
                 return Err("unlinked or ambiguous Helper member".into());
             }
+            self.db()
+                .verify_helper_scope(need(&members[0], "session_id")?, paused)?;
             if let Some(d) = direct.first()
                 && (d["state"] != "via_router" || d["session_id"] != members[0]["session_id"])
             {
@@ -141,8 +203,19 @@ impl App {
         agent: &str,
         limit: usize,
         cancel: &AtomicBool,
-        mut visit: impl FnMut(&Value) -> Result<bool, String>,
+        visit: impl FnMut(&Value) -> Result<bool, String>,
     ) -> Result<(), String> {
+        self.scan_history(sid, agent, limit, cancel, visit)
+            .map(|_| ())
+    }
+    pub(super) fn scan_history(
+        &self,
+        sid: &str,
+        agent: &str,
+        limit: usize,
+        cancel: &AtomicBool,
+        mut visit: impl FnMut(&Value) -> Result<bool, String>,
+    ) -> Result<bool, String> {
         let mut req = json!({"limit":limit,"direction":"backward"});
         for _ in 0..8 {
             check(cancel)?;
@@ -154,15 +227,15 @@ impl App {
                 .rev()
             {
                 if visit(item)? {
-                    return Ok(());
+                    return Ok(true);
                 }
             }
             let Some(cursor) = page["next_cursor"].as_str().filter(|v| !v.is_empty()) else {
-                break;
+                return Ok(true);
             };
             req["cursor"] = cursor.into();
         }
-        Ok(())
+        Ok(false)
     }
     pub(super) fn history_page(
         &self,
@@ -235,10 +308,28 @@ impl App {
             } {
                 return Err(format!("unknown or invalid argument: {key}"));
             }
+            if let Some(allowed) = spec["enum"].as_array()
+                && !allowed.contains(v)
+            {
+                return Err(format!("invalid enum argument: {key}"));
+            }
+            if spec["type"] == "object"
+                && let (Some(props), Some(obj)) = (spec["properties"].as_object(), v.as_object())
+            {
+                for (nested_k, nested_v) in obj {
+                    if let Some(allowed) = props.get(nested_k).and_then(|s| s["enum"].as_array())
+                        && !allowed.contains(nested_v)
+                    {
+                        return Err(format!("invalid enum argument: {key}.{nested_k}"));
+                    }
+                }
+            }
         }
         let action = a["action"].as_str().unwrap_or("");
         let router = db.get_router()?;
-        let bound = agent == self.router && router.as_deref() == Some(sid);
+        let bound = agent == self.router
+            && router.as_deref() == Some(sid)
+            && (!chat || self.router_session.get().is_some_and(|s| s == sid));
         let bind = name == "superagent_task"
             && action == "bind"
             && agent == self.router
@@ -268,36 +359,45 @@ impl App {
             (name, action),
             ("superagent_reply", _)
                 | ("superagent_inbox", "finish")
-                | ("superagent_task", "create" | "update")
-                | ("superagent_assign", "create" | "send" | "retire")
+                | (
+                    "superagent_task",
+                    "create" | "update" | "authorize_review" | "revoke_review"
+                )
+                | (
+                    "superagent_assign",
+                    "create" | "send" | "clarify" | "retire" | "broadcast" | "cancel"
+                )
                 | ("superagent_memory", "put" | "forget")
         );
         let _guard = (chat && local_write).then(|| self.mutation.lock().unwrap());
         check(cancel)?;
+        // Reports and chained peer messages must use the same verified turn.
+        let worker_turn_binding = |aid: &str| -> Result<Value, String> {
+            if !chat || project(need(&db.get_task(need(&worker, "task_id")?)?, "scope")?).is_err() {
+                return Ok(Value::Null);
+            }
+            let mut binding = Value::Null;
+            let scan = self.history(sid, agent, 32, cancel, |i| {
+                if i["turn_id"] != turn || i["kind"] != "user" || i["source"]["kind"] == "agent" {
+                    return Ok(false);
+                }
+                if i["source"]["kind"] == "automation"
+                    && i["source"]["automation_id"] == self.extension
+                {
+                    binding = db.report_binding(aid, need(i, "message_id")?)?;
+                }
+                Ok(true)
+            });
+            // Keep unverified evidence without granting task authority.
+            Ok(if scan.is_ok() { binding } else { Value::Null })
+        };
         if name == "superagent_report" {
             if worker.is_null() {
                 return Err("only an assigned Worker may report".into());
             }
-            let mut binding = Value::Null;
-            if chat && project(need(&db.get_task(need(&worker, "task_id")?)?, "scope")?).is_ok() {
-                let scan = self.history(sid, agent, 32, cancel, |i| {
-                    if i["turn_id"] != turn || i["kind"] != "user" || i["source"]["kind"] == "agent"
-                    {
-                        return Ok(false);
-                    }
-                    if i["source"]["kind"] == "automation"
-                        && i["source"]["automation_id"] == self.extension
-                    {
-                        binding = db.report_binding(need(&worker, "id")?, need(i, "message_id")?)?
-                    }
-                    Ok(true)
-                });
-                if scan.is_err() {
-                    binding = Value::Null
-                }
-            }
+            let binding = worker_turn_binding(need(&worker, "id")?)?;
             check(cancel)?;
-            let r = db.add_report(
+            let r = db.add_report_with_waiting(
                 sid,
                 turn,
                 need(p, "call_id")?,
@@ -305,11 +405,51 @@ impl App {
                 need(a, "summary")?,
                 &a["evidence"],
                 a["next_step"].as_str(),
+                a["waiting_for"].as_str(),
                 &binding,
                 chat,
             )?;
             self.wake();
             return Ok(r);
+        }
+        if name == "superagent_message" {
+            if worker.is_null() {
+                return Err("only an assigned active Worker may use superagent_message".into());
+            }
+            let aid = need(&worker, "id")?;
+            let peer_action = a["action"].as_str().unwrap_or("send");
+            match peer_action {
+                "list" => {
+                    let peers = db.list_project_peers(aid)?;
+                    return Ok(json!({"peers": peers}));
+                }
+                "send" => {
+                    let to = need(a, "to")?;
+                    let body = need(a, "text")?;
+                    let kind = a["kind"].as_str().unwrap_or("question");
+                    let in_reply_to = a["in_reply_to"].as_str();
+                    let binding = worker_turn_binding(aid)?;
+                    let run_request_id = binding["source_message_id"]
+                        .as_str()
+                        .filter(|s| !s.starts_with("direct:"));
+                    check(cancel)?;
+                    let r = db.send_peer_with_mode(
+                        aid,
+                        to,
+                        body,
+                        kind,
+                        in_reply_to,
+                        run_request_id,
+                        sid,
+                        turn,
+                        need(p, "call_id")?,
+                        a["mode"].as_str().unwrap_or("follow_up"),
+                    )?;
+                    self.wake();
+                    return Ok(r);
+                }
+                _ => return Err("invalid superagent_message action: must be list or send".into()),
+            }
         }
         if !worker.is_null() {
             if name != "superagent_memory" || !matches!(action, "search" | "search_page" | "get") {
@@ -328,13 +468,16 @@ impl App {
             ("superagent_inbox", "claim" | "status") => {
                 let mut r = json!({"helper_agent_id":self.helper,"worker_agent_ids":self.workers});
                 if action == "claim" {
-                    if let Err(e) = self.collect_helpers(cancel) {
+                    if let Err(e) = self.collect_helpers(true, cancel) {
                         r["helper_error"] = format!("Helper result not verified: {e}").into()
                     }
                     check(cancel)?;
                     let mut items = db.claim(&c, limit(8)?)?;
-                    self.attach_thread_contexts(db, &mut items, cancel);
+                    if let Some(err) = self.attach_thread_contexts(db, &mut items, cancel) {
+                        r["thread_context_error"] = json!(err);
+                    }
                     r["items"] = json!(items);
+                    r["active_assignments"] = json!(db.active_assignments_brief(24)?);
                 }
                 let status = db.status()?;
                 r.as_object_mut()
@@ -351,21 +494,15 @@ impl App {
             ("superagent_reply", _) => {
                 let tid = a["task_id"].as_str();
                 let rid = a["report_id"].as_str();
-                if let Some(id) = rid {
-                    if id.starts_with("helper-"){if tid.is_some()||db.chat_get(&format!("report-{id}"))?["kind"]!="helper_result"{return Err("helper result relation mismatch".into())}}
-                else if db.get_assignment(need(&db.get_report(id)?,"assignment_id")?)?["task_id"].as_str()!=tid{return Err("report/task relation mismatch".into())}
-                } else if let Some(id) = tid {
-                    db.get_task(id)?;
+                let reply_to = need(a, "reply_to")?;
+                let body = need(a, "text")?;
+                let kind = need(a, "kind")?;
+                let reply_id = a["reply_id"].as_str();
+                if a["finish"].as_bool() == Some(true) {
+                    db.reply_and_finish(&c, reply_to, body, kind, tid, rid, reply_id)
+                } else {
+                    db.reply_checked(&c, reply_to, body, kind, tid, rid, reply_id)
                 }
-                db.reply(
-                    &c,
-                    need(a, "reply_to")?,
-                    need(a, "text")?,
-                    a["kind"].as_str().unwrap_or("answer"),
-                    tid,
-                    rid,
-                    a["reply_id"].as_str(),
-                )
             }
             ("superagent_recall", "get" | "search" | "rebuild") => {
                 let mut args = a.clone();
@@ -395,7 +532,7 @@ impl App {
             }
             ("superagent_task", "search") => Ok(preview(
                 db.list_tasks(query, status, limit(30)?, scope)?,
-                "id title scope status blocked_reason updated_at",
+                "id title scope status blocked_reason updated_at role label last_report_kind waiting_for last_report_summary peer_msg_count",
                 &[],
             )),
             ("superagent_task", "summary") => db.summarize_tasks(scope),
@@ -480,6 +617,20 @@ impl App {
             }
             ("superagent_task", "update") => {
                 let mut changes = a["changes"].clone();
+                if chat
+                    && a["reviewer_report_id"].as_str().is_some()
+                    && a["source_message_id"].is_null()
+                {
+                    let tid = task()?;
+                    project(need(&db.get_task(tid)?, "scope")?)?;
+                    return db.approve_task_via_review_grant(
+                        &c,
+                        tid,
+                        need(a, "report_id")?,
+                        need(a, "reviewer_report_id")?,
+                        &changes,
+                    );
+                }
                 if chat {
                     if changes.get("scope").is_some() {
                         changes["scope"] = project(need(&changes, "scope")?)?.into()
@@ -489,16 +640,65 @@ impl App {
                 }
                 db.update_task(task()?, &changes, &source()?)
             }
+            ("superagent_task", "authorize_review") => {
+                if !chat {
+                    return Err("authorize_review requires public-chat Router mode".into());
+                }
+                let tid = task()?;
+                project(need(&db.get_task(tid)?, "scope")?)?;
+                db.authorize_review(&c, tid, need(a, "reviewer_assignment_id")?, &source()?)
+            }
+            ("superagent_task", "revoke_review") => {
+                if !chat {
+                    return Err("revoke_review requires public-chat Router mode".into());
+                }
+                let tid = task()?;
+                project(need(&db.get_task(tid)?, "scope")?)?;
+                db.revoke_review(&c, tid, &source()?)
+            }
+            ("superagent_assign", "broadcast") => {
+                let ctx = if chat { c.clone() } else { source()? };
+                let r = db.broadcast(&ctx, a, chat)?;
+                self.wake();
+                Ok(r)
+            }
+            ("superagent_assign", "inspect") => {
+                use crate::ipc::ChatIpcBackend;
+                let aid = assignment()?;
+                let assignment = db.get_assignment(aid)?;
+                let n = limit(6)?;
+                if !(1..=20).contains(&n) {
+                    return Err("limit must be 1..20".into());
+                }
+                let Some(sid) = assignment["session_id"].as_str() else {
+                    return Ok(
+                        json!({"assignment_id":aid,"session_id":null,"status":assignment["status"]}),
+                    );
+                };
+                let mut row = self.inspect_session("worker", sid, None, n)?;
+                row["status"] = assignment["status"].clone();
+                row["state"] =
+                    self.snapshot("session.state", sid, need(&assignment, "worker_profile")?)?;
+                Ok(row)
+            }
+            ("superagent_assign", "cancel") => {
+                if let Some(saved) = db.replay_cancel(&c, a)? {
+                    return Ok(saved);
+                }
+                let ctx = if chat { c.clone() } else { source()? };
+                self.cancel_worker_turn(&ctx, a, chat)
+            }
             ("superagent_assign", "get") => db.get_assignment(assignment()?),
             ("superagent_assign", "list") => Ok(json!(db.list_assignments(task()?, limit(20)?)?)),
             ("superagent_assign", "status") => {
                 let mut rows = db.list_effects(status, limit(20)?)?;
+                db.enrich_effects_assignment_status(&mut rows)?;
                 for r in &mut rows {
                     r["host_request_id"] = r["payload"]["host_request_id"].clone()
                 }
                 Ok(preview(
                     rows,
-                    "id kind assignment_id state result updated_at host_request_id",
+                    "id kind assignment_id state result updated_at host_request_id role label last_report_kind waiting_for last_report_summary peer_msg_count",
                     &[],
                 ))
             }
@@ -517,7 +717,17 @@ impl App {
                     if chat {
                         project(need(&db.get_task(task()?)?, "scope")?)?;
                     }
-                    db.create_assignment(task()?, profile, &src, prompt)?
+                    let role = match a.get("role") {
+                        None | Some(Value::Null) => None,
+                        Some(Value::String(s)) => Some(s.as_str()),
+                        Some(_) => return Err("invalid role".into()),
+                    };
+                    let label = match a.get("label") {
+                        None | Some(Value::Null) => None,
+                        Some(Value::String(s)) => Some(s.as_str()),
+                        Some(_) => return Err("invalid label".into()),
+                    };
+                    db.create_assignment_with_identity(task()?, profile, &src, prompt, role, label)?
                 } else {
                     if chat {
                         project(need(
@@ -525,8 +735,31 @@ impl App {
                             "scope",
                         )?)?;
                     }
+                    let mut src = src;
+                    if let Some(mode) = a.get("mode") {
+                        src["mode"] = mode.clone();
+                    }
                     db.queue_send(assignment()?, prompt, &src)?
                 };
+                self.wake();
+                Ok(r)
+            }
+            ("superagent_assign", "clarify") => {
+                if !chat {
+                    return Err("clarify requires public-chat Router mode".into());
+                }
+                let aid = assignment()?;
+                let rid = need(a, "report_id")?;
+                let prompt = need(a, "prompt")?;
+                project(need(
+                    &db.get_task(need(&db.get_assignment(aid)?, "task_id")?)?,
+                    "scope",
+                )?)?;
+                let mut ctx = c.clone();
+                if let Some(mode) = a.get("mode") {
+                    ctx["mode"] = mode.clone();
+                }
+                let r = db.queue_clarify_send(aid, rid, prompt, &ctx)?;
                 self.wake();
                 Ok(r)
             }
@@ -553,33 +786,64 @@ impl App {
 }
 
 impl App {
-    fn attach_thread_contexts(&self, db: &Store, items: &mut [Value], cancel: &AtomicBool) {
+    fn attach_thread_contexts(
+        &self,
+        db: &Store,
+        items: &mut [Value],
+        cancel: &AtomicBool,
+    ) -> Option<String> {
+        let mut first_error: Option<String> = None;
         for item in items.iter_mut() {
             if item["direction"] != "user" {
                 continue;
             }
-            let tid = item["thread_id"]
+            let explicit_tid = item["thread_id"]
                 .as_str()
                 .map(str::trim)
                 .filter(|s| !s.is_empty())
-                .map(str::to_owned)
-                .or_else(|| {
-                    item["reply_to"]
-                        .as_str()
-                        .and_then(|parent| db.thread_id_for_message(parent).ok().flatten())
-                });
+                .map(str::to_owned);
+            let reply_to = item["reply_to"].as_str().map(str::to_owned);
+            let current_req_id = item["id"].as_str().map(str::to_owned);
+            let tid = match explicit_tid {
+                Some(tid) => Some(tid),
+                None => match reply_to.as_deref() {
+                    Some(parent) => match db.thread_id_for_message(parent) {
+                        Ok(found) => found,
+                        Err(err) => {
+                            item["thread_context_error"] = json!(err);
+                            if first_error.is_none() {
+                                first_error = Some(err);
+                            }
+                            continue;
+                        }
+                    },
+                    None => None,
+                },
+            };
             let Some(tid) = tid else {
                 continue;
             };
-            let Ok(Some(mut tc)) = db.thread_context_brief(&tid) else {
-                continue;
+            let mut tc = match db.thread_context_brief_for_request(&tid, current_req_id.as_deref())
+            {
+                Ok(Some(tc)) => tc,
+                Ok(None) => continue,
+                Err(err) => {
+                    item["thread_context_error"] = json!(err);
+                    if first_error.is_none() {
+                        first_error = Some(err);
+                    }
+                    continue;
+                }
             };
-            let helper_live = tc["previous_helper"]["session_id"]
+            if let Some(h_sid) = tc["previous_helper"]["session_id"]
                 .as_str()
-                .map(|h_sid| self.is_helper_session_live(h_sid, cancel));
-            if let Some(live) = helper_live {
-                tc["previous_helper"]["live"] = json!(live);
-                if !live {
+                .map(str::to_owned)
+            {
+                let live = self.is_helper_session_live(&h_sid, cancel);
+                let live_val = live.map(Value::Bool).unwrap_or(Value::Null);
+                tc["previous_helper"]["live"] = live_val.clone();
+                tc["previous_helper"]["session_live"] = live_val;
+                if live == Some(false) {
                     tc["re_dispatch_hint"] = json!(
                         "Previous memory Helper session is no longer live. Keep this Thread unchanged and dispatch a new memory Helper (same or new member name) carrying `prior_summary` as context."
                     );
@@ -587,6 +851,7 @@ impl App {
             }
             item["thread_context"] = tc;
         }
+        first_error
     }
     fn link_helper(&self, c: &Value, a: &Value, cancel: &AtomicBool) -> Result<Value, String> {
         let mid = need(a, "source_message_id")?;
@@ -594,7 +859,21 @@ impl App {
         let child_mid = need(a, "helper_message_id")?;
         let helper = self.helper.as_deref().ok_or("Helper not configured")?;
         self.db().source(c, mid)?;
-        let mut receipt = None;
+        self.db().verify_helper_scope(child, None)?;
+        #[derive(Clone, Copy)]
+        enum LinkReceiptKind {
+            Create,
+            Send,
+            SendActive,
+        }
+        struct LinkReceipt {
+            tool_call_id: Value,
+            kind: LinkReceiptKind,
+            receipt_member: Option<String>,
+            del_name: Option<String>,
+            host_incarnation: Option<String>,
+        }
+        let mut receipt: Option<LinkReceipt> = None;
         let mut linked = None;
         self.history(need(c, "session_id")?, &self.router, 32, cancel, |i| {
             if i["turn_id"] != c["turn_id"] {
@@ -610,52 +889,110 @@ impl App {
                 else {
                     return Ok(false);
                 };
+                let is_create = ["session", "message"]
+                    .iter()
+                    .all(|&k| r["result"]["steps"][k]["status"] == "succeeded");
+                let is_send = r["result"]["delivery"] == "accepted";
+                let matched_del = i["delegations"].as_array().and_then(|ds| {
+                    ds.iter().find(|d| {
+                        d["origin"]["turn_id"] == c["turn_id"]
+                            && d["origin"]["tool_call_id"] == i["tool_call_id"]
+                            && d["child"]["session_id"] == child
+                            && d["child"]["agent_id"] == helper
+                            && d["task_message_id"] == child_mid
+                    })
+                });
                 if r["host_id"] == self.host["host_id"]
                     && r["agent_id"] == helper
                     && r["session_id"] == child
                     && r["message_id"] == child_mid
                     && need(i, "tool_call_id").is_ok()
-                    && ["session", "message"]
-                        .iter()
-                        .all(|&k| r["result"]["steps"][k]["status"] == "succeeded")
-                    && i["delegations"].as_array().is_some_and(|ds| {
-                        ds.iter().any(|d| {
-                            d["origin"]["turn_id"] == c["turn_id"]
-                                && d["origin"]["tool_call_id"] == i["tool_call_id"]
-                                && d["child"]["session_id"] == child
-                                && d["child"]["agent_id"] == helper
-                                && d["task_message_id"] == child_mid
-                        })
-                    })
                 {
-                    receipt = Some((i["tool_call_id"].clone(), need(&r, "member")?.to_owned()));
+                    let kind = match (is_create, is_send, matched_del) {
+                        (true, _, Some(_)) => Some(LinkReceiptKind::Create),
+                        (false, true, Some(_)) => Some(LinkReceiptKind::Send),
+                        (false, true, None) => Some(LinkReceiptKind::SendActive),
+                        _ => None,
+                    };
+                    if let Some(kind) = kind {
+                        receipt = Some(LinkReceipt {
+                            tool_call_id: i["tool_call_id"].clone(),
+                            kind,
+                            receipt_member: r["member"].as_str().map(str::to_owned),
+                            del_name: matched_del
+                                .and_then(|del| del["name"].as_str().map(str::to_owned)),
+                            host_incarnation: r["host_incarnation"].as_str().map(str::to_owned),
+                        });
+                    }
                 }
             }
-            if let Some((id, member)) = &receipt
+            if let Some(rec) = &receipt
                 && i["kind"] == "assistant"
             {
                 for part in i["response"]["content"].as_array().into_iter().flatten() {
                     let call = &part["data"];
                     if part["type"] != "tool_call"
-                        || &call["tool_call_id"] != id
+                        || call["tool_call_id"] != rec.tool_call_id
                         || call["name"] != "agent"
                     {
                         continue;
                     }
                     let args = &call["arguments"];
-                    if args["action"] != "create"
-                        || helper_mid(args, helper)? != mid
-                        || args["member"] != member.as_str()
-                    {
+                    if helper_mid(args, helper)? != mid {
                         return Err("native helper call does not match claimed input".into());
                     }
+                    let (dispatch_kind, member) = match (args["action"].as_str(), rec.kind) {
+                        (Some("create"), LinkReceiptKind::Create) => {
+                            let rm = rec
+                                .receipt_member
+                                .as_deref()
+                                .ok_or("missing member in helper create receipt")?;
+                            if args["member"] != rm {
+                                return Err(
+                                    "native helper call does not match claimed input".into()
+                                );
+                            }
+                            ("create", rm)
+                        }
+                        (Some("send"), LinkReceiptKind::Send | LinkReceiptKind::SendActive) => {
+                            let target_member = need(args, "target")?;
+                            if rec.del_name.as_deref().is_some_and(|n| n != target_member) {
+                                return Err("native helper send member mismatch".into());
+                            }
+                            let existing = self.db().get_helper(child)?;
+                            if existing.is_null()
+                                || existing["agent_id"] != helper
+                                || existing["member"] != target_member
+                            {
+                                return Err(
+                                    "helper send target does not match linked helper".into()
+                                );
+                            }
+                            let kind_str = if matches!(rec.kind, LinkReceiptKind::Send) {
+                                "send"
+                            } else {
+                                "send_active"
+                            };
+                            (kind_str, target_member)
+                        }
+                        _ => return Err("native helper call does not match claimed input".into()),
+                    };
                     let _guard = self.mutation.lock().unwrap();
                     check(cancel)?;
                     let src = self.db().source(c, mid)?;
-                    linked = Some(
-                        self.db()
-                            .link_helper(child, helper, child_mid, member, &src)?,
-                    );
+                    let inc = rec
+                        .host_incarnation
+                        .as_deref()
+                        .or_else(|| self.host["host_incarnation"].as_str());
+                    linked = Some(self.db().link_helper_with_meta(
+                        child,
+                        helper,
+                        child_mid,
+                        member,
+                        &src,
+                        dispatch_kind,
+                        inc,
+                    )?);
                     self.wake();
                     return Ok(true);
                 }
@@ -664,43 +1001,202 @@ impl App {
         })?;
         linked.ok_or_else(|| "no verified current native helper creation receipt".into())
     }
-    pub(super) fn collect_helpers(&self, cancel: &AtomicBool) -> Result<(), String> {
+    pub(super) fn collect_helpers(
+        &self,
+        force_scan: bool,
+        cancel: &AtomicBool,
+    ) -> Result<(), String> {
         let db = self.db();
-        let (Some(router), Some(helper)) = (&self.router_session, &self.helper) else {
+        let (Some(router), Some(helper)) = (self.router_session.get(), &self.helper) else {
             return Ok(());
         };
-        if db.all("SELECT 1 FROM chat_helpers WHERE agent_id=?1 AND state IN ('dispatched','unknown') AND source_message_id NOT LIKE 'direct-%' UNION ALL SELECT 1 FROM agent_direct_messages d JOIN chat_helpers h ON h.session_id=d.session_id WHERE d.target_kind='helper' AND d.state='via_router' AND h.agent_id=?1 AND NOT EXISTS(SELECT 1 FROM chat_messages m WHERE m.reply_to=d.id AND m.kind='helper_result') LIMIT 1",[helper])?.is_empty(){return Ok(())}
+        if !force_scan
+            && db.all(
+                "SELECT 1 FROM chat_helpers WHERE agent_id=?1 AND state IN ('dispatched','unknown') AND source_message_id NOT LIKE 'direct-%'
+                 UNION ALL
+                 SELECT 1 FROM helper_dispatches WHERE agent_id=?1 AND state IN ('dispatched','unknown')
+                 UNION ALL
+                 SELECT 1 FROM agent_direct_messages d
+                  JOIN chat_helpers h ON h.session_id=d.session_id
+                  WHERE d.target_kind='helper'
+                    AND d.state='via_router'
+                    AND h.agent_id=?1
+                    AND NOT EXISTS(SELECT 1 FROM chat_messages m WHERE m.reply_to=d.id AND m.kind='helper_result')
+                    AND NOT EXISTS(SELECT 1 FROM helper_dispatches hd WHERE hd.source_message_id=d.id AND hd.state IN ('returned','dismissed','pruned'))
+                 LIMIT 1",
+                [helper],
+            )?
+            .is_empty()
+        {
+            return Ok(());
+        }
 
         // On a continued native member the Host issues a new task_message_id.
         // The result may precede its send receipt in the backward page stream.
+        struct SeenDispatch {
+            sid: String,
+            receipt: String,
+            del_name: Option<String>,
+            has_delegation: bool,
+            host_incarnation: Option<String>,
+        }
+        struct DiscoveredDispatch {
+            router_ctx: Value,
+            action: String,
+            sid: String,
+            receipt: String,
+            member: String,
+            mid: String,
+            host_incarnation: Option<String>,
+        }
         let mut results = vec![];
-        let mut sends = HashMap::new();
-        self.history(router,&self.router,32,cancel,|i|{
-            let source=&i["source"];
-            if i["kind"]=="user" && i["turn_id"].is_string() && source["kind"]=="agent" && source["relation"]=="child" && source["message_kind"]=="result" && source["source"]["agent_id"]==helper.as_str() && i["in_reply_to"].is_string(){
+        let mut dispatches: HashMap<(String, String), SeenDispatch> = HashMap::new();
+        let mut discovered_by_item: Vec<Vec<DiscoveredDispatch>> = vec![];
+        self.history(router, &self.router, 32, cancel, |i| {
+            let source = &i["source"];
+            if i["kind"] == "user"
+                && i["turn_id"].is_string()
+                && source["kind"] == "agent"
+                && source["relation"] == "child"
+                && source["message_kind"] == "result"
+                && source["source"]["agent_id"] == helper.as_str()
+                && i["in_reply_to"].is_string()
+            {
                 results.push(i.clone());
             }
-            if i["kind"]=="tool_result" && i["name"]=="agent" && i["result"]["outcome"]=="success" {
-                for d in i["delegations"].as_array().into_iter().flatten(){
-                    if d["origin"]["turn_id"]==i["turn_id"] && d["origin"]["tool_call_id"]==i["tool_call_id"] && d["child"]["agent_id"]==helper.as_str() {
-                        let key=(need(i,"turn_id")?.to_owned(),need(i,"tool_call_id")?.to_owned());
-                        sends.insert(key,(need(&d["child"],"session_id")?.to_owned(),need(d,"task_message_id")?.to_owned()));
+            if i["kind"] == "tool_result"
+                && i["name"] == "agent"
+                && i["result"]["outcome"] == "success"
+            {
+                let parsed_receipt = i["result"]["output"]["content"]
+                    .as_str()
+                    .and_then(|s| serde_json::from_str::<Value>(s).ok());
+                let receipt_member = parsed_receipt
+                    .as_ref()
+                    .and_then(|r| r["member"].as_str().map(str::to_owned));
+                let receipt_incarnation = parsed_receipt
+                    .as_ref()
+                    .and_then(|r| r["host_incarnation"].as_str().map(str::to_owned));
+                let mut matched_any_delegation = false;
+                for d in i["delegations"].as_array().into_iter().flatten() {
+                    if d["origin"]["turn_id"] == i["turn_id"]
+                        && d["origin"]["tool_call_id"] == i["tool_call_id"]
+                        && d["child"]["agent_id"] == helper.as_str()
+                    {
+                        matched_any_delegation = true;
+                        let key = (
+                            need(i, "turn_id")?.to_owned(),
+                            need(i, "tool_call_id")?.to_owned(),
+                        );
+                        let del_name = d["name"]
+                            .as_str()
+                            .map(str::to_owned)
+                            .or_else(|| receipt_member.clone());
+                        dispatches.insert(
+                            key,
+                            SeenDispatch {
+                                sid: need(&d["child"], "session_id")?.to_owned(),
+                                receipt: need(d, "task_message_id")?.to_owned(),
+                                del_name,
+                                has_delegation: true,
+                                host_incarnation: receipt_incarnation.clone(),
+                            },
+                        );
                     }
                 }
+                if !matched_any_delegation
+                    && let Some(r) = parsed_receipt.as_ref()
+                    && r["host_id"] == self.host["host_id"]
+                    && r["agent_id"] == helper.as_str()
+                    && r["result"]["delivery"] == "accepted"
+                    && let (Some(rsid), Some(rmid)) =
+                        (r["session_id"].as_str(), r["message_id"].as_str())
+                    && let (Ok(tid), Ok(cid)) = (need(i, "turn_id"), need(i, "tool_call_id"))
+                {
+                    dispatches.insert(
+                        (tid.to_owned(), cid.to_owned()),
+                        SeenDispatch {
+                            sid: rsid.to_owned(),
+                            receipt: rmid.to_owned(),
+                            del_name: receipt_member,
+                            has_delegation: false,
+                            host_incarnation: receipt_incarnation,
+                        },
+                    );
+                }
             }
-            if i["kind"]=="assistant" && !sends.is_empty(){
-                for part in i["response"]["content"].as_array().into_iter().flatten(){
-                    let call=&part["data"];let args=&call["arguments"];
-                    if part["type"]!="tool_call" || call["name"]!="agent" || args["action"]!="send"{continue}
-                    let key=(need(i,"turn_id")?.to_owned(),need(call,"tool_call_id")?.to_owned());
-                    if let Some((sid,receipt))=sends.remove(&key) && let Ok(mid)=helper_mid(args,helper){
-                        let member=need(args,"target")?;
-                        db.with_db(|c|c.execute("UPDATE agent_direct_messages SET host_request_id=?1 WHERE id=?2 AND state='via_router' AND session_id=?3 AND EXISTS (SELECT 1 FROM chat_helpers WHERE session_id=?3 AND member=?4 AND agent_id=?5)",rusqlite::params![receipt,mid,sid,member,helper]).map_err(|e|e.to_string()))?;
+            if i["kind"] == "assistant" && !dispatches.is_empty() {
+                let mut item_dispatches: Vec<DiscoveredDispatch> = Vec::new();
+                for part in i["response"]["content"].as_array().into_iter().flatten() {
+                    let call = &part["data"];
+                    let args = &call["arguments"];
+                    if part["type"] != "tool_call" || call["name"] != "agent" {
+                        continue;
                     }
+                    let Some(action) = args["action"].as_str() else {
+                        continue;
+                    };
+                    if !matches!(action, "create" | "send") {
+                        continue;
+                    }
+                    let key = (
+                        need(i, "turn_id")?.to_owned(),
+                        need(call, "tool_call_id")?.to_owned(),
+                    );
+                    if let Some(seen) = dispatches.remove(&key)
+                        && let Ok(mid) = helper_mid(args, helper)
+                    {
+                        if action == "create" && !seen.has_delegation {
+                            continue;
+                        }
+                        let member = if action == "create" {
+                            need(args, "member")?
+                        } else {
+                            need(args, "target")?
+                        };
+                        if seen.del_name.as_deref().is_some_and(|n| n != member) {
+                            continue;
+                        }
+                        let dispatch_kind = if action == "create" {
+                            "create"
+                        } else if seen.has_delegation {
+                            "send"
+                        } else {
+                            "send_active"
+                        };
+                        item_dispatches.push(DiscoveredDispatch {
+                            router_ctx: json!({"session_id":router,"turn_id":key.0,"call_id":key.1}),
+                            action: dispatch_kind.to_owned(),
+                            sid: seen.sid,
+                            receipt: seen.receipt,
+                            member: member.to_owned(),
+                            mid: mid.to_owned(),
+                            host_incarnation: seen.host_incarnation,
+                        });
+                    }
+                }
+                if !item_dispatches.is_empty() {
+                    discovered_by_item.push(item_dispatches);
                 }
             }
             Ok(false)
         })?;
+        // A stale historical dispatch must not prevent collecting unrelated results.
+        let mut dispatch_error = None;
+        for d in discovered_by_item.into_iter().rev().flatten() {
+            if let Err(e) = db.auto_record_helper_dispatch(
+                &d.router_ctx,
+                &d.sid,
+                helper,
+                &d.receipt,
+                &d.member,
+                &d.mid,
+                &d.action,
+                d.host_incarnation.as_deref(),
+            ) {
+                dispatch_error.get_or_insert(e);
+            }
+        }
         for i in results.into_iter().rev() {
             let sid = need(&i["source"]["source"], "session_id")?;
             let reply = need(&i, "in_reply_to")?;
@@ -722,13 +1218,28 @@ impl App {
                 use rusqlite::{params,OptionalExtension};
                 let err=|e:rusqlite::Error|e.to_string();
                 let tx=c.unchecked_transaction().map_err(err)?;
-                let parent:Option<(String,bool)>=tx.query_row(
-                    "SELECT source_message_id,1 FROM chat_helpers WHERE session_id=?1 AND agent_id=?2 AND message_id=?3 AND state IN ('unknown','dispatched') AND source_message_id NOT LIKE 'direct-%'
-                     UNION ALL SELECT d.id,0 FROM agent_direct_messages d JOIN chat_helpers h ON d.session_id=h.session_id WHERE h.session_id=?1 AND h.agent_id=?2 AND d.host_request_id=?3 AND d.state='via_router' LIMIT 1",
-                    params![sid,helper,reply],|r|Ok((r.get(0)?,r.get(1)?))).optional().map_err(err)?;
-                let Some((parent,initial))=parent else{return Ok(false)};
+                let parent:Option<String>=tx.query_row(
+                    "SELECT source_message_id FROM helper_dispatches WHERE session_id=?1 AND agent_id=?2 AND task_message_id=?3 AND parent_task_message_id IS NULL AND state IN ('dispatched','unknown')
+                     UNION ALL
+                     SELECT source_message_id FROM chat_helpers WHERE session_id=?1 AND agent_id=?2 AND message_id=?3 AND state IN ('unknown','dispatched') AND source_message_id NOT LIKE 'direct-%' AND NOT EXISTS(SELECT 1 FROM helper_dispatches hd WHERE hd.task_message_id=chat_helpers.message_id)
+                     UNION ALL
+                     SELECT d.id FROM agent_direct_messages d JOIN chat_helpers h ON d.session_id=h.session_id WHERE h.session_id=?1 AND h.agent_id=?2 AND d.host_request_id=?3 AND d.state='via_router'
+                     LIMIT 1",
+                    params![sid,helper,reply],|r|r.get(0)).optional().map_err(err)?;
+                let Some(parent)=parent else{return Ok(false)};
                 let n=tx.execute("INSERT INTO chat_messages(id,direction,text,reply_to,report_id,kind,created_at,state) VALUES(?,'report',?,?,?,'helper_result',?,'pending') ON CONFLICT(id) DO NOTHING",params![format!("report-helper-{rid}"),body,parent,format!("helper-{rid}"),scheduler::now()]).map_err(err)?;
-                if initial{tx.execute("UPDATE chat_helpers SET state='returned',result_message_id=?1 WHERE session_id=?2 AND NOT EXISTS(SELECT 1 FROM agent_direct_messages WHERE session_id=?2 AND target_kind='helper' AND state='direct')",[rid,sid]).map_err(err)?;}
+                tx.execute(
+                    "UPDATE helper_dispatches SET state='returned',result_message_id=?1
+                     WHERE session_id=?3 AND agent_id=?4 AND state IN ('dispatched','unknown')
+                       AND (task_message_id=?2 OR parent_task_message_id=?2)",
+                    params![rid, reply, sid, helper],
+                ).map_err(err)?;
+                tx.execute(
+                    "UPDATE chat_helpers SET result_message_id=?1
+                     WHERE session_id=?2 AND agent_id=?3 AND state NOT IN ('dismissed','pruned')",
+                    params![rid, sid, helper],
+                ).map_err(err)?;
+                crate::store::recompute_helper_state_in_tx(&tx, sid, Some(helper)).map_err(err)?;
                 tx.commit().map_err(err)?;
                 Ok(n>0)
             })?;
@@ -736,7 +1247,7 @@ impl App {
                 self.wake()
             }
         }
-        Ok(())
+        dispatch_error.map_or(Ok(()), Err)
     }
     fn reconcile(&self, id: &str, cancel: &AtomicBool) -> Result<Value, String> {
         let db = self.db();
@@ -747,6 +1258,10 @@ impl App {
         let a = db.get_assignment(need(&e, "assignment_id")?)?;
         let sid = need(&a, "session_id")?;
         let profile = need(&a, "worker_profile")?;
+        let is_task_send = e["payload"]["direct_message_id"].is_null()
+            && e["payload"]["source"]["direct_message_id"].is_null()
+            && e["payload"]["peer_message_id"].is_null()
+            && e["payload"]["source"]["peer_message_id"].is_null();
         self.info(sid, profile, "persistent", cancel)?;
         let mut result = json!({"state":"unknown","reason":"no matching bound input in bounded history read; do not replay"});
         self.history(sid, profile, 64, cancel, |i| {
@@ -758,7 +1273,11 @@ impl App {
             {
                 check(cancel)?;
                 result = db.resolve_send(id, need(i, "message_id")?, need(i, "turn_id")?)?;
-                self.wake();
+                if is_task_send {
+                    self.request_worker_reconcile();
+                } else {
+                    self.wake();
+                }
                 return Ok(true);
             }
             Ok(false)

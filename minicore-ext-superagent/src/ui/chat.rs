@@ -7,17 +7,21 @@
 
 use minicore_ui_kit::chrome;
 use minicore_ui_kit::rails::{self, UserCardOptions};
+use minicore_ui_kit::scrollbar;
+use minicore_ui_kit::split;
 use minicore_ui_kit::wrap;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::Modifier;
 use ratatui::text::{Line, Span};
 
+use crate::store::ChatMessage;
 use crate::ui::app::{FlowFocus, UiApp};
 use crate::ui::layout::{
-    DetailActionKind, HitTarget, RenderedDoc, ThemeBundle, append_callout, append_markdown_to_doc,
-    format_time_hhmm, set_spans_clipped, set_text_clipped, single_line_preview,
-    split_scoped_message,
+    DetailActionKind, HitTarget, MermaidSource, RenderedDoc, ReplyTarget, ThemeBundle,
+    append_callout, append_markdown_to_doc, count_user_card_rows, find_substring_col_range,
+    format_router_kind_label, format_time_hhmm, set_spans_clipped, set_text_clipped,
+    single_line_preview, split_scoped_message,
 };
 
 /// Renders the full `Chat · All Messages` pane inside the `Threads` right column
@@ -31,29 +35,64 @@ pub fn draw_chat_pane(
     app: &mut UiApp,
 ) {
     if area.is_empty() || area.height < 2 {
+        app.chat.search_dropdown_area = Rect::default();
         return;
     }
+    app.chat.search_dropdown_area = Rect::default();
     let theme = app.theme;
-    let detail_focused = app.flow_focus == FlowFocus::Detail;
+    let detail_focused = app.flow_focus == FlowFocus::Results;
 
     // Optional on-demand search header (opened via `/` or `Ctrl+F` or clicking `[/ search]`),
     // OR lightweight `[← Back to Thread]` / `[← Back]` return strip, OR clean pane title bar.
     let mut stream_y;
     if app.chat.search_open {
         let search_focused = detail_focused;
+        let close_btn = "[×]";
+        let close_w = wrap::width(close_btn) as u16;
+        let count_str = if !app.chat.search_hits.is_empty() {
+            let sel = app
+                .chat
+                .search_selected
+                .min(app.chat.search_hits.len().saturating_sub(1))
+                + 1;
+            format!("{sel}/{}", app.chat.search_hits.len())
+        } else {
+            String::new()
+        };
+        let count_w = wrap::width(&count_str) as u16;
+        let right_reserve = if area.width > close_w + count_w + 12 {
+            close_w + if count_w > 0 { count_w + 2 } else { 0 } + 1
+        } else if area.width > close_w + 8 {
+            close_w + 1
+        } else {
+            0
+        };
+        let input_w = area.width.saturating_sub(right_reserve);
         let line = chrome::filter_line(
             &app.chat.search_query,
             "search history…",
             search_focused,
-            usize::from(area.width),
+            usize::from(input_w),
             theme.styles,
-        );
-        app.hits.push(
-            Rect::new(area.x, area.y, area.width, 1),
-            HitTarget::ChatSearchToggle,
         );
         let after_hdr =
             chrome::draw_filter_header_buf(buf, area, line, search_focused, theme.styles);
+        app.hits.push(
+            Rect::new(area.x, area.y, input_w.max(1), 1),
+            HitTarget::ChatSearchInput,
+        );
+        if right_reserve > 0 {
+            let cx = area.right().saturating_sub(close_w);
+            buf.set_string(cx, area.y, close_btn, theme.styles.dim());
+            app.hits.push(
+                Rect::new(cx, area.y, close_w, 1),
+                HitTarget::ChatSearchToggle,
+            );
+            if count_w > 0 && area.width > close_w + count_w + 12 {
+                let cnt_x = cx.saturating_sub(count_w + 2);
+                buf.set_string(cnt_x, area.y, &count_str, theme.styles.meta());
+            }
+        }
         stream_y = after_hdr.y;
 
         if app.chat.search_error.is_some() || !app.chat.search_hits.is_empty() {
@@ -112,6 +151,16 @@ pub fn draw_chat_pane(
             );
             stream_y = stream_y.saturating_add(1);
         }
+    }
+
+    if let Some(drift) = app.snapshot.router_status.router_config_drift.as_ref()
+        && stream_y + 1 < area.bottom()
+    {
+        let alert = drift.format_alert();
+        let warn_style = theme.surface.warning_on_surface_style();
+        buf.set_style(Rect::new(area.x, stream_y, area.width, 1), warn_style);
+        set_text_clipped(buf, area.x, stream_y, area.width, &alert, warn_style);
+        stream_y = stream_y.saturating_add(1);
     }
 
     let stream_h = area.bottom().saturating_sub(stream_y);
@@ -190,7 +239,7 @@ fn draw_chat_header(buf: &mut Buffer, area: Rect, narrow_mode: bool, app: &mut U
         ),
         Span::styled("Chat · All Messages", theme.styles.bold()),
     ];
-    if app.flow_focus == FlowFocus::Detail {
+    if app.flow_focus == FlowFocus::Results {
         spans.push(Span::styled(" · scrolling", theme.styles.accent()));
     } else if app.flow_focus == FlowFocus::Composer {
         spans.push(Span::styled(" · messaging", theme.styles.accent()));
@@ -267,6 +316,7 @@ fn draw_return_strip(buf: &mut Buffer, area: Rect, narrow_mode: bool, app: &mut 
 
 fn draw_search_results(buf: &mut Buffer, area: Rect, app: &mut UiApp) {
     let theme = app.theme;
+    app.chat.search_dropdown_area = area;
     if let Some(err) = app.chat.search_error.as_deref() {
         set_text_clipped(
             buf,
@@ -279,11 +329,32 @@ fn draw_search_results(buf: &mut Buffer, area: Rect, app: &mut UiApp) {
         return;
     }
 
-    let max_rows = usize::from(area.height);
-    for (idx, hit) in app.chat.search_hits.iter().enumerate().take(max_rows) {
-        let y = area.y + idx as u16;
-        let selected = idx == app.chat.search_selected;
-        let row_rect = Rect::new(area.x, y, area.width, 1);
+    let total = app.chat.search_hits.len();
+    if total == 0 {
+        return;
+    }
+    let max_rows = usize::from(area.height).max(1);
+    let sel = app.chat.search_selected.min(total.saturating_sub(1));
+    let (first, slots) = split::list_window(
+        (!app.chat.search_free_scroll).then_some(sel),
+        total,
+        max_rows,
+        1,
+        app.chat.search_scroll,
+    );
+    app.chat.search_scroll = first;
+    let thumb = scrollbar::thumb(max_rows, total, first);
+    let content_w = if thumb.is_some() {
+        area.width.saturating_sub(2)
+    } else {
+        area.width
+    };
+
+    for (slot, idx) in (first..total).take(slots).enumerate() {
+        let hit = &app.chat.search_hits[idx];
+        let y = area.y + slot as u16;
+        let selected = idx == sel;
+        let row_rect = Rect::new(area.x, y, content_w, 1);
         app.hits.push(row_rect, HitTarget::ChatSearchHit(idx));
 
         if selected {
@@ -312,12 +383,12 @@ fn draw_search_results(buf: &mut Buffer, area: Rect, app: &mut UiApp) {
             clean_excerpt
         };
         let preview =
-            single_line_preview(display_excerpt, usize::from(area.width.saturating_sub(14)));
+            single_line_preview(display_excerpt, usize::from(content_w.saturating_sub(14)));
         set_spans_clipped(
             buf,
             area.x.saturating_add(2),
             y,
-            area.width.saturating_sub(2),
+            content_w.saturating_sub(2),
             vec![
                 Span::styled(
                     format!("{tag} "),
@@ -337,6 +408,17 @@ fn draw_search_results(buf: &mut Buffer, area: Rect, app: &mut UiApp) {
         if selected {
             buf.set_style(row_rect, theme.styles.selection());
         }
+    }
+
+    if let Some(thumb) = thumb {
+        scrollbar::draw_scrollbar(
+            buf,
+            area.right().saturating_sub(1),
+            area.y,
+            max_rows,
+            thumb,
+            theme.styles,
+        );
     }
 }
 
@@ -376,8 +458,6 @@ fn build_chat_doc(
         doc.push_blank();
     }
 
-    let current_scroll = app.chat.viewport.scroll_top;
-
     for msg in &app.snapshot.chat_messages {
         doc.push_blank();
         let msg_start_row = doc.lines.len();
@@ -385,6 +465,7 @@ fn build_chat_doc(
         let highlighted = app.chat.highlighted_message_id.as_deref() == Some(msg.id.as_str());
 
         if msg.direction == "user" {
+            append_chat_reply_quote(&mut doc, msg, w, theme);
             let (scoped, body) = split_scoped_message(&msg.text);
             let display_body = if body.trim().is_empty() {
                 msg.text.as_str()
@@ -413,63 +494,91 @@ fn build_chat_doc(
                 "unknown" => " · ! needs check",
                 _ => "",
             };
+            let card_w = w.max(rails::MIN_WIDTH);
+            let is_long_user = count_user_card_rows(display_body, card_w) > 12;
+            let msg_key = format!("chat:{}", msg.id);
+            let user_expanded = is_long_user && app.expanded_user_messages.contains(&msg_key);
+            let collapse_suffix = if user_expanded {
+                " · ▴ collapse"
+            } else {
+                ""
+            };
+            let reply_btn = if app.readonly_board {
+                None
+            } else if card_w >= 44 {
+                Some("[↩ Reply]")
+            } else if card_w >= 26 {
+                Some("[↩]")
+            } else {
+                None
+            };
+            let reply_suffix = reply_btn.map(|b| format!(" · {b}")).unwrap_or_default();
             let meta = format!(
-                "{num} · {}{state_suffix}",
+                "{num} · {}{state_suffix}{collapse_suffix}{reply_suffix}",
                 format_time_hhmm(msg.created_at, tz)
             );
-            let card_w = w.max(rails::MIN_WIDTH);
+            let card_start = doc.lines.len();
             let opts = UserCardOptions {
                 styles: theme.styles,
                 width: card_w,
                 meta_text: Some(meta.as_str()),
                 prefix_rows: &prefix_rows,
                 max_collapsed_rows: Some(12),
-                expanded: false,
+                expanded: user_expanded,
                 rail_override: highlighted
                     .then(|| theme.styles.accent().add_modifier(Modifier::BOLD)),
             };
             for line in rails::render_user_card(display_body, &opts, |_, _, _| {}) {
                 doc.push_line(line);
             }
-        } else {
-            // Reply message: optional clickable `╭ #U<n> “...”` reply quote line.
-            if let Some(reply_to_id) = msg.reply_to.as_deref()
-                && (msg.parent_user_seq.is_some() || msg.parent_preview.is_some())
-            {
-                let quote_row = doc.lines.len();
-                let num = msg
-                    .parent_user_seq
-                    .map(|n| format!("#U{n}"))
-                    .or_else(|| msg.parent_seq.map(|s| format!("#{s}")))
-                    .unwrap_or_else(|| "parent".to_owned());
-                let preview = msg
-                    .parent_preview
-                    .as_deref()
-                    .map(|raw| {
-                        let (_, body) = split_scoped_message(raw);
-                        let clean = if body.trim().is_empty() { raw } else { body };
-                        format!(
-                            " “{}”",
-                            single_line_preview(clean, w.saturating_sub(18).max(8))
-                        )
-                    })
-                    .unwrap_or_default();
-                let prefix = format!("  ╭ {num}");
-                let full_w = (wrap::width(&prefix) + wrap::width(&preview)).min(w);
-                doc.push_line(Line::from(vec![
-                    Span::styled(prefix, theme.styles.accent()),
-                    Span::styled(preview, theme.styles.dim()),
-                ]));
+            if is_long_user {
+                let toggle_row = if !user_expanded {
+                    (card_start..doc.lines.len())
+                        .find(|&r| doc.lines[r].to_string().contains("more lines"))
+                        .unwrap_or_else(|| doc.lines.len().saturating_sub(2))
+                } else {
+                    doc.lines.len().saturating_sub(2)
+                };
                 doc.push_inline_action(
-                    quote_row,
-                    2,
-                    full_w,
-                    DetailActionKind::ChatReplyQuote {
-                        target_id: reply_to_id.to_owned(),
-                        return_scroll: current_scroll,
+                    toggle_row,
+                    0,
+                    card_w,
+                    DetailActionKind::ToggleUserMessage(msg_key),
+                );
+            }
+            if let Some(btn) = reply_btn {
+                for row in (card_start..doc.lines.len()).rev() {
+                    if let Some((c0, c1)) = find_substring_col_range(&doc.lines[row], btn) {
+                        doc.push_inline_action(
+                            row,
+                            c0,
+                            c1,
+                            DetailActionKind::StartReply {
+                                message_id: msg.id.clone(),
+                                thread_id: msg.thread_id.clone(),
+                                label: num.clone(),
+                                preview: single_line_preview(display_body, 80),
+                            },
+                        );
+                        break;
+                    }
+                }
+            }
+            if !app.readonly_board {
+                doc.push_reply_message_span(
+                    msg_start_row,
+                    doc.lines.len(),
+                    ReplyTarget {
+                        message_id: msg.id.clone(),
+                        thread_id: msg.thread_id.clone(),
+                        label: num.clone(),
+                        preview: single_line_preview(display_body, 80),
                     },
                 );
             }
+        } else {
+            // Reply message: optional clickable `╭ ↩ <label> · ...` reply quote line.
+            append_chat_reply_quote(&mut doc, msg, w, theme);
 
             append_markdown_to_doc(
                 &mut doc,
@@ -484,7 +593,11 @@ fn build_chat_doc(
             doc.ensure_single_blank();
 
             // Quiet closing meta line after the reply body (no repetitive pre-body header).
-            let sender = if msg
+            let sender = if msg.kind == "ack" {
+                "Router · Ack"
+            } else if matches!(msg.kind.as_str(), "question" | "decision") {
+                "Router · Decision"
+            } else if msg
                 .report_id
                 .as_deref()
                 .is_some_and(|r| r.starts_with("helper-"))
@@ -492,20 +605,70 @@ fn build_chat_doc(
                 "router · helper (mem)"
             } else if msg.report_id.is_some() {
                 "router · worker report"
+            } else if msg.kind == "final" {
+                "Router · Final"
             } else {
                 "router"
             };
-            doc.push_chrome(Line::from(vec![
+            let meta_row = doc.lines.len();
+            let meta_text = format!("{sender} · {}", format_time_hhmm(msg.created_at, tz));
+            let meta_w = 2 + wrap::width(&meta_text);
+            let avail_for_btn = w.saturating_sub(meta_w);
+            let reply_btn = if app.readonly_board {
+                None
+            } else if avail_for_btn >= 11 {
+                Some("[↩ Reply]")
+            } else if avail_for_btn >= 5 {
+                Some("[↩]")
+            } else {
+                None
+            };
+            let mut meta_spans = vec![
                 Span::raw("  "),
                 Span::styled(
-                    format!("{sender} · {}", format_time_hhmm(msg.created_at, tz)),
+                    meta_text,
                     if highlighted {
                         theme.styles.accent()
                     } else {
                         theme.styles.meta()
                     },
                 ),
-            ]));
+            ];
+            let mut btn_cols: Option<(usize, usize)> = None;
+            if let Some(btn) = reply_btn {
+                let c0 = meta_w + 2;
+                let c1 = c0 + wrap::width(btn);
+                meta_spans.push(Span::raw("  "));
+                meta_spans.push(Span::styled(btn, theme.styles.accent()));
+                btn_cols = Some((c0, c1));
+            }
+            doc.push_chrome(Line::from(rails::clip(meta_spans, w)));
+            if let Some((c0, c1)) = btn_cols {
+                let reply_label = format_router_kind_label(Some(msg.kind.as_str()));
+                doc.push_inline_action(
+                    meta_row,
+                    c0,
+                    c1,
+                    DetailActionKind::StartReply {
+                        message_id: msg.id.clone(),
+                        thread_id: msg.thread_id.clone(),
+                        label: reply_label,
+                        preview: single_line_preview(&msg.text, 80),
+                    },
+                );
+            }
+            if !app.readonly_board {
+                doc.push_reply_message_span(
+                    msg_start_row,
+                    doc.lines.len(),
+                    ReplyTarget {
+                        message_id: msg.id.clone(),
+                        thread_id: msg.thread_id.clone(),
+                        label: format_router_kind_label(Some(msg.kind.as_str())),
+                        preview: single_line_preview(&msg.text, 80),
+                    },
+                );
+            }
         }
     }
 
@@ -548,5 +711,68 @@ fn build_chat_doc(
         );
     }
 
+    doc.set_mermaid_source(MermaidSource::Chat);
     (doc, row_map)
+}
+
+fn append_chat_reply_quote(
+    doc: &mut RenderedDoc,
+    msg: &ChatMessage,
+    width: usize,
+    theme: &ThemeBundle,
+) {
+    let Some(reply_to_id) = msg.reply_to.as_deref().filter(|s| !s.trim().is_empty()) else {
+        return;
+    };
+    if msg.parent_user_seq.is_none()
+        && msg.parent_seq.is_none()
+        && msg.parent_preview.is_none()
+        && msg.parent_direction.is_none()
+        && msg.parent_kind.is_none()
+    {
+        return;
+    }
+    let quote_row = doc.lines.len();
+    let parent_label = if msg.parent_direction.as_deref() == Some("user")
+        || (msg.parent_direction.is_none() && msg.parent_user_seq.is_some())
+    {
+        msg.parent_user_seq
+            .map(|n| format!("#U{n}"))
+            .or_else(|| msg.parent_seq.map(|s| format!("#{s}")))
+            .unwrap_or_else(|| "User".to_owned())
+    } else if msg.parent_direction.as_deref() == Some("reply") || msg.parent_kind.is_some() {
+        format_router_kind_label(msg.parent_kind.as_deref())
+    } else {
+        msg.parent_seq
+            .map(|s| format!("#{s}"))
+            .unwrap_or_else(|| "parent".to_owned())
+    };
+    let prefix = format!("  ╭ ↩ {parent_label}");
+    let prefix_w = wrap::width(&prefix);
+    let preview = msg
+        .parent_preview
+        .as_deref()
+        .map(|raw| {
+            let (_, body) = split_scoped_message(raw);
+            let clean = if body.trim().is_empty() { raw } else { body };
+            let budget = width.saturating_sub(prefix_w + 4).max(8);
+            format!(" · {}", single_line_preview(clean, budget))
+        })
+        .unwrap_or_default();
+    let full_w = (prefix_w + wrap::width(&preview)).min(width);
+    doc.push_line(Line::from(rails::clip(
+        vec![
+            Span::styled(prefix, theme.styles.accent()),
+            Span::styled(preview, theme.styles.dim()),
+        ],
+        width,
+    )));
+    doc.push_inline_action(
+        quote_row,
+        2,
+        full_w,
+        DetailActionKind::ChatReplyQuote {
+            target_id: reply_to_id.to_owned(),
+        },
+    );
 }

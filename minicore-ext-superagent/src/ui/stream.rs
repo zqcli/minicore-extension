@@ -29,7 +29,8 @@ use serde_json::Value;
 use crate::ui::data::{SessionTranscript, StreamItem, StreamItemKind};
 use crate::ui::layout::{
     DetailActionKind, RenderedDoc, ThemeBundle, append_callout, append_markdown_to_doc,
-    format_time_hhmm, single_line_preview, split_scoped_message, strip_delegation_xml,
+    count_user_card_rows, format_time_hhmm, single_line_preview, split_scoped_message,
+    strip_delegation_xml,
 };
 
 /// Step indentation inside an expanded `▾ Worked` group (matches `minicore-tui`).
@@ -129,6 +130,7 @@ pub fn render_session_transcript_into(
     expanded_groups: &HashSet<(String, usize)>,
     expanded_steps: &HashSet<(String, usize)>,
     expanded_auto_prompts: &HashSet<(String, usize)>,
+    expanded_user_messages: &HashSet<String>,
     tz: &TimeZone,
     theme: &ThemeBundle,
 ) {
@@ -242,8 +244,11 @@ pub fn render_session_transcript_into(
                 flush_group(doc, &mut pending_group, &mut group_counter);
                 doc.push_blank();
 
-                let is_automation = source.as_deref() == Some("automation")
-                    || text.trim_start().starts_with("Superagent assignment.");
+                let is_automation = match source.as_deref() {
+                    Some("automation") => true,
+                    Some("user") => false,
+                    _ => text.trim_start().starts_with("Superagent assignment."),
+                };
 
                 if is_automation {
                     let pidx = auto_prompt_counter;
@@ -291,19 +296,44 @@ pub fn render_session_transcript_into(
                 {
                     meta_parts.push(st.to_owned());
                 }
-                let meta_joined = meta_parts.join(" · ");
                 let card_w = w.max(rails::MIN_WIDTH);
+                let is_long_user = count_user_card_rows(display_body, card_w) > 12;
+                let msg_key = match item.position {
+                    Some(pos) => format!("stream:{scope}:pos:{pos}"),
+                    None => format!("stream:{scope}:idx:{idx}"),
+                };
+                let user_expanded = is_long_user && expanded_user_messages.contains(&msg_key);
+                if user_expanded {
+                    meta_parts.push("▴ collapse".to_owned());
+                }
+                let meta_joined = meta_parts.join(" · ");
+                let card_start = doc.lines.len();
                 let opts = UserCardOptions {
                     styles: theme.styles,
                     width: card_w,
                     meta_text: (!meta_joined.is_empty()).then_some(meta_joined.as_str()),
                     prefix_rows: &prefix_rows,
                     max_collapsed_rows: Some(12),
-                    expanded: false,
+                    expanded: user_expanded,
                     rail_override: None,
                 };
                 for line in rails::render_user_card(display_body, &opts, |_, _, _| {}) {
                     doc.push_line(line);
+                }
+                if is_long_user {
+                    let toggle_row = if !user_expanded {
+                        (card_start..doc.lines.len())
+                            .find(|&r| doc.lines[r].to_string().contains("more lines"))
+                            .unwrap_or_else(|| doc.lines.len().saturating_sub(2))
+                    } else {
+                        doc.lines.len().saturating_sub(2)
+                    };
+                    doc.push_inline_action(
+                        toggle_row,
+                        0,
+                        card_w,
+                        DetailActionKind::ToggleUserMessage(msg_key),
+                    );
                 }
             }
             StreamItemKind::Assistant {
@@ -383,12 +413,11 @@ pub fn render_session_transcript_into(
                 tool_call_id,
                 outcome: call_outcome,
             } => {
-                let matched = tool_call_id
-                    .as_deref()
-                    .and_then(|cid| results_by_id.get(cid).copied())
-                    .or_else(|| {
-                        find_adjacent_result(&transcript.items, idx, name, &consumed_results)
-                    });
+                let matched = if let Some(cid) = tool_call_id.as_deref() {
+                    results_by_id.get(cid).copied()
+                } else {
+                    find_adjacent_result(&transcript.items, idx, name, &consumed_results)
+                };
                 let (
                     outcome,
                     output_preview,
@@ -890,8 +919,27 @@ fn render_work_group(
     };
 
     let mut meta_parts: Vec<String> = Vec::new();
-    if let Some(ts) = group.last_ts.or(group.first_ts) {
+    // Use opening clock (`first_ts`) so the timestamp stays steady while running
+    // (aligned with `minicore-tui/src/ui/blocks/group.rs:100-121`).
+    if let Some(ts) = group.first_ts.or(group.last_ts) {
         meta_parts.push(format_time_hhmm(ts, tz));
+    }
+    let group_dur_ms = match (group.first_ts, group.last_ts) {
+        (Some(first), Some(last)) if last > first => Some((last - first) as u64),
+        _ => {
+            let sum: u64 = group
+                .steps
+                .iter()
+                .filter_map(|s| match s {
+                    WorkStep::Tool(t) => t.duration_ms,
+                    WorkStep::Reasoning { .. } => None,
+                })
+                .sum();
+            (sum > 0).then_some(sum)
+        }
+    };
+    if let Some(dur) = group_dur_ms {
+        meta_parts.push(format_duration_ms(dur));
     }
     if tool_count > 0 {
         meta_parts.push(rails::plural(tool_count, "tool"));
@@ -1925,13 +1973,17 @@ fn strip_helper_uuid_noise(input: &str) -> String {
 }
 
 fn strip_leading_uuid_token(s: &str) -> &str {
-    let token_end = s
+    let candidate = s
+        .get(..7)
+        .filter(|p| p.eq_ignore_ascii_case("report-"))
+        .map_or(s, |_| &s[7..]);
+    let token_end = candidate
         .find(|c: char| !c.is_ascii_hexdigit() && c != '-')
-        .unwrap_or(s.len());
-    let token = &s[..token_end];
+        .unwrap_or(candidate.len());
+    let token = &candidate[..token_end];
     let hex_len = token.bytes().filter(|b| b.is_ascii_hexdigit()).count();
     if hex_len == 32 && token.len() <= 36 {
-        s[token_end..].trim_start()
+        candidate[token_end..].trim_start()
     } else {
         s
     }

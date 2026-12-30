@@ -4,21 +4,28 @@
 //! borderless column headers with focus-aware rules) + Bottom 2-column detail
 //! (`Goal & Acceptance` │ `Worker & Revision-Verified Reports`).
 
+use std::collections::HashMap;
+
 use jiff::tz::TimeZone;
 use minicore_ui_kit::chrome;
 use minicore_ui_kit::rails;
+use minicore_ui_kit::scrollbar;
+use minicore_ui_kit::split;
 use minicore_ui_kit::wrap;
 use ratatui::buffer::Buffer;
 use ratatui::layout::{Position, Rect};
 use ratatui::style::Modifier;
 use ratatui::text::{Line, Span};
 
-use crate::store::{BoardColumn, BoardSnapshot, TaskDossier, TaskFlowRow};
+use crate::store::{BoardColumn, BoardSnapshot, MemoryRow, TaskDossier, TaskFlowRow};
 use crate::ui::app::UiApp;
-use crate::ui::flow::format_acceptance_markdown;
+use crate::ui::flow::{
+    format_acceptance_markdown, resolve_worker_display_identity, worker_role_identity_style,
+};
 use crate::ui::layout::{
-    HitTarget, RenderedDoc, ThemeBundle, append_callout, append_markdown_to_doc, format_time_hhmm,
-    set_spans_clipped, set_text_clipped, single_line_preview, status_glyph_and_style,
+    DetailActionKind, HitTarget, MermaidSource, RenderedDoc, ThemeBundle, append_callout,
+    append_markdown_to_doc, format_time_hhmm, set_spans_clipped, set_text_clipped,
+    single_line_preview, status_glyph_and_style,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -40,22 +47,38 @@ impl BoardFocus {
     }
 
     pub fn next_with_topbar(self, include_topbar: bool) -> Self {
+        self.next_for_layout(include_topbar, true)
+    }
+
+    pub fn prev_with_topbar(self, include_topbar: bool) -> Self {
+        self.prev_for_layout(include_topbar, true)
+    }
+
+    pub fn next_for_layout(self, include_topbar: bool, show_projects: bool) -> Self {
         match self {
-            Self::TopBar => Self::Projects,
+            Self::TopBar => {
+                if show_projects {
+                    Self::Projects
+                } else {
+                    Self::Kanban
+                }
+            }
             Self::Projects => Self::Kanban,
             Self::Kanban => Self::Detail,
             Self::Detail => {
                 if include_topbar {
                     Self::TopBar
-                } else {
+                } else if show_projects {
                     Self::Projects
+                } else {
+                    Self::Kanban
                 }
             }
             Self::Search => Self::Kanban,
         }
     }
 
-    pub fn prev_with_topbar(self, include_topbar: bool) -> Self {
+    pub fn prev_for_layout(self, include_topbar: bool, show_projects: bool) -> Self {
         match self {
             Self::TopBar => Self::Detail,
             Self::Projects => {
@@ -65,7 +88,15 @@ impl BoardFocus {
                     Self::Detail
                 }
             }
-            Self::Kanban => Self::Projects,
+            Self::Kanban => {
+                if show_projects {
+                    Self::Projects
+                } else if include_topbar {
+                    Self::TopBar
+                } else {
+                    Self::Detail
+                }
+            }
             Self::Detail => Self::Kanban,
             Self::Search => Self::Kanban,
         }
@@ -122,12 +153,25 @@ pub fn draw_board(
     scrollbar_x: u16,
     app: &mut UiApp,
 ) -> Option<Position> {
+    app.board.projects_area = Rect::default();
+    app.board.projects_visible = false;
+    app.board.col_areas = [Rect::default(); 5];
+    app.board.detail_narrow_combined = false;
+    app.board.left_doc.area = Rect::default();
+    app.board.left_doc.scrollbar = None;
+    app.board.right_doc.area = Rect::default();
+    app.board.right_doc.scrollbar = None;
+
     if body.is_empty() || body.height < 6 {
         return None;
     }
     let theme = app.theme;
 
     let show_sidebar = body.width >= 82;
+    app.board.projects_visible = show_sidebar;
+    if !show_sidebar && app.board.focus == BoardFocus::Projects {
+        app.board.focus = BoardFocus::Kanban;
+    }
     let right_rect = if show_sidebar {
         let side_w = (body.width / 5).clamp(22, 26);
         let side_rect = Rect::new(body.x, body.y, side_w, body.height);
@@ -260,11 +304,33 @@ fn draw_projects_sidebar(buf: &mut Buffer, area: Rect, app: &mut UiApp) {
     if inner_w == 0 || max_rows == 0 {
         return;
     }
+    let list_rect = Rect::new(body.x, list_y, inner_w, max_rows as u16);
+    app.board.projects_area = list_rect;
 
-    for (idx, (scope_opt, label, total, blocked)) in rows.iter().enumerate().take(max_rows) {
-        let y = list_y + idx as u16;
+    let selected_idx = rows
+        .iter()
+        .position(|(scope_opt, ..)| app.board.selected_scope == *scope_opt)
+        .unwrap_or(0);
+    let (first, slots) = split::list_window(
+        (!app.board.projects_free_scroll).then_some(selected_idx),
+        rows.len(),
+        max_rows,
+        1,
+        app.board.projects_scroll,
+    );
+    app.board.projects_scroll = first;
+    let thumb = scrollbar::thumb(max_rows, rows.len(), first);
+    let content_w = if thumb.is_some() {
+        inner_w.saturating_sub(2)
+    } else {
+        inner_w
+    };
+
+    for (slot, idx) in (first..rows.len()).take(slots).enumerate() {
+        let (scope_opt, label, total, blocked) = &rows[idx];
+        let y = list_y + slot as u16;
         let selected = app.board.selected_scope == *scope_opt;
-        let row_rect = Rect::new(body.x, y, inner_w, 1);
+        let row_rect = Rect::new(body.x, y, content_w, 1);
         app.hits.push(row_rect, HitTarget::BoardProject(idx));
 
         if selected {
@@ -283,14 +349,14 @@ fn draw_projects_sidebar(buf: &mut Buffer, area: Rect, app: &mut UiApp) {
         };
         let suf_w = wrap::width(&suffix) as u16;
         let text_x = body.x.saturating_add(2);
-        let name_budget = inner_w.saturating_sub(suf_w + 3);
+        let name_budget = content_w.saturating_sub(suf_w + 3);
         let name_style = if selected {
             theme.styles.bold()
         } else {
             theme.styles.text()
         };
         set_text_clipped(buf, text_x, y, name_budget, label, name_style);
-        if inner_w > suf_w + 3 {
+        if content_w > suf_w + 3 {
             let sx = row_rect.right().saturating_sub(suf_w);
             let suf_style = if *blocked > 0 {
                 theme.styles.failure()
@@ -303,6 +369,17 @@ fn draw_projects_sidebar(buf: &mut Buffer, area: Rect, app: &mut UiApp) {
         if selected {
             buf.set_style(row_rect, theme.styles.selection());
         }
+    }
+
+    if let Some(thumb) = thumb {
+        scrollbar::draw_scrollbar(
+            buf,
+            list_rect.right().saturating_sub(1),
+            list_rect.y,
+            max_rows,
+            thumb,
+            theme.styles,
+        );
     }
 }
 
@@ -337,6 +414,7 @@ fn draw_kanban(buf: &mut Buffer, area: Rect, app: &mut UiApp) {
             continue;
         }
         let col_rect = Rect::new(x, area.y, w, area.height);
+        app.board.col_areas[col_idx] = col_rect;
         let active_col = col_idx == app.board.selected_col;
         let col_data = columns[col_idx].as_ref();
         let total = col_data.map(|c| c.total).unwrap_or(0);
@@ -414,11 +492,16 @@ fn draw_kanban(buf: &mut Buffer, area: Rect, app: &mut UiApp) {
         } else {
             0
         };
-        let scroll = if active_col && selected_row >= visible_cards {
-            selected_row + 1 - visible_cards
-        } else {
-            0
-        };
+        let max_scroll = tasks.len().saturating_sub(visible_cards);
+        let mut scroll = app.board.col_scrolls[col_idx].min(max_scroll);
+        if active_col && !app.board.col_free_scroll[col_idx] {
+            if selected_row < scroll {
+                scroll = selected_row;
+            } else if selected_row >= scroll + visible_cards {
+                scroll = (selected_row + 1).saturating_sub(visible_cards);
+            }
+        }
+        app.board.col_scrolls[col_idx] = scroll;
 
         for (offset, task) in tasks.iter().enumerate().skip(scroll).take(visible_cards) {
             let y = body_y + ((offset - scroll) * card_stride) as u16;
@@ -475,17 +558,21 @@ fn draw_kanban(buf: &mut Buffer, area: Rect, app: &mut UiApp) {
             set_spans_clipped(buf, text_x, y, text_w, spans);
 
             if row_h >= 2 {
-                let sub = if show_scope {
-                    match task.worker_profile.as_deref() {
-                        Some(wp) => format!("{} · {wp}", task.scope),
-                        None => format!("{} · r{}", task.scope, task.revision),
-                    }
-                } else {
-                    match task.worker_profile.as_deref() {
-                        Some(wp) => format!("{wp} · r{}", task.revision),
-                        None => format!("rev {}", task.revision),
-                    }
-                };
+                let resolved_wp = resolve_worker_display_identity(
+                    task.worker_label.as_deref(),
+                    task.worker_role.as_deref(),
+                    task.worker_profile.as_deref(),
+                    &app.snapshot.router_status.agent_names,
+                    "",
+                );
+                let friendly_wp = (!resolved_wp.is_empty()).then_some(resolved_wp);
+                let sub = format_board_card_subtitle(
+                    &task.scope,
+                    task.revision,
+                    friendly_wp.as_deref(),
+                    show_scope,
+                    usize::from(text_w),
+                );
                 set_text_clipped(buf, text_x, y + 1, text_w, &sub, theme.styles.meta());
             }
 
@@ -495,6 +582,53 @@ fn draw_kanban(buf: &mut Buffer, area: Rect, app: &mut UiApp) {
         }
 
         x = col_rect.right().saturating_add(gap);
+    }
+}
+
+fn compact_board_worker_label(wp: &str) -> &str {
+    let trimmed = wp.trim();
+    if trimmed.eq_ignore_ascii_case("SuperAgent Worker") {
+        "Worker"
+    } else {
+        trimmed
+    }
+}
+
+fn format_board_card_subtitle(
+    scope: &str,
+    revision: i64,
+    friendly_wp: Option<&str>,
+    show_scope: bool,
+    max_w: usize,
+) -> String {
+    let rev_short = format!("r{revision}");
+    let wp = friendly_wp
+        .map(compact_board_worker_label)
+        .filter(|s| !s.is_empty());
+    if show_scope {
+        if let Some(wp) = wp {
+            let with_wp = format!("{scope} · {wp}");
+            if wrap::width(&with_wp) <= max_w {
+                return with_wp;
+            }
+        }
+        return format!("{scope} · {rev_short}");
+    }
+    if let Some(wp) = wp {
+        let full = format!("{wp} · {rev_short}");
+        if wrap::width(&full) <= max_w {
+            return full;
+        }
+        if wrap::width(wp) <= max_w {
+            return wp.to_owned();
+        }
+        return rev_short;
+    }
+    let rev_long = format!("rev {revision}");
+    if wrap::width(&rev_long) <= max_w {
+        rev_long
+    } else {
+        rev_short
     }
 }
 
@@ -517,6 +651,22 @@ fn draw_board_detail(buf: &mut Buffer, area: Rect, scrollbar_x: u16, app: &mut U
         .as_ref()
         .filter(|d| expected_task_id == Some(d.task.id.as_str()))
         .cloned();
+
+    let matching_memories: Vec<MemoryRow> = app
+        .snapshot
+        .board_memories
+        .iter()
+        .filter(|m| {
+            m.active
+                && app
+                    .board
+                    .selected_scope
+                    .as_deref()
+                    .is_none_or(|sc| m.scope == sc)
+        })
+        .cloned()
+        .collect();
+    let show_memory_scope = app.board.selected_scope.is_none();
 
     let (title, scope, status, rev, task_id, blocked) = if let Some(d) = dossier.as_ref() {
         let blk = d
@@ -556,6 +706,29 @@ fn draw_board_detail(buf: &mut Buffer, area: Rect, scrollbar_x: u16, app: &mut U
             "No task selected",
             theme.styles.dim(),
         );
+        if !matching_memories.is_empty() && area.height >= 3 {
+            let body_y = hdr_rect.bottom().saturating_add(1);
+            let body_h = area.bottom().saturating_sub(body_y);
+            let mut mem_doc = RenderedDoc::default();
+            append_board_memories_section(
+                &mut mem_doc,
+                &matching_memories,
+                usize::from(area.width),
+                show_memory_scope,
+                app.readonly_board,
+                &theme,
+            );
+            app.board.left_doc.set_doc(mem_doc, false);
+            app.board.left_doc.render(
+                buf,
+                Rect::new(area.x, body_y, area.width, body_h),
+                scrollbar_x,
+                false,
+                &theme,
+                &mut app.hits,
+                HitTarget::BoardDetailLeftViewport,
+            );
+        }
         return;
     };
 
@@ -618,7 +791,10 @@ fn draw_board_detail(buf: &mut Buffer, area: Rect, scrollbar_x: u16, app: &mut U
     };
 
     let tz = app.display_time_zone().clone();
+    let agent_names = &app.snapshot.router_status.agent_names;
+    let readonly_board = app.readonly_board;
     if area.width >= 60 {
+        app.board.detail_narrow_combined = false;
         let left_w = (area.width.saturating_sub(3)) / 2;
         let left_rect = Rect::new(area.x, body_y, left_w, body_h);
         let div_x = left_rect.right().saturating_add(1);
@@ -628,9 +804,19 @@ fn draw_board_detail(buf: &mut Buffer, area: Rect, scrollbar_x: u16, app: &mut U
         let rx = div_x.saturating_add(2);
         let right_rect = Rect::new(rx, body_y, area.right().saturating_sub(rx), body_h);
 
-        let left_doc = build_board_goal_doc(&dossier, usize::from(left_rect.width), &theme);
-        let right_doc =
-            build_board_reports_doc(&dossier, usize::from(right_rect.width), &tz, &theme);
+        let left_doc = build_board_goal_doc(&dossier, usize::from(left_rect.width), &theme)
+            .with_mermaid_source(MermaidSource::BoardLeft);
+        let right_doc = build_board_reports_doc(
+            &dossier,
+            agent_names,
+            &matching_memories,
+            show_memory_scope,
+            readonly_board,
+            usize::from(right_rect.width),
+            &tz,
+            &theme,
+        )
+        .with_mermaid_source(MermaidSource::BoardRight);
 
         app.board.left_doc.set_doc(left_doc, false);
         app.board.left_doc.render(
@@ -640,7 +826,7 @@ fn draw_board_detail(buf: &mut Buffer, area: Rect, scrollbar_x: u16, app: &mut U
             false,
             &theme,
             &mut app.hits,
-            HitTarget::DetailViewport,
+            HitTarget::BoardDetailLeftViewport,
         );
 
         app.board.right_doc.set_doc(right_doc, false);
@@ -651,13 +837,24 @@ fn draw_board_detail(buf: &mut Buffer, area: Rect, scrollbar_x: u16, app: &mut U
             false,
             &theme,
             &mut app.hits,
-            HitTarget::DetailViewport,
+            HitTarget::BoardDetailRightViewport,
         );
     } else {
+        app.board.detail_narrow_combined = true;
         let mut combined = build_board_goal_doc(&dossier, usize::from(area.width), &theme);
         combined.push_blank();
-        let reports = build_board_reports_doc(&dossier, usize::from(area.width), &tz, &theme);
-        combined.lines.extend(reports.lines);
+        let reports = build_board_reports_doc(
+            &dossier,
+            agent_names,
+            &matching_memories,
+            show_memory_scope,
+            readonly_board,
+            usize::from(area.width),
+            &tz,
+            &theme,
+        );
+        combined.append_doc(reports);
+        combined.set_mermaid_source(MermaidSource::BoardCombined);
         app.board.left_doc.set_doc(combined, false);
         app.board.left_doc.render(
             buf,
@@ -666,8 +863,10 @@ fn draw_board_detail(buf: &mut Buffer, area: Rect, scrollbar_x: u16, app: &mut U
             false,
             &theme,
             &mut app.hits,
-            HitTarget::DetailViewport,
+            HitTarget::BoardDetailLeftViewport,
         );
+        app.board.right_doc.area = Rect::default();
+        app.board.right_doc.scrollbar = None;
     }
 }
 
@@ -717,8 +916,13 @@ fn build_board_goal_doc(dossier: &TaskDossier, width: usize, theme: &ThemeBundle
     doc
 }
 
+#[allow(clippy::too_many_arguments)]
 fn build_board_reports_doc(
     dossier: &TaskDossier,
+    agent_names: &HashMap<String, String>,
+    memories: &[MemoryRow],
+    show_memory_scope: bool,
+    readonly_board: bool,
     width: usize,
     tz: &TimeZone,
     theme: &ThemeBundle,
@@ -730,9 +934,17 @@ fn build_board_reports_doc(
     )));
     if let Some(w) = &dossier.assignment {
         let (glyph, gstyle) = status_glyph_and_style(&w.status, false, theme);
+        let worker_label = resolve_worker_display_identity(
+            w.label.as_deref(),
+            w.role.as_deref(),
+            Some(&w.worker_profile),
+            agent_names,
+            "Worker",
+        );
+        let worker_style = worker_role_identity_style(w.role.as_deref(), w.label.as_deref(), theme);
         doc.push_line(Line::from(vec![
             Span::styled(format!("{glyph} Worker: "), gstyle),
-            Span::styled(w.worker_profile.clone(), theme.styles.bold()),
+            Span::styled(worker_label, worker_style),
             Span::styled(format!(" · {}", w.status), theme.styles.dim()),
         ]));
     } else {
@@ -745,34 +957,44 @@ fn build_board_reports_doc(
             theme.styles.dim(),
         )));
     } else {
-        for r in &dossier.reports {
+        for (idx, r) in dossier.reports.iter().enumerate() {
             let (glyph, gstyle) = status_glyph_and_style(&r.kind, false, theme);
-            let rev = if r.current {
-                Span::styled(
-                    format!(
-                        "✓ current (rev {})",
-                        r.revision.unwrap_or(dossier.task.revision)
-                    ),
-                    theme.styles.success(),
-                )
-            } else {
-                Span::styled(
-                    format!(
-                        "stale (rev {} ≠ {})",
-                        r.revision
-                            .map(|v| v.to_string())
-                            .unwrap_or_else(|| "?".to_owned()),
-                        dossier.task.revision
-                    ),
-                    theme.styles.faint(),
-                )
-            };
-            doc.push_line(rails::rail_row(
-                if r.current {
-                    gstyle
+            let is_accepted = r.accepted;
+            let row_spans = if is_accepted {
+                let label = if idx == 0 {
+                    format!("{glyph} Latest Report: {} (accepted ✓)", r.kind)
                 } else {
-                    theme.styles.faint()
-                },
+                    format!("{glyph} {} (accepted ✓)", r.kind)
+                };
+                vec![
+                    Span::raw(" "),
+                    Span::styled(label, theme.styles.success()),
+                    Span::styled(
+                        format!(" · {}", format_time_hhmm(r.created_at, tz)),
+                        theme.styles.meta(),
+                    ),
+                ]
+            } else {
+                let rev = if r.current {
+                    Span::styled(
+                        format!(
+                            "✓ current (rev {})",
+                            r.revision.unwrap_or(dossier.task.revision)
+                        ),
+                        theme.styles.success(),
+                    )
+                } else {
+                    Span::styled(
+                        format!(
+                            "stale (rev {} ≠ {})",
+                            r.revision
+                                .map(|v| v.to_string())
+                                .unwrap_or_else(|| "?".to_owned()),
+                            dossier.task.revision
+                        ),
+                        theme.styles.faint(),
+                    )
+                };
                 vec![
                     Span::raw(" "),
                     Span::styled(format!("{glyph} {} ", r.kind), gstyle),
@@ -781,7 +1003,15 @@ fn build_board_reports_doc(
                         format!(" · {}", format_time_hhmm(r.created_at, tz)),
                         theme.styles.meta(),
                     ),
-                ],
+                ]
+            };
+            doc.push_line(rails::rail_row(
+                if r.current {
+                    gstyle
+                } else {
+                    theme.styles.faint()
+                },
+                row_spans,
                 width,
             ));
             let st = if r.current {
@@ -793,5 +1023,74 @@ fn build_board_reports_doc(
             doc.push_blank();
         }
     }
+    if !memories.is_empty() {
+        doc.push_blank();
+        append_board_memories_section(
+            &mut doc,
+            memories,
+            width,
+            show_memory_scope,
+            readonly_board,
+            theme,
+        );
+    }
     doc
+}
+
+fn append_board_memories_section(
+    doc: &mut RenderedDoc,
+    memories: &[MemoryRow],
+    width: usize,
+    show_scope: bool,
+    readonly_board: bool,
+    theme: &ThemeBundle,
+) {
+    if memories.is_empty() {
+        return;
+    }
+    doc.push_chrome(Line::from(Span::styled(
+        format!("MEMORY ({})", memories.len()),
+        theme.styles.meta().add_modifier(Modifier::BOLD),
+    )));
+    let target_w = width.saturating_sub(2).max(12);
+    let forget_lbl = "[Forget]";
+    let forget_w = wrap::width(forget_lbl);
+    for mem in memories {
+        let row_idx = doc.lines.len();
+        let key_prefix = if show_scope {
+            format!("• {}/{}: ", mem.scope, mem.key)
+        } else {
+            format!("• {}: ", mem.key)
+        };
+        let key_w = wrap::width(&key_prefix);
+        let btn_reserve = if !readonly_board && target_w > key_w + forget_w + 4 {
+            forget_w + 2
+        } else {
+            0
+        };
+        let val_budget = target_w.saturating_sub(key_w + btn_reserve).max(4);
+        let val_preview = single_line_preview(&mem.value, val_budget);
+        let val_w = wrap::width(&val_preview);
+        let mut spans = vec![
+            Span::styled(key_prefix, theme.styles.bold()),
+            Span::styled(val_preview, theme.styles.text()),
+        ];
+        if btn_reserve > 0 {
+            let pad = target_w.saturating_sub(key_w + val_w + forget_w).max(1);
+            let col = key_w + val_w + pad;
+            spans.push(Span::raw(" ".repeat(pad)));
+            spans.push(Span::styled(forget_lbl, theme.styles.warning()));
+            doc.push_inline_action(
+                row_idx,
+                col,
+                col + forget_w,
+                DetailActionKind::ForgetMemory {
+                    scope: mem.scope.clone(),
+                    key: mem.key.clone(),
+                    revision: Some(mem.revision),
+                },
+            );
+        }
+        doc.push_line(Line::from(rails::clip(spans, width)));
+    }
 }

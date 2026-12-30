@@ -6,13 +6,28 @@
     "model": "REPLACE_WITH_CONFIGURED_NATIVE_MODEL",
     "tools": [
       {
-        "name": "superagent_report"
-      },
-      {
         "name": "read"
       },
       {
+        "name": "write"
+      },
+      {
+        "name": "edit"
+      },
+      {
+        "name": "apply_patch"
+      },
+      {
+        "name": "bash"
+      },
+      {
+        "name": "superagent_report"
+      },
+      {
         "name": "superagent_memory"
+      },
+      {
+        "name": "superagent_message"
       }
     ],
     "execution": {

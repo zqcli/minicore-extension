@@ -5,7 +5,7 @@
 //! background thread or via the pure synchronous helpers ([`load_snapshot`],
 //! [`execute_request`]) used by deterministic tests.
 
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex};
@@ -20,8 +20,9 @@ use serde_json::Value;
 
 use crate::ipc::ChatClient;
 use crate::store::{
-    BoardProjectSummary, BoardSnapshot, ChatMessage, DirectMessage, ReadOnlyLedger, TaskDossier,
-    ThreadSummaryRow, ThreadWorkflowDetail,
+    BoardColumn, BoardProjectSummary, BoardSnapshot, ChatMessage, DirectMessage, HelperFlowRow,
+    MemoryRow, ReadOnlyLedger, ReportRow, TaskCounts, TaskDossier, TaskFlowRow, ThreadSummaryRow,
+    ThreadWorkflowDetail, UserRequestRow, WorkerFlowRow,
 };
 
 /// Top-level workspace modes (`Threads` │ `Board`).
@@ -67,7 +68,10 @@ pub struct ContextTelemetry {
     pub input_tokens: Option<u64>,
     pub output_tokens: Option<u64>,
     pub cache_read_tokens: Option<u64>,
+    pub cache_write_tokens: Option<u64>,
     pub reasoning_tokens: Option<u64>,
+    pub provider_input_tokens: Option<u64>,
+    pub provider_output_tokens: Option<u64>,
 }
 
 impl ContextTelemetry {
@@ -90,7 +94,10 @@ impl ContextTelemetry {
             output_tokens: pick_u64("output_tokens")
                 .or_else(|| pick_u64("latest_generated_tokens")),
             cache_read_tokens: pick_u64("cache_read_tokens"),
+            cache_write_tokens: pick_u64("cache_write_tokens"),
             reasoning_tokens: pick_u64("reasoning_tokens"),
+            provider_input_tokens: pick_u64("provider_input_tokens"),
+            provider_output_tokens: pick_u64("provider_output_tokens"),
         };
         if ctx.model.is_none()
             && ctx.reasoning.is_none()
@@ -98,6 +105,10 @@ impl ContextTelemetry {
             && ctx.window_tokens.is_none()
             && ctx.input_tokens.is_none()
             && ctx.output_tokens.is_none()
+            && ctx.cache_read_tokens.is_none()
+            && ctx.cache_write_tokens.is_none()
+            && ctx.provider_input_tokens.is_none()
+            && ctx.provider_output_tokens.is_none()
         {
             return None;
         }
@@ -120,10 +131,85 @@ impl ContextTelemetry {
     }
 }
 
+/// Cumulative session token usage & prompt cache hit-rate summary returned by
+/// `inspect_session` (`usage_summary`). Absent (`None`) when no authoritative
+/// usage data exists — never forged as zero.
+#[derive(Clone, Debug, Default)]
+pub struct UsageSummary {
+    pub requests: u64,
+    pub input_tokens: u64,
+    pub cache_read_tokens: u64,
+    pub cache_write_tokens: u64,
+    pub total_input_tokens: u64,
+    pub output_tokens: u64,
+    pub reasoning_tokens: u64,
+    pub cache_hit_pct: Option<f64>,
+    pub complete: bool,
+}
+
+impl PartialEq for UsageSummary {
+    fn eq(&self, other: &Self) -> bool {
+        let norm = |v: Option<f64>| {
+            v.map(|x| {
+                if x == 0.0 {
+                    0.0_f64.to_bits()
+                } else {
+                    x.to_bits()
+                }
+            })
+        };
+        self.requests == other.requests
+            && self.input_tokens == other.input_tokens
+            && self.cache_read_tokens == other.cache_read_tokens
+            && self.cache_write_tokens == other.cache_write_tokens
+            && self.total_input_tokens == other.total_input_tokens
+            && self.output_tokens == other.output_tokens
+            && self.reasoning_tokens == other.reasoning_tokens
+            && norm(self.cache_hit_pct) == norm(other.cache_hit_pct)
+            && self.complete == other.complete
+    }
+}
+
+impl Eq for UsageSummary {}
+
+impl UsageSummary {
+    pub fn from_json(value: &Value) -> Option<Self> {
+        let obj = value.as_object()?;
+        let pick_u64 = |k: &str| obj.get(k).and_then(Value::as_u64).unwrap_or(0);
+        let summary = Self {
+            requests: pick_u64("requests"),
+            input_tokens: pick_u64("input_tokens"),
+            cache_read_tokens: pick_u64("cache_read_tokens"),
+            cache_write_tokens: pick_u64("cache_write_tokens"),
+            total_input_tokens: pick_u64("total_input_tokens"),
+            output_tokens: pick_u64("output_tokens"),
+            reasoning_tokens: pick_u64("reasoning_tokens"),
+            cache_hit_pct: obj
+                .get("cache_hit_pct")
+                .and_then(Value::as_f64)
+                .filter(|v| v.is_finite()),
+            complete: obj
+                .get("complete")
+                .and_then(Value::as_bool)
+                .unwrap_or(false),
+        };
+        let all_tokens_zero = summary.input_tokens == 0
+            && summary.cache_read_tokens == 0
+            && summary.cache_write_tokens == 0
+            && summary.total_input_tokens == 0
+            && summary.output_tokens == 0
+            && summary.reasoning_tokens == 0;
+        if summary.requests == 0 || all_tokens_zero {
+            return None;
+        }
+        Some(summary)
+    }
+}
+
 /// Native 10-frame Braille spinner matching `minicore-tui/src/ui/status/working.rs`.
 pub const SPINNER_FRAMES: [&str; 10] = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
 
-/// Spinner frame duration in milliseconds (`80ms/frame`).
+/// Spinner frame duration in milliseconds (`80ms/frame`, 12.5 FPS, matching `minicore-tui`).
 pub const SPINNER_FRAME_MS: u64 = 80;
 
 /// Returns the current Braille spinner glyph derived from `elapsed_ms`.
@@ -264,21 +350,229 @@ pub fn is_session_busy(
 }
 
 /// Per-session live overlay merged from IPC `status`.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct SessionLiveOverlay {
     pub host_status: Option<String>,
     pub last_outcome: Option<String>,
     pub live_activity: Option<String>,
     pub turn_started_at: Option<i64>,
     pub tool_count: Option<i64>,
+    pub active_turn_id: Option<String>,
     pub direct_chat_capable: Option<bool>,
     pub session_live: Option<bool>,
     pub context: Option<ContextTelemetry>,
     pub context_error: Option<String>,
 }
 
+/// Returns `true` when `step_turn_id` and `overlay.active_turn_id` are both
+/// populated and differ, indicating the session overlay describes another Turn
+/// and must not be attached to this step's running state or telemetry.
+pub fn overlay_turn_conflicts(step_turn_id: Option<&str>, overlay: &SessionLiveOverlay) -> bool {
+    let Some(st) = step_turn_id.map(str::trim).filter(|s| !s.is_empty()) else {
+        return false;
+    };
+    let Some(at) = overlay
+        .active_turn_id
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    else {
+        return false;
+    };
+    st != at
+}
+
+/// Drift between configured Router model/reasoning and the currently bound Router session.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct RouterConfigDrift {
+    pub configured_model: String,
+    pub configured_reasoning: Option<String>,
+    pub session_model: String,
+    pub session_reasoning: Option<String>,
+}
+
+impl RouterConfigDrift {
+    pub fn from_json(value: &Value) -> Option<Self> {
+        let obj = value.as_object()?;
+        let pick_str = |k: &str| {
+            obj.get(k)
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(str::to_owned)
+        };
+        let configured_model = pick_str("configured_model")?;
+        let session_model = pick_str("session_model")?;
+        Some(Self {
+            configured_model,
+            configured_reasoning: pick_str("configured_reasoning"),
+            session_model,
+            session_reasoning: pick_str("session_reasoning"),
+        })
+    }
+
+    pub fn session_label(&self) -> String {
+        match self.session_reasoning.as_deref() {
+            Some(r) => format!("{}/{r}", self.session_model),
+            None => self.session_model.clone(),
+        }
+    }
+
+    pub fn configured_label(&self) -> String {
+        match self.configured_reasoning.as_deref() {
+            Some(r) => format!("{}/{r}", self.configured_model),
+            None => self.configured_model.clone(),
+        }
+    }
+
+    pub fn format_alert(&self) -> String {
+        format!(
+            "⚠ Router session uses {} · config is {} (recreate/rebind Router session to apply)",
+            self.session_label(),
+            self.configured_label()
+        )
+    }
+
+    pub fn format_compact_alert(&self) -> String {
+        format!(
+            "⚠ Router drift: {} ≠ {}",
+            self.session_label(),
+            self.configured_label()
+        )
+    }
+}
+
+/// Outdated Worker Host session detected by IPC `status` (`worker_config_drifts`).
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct WorkerConfigDrift {
+    pub session_id: String,
+    pub agent_id: String,
+    pub task_id: String,
+    pub assignment_id: String,
+    #[serde(default)]
+    pub missing_tools: Vec<String>,
+    #[serde(default)]
+    pub extra_tools: Vec<String>,
+    pub session_model: Option<String>,
+    pub configured_model: Option<String>,
+    #[serde(default = "default_drift_rotatable")]
+    pub rotatable: bool,
+}
+
+fn default_drift_rotatable() -> bool {
+    true
+}
+
+impl Default for WorkerConfigDrift {
+    fn default() -> Self {
+        Self {
+            session_id: String::new(),
+            agent_id: String::new(),
+            task_id: String::new(),
+            assignment_id: String::new(),
+            missing_tools: Vec::new(),
+            extra_tools: Vec::new(),
+            session_model: None,
+            configured_model: None,
+            rotatable: true,
+        }
+    }
+}
+
+impl WorkerConfigDrift {
+    pub fn from_json(value: &Value) -> Option<Self> {
+        let obj = value.as_object()?;
+        let pick_str = |k: &str| {
+            obj.get(k)
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(str::to_owned)
+        };
+        let session_id = pick_str("session_id").unwrap_or_default();
+        let agent_id = pick_str("agent_id")
+            .or_else(|| pick_str("worker_profile"))
+            .unwrap_or_default();
+        let task_id = pick_str("task_id").unwrap_or_default();
+        let assignment_id = pick_str("assignment_id").unwrap_or_default();
+        if session_id.is_empty() && assignment_id.is_empty() {
+            return None;
+        }
+        let parse_tools = |k: &str| {
+            obj.get(k)
+                .and_then(Value::as_array)
+                .map(|arr| {
+                    arr.iter()
+                        .filter_map(Value::as_str)
+                        .map(str::trim)
+                        .filter(|s| !s.is_empty())
+                        .map(str::to_owned)
+                        .collect::<Vec<_>>()
+                })
+                .unwrap_or_default()
+        };
+        let missing_tools = parse_tools("missing_tools");
+        let extra_tools = parse_tools("extra_tools");
+        let rotatable = obj
+            .get("rotatable")
+            .and_then(Value::as_bool)
+            .unwrap_or(true);
+        Some(Self {
+            session_id,
+            agent_id,
+            task_id,
+            assignment_id,
+            missing_tools,
+            extra_tools,
+            session_model: pick_str("session_model"),
+            configured_model: pick_str("configured_model"),
+            rotatable,
+        })
+    }
+
+    pub fn reason_summary(&self) -> String {
+        let mut parts = Vec::new();
+        if !self.missing_tools.is_empty() {
+            parts.push(format!("missing {}", self.missing_tools.join(", ")));
+        }
+        if !self.extra_tools.is_empty() {
+            parts.push(format!("extra {}", self.extra_tools.join(", ")));
+        }
+        if let (Some(sm), Some(cm)) = (&self.session_model, &self.configured_model)
+            && !sm.eq_ignore_ascii_case(cm)
+            && !cm.eq_ignore_ascii_case("default")
+        {
+            parts.push(format!("model {sm} ≠ {cm}"));
+        }
+        if parts.is_empty() {
+            "config changed".to_owned()
+        } else {
+            parts.join(" · ")
+        }
+    }
+}
+
+/// Resolves an agent ID via `agent_names` (`sa-worker`, `sa-helper`, …),
+/// falling back to `agent #<short>` for opaque host IDs when unknown.
+pub fn format_agent_label(agent_names: &HashMap<String, String>, agent_id: &str) -> String {
+    let trimmed = agent_id.trim();
+    if let Some(name) = agent_names.get(trimmed).filter(|s| !s.trim().is_empty()) {
+        return name.clone();
+    }
+    if trimmed.is_empty() {
+        return "agent".to_owned();
+    }
+    let is_opaque = trimmed.len() >= 16 && trimmed.bytes().all(|b| b.is_ascii_alphanumeric());
+    if is_opaque {
+        let short: String = trimmed.chars().take(8).collect();
+        format!("agent #{short}")
+    } else {
+        trimmed.to_owned()
+    }
+}
+
 /// Live Router + dispatcher status parsed from IPC `status`.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct RouterStatus {
     pub connected: bool,
     pub error: Option<String>,
@@ -297,6 +591,9 @@ pub struct RouterStatus {
     pub user_unknown: i64,
     pub internal_unknown: i64,
     pub session_overlays: HashMap<String, SessionLiveOverlay>,
+    pub agent_names: HashMap<String, String>,
+    pub router_config_drift: Option<RouterConfigDrift>,
+    pub worker_config_drifts: Vec<WorkerConfigDrift>,
 }
 
 impl RouterStatus {
@@ -328,6 +625,7 @@ impl RouterStatus {
                         live_activity: str_opt(&row["live_activity"]),
                         turn_started_at: row["turn_started_at"].as_i64(),
                         tool_count: row["tool_count"].as_i64(),
+                        active_turn_id: str_opt(&row["active_turn_id"]),
                         direct_chat_capable: row["direct_chat_capable"].as_bool(),
                         session_live: row["session_live"].as_bool(),
                         context: ContextTelemetry::from_json(&row["context"]),
@@ -337,7 +635,63 @@ impl RouterStatus {
                 }
             }
         }
+        if let Some(map) = value["session_overlays"].as_object() {
+            for (sid, row) in map {
+                let sid_trim = sid.trim();
+                if sid_trim.is_empty() {
+                    continue;
+                }
+                let entry = overlays.entry(sid_trim.to_owned()).or_default();
+                if let Some(v) = str_opt(&row["host_status"]) {
+                    entry.host_status = Some(v);
+                }
+                if let Some(v) = str_opt(&row["last_outcome"]) {
+                    entry.last_outcome = Some(v);
+                }
+                if let Some(v) = str_opt(&row["live_activity"]) {
+                    entry.live_activity = Some(v);
+                }
+                if let Some(v) = row["turn_started_at"].as_i64() {
+                    entry.turn_started_at = Some(v);
+                }
+                if let Some(v) = row["tool_count"].as_i64() {
+                    entry.tool_count = Some(v);
+                }
+                if let Some(v) = str_opt(&row["active_turn_id"]) {
+                    entry.active_turn_id = Some(v);
+                }
+                if let Some(v) = row["direct_chat_capable"].as_bool() {
+                    entry.direct_chat_capable = Some(v);
+                }
+                if let Some(v) = row["session_live"].as_bool() {
+                    entry.session_live = Some(v);
+                }
+                if let Some(ctx) = ContextTelemetry::from_json(&row["context"]) {
+                    entry.context = Some(ctx);
+                }
+                if let Some(v) = str_opt(&row["context_error"]) {
+                    entry.context_error = Some(v);
+                }
+            }
+        }
         let info = &value["router_info"];
+        let mut agent_names = HashMap::new();
+        if let Some(map) = value["agent_names"].as_object() {
+            for (k, v) in map {
+                if let Some(name) = str_opt(v) {
+                    agent_names.insert(k.clone(), name);
+                }
+            }
+        }
+        let router_config_drift = RouterConfigDrift::from_json(&value["router_config_drift"]);
+        let worker_config_drifts = value["worker_config_drifts"]
+            .as_array()
+            .map(|arr| {
+                arr.iter()
+                    .filter_map(WorkerConfigDrift::from_json)
+                    .collect::<Vec<_>>()
+            })
+            .unwrap_or_default();
         Self {
             connected: true,
             error: str_opt(&value["status_error"])
@@ -360,7 +714,14 @@ impl RouterStatus {
             user_unknown: value["user_unknown"].as_i64().unwrap_or(0),
             internal_unknown: value["internal_unknown"].as_i64().unwrap_or(0),
             session_overlays: overlays,
+            agent_names,
+            router_config_drift,
+            worker_config_drifts,
         }
+    }
+
+    pub fn agent_display_name(&self, agent_id: &str) -> Option<&str> {
+        self.agent_names.get(agent_id).map(String::as_str)
     }
 
     pub fn model_reasoning(&self) -> Option<String> {
@@ -386,12 +747,19 @@ impl RouterStatus {
         if !self.connected {
             return "offline";
         }
+        if self
+            .router_state
+            .as_deref()
+            .is_some_and(|s| s.eq_ignore_ascii_case("idle"))
+        {
+            return if self.pending > 0 { "queued" } else { "idle" };
+        }
         if self.claimed > 0
             || self.router_live_activity.is_some()
-            || matches!(
+            || (matches!(
                 self.router_state.as_deref(),
                 Some("running" | "routing" | "busy" | "active")
-            )
+            ) && (self.pending > 0 || self.claimed > 0 || self.router_live_activity.is_some()))
         {
             "routing"
         } else if self.pending > 0 {
@@ -403,7 +771,7 @@ impl RouterStatus {
 }
 
 /// Parsed entry from `ChatClient::inspect_session`.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum StreamItemKind {
     User {
         source: Option<String>,
@@ -444,7 +812,7 @@ pub enum StreamItemKind {
     },
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct StreamItem {
     pub kind: StreamItemKind,
     pub position: Option<i64>,
@@ -452,7 +820,7 @@ pub struct StreamItem {
 }
 
 /// Live or delegated transcript of one Worker or Helper session.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct SessionTranscript {
     pub kind: String,
     pub session_id: String,
@@ -460,11 +828,13 @@ pub struct SessionTranscript {
     pub next_cursor: Option<String>,
     pub context: Option<ContextTelemetry>,
     pub context_error: Option<String>,
+    pub usage_summary: Option<UsageSummary>,
     pub host_status: Option<String>,
     pub live_activity: Option<String>,
     pub turn_started_at: Option<i64>,
     pub tool_count: Option<i64>,
     pub direct_chat_capable: Option<bool>,
+    pub turn_settled: Option<bool>,
     pub source: Option<String>,
     pub notice: Option<String>,
     pub history_source: Option<String>,
@@ -495,11 +865,13 @@ impl SessionTranscript {
             next_cursor: str_opt(&value["next_cursor"]),
             context: ContextTelemetry::from_json(&value["context"]),
             context_error: str_opt(&value["context_error"]),
+            usage_summary: UsageSummary::from_json(&value["usage_summary"]),
             host_status: str_opt(&value["host_status"]),
             live_activity: str_opt(&value["live_activity"]),
             turn_started_at: value["turn_started_at"].as_i64(),
             tool_count: value["tool_count"].as_i64(),
             direct_chat_capable: value["direct_chat_capable"].as_bool(),
+            turn_settled: value["turn_settled"].as_bool(),
             source: str_opt(&value["source"]),
             notice: str_opt(&value["notice"]),
             history_source: str_opt(&value["history_source"]),
@@ -600,7 +972,7 @@ fn parse_stream_item(value: &Value) -> Option<StreamItem> {
 }
 
 /// Public chat history search hit returned by `ChatClient::search`.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SearchHit {
     pub seq: i64,
     pub message_id: String,
@@ -715,6 +1087,8 @@ pub fn classify_send_error(err: &str) -> SendFailureKind {
         "requires automation grant",
         "not granted",
         "assignment not available",
+        "unknown worker session",
+        "unknown worker",
         "unknown helper session",
         "unknown target",
         "extension not ready",
@@ -730,6 +1104,12 @@ pub fn classify_send_error(err: &str) -> SendFailureKind {
         "invalid target",
         "invalid parameter",
         "invalid chat ipc parameters",
+        "invalid thread_id",
+        "invalid reply_to",
+        "cannot resolve quoted message thread",
+        "project prefix conflicts with quoted message thread",
+        "quoted message belongs to a different thread",
+        "message id already used with different input",
         "read-only",
         "too large",
         "rejected",
@@ -777,50 +1157,296 @@ pub fn first_priority_thread_id(threads: &[ThreadSummaryRow]) -> Option<&str> {
 /// Maximum number of simultaneously expanded session transcripts fetched per refresh.
 pub const MAX_INSPECT_TARGETS: usize = 6;
 
+/// Bounded LRU capacity for settled historical transcripts retained in memory.
+pub const MAX_TRANSCRIPT_CACHE_ENTRIES: usize = 24;
+
 /// Complete read-only UI snapshot delivered off-thread into [`crate::ui::UiApp`].
 #[derive(Clone, Debug, Default)]
 pub struct DataSnapshot {
+    pub query_gen: u64,
+    pub snapshot_rev: u64,
     pub loaded: bool,
     pub ledger_ok: bool,
     pub ledger_error: Option<String>,
     pub projects: Vec<BoardProjectSummary>,
+    pub project_task_counts: HashMap<String, TaskCounts>,
     pub threads: Vec<ThreadSummaryRow>,
-    pub selected_thread_detail: Option<ThreadWorkflowDetail>,
+    pub selected_thread_detail: Option<Arc<ThreadWorkflowDetail>>,
     pub direct_receipts: Vec<DirectMessage>,
     pub board: Option<BoardSnapshot>,
     pub board_task_dossier: Option<TaskDossier>,
+    pub board_memories: Vec<MemoryRow>,
     pub chat_messages: Vec<ChatMessage>,
     pub chat_has_more: bool,
     pub router_status: RouterStatus,
     pub session_transcripts: HashMap<(String, String), SessionTranscript>,
 }
 
+fn slice_eq<T>(a: &[T], b: &[T], eq: impl Fn(&T, &T) -> bool) -> bool {
+    a.len() == b.len() && a.iter().zip(b.iter()).all(|(x, y)| eq(x, y))
+}
+
+fn opt_eq<T>(a: &Option<T>, b: &Option<T>, eq: impl Fn(&T, &T) -> bool) -> bool {
+    match (a, b) {
+        (None, None) => true,
+        (Some(x), Some(y)) => eq(x, y),
+        _ => false,
+    }
+}
+
+fn task_counts_eq(a: &TaskCounts, b: &TaskCounts) -> bool {
+    a.total == b.total
+        && a.blocked == b.blocked
+        && a.review == b.review
+        && a.in_progress == b.in_progress
+        && a.todo == b.todo
+        && a.backlog == b.backlog
+        && a.done == b.done
+        && a.cancelled == b.cancelled
+}
+
+fn board_project_summary_eq(a: &BoardProjectSummary, b: &BoardProjectSummary) -> bool {
+    a.scope == b.scope && a.total == b.total && a.blocked == b.blocked && a.done == b.done
+}
+
+fn direct_message_eq(a: &DirectMessage, b: &DirectMessage) -> bool {
+    a.id == b.id
+        && a.target_kind == b.target_kind
+        && a.target_id == b.target_id
+        && a.session_id == b.session_id
+        && a.text == b.text
+        && a.state == b.state
+        && a.host_request_id == b.host_request_id
+        && a.error == b.error
+        && a.created_at == b.created_at
+        && a.updated_at == b.updated_at
+        && a.reply_text == b.reply_text
+        && a.reply_turn_id == b.reply_turn_id
+        && a.answered_at == b.answered_at
+}
+
+fn report_row_eq(a: &ReportRow, b: &ReportRow) -> bool {
+    a.id == b.id
+        && a.assignment_id == b.assignment_id
+        && a.session_id == b.session_id
+        && a.turn_id == b.turn_id
+        && a.call_id == b.call_id
+        && a.kind == b.kind
+        && a.summary == b.summary
+        && a.evidence == b.evidence
+        && a.next_step == b.next_step
+        && a.created_at == b.created_at
+        && a.revision == b.revision
+        && a.source_message_id == b.source_message_id
+        && a.current == b.current
+        && a.raw_kind == b.raw_kind
+        && a.waiting_for == b.waiting_for
+        && a.approvable == b.approvable
+        && a.accepted == b.accepted
+}
+
+fn task_flow_row_eq(a: &TaskFlowRow, b: &TaskFlowRow) -> bool {
+    a.id == b.id
+        && a.title == b.title
+        && a.scope == b.scope
+        && a.status == b.status
+        && a.blocked_reason == b.blocked_reason
+        && a.created_at == b.created_at
+        && a.updated_at == b.updated_at
+        && a.revision == b.revision
+        && a.assignment_id == b.assignment_id
+        && a.worker_profile == b.worker_profile
+        && a.session_id == b.session_id
+        && a.assignment_status == b.assignment_status
+        && a.goal == b.goal
+        && a.acceptance == b.acceptance
+        && opt_eq(&a.latest_report, &b.latest_report, report_row_eq)
+}
+
+fn worker_flow_row_eq(a: &WorkerFlowRow, b: &WorkerFlowRow) -> bool {
+    a.id == b.id
+        && a.task_id == b.task_id
+        && a.worker_profile == b.worker_profile
+        && a.session_id == b.session_id
+        && a.status == b.status
+        && a.prompt == b.prompt
+        && a.created_at == b.created_at
+        && a.updated_at == b.updated_at
+        && a.task_title == b.task_title
+        && a.scope == b.scope
+        && a.task_status == b.task_status
+        && opt_eq(&a.last_direct, &b.last_direct, direct_message_eq)
+}
+
+fn helper_flow_row_eq(a: &HelperFlowRow, b: &HelperFlowRow) -> bool {
+    a.session_id == b.session_id
+        && a.agent_id == b.agent_id
+        && a.message_id == b.message_id
+        && a.source_message_id == b.source_message_id
+        && a.member == b.member
+        && a.state == b.state
+        && a.result_message_id == b.result_message_id
+        && a.created_at == b.created_at
+        && a.source_user_seq == b.source_user_seq
+        && a.source_preview == b.source_preview
+        && a.result_preview == b.result_preview
+        && opt_eq(&a.last_direct, &b.last_direct, direct_message_eq)
+}
+
+fn user_request_row_eq(a: &UserRequestRow, b: &UserRequestRow) -> bool {
+    a.id == b.id
+        && a.seq == b.seq
+        && a.user_seq == b.user_seq
+        && a.text == b.text
+        && a.state == b.state
+        && a.created_at == b.created_at
+        && a.task_count == b.task_count
+        && a.helper_count == b.helper_count
+        && a.reply_to == b.reply_to
+        && a.thread_id == b.thread_id
+}
+
+fn task_dossier_eq(a: &TaskDossier, b: &TaskDossier) -> bool {
+    task_flow_row_eq(&a.task, &b.task)
+        && a.goal == b.goal
+        && a.acceptance == b.acceptance
+        && a.source == b.source
+        && opt_eq(&a.assignment, &b.assignment, worker_flow_row_eq)
+        && slice_eq(&a.reports, &b.reports, report_row_eq)
+        && slice_eq(&a.sources, &b.sources, user_request_row_eq)
+}
+
+fn board_column_eq(a: &BoardColumn, b: &BoardColumn) -> bool {
+    a.status == b.status && a.total == b.total && slice_eq(&a.tasks, &b.tasks, task_flow_row_eq)
+}
+
+fn board_snapshot_eq(a: &BoardSnapshot, b: &BoardSnapshot) -> bool {
+    task_counts_eq(&a.counts, &b.counts) && slice_eq(&a.columns, &b.columns, board_column_eq)
+}
+
+fn chat_message_eq(a: &ChatMessage, b: &ChatMessage) -> bool {
+    a.id == b.id
+        && a.seq == b.seq
+        && a.user_seq == b.user_seq
+        && a.direction == b.direction
+        && a.text == b.text
+        && a.reply_to == b.reply_to
+        && a.task_id == b.task_id
+        && a.report_id == b.report_id
+        && a.kind == b.kind
+        && a.created_at == b.created_at
+        && a.state == b.state
+        && a.parent_seq == b.parent_seq
+        && a.parent_user_seq == b.parent_user_seq
+        && a.parent_preview == b.parent_preview
+        && a.parent_direction == b.parent_direction
+        && a.parent_kind == b.parent_kind
+        && a.thread_id == b.thread_id
+}
+
+fn thread_workflow_detail_eq(a: &ThreadWorkflowDetail, b: &ThreadWorkflowDetail) -> bool {
+    a.thread == b.thread
+        && a.triggers == b.triggers
+        && a.runs == b.runs
+        && a.memories == b.memories
+        && opt_eq(&a.task_dossier, &b.task_dossier, task_dossier_eq)
+        && slice_eq(&a.tasks, &b.tasks, task_flow_row_eq)
+        && slice_eq(&a.helpers, &b.helpers, helper_flow_row_eq)
+        && slice_eq(&a.reports, &b.reports, report_row_eq)
+}
+
+impl DataSnapshot {
+    /// Compares all visible snapshot data while ignoring `query_gen` and `snapshot_rev`.
+    /// Any change in threads, workflow details, reports, messages, board,
+    /// router status, session overlays, transcripts, or errors returns `false`.
+    pub fn logical_eq(&self, other: &Self) -> bool {
+        self.loaded == other.loaded
+            && self.ledger_ok == other.ledger_ok
+            && self.ledger_error == other.ledger_error
+            && self.chat_has_more == other.chat_has_more
+            && self.router_status == other.router_status
+            && self.session_transcripts == other.session_transcripts
+            && self.threads == other.threads
+            && self.board_memories == other.board_memories
+            && self.project_task_counts.len() == other.project_task_counts.len()
+            && self.project_task_counts.iter().all(|(k, v)| {
+                other
+                    .project_task_counts
+                    .get(k)
+                    .is_some_and(|ov| task_counts_eq(v, ov))
+            })
+            && slice_eq(&self.projects, &other.projects, board_project_summary_eq)
+            && match (&self.selected_thread_detail, &other.selected_thread_detail) {
+                (None, None) => true,
+                (Some(a), Some(b)) => Arc::ptr_eq(a, b) || thread_workflow_detail_eq(a, b),
+                _ => false,
+            }
+            && slice_eq(
+                &self.direct_receipts,
+                &other.direct_receipts,
+                direct_message_eq,
+            )
+            && opt_eq(&self.board, &other.board, board_snapshot_eq)
+            && opt_eq(
+                &self.board_task_dossier,
+                &other.board_task_dossier,
+                task_dossier_eq,
+            )
+            && slice_eq(&self.chat_messages, &other.chat_messages, chat_message_eq)
+    }
+}
+
 /// Parameters controlling what the background worker loads on each refresh cycle.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RefreshQuery {
+    pub query_gen: u64,
     pub mode: UiMode,
     pub readonly_board: bool,
+    pub include_archived: bool,
     pub selected_thread_id: Option<String>,
     pub inspect_targets: Vec<(String, String)>,
     pub load_chat_stream: bool,
     pub board_scope: Option<String>,
     pub board_search: Option<String>,
+    pub board_memory_scope: Option<String>,
     pub board_selected_task_id: Option<String>,
     pub chat_limit: usize,
     pub chat_anchor_seq: Option<i64>,
     pub unconfirmed_direct_ids: Vec<String>,
 }
 
+impl RefreshQuery {
+    /// Compares all logical query fields while ignoring `query_gen`.
+    pub fn logical_eq(&self, other: &Self) -> bool {
+        self.mode == other.mode
+            && self.readonly_board == other.readonly_board
+            && self.include_archived == other.include_archived
+            && self.selected_thread_id == other.selected_thread_id
+            && self.inspect_targets == other.inspect_targets
+            && self.load_chat_stream == other.load_chat_stream
+            && self.board_scope == other.board_scope
+            && self.board_search == other.board_search
+            && self.board_memory_scope == other.board_memory_scope
+            && self.board_selected_task_id == other.board_selected_task_id
+            && self.chat_limit == other.chat_limit
+            && self.chat_anchor_seq == other.chat_anchor_seq
+            && self.unconfirmed_direct_ids == other.unconfirmed_direct_ids
+    }
+}
+
 impl Default for RefreshQuery {
     fn default() -> Self {
         Self {
+            query_gen: 0,
             mode: UiMode::Threads,
             readonly_board: false,
+            include_archived: false,
             selected_thread_id: None,
             inspect_targets: Vec::new(),
             load_chat_stream: false,
             board_scope: None,
             board_search: None,
+            board_memory_scope: None,
             board_selected_task_id: None,
             chat_limit: 80,
             chat_anchor_seq: None,
@@ -838,6 +1464,7 @@ pub enum WorkerRequest {
         message_id: String,
         text: String,
         thread_id: Option<String>,
+        reply_to: Option<String>,
     },
     SendAgent {
         target_kind: String,
@@ -856,11 +1483,46 @@ pub enum WorkerRequest {
         thread_id: String,
         scope: String,
     },
+    RenameThread {
+        thread_id: String,
+        title: Option<String>,
+    },
+    ArchiveThread {
+        thread_id: String,
+        archived: bool,
+    },
+    ApproveTask {
+        task_id: String,
+        expected_revision: i64,
+        report_id: Option<String>,
+    },
+    CancelTarget {
+        target_kind: String,
+        target_id: String,
+        expected_revision: Option<i64>,
+        reason: Option<String>,
+    },
+    ForgetMemory {
+        scope: String,
+        key: String,
+        expected_revision: Option<i64>,
+    },
+    RotateSession {
+        target_kind: String,
+        target_id: String,
+    },
     SearchChat {
         query: String,
+        search_gen: u64,
     },
     LocateChatMessage {
         message_id: String,
+        locate_gen: u64,
+    },
+    LoadOlderInspector {
+        kind: String,
+        session_id: String,
+        cursor: String,
     },
     Shutdown,
 }
@@ -889,13 +1551,50 @@ pub enum WorkerEvent {
         scope: String,
         result: Result<Value, String>,
     },
+    RenameThreadResult {
+        thread_id: String,
+        title: Option<String>,
+        result: Result<Value, String>,
+    },
+    ArchiveThreadResult {
+        thread_id: String,
+        archived: bool,
+        result: Result<bool, String>,
+    },
+    ApproveTaskResult {
+        task_id: String,
+        result: Result<Value, String>,
+    },
+    TargetCancelled {
+        target_kind: String,
+        target_id: String,
+        result: Result<Value, String>,
+    },
+    ForgetMemoryResult {
+        scope: String,
+        key: String,
+        result: Result<Value, String>,
+    },
+    SessionRotated {
+        target_kind: String,
+        target_id: String,
+        result: Result<Value, String>,
+    },
     SearchResult {
         query: String,
+        search_gen: u64,
         result: Result<Vec<SearchHit>, String>,
     },
     LocateResult {
         message_id: String,
+        locate_gen: u64,
         result: Result<Option<i64>, String>,
+    },
+    OlderInspectorLoaded {
+        kind: String,
+        session_id: String,
+        cursor: String,
+        result: Result<Box<SessionTranscript>, String>,
     },
 }
 
@@ -955,6 +1654,7 @@ fn populate_ledger_snapshot(
 ) -> Result<(), String> {
     let ledger = ReadOnlyLedger::open(db_path)?;
     snap.projects = ledger.board_projects()?;
+    snap.project_task_counts = ledger.all_project_task_counts()?;
     if query.readonly_board {
         let search = query
             .board_search
@@ -970,19 +1670,14 @@ fn populate_ledger_snapshot(
             snap.board_task_dossier = ledger.board_task_detail(&id)?;
         }
         snap.board = Some(board);
+        snap.board_memories = ledger.active_memories(query.board_memory_scope.as_deref(), 32)?;
         return Ok(());
     }
 
-    let threads = ledger.flow_threads()?;
-    let pick_thread = query
-        .selected_thread_id
-        .as_deref()
-        .filter(|id| threads.iter().any(|t| t.id == *id))
-        .or_else(|| first_priority_thread_id(&threads));
-    if let Some(id) = pick_thread {
-        snap.selected_thread_detail = ledger.thread_workflow_detail(id)?;
-    }
+    let (threads, detail) = ledger
+        .flow_threads_and_detail(query.include_archived, query.selected_thread_id.as_deref())?;
     snap.threads = threads;
+    snap.selected_thread_detail = detail.map(Arc::new);
     snap.direct_receipts = ledger.direct_messages_by_ids(&query.unconfirmed_direct_ids)?;
 
     if query.mode == UiMode::Board {
@@ -1000,6 +1695,7 @@ fn populate_ledger_snapshot(
             snap.board_task_dossier = ledger.board_task_detail(&id)?;
         }
         snap.board = Some(board);
+        snap.board_memories = ledger.active_memories(query.board_memory_scope.as_deref(), 32)?;
     }
 
     if query.load_chat_stream {
@@ -1012,30 +1708,337 @@ fn populate_ledger_snapshot(
     Ok(())
 }
 
-/// Returns `true` when a cached transcript belongs to an inactive, settled
-/// historical session with no transient errors, partial responses, or unfinished
-/// tool calls — safe to reuse across idle polls without redundant Host RPCs.
-fn transcript_is_cacheable_inactive(
-    kind: &str,
-    sid: &str,
-    tr: &SessionTranscript,
-    router_status: &RouterStatus,
-) -> bool {
-    if tr.error.is_some() || tr.items.is_empty() {
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct TranscriptCacheFingerprint {
+    thread_updated_at: Option<i64>,
+    thread_run_count: Option<usize>,
+    host_status: Option<String>,
+    last_outcome: Option<String>,
+    turn_started_at: Option<i64>,
+    tool_count: Option<i64>,
+}
+
+#[derive(Clone, Debug)]
+struct CachedTranscript {
+    transcript: SessionTranscript,
+    fingerprint: TranscriptCacheFingerprint,
+    last_used_seq: u64,
+}
+
+/// Bounded LRU in-memory transcript cache with strict terminal-state gating,
+/// observation fingerprinting, re-entry authoritative refresh, offline clearing,
+/// and running-to-idle transition invalidation.
+#[derive(Default, Debug)]
+pub struct TranscriptCache {
+    entries: HashMap<(String, String), CachedTranscript>,
+    was_busy: HashSet<(String, String)>,
+    active_targets: BTreeSet<(String, String)>,
+    seq: u64,
+}
+
+impl TranscriptCache {
+    pub fn len(&self) -> usize {
+        self.entries.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.entries.is_empty()
+    }
+
+    pub fn clear(&mut self) {
+        self.entries.clear();
+        self.was_busy.clear();
+        self.active_targets.clear();
+    }
+
+    pub fn remove(&mut self, key: &(String, String)) {
+        self.entries.remove(key);
+        self.was_busy.insert(key.clone());
+    }
+
+    pub fn invalidate_kind(&mut self, kind: &str) {
+        let keys: Vec<(String, String)> = self
+            .entries
+            .keys()
+            .filter(|(k, _)| k == kind)
+            .cloned()
+            .collect();
+        for key in keys {
+            self.entries.remove(&key);
+            self.was_busy.insert(key);
+        }
+    }
+
+    fn has_settled_turn(&self, key: &(String, String)) -> bool {
+        self.entries
+            .get(key)
+            .is_some_and(|e| e.transcript.turn_settled == Some(true))
+    }
+
+    fn get_if_fresh(
+        &mut self,
+        key: &(String, String),
+        expected_fp: &TranscriptCacheFingerprint,
+    ) -> Option<SessionTranscript> {
+        self.seq = self.seq.wrapping_add(1);
+        let seq = self.seq;
+        let entry = self.entries.get_mut(key)?;
+        if &entry.fingerprint != expected_fp {
+            return None;
+        }
+        entry.last_used_seq = seq;
+        Some(entry.transcript.clone())
+    }
+
+    fn insert(
+        &mut self,
+        key: (String, String),
+        transcript: SessionTranscript,
+        fingerprint: TranscriptCacheFingerprint,
+    ) {
+        if !self.entries.contains_key(&key)
+            && self.entries.len() >= MAX_TRANSCRIPT_CACHE_ENTRIES
+            && let Some(evict_key) = self
+                .entries
+                .iter()
+                .min_by_key(|(_, v)| v.last_used_seq)
+                .map(|(k, _)| k.clone())
+        {
+            self.entries.remove(&evict_key);
+        }
+        self.seq = self.seq.wrapping_add(1);
+        self.entries.insert(
+            key,
+            CachedTranscript {
+                transcript,
+                fingerprint,
+                last_used_seq: self.seq,
+            },
+        );
+    }
+}
+
+fn is_settled_host_status(status: Option<&str>) -> bool {
+    let Some(s) = status else {
         return false;
+    };
+    matches!(
+        s.to_ascii_lowercase().as_str(),
+        "idle"
+            | "completed"
+            | "done"
+            | "handled"
+            | "ended"
+            | "closed"
+            | "expired"
+            | "evicted"
+            | "failed"
+            | "cancelled"
+            | "dismissed"
+    )
+}
+
+/// Parses `"turn:<session_id>:<turn_id>"` into `(<session_id>, <turn_id>)`.
+pub fn parse_worker_turn_target(sid: &str) -> Option<(&str, &str)> {
+    let rest = sid.strip_prefix("turn:")?;
+    let (session_id, turn_id) = rest.split_once(':')?;
+    if session_id.is_empty() || turn_id.is_empty() {
+        return None;
+    }
+    Some((session_id, turn_id))
+}
+
+/// Extracts the underlying Host session ID from a target ref (handling
+/// `"turn:<session_id>:<turn_id>"` for per-run worker slices).
+pub fn overlay_session_id<'a>(kind: &str, sid: &'a str) -> &'a str {
+    if kind == "worker"
+        && let Some((base_sid, _)) = parse_worker_turn_target(sid)
+    {
+        return base_sid;
+    }
+    sid
+}
+
+fn settled_turn_fingerprint() -> TranscriptCacheFingerprint {
+    TranscriptCacheFingerprint {
+        thread_updated_at: None,
+        thread_run_count: None,
+        host_status: Some("turn_settled".to_owned()),
+        last_outcome: None,
+        turn_started_at: None,
+        tool_count: None,
+    }
+}
+
+fn step_is_active_for_target(snap: &DataSnapshot, kind: &str, sid: &str) -> bool {
+    let Some(detail) = snap.selected_thread_detail.as_deref() else {
+        return false;
+    };
+    for run in &detail.runs {
+        let run_active = matches!(
+            run.status.as_str(),
+            "running" | "pending" | "claimed" | "dispatched" | "active"
+        );
+        for step in &run.steps {
+            let step_active = matches!(
+                step.status.as_str(),
+                "running" | "pending" | "claimed" | "dispatched" | "active"
+            );
+            if !run_active && !step_active {
+                continue;
+            }
+            if kind == "router" && step.stage == crate::store::StepStage::Route {
+                let target_sid = step.target_ref.as_deref().map(|t| {
+                    if t.starts_with("turn:") {
+                        t.to_owned()
+                    } else {
+                        format!("turn:{t}")
+                    }
+                });
+                if target_sid.as_deref() == Some(sid) {
+                    return true;
+                }
+            } else if step.stage == crate::store::StepStage::Execute && step.target_kind == kind {
+                if kind == "worker"
+                    && let Some((base_sid, turn_id)) = parse_worker_turn_target(sid)
+                {
+                    if step.target_ref.as_deref() == Some(base_sid)
+                        && step.run_turn_id.as_deref() == Some(turn_id)
+                    {
+                        return true;
+                    }
+                    continue;
+                }
+                if step.target_ref.as_deref() == Some(sid) {
+                    return true;
+                }
+            }
+        }
+    }
+    false
+}
+
+fn target_is_currently_busy(kind: &str, sid: &str, snap: &DataSnapshot) -> bool {
+    let rs = &snap.router_status;
+    if !rs.connected {
+        return true;
+    }
+    if step_is_active_for_target(snap, kind, sid) {
+        return true;
     }
     if kind == "router" {
-        if router_status.connected && matches!(router_status.state_label(), "routing" | "queued") {
-            return false;
-        }
-    } else {
-        if let Some(ov) = router_status.session_overlays.get(sid)
-            && is_session_busy(
+        return matches!(rs.state_label(), "routing" | "queued")
+            || rs.pending > 0
+            || rs.claimed > 0
+            || rs.router_live_activity.is_some();
+    }
+    let overlay_sid = overlay_session_id(kind, sid);
+    match rs.session_overlays.get(overlay_sid) {
+        Some(ov) => {
+            if kind == "worker"
+                && let Some((_, turn_id)) = parse_worker_turn_target(sid)
+                && overlay_turn_conflicts(Some(turn_id), ov)
+            {
+                return false;
+            }
+            is_session_busy(
                 ov.host_status.as_deref(),
                 ov.live_activity.as_deref(),
                 "idle",
             )
+        }
+        None => false,
+    }
+}
+
+fn compute_transcript_fingerprint(
+    kind: &str,
+    sid: &str,
+    snap: &DataSnapshot,
+) -> Option<TranscriptCacheFingerprint> {
+    let rs = &snap.router_status;
+    if !rs.connected {
+        return None;
+    }
+    let thread_updated_at = snap
+        .selected_thread_detail
+        .as_ref()
+        .map(|d| d.thread.updated_at);
+    let thread_run_count = snap.selected_thread_detail.as_ref().map(|d| d.runs.len());
+    if kind == "router" {
+        if matches!(rs.state_label(), "routing" | "queued")
+            || rs.pending > 0
+            || rs.claimed > 0
+            || rs.router_live_activity.is_some()
         {
+            return None;
+        }
+        return Some(TranscriptCacheFingerprint {
+            thread_updated_at,
+            thread_run_count,
+            host_status: rs.router_state.clone(),
+            last_outcome: None,
+            turn_started_at: rs.router_turn_started_at,
+            tool_count: rs.router_tool_count,
+        });
+    }
+    // Require authoritative live overlay before caching non-router sessions.
+    let overlay_sid = overlay_session_id(kind, sid);
+    let ov = rs.session_overlays.get(overlay_sid)?;
+    if !is_settled_host_status(ov.host_status.as_deref())
+        || is_session_busy(
+            ov.host_status.as_deref(),
+            ov.live_activity.as_deref(),
+            "idle",
+        )
+    {
+        return None;
+    }
+    Some(TranscriptCacheFingerprint {
+        thread_updated_at,
+        thread_run_count,
+        host_status: ov.host_status.clone(),
+        last_outcome: ov.last_outcome.clone(),
+        turn_started_at: ov.turn_started_at,
+        tool_count: ov.tool_count,
+    })
+}
+
+/// Returns `true` when a transcript belongs to an inactive, settled historical
+/// session with no transient errors, partial responses, or unfinished tool
+/// calls — safe to reuse across idle polls without redundant Host RPCs.
+///
+/// Tool call pairing is strict: when a `ToolCall` carries a `tool_call_id`,
+/// only a `ToolResult` with the exact same `tool_call_id` satisfies it (never a
+/// same-name result with a different or missing ID).
+fn transcript_is_cacheable_inactive(
+    kind: &str,
+    sid: &str,
+    tr: &SessionTranscript,
+    snap: &DataSnapshot,
+) -> bool {
+    if tr.error.is_some() || tr.items.is_empty() {
+        return false;
+    }
+    let is_worker_turn_slice = kind == "worker" && parse_worker_turn_target(sid).is_some();
+    if is_worker_turn_slice && tr.turn_settled == Some(false) {
+        return false;
+    }
+    let host_confirmed_turn_settled = is_worker_turn_slice && tr.turn_settled == Some(true);
+    if host_confirmed_turn_settled {
+        if !snap.router_status.connected {
+            return false;
+        }
+    } else if target_is_currently_busy(kind, sid, snap) {
+        return false;
+    }
+    let router_status = &snap.router_status;
+    if kind != "router" && !host_confirmed_turn_settled {
+        let overlay_sid = overlay_session_id(kind, sid);
+        let Some(ov) = router_status.session_overlays.get(overlay_sid) else {
+            return false;
+        };
+        if !is_settled_host_status(ov.host_status.as_deref()) {
             return false;
         }
         if is_session_busy(
@@ -1046,17 +2049,30 @@ fn transcript_is_cacheable_inactive(
             return false;
         }
     }
-    let mut finished_call_ids: Vec<&str> = Vec::new();
-    for item in &tr.items {
+
+    let mut finished_call_ids: HashSet<&str> = HashSet::new();
+    let mut anon_results: Vec<(usize, &str)> = Vec::new();
+    for (ridx, item) in tr.items.iter().enumerate() {
         match &item.kind {
             StreamItemKind::Assistant { partial: true, .. } => return false,
             StreamItemKind::ToolResult {
                 tool_call_id: Some(cid),
                 ..
-            } => finished_call_ids.push(cid.as_str()),
+            } => {
+                finished_call_ids.insert(cid.as_str());
+            }
+            StreamItemKind::ToolResult {
+                name,
+                tool_call_id: None,
+                ..
+            } => {
+                anon_results.push((ridx, name.as_str()));
+            }
             _ => {}
         }
     }
+
+    let mut used_anon: HashSet<usize> = HashSet::new();
     for (idx, item) in tr.items.iter().enumerate() {
         if let StreamItemKind::ToolCall {
             name,
@@ -1065,13 +2081,21 @@ fn transcript_is_cacheable_inactive(
             ..
         } = &item.kind
         {
-            let matched_by_id = tool_call_id
-                .as_deref()
-                .is_some_and(|cid| finished_call_ids.contains(&cid));
-            let matched_after = tr.items[idx + 1..].iter().any(|next| {
-                matches!(&next.kind, StreamItemKind::ToolResult { name: rn, .. } if rn == name)
-            });
-            if !matched_by_id && !matched_after {
+            let matched = if let Some(cid) = tool_call_id.as_deref() {
+                finished_call_ids.contains(cid)
+            } else if let Some((ridx, _)) = anon_results
+                .iter()
+                .find(|&&(ridx, rn)| {
+                    ridx > idx && rn == name.as_str() && !used_anon.contains(&ridx)
+                })
+                .copied()
+            {
+                used_anon.insert(ridx);
+                true
+            } else {
+                false
+            };
+            if !matched {
                 return false;
             }
         }
@@ -1086,17 +2110,18 @@ pub fn load_snapshot(
     client: Option<&ChatClient>,
     query: &RefreshQuery,
 ) -> DataSnapshot {
-    let mut ephemeral_cache = HashMap::new();
+    let mut ephemeral_cache = TranscriptCache::default();
     load_snapshot_with_cache(db_path, client, query, &mut ephemeral_cache)
 }
 
-fn load_snapshot_with_cache(
+pub fn load_snapshot_with_cache(
     db_path: &Path,
     client: Option<&ChatClient>,
     query: &RefreshQuery,
-    transcript_cache: &mut HashMap<(String, String), SessionTranscript>,
+    transcript_cache: &mut TranscriptCache,
 ) -> DataSnapshot {
     let mut snap = DataSnapshot {
+        query_gen: query.query_gen,
         loaded: true,
         ..DataSnapshot::default()
     };
@@ -1121,16 +2146,52 @@ fn load_snapshot_with_cache(
             Ok(val) => RouterStatus::from_ipc_value(&val),
             Err(err) => RouterStatus::offline(err),
         };
-        if query.mode == UiMode::Threads && snap.router_status.connected {
+        if !snap.router_status.connected || snap.router_status.error.is_some() {
+            transcript_cache.clear();
+            return snap;
+        }
+        if query.mode == UiMode::Threads {
+            let current_targets: BTreeSet<(String, String)> = query
+                .inspect_targets
+                .iter()
+                .take(MAX_INSPECT_TARGETS)
+                .cloned()
+                .collect();
             for (kind, sid) in query.inspect_targets.iter().take(MAX_INSPECT_TARGETS) {
                 let key = (kind.clone(), sid.clone());
                 if snap.session_transcripts.contains_key(&key) {
                     continue;
                 }
-                if let Some(cached) = transcript_cache.get(&key)
-                    && transcript_is_cacheable_inactive(kind, sid, cached, &snap.router_status)
+                let newly_entered = !transcript_cache.active_targets.contains(&key);
+                let is_worker_turn_slice =
+                    kind == "worker" && parse_worker_turn_target(sid).is_some();
+                let cached_turn_settled =
+                    is_worker_turn_slice && transcript_cache.has_settled_turn(&key);
+                let busy = if cached_turn_settled {
+                    false
+                } else {
+                    target_is_currently_busy(kind, sid, &snap)
+                };
+                let fp = if cached_turn_settled {
+                    Some(settled_turn_fingerprint())
+                } else {
+                    compute_transcript_fingerprint(kind, sid, &snap)
+                };
+                let transitioned_from_busy = if busy {
+                    transcript_cache.was_busy.insert(key.clone());
+                    transcript_cache.entries.remove(&key);
+                    false
+                } else {
+                    transcript_cache.was_busy.remove(&key)
+                };
+                if !newly_entered
+                    && !busy
+                    && !transitioned_from_busy
+                    && let Some(ref expected_fp) = fp
+                    && let Some(cached) = transcript_cache.get_if_fresh(&key, expected_fp)
+                    && transcript_is_cacheable_inactive(kind, sid, &cached, &snap)
                 {
-                    snap.session_transcripts.insert(key, cached.clone());
+                    snap.session_transcripts.insert(key, cached);
                     continue;
                 }
                 let fetched = match ipc.inspect_session(kind, sid, None, 40) {
@@ -1142,14 +2203,33 @@ fn load_snapshot_with_cache(
                         ..SessionTranscript::default()
                     },
                 };
-                if fetched.error.is_none() {
-                    transcript_cache.insert(key.clone(), fetched.clone());
+                if is_worker_turn_slice && fetched.turn_settled == Some(false) {
+                    transcript_cache.was_busy.insert(key.clone());
+                    transcript_cache.entries.remove(&key);
+                } else if is_worker_turn_slice
+                    && fetched.turn_settled == Some(true)
+                    && transcript_is_cacheable_inactive(kind, sid, &fetched, &snap)
+                {
+                    transcript_cache.insert(
+                        key.clone(),
+                        fetched.clone(),
+                        settled_turn_fingerprint(),
+                    );
+                } else if let Some(expected_fp) = fp
+                    && transcript_is_cacheable_inactive(kind, sid, &fetched, &snap)
+                {
+                    transcript_cache.insert(key.clone(), fetched.clone(), expected_fp);
                 } else {
-                    transcript_cache.remove(&key);
+                    transcript_cache.entries.remove(&key);
                 }
                 snap.session_transcripts.insert(key, fetched);
             }
+            transcript_cache.active_targets = current_targets;
+        } else {
+            transcript_cache.active_targets.clear();
         }
+    } else {
+        transcript_cache.clear();
     }
     snap
 }
@@ -1172,16 +2252,16 @@ pub fn execute_request(
     req: WorkerRequest,
     query: &mut RefreshQuery,
 ) -> Vec<WorkerEvent> {
-    let mut ephemeral_cache = HashMap::new();
+    let mut ephemeral_cache = TranscriptCache::default();
     execute_request_with_cache(db_path, client, req, query, &mut ephemeral_cache)
 }
 
-fn execute_request_with_cache(
+pub fn execute_request_with_cache(
     db_path: &Path,
     client: Option<&ChatClient>,
     req: WorkerRequest,
     query: &mut RefreshQuery,
-    transcript_cache: &mut HashMap<(String, String), SessionTranscript>,
+    transcript_cache: &mut TranscriptCache,
 ) -> Vec<WorkerEvent> {
     let mut events = Vec::new();
     match req {
@@ -1207,10 +2287,16 @@ fn execute_request_with_cache(
             message_id,
             text,
             thread_id,
+            reply_to,
         } => {
             let result = match client {
                 Some(ipc) => ipc
-                    .submit_in_thread(&message_id, &text, thread_id.as_deref())
+                    .submit_in_thread_reply(
+                        &message_id,
+                        &text,
+                        thread_id.as_deref(),
+                        reply_to.as_deref(),
+                    )
                     .map(|val| SendAck {
                         delivery: "submitted".to_owned(),
                         user_seq: val["user_seq"].as_i64(),
@@ -1220,8 +2306,8 @@ fn execute_request_with_cache(
                 None => Err("Router IPC unavailable in read-only mode".to_owned()),
             };
             let ok = result.is_ok();
-            if ok && let Some(tid) = thread_id {
-                query.selected_thread_id = Some(tid);
+            if ok {
+                transcript_cache.invalidate_kind("router");
             }
             events.push(WorkerEvent::SendResult {
                 target_kind: "router".to_owned(),
@@ -1269,6 +2355,7 @@ fn execute_request_with_cache(
                 if let Some(sid) = ack.session_id.as_ref() {
                     transcript_cache.remove(&(target_kind.clone(), sid.clone()));
                 }
+                transcript_cache.invalidate_kind(&target_kind);
             }
             events.push(WorkerEvent::SendResult {
                 target_kind,
@@ -1331,6 +2418,7 @@ fn execute_request_with_cache(
             };
             let ok = result.is_ok();
             if let Ok(val) = &result
+                && query.selected_thread_id.as_deref() == Some(thread_id.as_str())
                 && let Some(new_tid) = val["thread_id"]
                     .as_str()
                     .map(str::trim)
@@ -1352,19 +2440,201 @@ fn execute_request_with_cache(
                 ))));
             }
         }
-        WorkerRequest::SearchChat { query: q } => {
+        WorkerRequest::RenameThread { thread_id, title } => {
+            let result = match client {
+                Some(ipc) => ipc.rename_thread(&thread_id, title.as_deref()),
+                None => Err("IPC unavailable in read-only mode".to_owned()),
+            };
+            let ok = result.is_ok();
+            events.push(WorkerEvent::RenameThreadResult {
+                thread_id,
+                title,
+                result,
+            });
+            if ok {
+                events.push(WorkerEvent::Snapshot(Box::new(load_snapshot_with_cache(
+                    db_path,
+                    client,
+                    query,
+                    transcript_cache,
+                ))));
+            }
+        }
+        WorkerRequest::ArchiveThread {
+            thread_id,
+            archived,
+        } => {
+            let result = match client {
+                Some(ipc) => ipc.archive_thread(&thread_id, archived),
+                None => Err("IPC unavailable in read-only mode".to_owned()),
+            };
+            let ok = result.is_ok();
+            events.push(WorkerEvent::ArchiveThreadResult {
+                thread_id,
+                archived,
+                result,
+            });
+            if ok {
+                events.push(WorkerEvent::Snapshot(Box::new(load_snapshot_with_cache(
+                    db_path,
+                    client,
+                    query,
+                    transcript_cache,
+                ))));
+            }
+        }
+        WorkerRequest::ApproveTask {
+            task_id,
+            expected_revision,
+            report_id,
+        } => {
+            let result = match client {
+                Some(ipc) => {
+                    ipc.approve_task_report(&task_id, expected_revision, report_id.as_deref())
+                }
+                None => Err("IPC unavailable in read-only mode".to_owned()),
+            };
+            let ok = result.is_ok();
+            events.push(WorkerEvent::ApproveTaskResult { task_id, result });
+            if ok {
+                events.push(WorkerEvent::Snapshot(Box::new(load_snapshot_with_cache(
+                    db_path,
+                    client,
+                    query,
+                    transcript_cache,
+                ))));
+            }
+        }
+        WorkerRequest::CancelTarget {
+            target_kind,
+            target_id,
+            expected_revision,
+            reason,
+        } => {
+            let result = match client {
+                Some(ipc) => ipc.cancel_target(
+                    &target_kind,
+                    &target_id,
+                    expected_revision,
+                    reason.as_deref(),
+                ),
+                None => Err("IPC unavailable in read-only mode".to_owned()),
+            };
+            let ok = result.is_ok();
+            if ok && target_kind == "session" {
+                transcript_cache.remove(&("worker".to_owned(), target_id.clone()));
+                transcript_cache.remove(&("helper".to_owned(), target_id.clone()));
+            }
+            events.push(WorkerEvent::TargetCancelled {
+                target_kind,
+                target_id,
+                result,
+            });
+            if ok {
+                events.push(WorkerEvent::Snapshot(Box::new(load_snapshot_with_cache(
+                    db_path,
+                    client,
+                    query,
+                    transcript_cache,
+                ))));
+            }
+        }
+        WorkerRequest::ForgetMemory {
+            scope,
+            key,
+            expected_revision,
+        } => {
+            let result = match client {
+                Some(ipc) => ipc.forget_memory(&scope, &key, expected_revision),
+                None => Err("IPC unavailable in read-only mode".to_owned()),
+            };
+            let ok = result.is_ok();
+            events.push(WorkerEvent::ForgetMemoryResult { scope, key, result });
+            if ok {
+                events.push(WorkerEvent::Snapshot(Box::new(load_snapshot_with_cache(
+                    db_path,
+                    client,
+                    query,
+                    transcript_cache,
+                ))));
+            }
+        }
+        WorkerRequest::RotateSession {
+            target_kind,
+            target_id,
+        } => {
+            let result = match client {
+                Some(ipc) => ipc.rotate_session(&target_kind, &target_id),
+                None => Err("IPC unavailable in read-only mode".to_owned()),
+            };
+            let ok = result.is_ok();
+            if ok {
+                if !target_id.is_empty() {
+                    transcript_cache.remove(&(target_kind.clone(), target_id.clone()));
+                }
+                transcript_cache.invalidate_kind(&target_kind);
+            }
+            events.push(WorkerEvent::SessionRotated {
+                target_kind,
+                target_id,
+                result,
+            });
+            if ok {
+                events.push(WorkerEvent::Snapshot(Box::new(load_snapshot_with_cache(
+                    db_path,
+                    client,
+                    query,
+                    transcript_cache,
+                ))));
+            }
+        }
+        WorkerRequest::SearchChat {
+            query: q,
+            search_gen,
+        } => {
             let result = match client {
                 Some(ipc) => ipc.search(&q, 15).map(|v| SearchHit::parse_list(&v)),
                 None => Err("Search IPC unavailable in read-only mode".to_owned()),
             };
-            events.push(WorkerEvent::SearchResult { query: q, result });
+            events.push(WorkerEvent::SearchResult {
+                query: q,
+                search_gen,
+                result,
+            });
         }
-        WorkerRequest::LocateChatMessage { message_id } => {
+        WorkerRequest::LocateChatMessage {
+            message_id,
+            locate_gen,
+        } => {
             let result = match client {
                 Some(ipc) => ipc.locate_public(&message_id).map(|v| v["seq"].as_i64()),
                 None => Err("IPC unavailable in read-only mode".to_owned()),
             };
-            events.push(WorkerEvent::LocateResult { message_id, result });
+            events.push(WorkerEvent::LocateResult {
+                message_id,
+                locate_gen,
+                result,
+            });
+        }
+        WorkerRequest::LoadOlderInspector {
+            kind,
+            session_id,
+            cursor,
+        } => {
+            let result = match client {
+                Some(ipc) => ipc
+                    .inspect_session(&kind, &session_id, Some(&cursor), 40)
+                    .map(|val| {
+                        Box::new(SessionTranscript::from_ipc_value(&kind, &session_id, &val))
+                    }),
+                None => Err("Inspector IPC unavailable in read-only mode".to_owned()),
+            };
+            events.push(WorkerEvent::OlderInspectorLoaded {
+                kind,
+                session_id,
+                cursor,
+                result,
+            });
         }
         WorkerRequest::Shutdown => {}
     }
@@ -1379,6 +2649,12 @@ fn is_write_request(req: &WorkerRequest) -> bool {
             | WorkerRequest::DismissHelper { .. }
             | WorkerRequest::PinThread { .. }
             | WorkerRequest::PromoteThread { .. }
+            | WorkerRequest::RenameThread { .. }
+            | WorkerRequest::ArchiveThread { .. }
+            | WorkerRequest::ApproveTask { .. }
+            | WorkerRequest::CancelTarget { .. }
+            | WorkerRequest::ForgetMemory { .. }
+            | WorkerRequest::RotateSession { .. }
     )
 }
 
@@ -1473,6 +2749,34 @@ fn format_promote_failure(thread_id: &str, err: &str) -> String {
     format!("thread:{thread_id} (promote): {err}")
 }
 
+fn format_rename_failure(thread_id: &str, err: &str) -> String {
+    format!("thread:{thread_id} (rename): {err}")
+}
+
+fn format_archive_failure(thread_id: &str, err: &str) -> String {
+    format!("thread:{thread_id} (archive): {err}")
+}
+
+fn format_approve_failure(task_id: &str, err: &str) -> String {
+    format!("task:{task_id} (approve): {err}")
+}
+
+fn format_cancel_failure(target_kind: &str, target_id: &str, err: &str) -> String {
+    format!("{target_kind}:{target_id} (cancel): {err}")
+}
+
+fn format_forget_memory_failure(scope: &str, key: &str, err: &str) -> String {
+    format!("memory:{scope}/{key} (forget): {err}")
+}
+
+fn format_rotate_session_failure(target_kind: &str, target_id: &str, err: &str) -> String {
+    if target_id.is_empty() {
+        format!("{target_kind} (rotate-session): {err}")
+    } else {
+        format!("{target_kind}:{target_id} (rotate-session): {err}")
+    }
+}
+
 fn unread_event_write_failure(ev: &WorkerEvent) -> Option<String> {
     match ev {
         WorkerEvent::SendResult {
@@ -1500,6 +2804,35 @@ fn unread_event_write_failure(ev: &WorkerEvent) -> Option<String> {
             result: Err(err),
             ..
         } => Some(format_promote_failure(thread_id, err)),
+        WorkerEvent::RenameThreadResult {
+            thread_id,
+            result: Err(err),
+            ..
+        } => Some(format_rename_failure(thread_id, err)),
+        WorkerEvent::ArchiveThreadResult {
+            thread_id,
+            result: Err(err),
+            ..
+        } => Some(format_archive_failure(thread_id, err)),
+        WorkerEvent::ApproveTaskResult {
+            task_id,
+            result: Err(err),
+        } => Some(format_approve_failure(task_id, err)),
+        WorkerEvent::TargetCancelled {
+            target_kind,
+            target_id,
+            result: Err(err),
+        } => Some(format_cancel_failure(target_kind, target_id, err)),
+        WorkerEvent::ForgetMemoryResult {
+            scope,
+            key,
+            result: Err(err),
+        } => Some(format_forget_memory_failure(scope, key, err)),
+        WorkerEvent::SessionRotated {
+            target_kind,
+            target_id,
+            result: Err(err),
+        } => Some(format_rotate_session_failure(target_kind, target_id, err)),
         _ => None,
     }
 }
@@ -1516,10 +2849,16 @@ fn execute_write_for_shutdown(
             message_id,
             text,
             thread_id,
+            reply_to,
         } => {
             let res = match client {
                 Some(ipc) => ipc
-                    .submit_in_thread(&message_id, &text, thread_id.as_deref())
+                    .submit_in_thread_reply(
+                        &message_id,
+                        &text,
+                        thread_id.as_deref(),
+                        reply_to.as_deref(),
+                    )
                     .map(|_| ()),
                 None => Err("Router IPC unavailable in read-only mode".to_owned()),
             };
@@ -1578,6 +2917,94 @@ fn execute_write_for_shutdown(
             };
             if let Err(err) = res {
                 failure_msg = Some(format_promote_failure(&thread_id, &err));
+            }
+        }
+        WorkerRequest::RenameThread { thread_id, title } => {
+            let res = match client {
+                Some(ipc) => ipc.rename_thread(&thread_id, title.as_deref()).map(|_| ()),
+                None => Err("IPC unavailable in read-only mode".to_owned()),
+            };
+            if let Err(err) = res {
+                failure_msg = Some(format_rename_failure(&thread_id, &err));
+            }
+        }
+        WorkerRequest::ArchiveThread {
+            thread_id,
+            archived,
+        } => {
+            let res = match client {
+                Some(ipc) => ipc.archive_thread(&thread_id, archived).map(|_| ()),
+                None => Err("IPC unavailable in read-only mode".to_owned()),
+            };
+            if let Err(err) = res {
+                failure_msg = Some(format_archive_failure(&thread_id, &err));
+            }
+        }
+        WorkerRequest::ApproveTask {
+            task_id,
+            expected_revision,
+            report_id,
+        } => {
+            let res = match client {
+                Some(ipc) => ipc
+                    .approve_task_report(&task_id, expected_revision, report_id.as_deref())
+                    .map(|_| ()),
+                None => Err("IPC unavailable in read-only mode".to_owned()),
+            };
+            if let Err(err) = res {
+                failure_msg = Some(format_approve_failure(&task_id, &err));
+            }
+        }
+        WorkerRequest::CancelTarget {
+            target_kind,
+            target_id,
+            expected_revision,
+            reason,
+        } => {
+            let res = match client {
+                Some(ipc) => ipc
+                    .cancel_target(
+                        &target_kind,
+                        &target_id,
+                        expected_revision,
+                        reason.as_deref(),
+                    )
+                    .map(|_| ()),
+                None => Err("IPC unavailable in read-only mode".to_owned()),
+            };
+            if let Err(err) = res {
+                failure_msg = Some(format_cancel_failure(&target_kind, &target_id, &err));
+            }
+        }
+        WorkerRequest::ForgetMemory {
+            scope,
+            key,
+            expected_revision,
+        } => {
+            let res = match client {
+                Some(ipc) => ipc
+                    .forget_memory(&scope, &key, expected_revision)
+                    .map(|_| ()),
+                None => Err("IPC unavailable in read-only mode".to_owned()),
+            };
+            if let Err(err) = res {
+                failure_msg = Some(format_forget_memory_failure(&scope, &key, &err));
+            }
+        }
+        WorkerRequest::RotateSession {
+            target_kind,
+            target_id,
+        } => {
+            let res = match client {
+                Some(ipc) => ipc.rotate_session(&target_kind, &target_id).map(|_| ()),
+                None => Err("IPC unavailable in read-only mode".to_owned()),
+            };
+            if let Err(err) = res {
+                failure_msg = Some(format_rotate_session_failure(
+                    &target_kind,
+                    &target_id,
+                    &err,
+                ));
             }
         }
         _ => {}
@@ -1646,8 +3073,7 @@ impl DataWorker {
                 let _done_tx = done_tx;
                 let client = (!readonly_board).then(|| ChatClient::new(&db_path));
                 let mut query = initial_query;
-                let mut transcript_cache: HashMap<(String, String), SessionTranscript> =
-                    HashMap::new();
+                let mut transcript_cache = TranscriptCache::default();
                 if is_shutting_down(&worker_tracker) {
                     drain_pending_writes_before_shutdown(&req_rx, client.as_ref(), &worker_tracker);
                     return;
@@ -1824,6 +3250,32 @@ impl DataWorker {
             }
             WorkerRequest::PromoteThread { thread_id, .. } => Some(format_promote_failure(
                 thread_id,
+                "worker channel disconnected",
+            )),
+            WorkerRequest::RenameThread { thread_id, .. } => Some(format_rename_failure(
+                thread_id,
+                "worker channel disconnected",
+            )),
+            WorkerRequest::ArchiveThread { thread_id, .. } => Some(format_archive_failure(
+                thread_id,
+                "worker channel disconnected",
+            )),
+            WorkerRequest::ApproveTask { task_id, .. } => Some(format_approve_failure(
+                task_id,
+                "worker channel disconnected",
+            )),
+            WorkerRequest::CancelTarget {
+                target_kind,
+                target_id,
+                ..
+            } => Some(format_cancel_failure(
+                target_kind,
+                target_id,
+                "worker channel disconnected",
+            )),
+            WorkerRequest::ForgetMemory { scope, key, .. } => Some(format_forget_memory_failure(
+                scope,
+                key,
                 "worker channel disconnected",
             )),
             _ => None,

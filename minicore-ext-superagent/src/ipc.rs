@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 use std::{
     fs::{self, OpenOptions},
     io::{Read, Write},
-    net::{Ipv4Addr, SocketAddr, TcpListener, TcpStream},
+    net::{Ipv4Addr, Shutdown, SocketAddr, TcpListener, TcpStream},
     path::{Path, PathBuf},
     sync::{
         Arc,
@@ -17,9 +17,11 @@ use std::{
 use subtle::ConstantTimeEq;
 
 const MAX: usize = 2 * 1024 * 1024;
+const MAX_HANDLERS: usize = 32;
 const TIMEOUT: Duration = Duration::from_millis(1500);
 
 pub trait ChatIpcBackend: Send + Sync + 'static {
+    fn rotate_session(&self, target_kind: &str, target_id: &str) -> Result<Value, String>;
     fn status_extra(&self) -> Value;
     fn wake(&self);
     fn search_public(&self, query: &str, limit: usize) -> Result<Value, String>;
@@ -36,6 +38,13 @@ pub trait ChatIpcBackend: Send + Sync + 'static {
         target_id: &str,
         message_id: &str,
         text: &str,
+    ) -> Result<Value, String>;
+    fn cancel_target(
+        &self,
+        target_kind: &str,
+        target_id: &str,
+        expected_revision: Option<i64>,
+        reason: Option<&str>,
     ) -> Result<Value, String>;
 }
 fn descriptor(db: &Path) -> PathBuf {
@@ -101,6 +110,10 @@ fn send(stream: &mut TcpStream, mut bytes: &[u8], end: Instant) -> Db<()> {
 )]
 enum Request {
     Status {},
+    RotateSession {
+        target_kind: String,
+        target_id: String,
+    },
     History {
         after_seq: Option<i64>,
         before_seq: Option<i64>,
@@ -120,11 +133,34 @@ enum Request {
         thread_id: String,
         scope: String,
     },
+    RenameThread {
+        thread_id: String,
+        #[serde(default)]
+        title: Option<String>,
+    },
+    ArchiveThread {
+        thread_id: String,
+        archived: bool,
+    },
+    ApproveTask {
+        task_id: String,
+        expected_revision: i64,
+        #[serde(default)]
+        report_id: Option<String>,
+    },
+    ForgetMemory {
+        scope: String,
+        key: String,
+        #[serde(default)]
+        expected_revision: Option<i64>,
+    },
     Submit {
         message_id: String,
         text: String,
         #[serde(default)]
         thread_id: Option<String>,
+        #[serde(default)]
+        reply_to: Option<String>,
     },
     Search {
         query: String,
@@ -144,6 +180,14 @@ enum Request {
         #[serde(default)]
         thread_id: Option<String>,
     },
+    CancelTarget {
+        target_kind: String,
+        target_id: String,
+        #[serde(default)]
+        expected_revision: Option<i64>,
+        #[serde(default)]
+        reason: Option<String>,
+    },
 }
 fn dispatch(store: &Store, backend: &dyn ChatIpcBackend, token: &str, mut req: Value) -> Db<Value> {
     let obj = req.as_object_mut().ok_or("invalid chat IPC request")?;
@@ -160,12 +204,17 @@ fn dispatch(store: &Store, backend: &dyn ChatIpcBackend, token: &str, mut req: V
     if !req["params"].is_object() {
         return Err("invalid chat IPC parameters".into());
     }
-    let submit = |mid: &str, body: &str, thread_id: Option<&str>| -> Db<Value> {
-        let row = store.submit_in_thread(mid, body, thread_id)?;
-        backend.wake();
-        Ok(row)
-    };
+    let submit =
+        |mid: &str, body: &str, thread_id: Option<&str>, reply_to: Option<&str>| -> Db<Value> {
+            let row = store.submit_in_thread_reply(mid, body, thread_id, reply_to)?;
+            backend.wake();
+            Ok(row)
+        };
     match serde_json::from_value::<Request>(req)? {
+        Request::RotateSession {
+            target_kind,
+            target_id,
+        } => Ok(backend.rotate_session(&target_kind, &target_id)?),
         Request::Status {} => {
             let mut status = store.status()?;
             let extra = backend.status_extra();
@@ -187,11 +236,38 @@ fn dispatch(store: &Store, backend: &dyn ChatIpcBackend, token: &str, mut req: V
         Request::PromoteThread { thread_id, scope } => {
             Ok(store.promote_thread(&thread_id, &scope)?)
         }
+        Request::RenameThread { thread_id, title } => {
+            Ok(store.rename_thread(&thread_id, title.as_deref())?)
+        }
+        Request::ArchiveThread {
+            thread_id,
+            archived,
+        } => Ok(json!(store.archive_thread(&thread_id, archived)?)),
+        Request::ApproveTask {
+            task_id,
+            expected_revision,
+            report_id,
+        } => Ok(store.approve_task_with_report(
+            &task_id,
+            expected_revision,
+            report_id.as_deref(),
+        )?),
+        Request::ForgetMemory {
+            scope,
+            key,
+            expected_revision,
+        } => Ok(store.forget_memory_ui(&scope, &key, expected_revision)?),
         Request::Submit {
             message_id,
             text,
             thread_id,
-        } => submit(&message_id, &text, thread_id.as_deref()),
+            reply_to,
+        } => submit(
+            &message_id,
+            &text,
+            thread_id.as_deref(),
+            reply_to.as_deref(),
+        ),
         Request::Search { query, limit } => Ok(backend.search_public(&query, limit.unwrap_or(15))?),
         Request::InspectSession {
             kind,
@@ -211,12 +287,23 @@ fn dispatch(store: &Store, backend: &dyn ChatIpcBackend, token: &str, mut req: V
             text,
             thread_id,
         } => match target_kind.as_str() {
-            "router" => submit(&message_id, &text, thread_id.as_deref()),
+            "router" => submit(&message_id, &text, thread_id.as_deref(), None),
             "worker" | "helper" => {
                 Ok(backend.send_agent(&target_kind, &target_id, &message_id, &text)?)
             }
             _ => Err("invalid target_kind".into()),
         },
+        Request::CancelTarget {
+            target_kind,
+            target_id,
+            expected_revision,
+            reason,
+        } => Ok(backend.cancel_target(
+            &target_kind,
+            &target_id,
+            expected_revision,
+            reason.as_deref(),
+        )?),
     }
 }
 fn handle(mut stream: TcpStream, store: Store, backend: Arc<dyn ChatIpcBackend>, token: String) {
@@ -231,6 +318,7 @@ fn handle(mut stream: TcpStream, store: Store, backend: Arc<dyn ChatIpcBackend>,
     {
         let _ = send(&mut stream, &bytes, end);
     }
+    let _ = stream.shutdown(Shutdown::Write);
 }
 fn publish(path: &Path, port: u16, token: &str) -> Db<()> {
     let tmp = path.with_extension(format!("{}.tmp", random_hex::<12>()?));
@@ -269,26 +357,44 @@ impl ChatIpcServer {
         let secret = token.clone();
         let stop = Arc::new(AtomicBool::new(false));
         let stopped = stop.clone();
+        let busy =
+            frame(&json!({"ok":false,"error":"chat IPC busy: concurrent handler limit reached"}))
+                .map_err(err)?;
         let thread = thread::Builder::new()
             .name("chat-ipc".into())
             .spawn(move || {
-                let mut handlers = Vec::<JoinHandle<()>>::new();
+                let mut handlers = Vec::<(JoinHandle<()>, TcpStream)>::new();
                 for incoming in listener.incoming() {
                     if stopped.load(Ordering::Acquire) {
                         break;
                     }
-                    let Ok(stream) = incoming else { break };
-                    let mut i = 0;
-                    while i < handlers.len() {
-                        if handlers[i].is_finished() {
-                            let _ = handlers.swap_remove(i).join();
-                        } else {
-                            i += 1;
+                    let Ok(mut stream) = incoming else { break };
+                    for i in (0..handlers.len()).rev() {
+                        if handlers[i].0.is_finished() {
+                            let _ = handlers.swap_remove(i).0.join();
                         }
                     }
-                    if handlers.len() >= 32 {
+                    if handlers.len() >= MAX_HANDLERS {
+                        // The accept loop never waits for a slot or decodes a request.
+                        // Send the small error frame first, then briefly drain a normal
+                        // request to avoid resetting the connection on close.
+                        let _ = send(
+                            &mut stream,
+                            &busy,
+                            Instant::now() + Duration::from_millis(5),
+                        );
+                        let _ = stream.shutdown(Shutdown::Write);
+                        if stream
+                            .set_read_timeout(Some(Duration::from_millis(1)))
+                            .is_ok()
+                        {
+                            let _ = stream.read(&mut [0u8; 4096]);
+                        }
                         continue;
                     }
+                    let Ok(control) = stream.try_clone() else {
+                        continue;
+                    };
                     let store = store.clone();
                     let b = backend.clone();
                     let token = secret.clone();
@@ -296,11 +402,22 @@ impl ChatIpcServer {
                         .name("chat-request".into())
                         .spawn(move || handle(stream, store, b, token))
                     {
-                        handlers.push(h);
+                        handlers.push((h, control));
                     }
                 }
-                for h in handlers {
-                    let _ = h.join();
+                for (_, socket) in &handlers {
+                    let _ = socket.shutdown(Shutdown::Both);
+                }
+                // Wake slow readers immediately. A backend RPC may outlive the
+                // socket; shutdown must never wait indefinitely for external I/O.
+                let deadline = Instant::now() + Duration::from_millis(250);
+                for (h, _) in handlers {
+                    while !h.is_finished() && Instant::now() < deadline {
+                        thread::park_timeout(Duration::from_millis(1));
+                    }
+                    if h.is_finished() {
+                        let _ = h.join();
+                    }
                 }
             })
             .map_err(err)?;
@@ -335,6 +452,7 @@ impl Drop for ChatIpcServer {
 pub struct ChatClient {
     path: PathBuf,
 }
+pub type ChatIpcClient = ChatClient;
 impl ChatClient {
     pub fn new(path: impl AsRef<Path>) -> Self {
         Self {
@@ -362,13 +480,21 @@ impl ChatClient {
             .as_str()
             .filter(|v| v.len() == 64)
             .ok_or(invalid)?;
+        let request = frame(&json!({"token":token,"method":method,"params":params}))?;
         let mut stream =
             TcpStream::connect_timeout(&(Ipv4Addr::LOCALHOST, port).into(), remaining(end)?)?;
-        send(
-            &mut stream,
-            &frame(&json!({"token":token,"method":method,"params":params}))?,
-            end,
-        )?;
+        if let Err(write_error) = send(&mut stream, &request, end) {
+            // The server can finish an overload response during a large write.
+            // Prefer a complete error frame, but never replay the request.
+            let deadline = end.min(Instant::now() + Duration::from_millis(50));
+            if let Ok(reply) = receive(&mut stream, deadline)
+                && reply["ok"] == false
+                && let Some(error) = reply["error"].as_str().filter(|e| !e.is_empty())
+            {
+                return Err(error.to_owned().into());
+            }
+            return Err(write_error);
+        }
         let mut result = receive(&mut stream, end)?;
         if result["ok"] != true {
             return Err(result["error"]
@@ -382,6 +508,12 @@ impl ChatClient {
             .map(Value::take)
             .ok_or_else(|| "invalid chat IPC response".into())
     }
+    pub fn rotate_session(&self, target_kind: &str, target_id: &str) -> Result<Value, String> {
+        self.call(
+            "rotate_session",
+            json!({"target_kind":target_kind,"target_id":target_id}),
+        )
+    }
     pub fn status(&self) -> Result<Value, String> {
         self.call("status", json!({}))
     }
@@ -394,10 +526,20 @@ impl ChatClient {
         text: &str,
         thread_id: Option<&str>,
     ) -> Result<Value, String> {
-        self.call(
-            "submit",
-            json!({"message_id":message_id,"text":text,"thread_id":thread_id}),
-        )
+        self.submit_in_thread_reply(message_id, text, thread_id, None)
+    }
+    pub fn submit_in_thread_reply(
+        &self,
+        message_id: &str,
+        text: &str,
+        thread_id: Option<&str>,
+        reply_to: Option<&str>,
+    ) -> Result<Value, String> {
+        let mut params = json!({"message_id":message_id,"text":text,"thread_id":thread_id});
+        if let Some(id) = reply_to {
+            params["reply_to"] = id.into();
+        }
+        self.call("submit", params)
     }
     pub fn history(
         &self,
@@ -429,6 +571,45 @@ impl ChatClient {
             json!({"thread_id":thread_id,"scope":scope}),
         )
     }
+    pub fn rename_thread(&self, thread_id: &str, title: Option<&str>) -> Result<Value, String> {
+        self.call(
+            "rename_thread",
+            json!({"thread_id":thread_id,"title":title}),
+        )
+    }
+    pub fn archive_thread(&self, thread_id: &str, archived: bool) -> Result<bool, String> {
+        self.call(
+            "archive_thread",
+            json!({"thread_id":thread_id,"archived":archived}),
+        )?
+        .as_bool()
+        .ok_or_else(|| "invalid archive_thread response".into())
+    }
+    pub fn approve_task(&self, task_id: &str, expected_revision: i64) -> Result<Value, String> {
+        self.approve_task_report(task_id, expected_revision, None)
+    }
+    pub fn approve_task_report(
+        &self,
+        task_id: &str,
+        expected_revision: i64,
+        report_id: Option<&str>,
+    ) -> Result<Value, String> {
+        self.call(
+            "approve_task",
+            json!({"task_id":task_id,"expected_revision":expected_revision,"report_id":report_id}),
+        )
+    }
+    pub fn forget_memory(
+        &self,
+        scope: &str,
+        key: &str,
+        expected_revision: Option<i64>,
+    ) -> Result<Value, String> {
+        self.call(
+            "forget_memory",
+            json!({"scope":scope,"key":key,"expected_revision":expected_revision}),
+        )
+    }
     pub fn search(&self, query: &str, limit: usize) -> Result<Value, String> {
         self.call("search", json!({"query":query,"limit":limit}))
     }
@@ -452,5 +633,22 @@ impl ChatClient {
         text: &str,
     ) -> Result<Value, String> {
         self.call("send_agent",json!({"target_kind":target_kind,"target_id":target_id,"message_id":message_id,"text":text}))
+    }
+    pub fn cancel_target(
+        &self,
+        target_kind: &str,
+        target_id: &str,
+        expected_revision: Option<i64>,
+        reason: Option<&str>,
+    ) -> Result<Value, String> {
+        self.call(
+            "cancel_target",
+            json!({
+                "target_kind": target_kind,
+                "target_id": target_id,
+                "expected_revision": expected_revision,
+                "reason": reason
+            }),
+        )
     }
 }

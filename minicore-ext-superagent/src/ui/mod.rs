@@ -22,27 +22,39 @@ use std::time::{Duration, Instant};
 use crossterm::event;
 
 pub use app::{
-    BoardState, ChatState, DirectAgentTarget, DraftTargetKey, FlowFocus, UiApp, UnconfirmedMessage,
+    BoardState, ChatReturnEntry, ChatState, DirectAgentTarget, DraftTargetKey, FlowFocus,
+    ProcessFoldMode, RejectedDraft, ReplyTarget, ResultsFoldMode, SLASH_COMMANDS, SlashCommandSpec,
+    UiApp, UnconfirmedMessage,
 };
 pub use board::{BOARD_COLUMNS, BoardFocus};
 pub use data::{
-    ContextTelemetry, DataSnapshot, DataWorker, MAX_INSPECT_TARGETS, RefreshQuery, RouterStatus,
-    SPINNER_FRAME_MS, SPINNER_FRAMES, SearchHit, SendAck, SendFailureKind, SessionLiveOverlay,
-    SessionTranscript, ShutdownReport, StreamItem, StreamItemKind, UiMode, WorkerEvent,
+    ContextTelemetry, DataSnapshot, DataWorker, MAX_INSPECT_TARGETS, MAX_TRANSCRIPT_CACHE_ENTRIES,
+    RefreshQuery, RouterConfigDrift, RouterStatus, SPINNER_FRAME_MS, SPINNER_FRAMES, SearchHit,
+    SendAck, SendFailureKind, SessionLiveOverlay, SessionTranscript, ShutdownReport, StreamItem,
+    StreamItemKind, TranscriptCache, UiMode, UsageSummary, WorkerConfigDrift, WorkerEvent,
     WorkerRequest, build_working_spans, classify_send_error, execute_request,
-    first_priority_thread_id, format_elapsed_minutes, format_live_activity_label, is_session_busy,
-    load_snapshot, spinner_glyph, thread_priority_bucket,
+    execute_request_with_cache, first_priority_thread_id, format_agent_label,
+    format_elapsed_minutes, format_live_activity_label, is_session_busy, load_snapshot,
+    load_snapshot_with_cache, overlay_session_id, overlay_turn_conflicts, parse_worker_turn_target,
+    spinner_glyph, thread_priority_bucket,
 };
 pub use flow::{
-    ActiveInspector, ComposerTarget, FlowItemKey, FlowListEntry, FlowNodeItem, ThreadFilterTab,
-    build_list_entries, flow_composer_target, inspector_session_target, is_helper_step_expired,
-    is_worker_step_live,
+    ActiveInspector, ComposerTarget, FlowItemKey, FlowListEntry, FlowNodeItem, ProcessPaneMode,
+    ThreadFilterTab, build_list_entries, flow_composer_target, inline_inspect_session_target,
+    inline_inspect_session_target_for_run, inspector_session_target, is_helper_step_expired,
+    is_run_active_now, is_run_expanded, is_worker_step_live, resolve_exact_approvable_report_id,
+    resolve_exact_approvable_report_id_by_task_id,
 };
 pub use layout::{
-    DetailActionKind, DocViewport, HitMap, HitTarget, ThemeBundle, Toast, ToastLevel,
-    format_duration_ms, format_ttl_remaining, split_scoped_message, strip_delegation_xml,
+    DetailActionKind, DocViewport, HitMap, HitTarget, MermaidSource, ProcessFilter, ThemeBundle,
+    Toast, ToastLevel, format_duration_ms, format_ttl_remaining, split_scoped_message,
+    strip_delegation_xml,
 };
 pub use stream::clean_tool_summary;
+pub use terminal::{
+    CopyMethod, FrameWriter, SYNC_OUTPUT_BEGIN, SYNC_OUTPUT_END, SharedFrameWriter,
+    draw_frame_synchronized,
+};
 
 /// Launches the full interactive SuperAgent workspace (`Threads` / `Board`).
 pub fn run_chat_panel(db_path: &Path) -> Result<(), String> {
@@ -69,14 +81,18 @@ fn run_loop(db_path: &Path, readonly_board: bool, scope: Option<String>) -> Resu
 
     while !app.should_quit {
         while let Some(ev) = worker.try_recv() {
-            app.apply_worker_event(ev);
-            dirty = true;
+            if app.apply_worker_event_dirty(ev) {
+                dirty = true;
+            }
         }
         for req in app.drain_requests() {
             worker.send(req);
         }
         if let Some(copy_text) = app.take_pending_copy() {
-            let _ = terminal::write_osc52(&copy_text);
+            let chars = copy_text.chars().count();
+            let res = terminal::copy_to_clipboard(&copy_text);
+            app.on_copy_result(chars, res);
+            dirty = true;
         }
 
         if dirty {
@@ -118,14 +134,15 @@ fn run_loop(db_path: &Path, readonly_board: bool, scope: Option<String>) -> Resu
                 worker.send(req);
             }
             if let Some(copy_text) = app.take_pending_copy() {
-                let _ = terminal::write_osc52(&copy_text);
+                let chars = copy_text.chars().count();
+                let res = terminal::copy_to_clipboard(&copy_text);
+                app.on_copy_result(chars, res);
+                dirty = true;
             }
         }
 
         if last_tick.elapsed() >= Duration::from_millis(250) {
-            let had_toast = app.toast.is_some();
-            app.tick();
-            if had_toast && app.toast.is_none() {
+            if app.tick_dirty() {
                 dirty = true;
             }
             last_tick = Instant::now();

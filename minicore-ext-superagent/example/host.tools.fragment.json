@@ -1,22 +1,37 @@
 {
   "tools": [
     {
-      "name": "agent"
-    },
-    {
       "name": "read"
     },
     {
-      "name": "superagent_task"
+      "name": "write"
     },
     {
-      "name": "superagent_assign"
+      "name": "edit"
+    },
+    {
+      "name": "apply_patch"
+    },
+    {
+      "name": "bash"
     },
     {
       "name": "superagent_report"
     },
     {
       "name": "superagent_memory"
+    },
+    {
+      "name": "superagent_message"
+    },
+    {
+      "name": "agent"
+    },
+    {
+      "name": "superagent_task"
+    },
+    {
+      "name": "superagent_assign"
     },
     {
       "name": "superagent_recall"

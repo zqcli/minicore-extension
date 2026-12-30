@@ -8,6 +8,7 @@ use serde_json::{Value, json};
 use std::{
     collections::{BTreeMap, BTreeSet},
     path::{Path, PathBuf},
+    sync::atomic::{AtomicBool, Ordering},
     time::{Duration, Instant},
 };
 use unicode_normalization::UnicodeNormalization;
@@ -127,7 +128,13 @@ fn chat_rows(c: &Connection, root: &str) -> Db<Vec<Value>> {
 }
 // Bound each index transaction. An interrupted first search leaves a committed prefix
 // that subsequent requests can resume, never an apparently complete partial result.
-fn sync_chat(c: &Connection, ledger: &Connection, rebuild: bool, end: Instant) -> Db<Option<i64>> {
+fn sync_chat(
+    c: &Connection,
+    ledger: &Connection,
+    rebuild: bool,
+    end: Instant,
+    stop: Option<&AtomicBool>,
+) -> Db<Option<i64>> {
     let current = one(
         ledger,
         "SELECT seq,id FROM chat_messages ORDER BY seq DESC LIMIT 1",
@@ -160,6 +167,9 @@ fn sync_chat(c: &Connection, ledger: &Connection, rebuild: bool, end: Instant) -
         )?;
         for x in changed {
             check(end)?;
+            if stop.is_some_and(|flag| flag.load(Ordering::Acquire)) {
+                return Err("recall warmup cancelled".into());
+            }
             let root = field(&x, "root");
             store_doc(c, "chat", root, &chat_rows(ledger, root)?)?;
         }
@@ -378,6 +388,14 @@ impl Recall {
         }
         Ok(db)
     }
+    pub fn warm_public(&self, store: &Store) -> Result<(), String> {
+        self.warm_public_until(store, &AtomicBool::new(false))
+    }
+    pub(crate) fn warm_public_until(&self, store: &Store, stop: &AtomicBool) -> Result<(), String> {
+        self.chat(store, &Value::Null, &Value::Null, true, Some(stop))
+            .map(|_| ())
+            .map_err(err)
+    }
     pub fn search_public(&self, store: &Store, query: &str, limit: usize) -> Result<Value, String> {
         if query.trim().is_empty() || query.len() > 256 || !(1..=30).contains(&limit) {
             return Err("query must be nonempty and <=256 bytes; limit 1..30".into());
@@ -387,6 +405,7 @@ impl Recall {
             &Value::Null,
             &json!({"query":query.trim(),"limit":limit,"action":"search"}),
             true,
+            None,
         )
         .map_err(err)
     }
@@ -401,12 +420,19 @@ impl Recall {
             return Err("recall requires a bound Router turn".into());
         }
         match args["history_source"].as_str().unwrap_or("chat") {
-            "chat" => self.chat(store, context, args, false).map_err(err),
+            "chat" => self.chat(store, context, args, false, None).map_err(err),
             "host" => self.host(context, args, history).map_err(err),
             _ => Err("invalid recall source".into()),
         }
     }
-    fn chat(&self, store: &Store, ctx: &Value, args: &Value, public: bool) -> Db<Value> {
+    fn chat(
+        &self,
+        store: &Store,
+        ctx: &Value,
+        args: &Value,
+        public: bool,
+        stop: Option<&AtomicBool>,
+    ) -> Db<Value> {
         let end = Instant::now() + MAX_TIME;
         let mut db = self.index(end)?;
         let ledger = readonly(store.path())?;
@@ -418,12 +444,19 @@ impl Recall {
             // refreshing a different source in this WAL file.
             let tx = db.transaction()?;
             let snapshot = ledger.unchecked_transaction()?;
-            if let Some(cutoff) = sync_chat(&tx, &snapshot, rebuild, end)? {
+            if stop.is_some_and(|flag| flag.load(Ordering::Acquire)) {
+                return Err("recall warmup cancelled".into());
+            }
+            if let Some(cutoff) = sync_chat(&tx, &snapshot, rebuild, end, stop)? {
                 break (tx, snapshot, cutoff);
             }
             tx.commit()?;
             rebuild = false;
         };
+        if public && args.is_null() {
+            tx.commit()?;
+            return Ok(Value::Null);
+        }
         let mut result = json!({"coverage":{"status":"complete","last_seq":cutoff,"source":"public chat ledger","excludes_current_turn":!public}});
         if public {
             let q = field(args, "query");

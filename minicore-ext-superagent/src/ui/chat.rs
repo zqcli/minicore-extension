@@ -597,10 +597,8 @@ fn build_chat_doc(
                 "Router · Ack"
             } else if matches!(msg.kind.as_str(), "question" | "decision") {
                 "Router · Decision"
-            } else if msg
-                .report_id
-                .as_deref()
-                .is_some_and(|r| r.starts_with("helper-"))
+            } else if msg.event_kind.as_deref() == Some("helper_result")
+                || msg.kind == "helper_result"
             {
                 "router · helper (mem)"
             } else if msg.report_id.is_some() {

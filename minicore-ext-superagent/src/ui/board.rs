@@ -959,8 +959,7 @@ fn build_board_reports_doc(
     } else {
         for (idx, r) in dossier.reports.iter().enumerate() {
             let (glyph, gstyle) = status_glyph_and_style(&r.kind, false, theme);
-            let is_accepted = r.accepted;
-            let row_spans = if is_accepted {
+            let mut row_spans = if r.accepted {
                 let label = if idx == 0 {
                     format!("{glyph} Latest Report: {} (accepted ✓)", r.kind)
                 } else {
@@ -986,11 +985,10 @@ fn build_board_reports_doc(
                 } else {
                     Span::styled(
                         format!(
-                            "stale (rev {} ≠ {})",
+                            "stale (rev {})",
                             r.revision
                                 .map(|v| v.to_string())
-                                .unwrap_or_else(|| "?".to_owned()),
-                            dossier.task.revision
+                                .unwrap_or_else(|| "?".to_owned())
                         ),
                         theme.styles.faint(),
                     )
@@ -1005,6 +1003,18 @@ fn build_board_reports_doc(
                     ),
                 ]
             };
+            if !r.reviewed_report_ids.is_empty() {
+                row_spans.push(Span::styled(
+                    format!(
+                        " · reviewed {}",
+                        rails::plural(r.reviewed_report_ids.len() as u64, "report")
+                    ),
+                    theme.styles.meta(),
+                ));
+            }
+            if r.approvable {
+                row_spans.push(Span::styled(" · approvable", theme.styles.success()));
+            }
             doc.push_line(rails::rail_row(
                 if r.current {
                     gstyle

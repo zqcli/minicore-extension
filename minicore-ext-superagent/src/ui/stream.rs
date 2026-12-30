@@ -1,8 +1,7 @@
 //! Native execution stream renderer shared by Worker and Helper live detail panes.
 //!
 //! Aligns 1:1 with `minicore-tui`:
-//! - Collapses automation dispatch prompts (`source == "automation"` or
-//!   `"Superagent assignment."`) into native single-line `│ ← From [auto:…]`
+//! - Collapses structured Agent and Automation prompts into single-line source
 //!   strips that expand in place to full indented cards.
 //! - Renders direct/prompt user messages via `minicore_ui_kit::rails::render_user_card`.
 //! - Collapses consecutive reasoning + tool calls into native `▸ Worked` work groups
@@ -235,6 +234,9 @@ pub fn render_session_transcript_into(
             StreamItemKind::User {
                 source,
                 automation_id,
+                agent_sender_name,
+                agent_relation,
+                agent_message_kind,
                 text,
                 state,
             } => {
@@ -244,20 +246,39 @@ pub fn render_session_transcript_into(
                 flush_group(doc, &mut pending_group, &mut group_counter);
                 doc.push_blank();
 
-                let is_automation = match source.as_deref() {
-                    Some("automation") => true,
-                    Some("user") => false,
-                    _ => text.trim_start().starts_with("Superagent assignment."),
+                let header = match source.as_deref() {
+                    Some("automation") => Some(format!(
+                        "← From [auto:{}]",
+                        automation_id.as_deref().unwrap_or("unknown")
+                    )),
+                    Some("agent") => {
+                        let relation = agent_relation.as_deref().unwrap_or("agent");
+                        let kind = match agent_message_kind.as_deref() {
+                            Some("task" | "delegation") => "Delegation",
+                            Some("result") => "Result",
+                            _ if relation == "peer" => "Peer",
+                            Some("message") if relation == "parent" => "Parent message",
+                            Some("message") if relation == "child" => "Child message",
+                            _ => "Message",
+                        };
+                        let sender = agent_sender_name
+                            .as_deref()
+                            .map(str::trim)
+                            .filter(|s| !s.is_empty())
+                            .unwrap_or(relation);
+                        Some(format!("← {kind} from {sender}"))
+                    }
+                    _ => None,
                 };
 
-                if is_automation {
+                if let Some(header) = header {
                     let pidx = auto_prompt_counter;
                     auto_prompt_counter += 1;
-                    render_automation_prompt(
+                    render_source_prompt(
                         doc,
                         scope,
                         pidx,
-                        automation_id.as_deref(),
+                        &header,
                         text,
                         item.timestamp_ms,
                         expanded_auto_prompts.contains(&(scope_key.clone(), pidx)),
@@ -553,11 +574,11 @@ pub fn render_session_transcript_into(
 }
 
 #[allow(clippy::too_many_arguments)]
-fn render_automation_prompt(
+fn render_source_prompt(
     doc: &mut RenderedDoc,
     scope: &str,
     prompt_idx: usize,
-    automation_id: Option<&str>,
+    header: &str,
     text: &str,
     timestamp_ms: Option<i64>,
     expanded: bool,
@@ -565,8 +586,7 @@ fn render_automation_prompt(
     tz: &TimeZone,
     theme: &ThemeBundle,
 ) {
-    let handle = format!("[auto:{}]", automation_id.unwrap_or("superagent"));
-    let clean_handle = wrap::sanitize(&handle).into_owned();
+    let header = one_line(header);
     let preview = text
         .lines()
         .map(str::trim)
@@ -578,7 +598,7 @@ fn render_automation_prompt(
     let mut left = vec![
         rails::chrome_span(Span::styled("│ ", theme.styles.amber())),
         Span::styled(
-            format!("← From {clean_handle}"),
+            header.clone(),
             theme.styles.amber().add_modifier(Modifier::BOLD),
         ),
     ];
@@ -620,10 +640,7 @@ fn render_automation_prompt(
     if let Some(frame) = CardFrame::indented(width, theme.styles.card_rail(), theme.styles.card()) {
         doc.push_line(frame.spacer());
         let mut card_header = vec![Span::styled(
-            format!(
-                "← From {}",
-                wrap::truncate(&clean_handle, frame.inner.saturating_sub(14))
-            ),
+            wrap::truncate(&header, frame.inner.saturating_sub(8)),
             theme.styles.amber().add_modifier(Modifier::BOLD),
         )];
         if let Some(ts) = timestamp_ms {
@@ -642,7 +659,7 @@ fn render_automation_prompt(
         }
         doc.push_line(frame.spacer());
     } else {
-        let meta = timestamp_ms.map(|ts| format!("{clean_handle} · {}", format_time_hhmm(ts, tz)));
+        let meta = timestamp_ms.map(|ts| format!("{header} · {}", format_time_hhmm(ts, tz)));
         let opts = UserCardOptions {
             styles: theme.styles,
             width: width.max(rails::MIN_WIDTH),
@@ -1642,7 +1659,7 @@ fn is_patch_noise(line: &str) -> bool {
 
 fn resolve_tool_subject(step: &ToolStep<'_>) -> String {
     if let Some(subj) = step.subject.map(str::trim).filter(|s| !s.is_empty()) {
-        return strip_helper_uuid_noise(subj);
+        return subj.to_owned();
     }
     if step.name == "apply_patch"
         && let Some(paths) = step
@@ -1771,9 +1788,7 @@ fn extract_patch_paths(raw: &str) -> Option<String> {
     }
 }
 
-/// Cleans raw JSON tool arguments and strips `Superagent helper <32-hex-UUID>`
-/// noise into a concise human-readable argument summary (e.g. `src/auth/refresh.rs`,
-/// `hostapi`, `git status -s`).
+/// Extracts a concise human-readable summary from JSON tool arguments.
 pub fn clean_tool_summary(name: &str, args_preview: &str, summary: &str) -> String {
     let cleaned = clean_tool_summary_unbounded(name, args_preview, summary);
     single_line_preview(&cleaned, 64)
@@ -1801,8 +1816,7 @@ fn clean_tool_summary_unbounded(name: &str, args_preview: &str, summary: &str) -
     }
 
     let extracted = extract_semantic_arg(raw).unwrap_or_else(|| raw.to_owned());
-    let cleaned = strip_helper_uuid_noise(&extracted);
-    let collapsed = one_line(&cleaned);
+    let collapsed = one_line(&extracted);
     if collapsed.is_empty() || collapsed == "{}" || collapsed == "null" {
         String::new()
     } else {
@@ -1933,58 +1947,4 @@ fn scan_json_string_field_raw(raw: &str, key: &str) -> Option<String> {
         }
     }
     (!out.is_empty()).then_some(out)
-}
-
-fn strip_helper_uuid_noise(input: &str) -> String {
-    const PREFIX: &str = "superagent helper";
-    let mut s = input.trim();
-    while s
-        .get(..PREFIX.len())
-        .is_some_and(|p| p.eq_ignore_ascii_case(PREFIX))
-    {
-        let rest = s[PREFIX.len()..].trim_start();
-        let rest = strip_leading_uuid_token(rest);
-        s = rest.trim_start_matches([':', '·', '-', '—', '|', ' ']);
-    }
-    // Also strip inline `Superagent helper <32-hex-uuid>` occurrences inside text.
-    const INLINE: &[u8] = b"superagent helper ";
-    let mut out = s.to_owned();
-    while let Some(pos) = out
-        .as_bytes()
-        .windows(INLINE.len())
-        .position(|w| w.eq_ignore_ascii_case(INLINE))
-    {
-        if !out.is_char_boundary(pos) || !out.is_char_boundary(pos + INLINE.len()) {
-            break;
-        }
-        let before = out[..pos].trim_end();
-        let after_prefix = &out[pos + INLINE.len()..];
-        let after_uuid = strip_leading_uuid_token(after_prefix)
-            .trim_start_matches([':', '·', '-', '—', '|', ' ']);
-        out = if before.is_empty() {
-            after_uuid.to_owned()
-        } else if after_uuid.is_empty() {
-            before.to_owned()
-        } else {
-            format!("{before} {after_uuid}")
-        };
-    }
-    out
-}
-
-fn strip_leading_uuid_token(s: &str) -> &str {
-    let candidate = s
-        .get(..7)
-        .filter(|p| p.eq_ignore_ascii_case("report-"))
-        .map_or(s, |_| &s[7..]);
-    let token_end = candidate
-        .find(|c: char| !c.is_ascii_hexdigit() && c != '-')
-        .unwrap_or(candidate.len());
-    let token = &candidate[..token_end];
-    let hex_len = token.bytes().filter(|b| b.is_ascii_hexdigit()).count();
-    if hex_len == 32 && token.len() <= 36 {
-        candidate[token_end..].trim_start()
-    } else {
-        s
-    }
 }

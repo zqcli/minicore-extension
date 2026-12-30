@@ -32,7 +32,7 @@ use crate::ui::data::{
     ContextTelemetry, DataSnapshot, MAX_INSPECT_TARGETS, RefreshQuery, SPINNER_FRAME_MS,
     SPINNER_FRAMES, SearchHit, SendFailureKind, SessionTranscript, StreamItem, UiMode,
     UsageSummary, WorkerEvent, WorkerRequest, classify_send_error, first_priority_thread_id,
-    spinner_glyph,
+    overlay_session_id, overlay_turn_conflicts, spinner_glyph,
 };
 use crate::ui::flow::{
     self, ActiveInspector, ComposerTarget, FlowDocCacheKey, FlowItemKey, FlowNodeItem,
@@ -248,7 +248,10 @@ impl FlowFocus {
 pub enum DraftTargetKey {
     RouterNewThread,
     ThreadFollowUp(String),
-    DirectWorker(String),
+    DirectWorker {
+        assignment_id: String,
+        session_id: Option<String>,
+    },
     DirectHelper(String),
 }
 
@@ -424,6 +427,24 @@ impl Default for ChatState {
 struct InspectorOlderHistory {
     items: Vec<StreamItem>,
     next_cursor: Option<String>,
+}
+
+/// Host walks forward from a Turn anchor and backward from a session tail.
+/// One Host position can expand into several stream items on the same page.
+fn merge_inspector_pages(
+    key: &str,
+    mut first: Vec<StreamItem>,
+    mut next: Vec<StreamItem>,
+) -> Vec<StreamItem> {
+    if !key.starts_with("turn:") && !key.starts_with("run:") {
+        std::mem::swap(&mut first, &mut next);
+    }
+    let seen: HashSet<i64> = first.iter().filter_map(|i| i.position).collect();
+    first.extend(
+        next.into_iter()
+            .filter(|i| i.position.is_none_or(|p| !seen.contains(&p))),
+    );
+    first
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -780,10 +801,10 @@ impl UiApp {
                 assignment_id,
                 session_id,
                 ..
-            } => DraftTargetKey::DirectWorker(worker_direct_target_id(
-                &assignment_id,
-                session_id.as_deref(),
-            )),
+            } => DraftTargetKey::DirectWorker {
+                assignment_id,
+                session_id,
+            },
             ComposerTarget::DirectHelper { session_id, .. } => {
                 DraftTargetKey::DirectHelper(session_id)
             }
@@ -1178,8 +1199,7 @@ impl UiApp {
             .and_then(|t| t.next_cursor.clone())
     }
 
-    /// Combines any explicitly paginated older pages with the live newest page
-    /// for Inspector display, deduplicating overlapping positions cleanly.
+    /// Combines explicitly paginated history with the current first page.
     pub fn merged_inspector_transcript(
         &self,
         kind: &str,
@@ -1193,17 +1213,7 @@ impl UiApp {
             session_id: session_id.to_owned(),
             ..SessionTranscript::default()
         });
-        let mut items = older.items.clone();
-        let seen_positions: HashSet<i64> = items.iter().filter_map(|i| i.position).collect();
-        for item in combined.items {
-            if let Some(pos) = item.position
-                && seen_positions.contains(&pos)
-            {
-                continue;
-            }
-            items.push(item);
-        }
-        combined.items = items;
+        combined.items = merge_inspector_pages(session_id, combined.items, older.items.clone());
         combined.next_cursor = older.next_cursor.clone();
         Some(combined)
     }
@@ -1862,7 +1872,8 @@ impl UiApp {
             self.process_auto_positioned_thread = Some(new_id.to_owned());
         }
         for item in &mut self.local_unconfirmed {
-            if item.thread_id.as_deref() == Some(old_id) {
+            // Direct replay compares the original source_thread_id byte-for-byte.
+            if item.target_kind == "router" && item.thread_id.as_deref() == Some(old_id) {
                 item.thread_id = Some(new_id.to_owned());
             }
             if item.origin_draft_key == DraftTargetKey::ThreadFollowUp(old_id.to_owned()) {
@@ -1875,7 +1886,9 @@ impl UiApp {
             }
         }
         for sent in self.in_flight_sends.values_mut() {
-            if sent.thread_id.as_deref() == Some(old_id) {
+            if draft_key_supports_reply(&sent.draft_key)
+                && sent.thread_id.as_deref() == Some(old_id)
+            {
                 sent.thread_id = Some(new_id.to_owned());
             }
             if sent.origin_thread_id.as_deref() == Some(old_id) {
@@ -2103,6 +2116,10 @@ impl UiApp {
                 if snap.query_gen != 0 && snap.query_gen < self.query_gen {
                     return;
                 }
+                if self.snapshot.router_status.router_session != snap.router_status.router_session {
+                    self.inspector_older_pages
+                        .retain(|(kind, _), _| kind != "router");
+                }
                 let changed = !self.snapshot.logical_eq(&snap)
                     || (snap.snapshot_rev != 0 && snap.snapshot_rev != self.snapshot.snapshot_rev);
                 if changed {
@@ -2229,59 +2246,28 @@ impl UiApp {
                             if let Some(rt) = reply_to_saved {
                                 self.unconfirmed_reply_to.insert(message_id.clone(), rt);
                             }
-                            let (
-                                target_label,
-                                sent_text,
-                                draft_entry,
-                                thread_id,
-                                origin_draft_key,
-                                reply_target,
-                                created_at,
-                            ) = match in_flight {
-                                Some(sent) => (
-                                    sent.target_label,
-                                    sent.sent_text,
-                                    sent.draft_entry,
-                                    sent.thread_id,
-                                    sent.draft_key,
-                                    sent.reply_target,
-                                    sent.created_at,
-                                ),
-                                None => (
-                                    default_target_label(&target_kind, &target_id),
-                                    String::new(),
-                                    None,
-                                    None,
-                                    draft_target_key_for_unconfirmed(
-                                        &target_kind,
-                                        &target_id,
-                                        None,
-                                    ),
-                                    None,
-                                    now_ms(),
-                                ),
-                            };
                             if let Some(existing) = self
                                 .local_unconfirmed
                                 .iter_mut()
                                 .find(|u| u.message_id == message_id)
                             {
                                 existing.error = err.clone();
-                            } else if !sent_text.is_empty() {
+                            } else if let Some(sent) = in_flight.filter(|s| !s.sent_text.is_empty())
+                            {
                                 self.local_unconfirmed.insert(
                                     0,
                                     UnconfirmedMessage {
                                         target_kind: target_kind.clone(),
                                         target_id: target_id.clone(),
-                                        target_label,
+                                        target_label: sent.target_label,
                                         message_id: message_id.clone(),
-                                        thread_id,
-                                        origin_draft_key,
-                                        reply_target,
-                                        text: sent_text,
-                                        draft_entry,
+                                        thread_id: sent.thread_id,
+                                        origin_draft_key: sent.draft_key,
+                                        reply_target: sent.reply_target,
+                                        text: sent.sent_text,
+                                        draft_entry: sent.draft_entry,
                                         error: err.clone(),
-                                        created_at,
+                                        created_at: sent.created_at,
                                     },
                                 );
                             }
@@ -2406,7 +2392,26 @@ impl UiApp {
                         .map(str::trim)
                         .filter(|s| !s.is_empty());
 
-                    let (msg, level) = if target_kind == "session" {
+                    let (msg, level) = if target_kind == "task" && val["cancelled_locally"] == true
+                    {
+                        let short = short_id(&target_id);
+                        match val["host_cancel"].as_str() {
+                            Some("not_required") => {
+                                (format!("Cancelled task #{short}"), ToastLevel::Success)
+                            }
+                            Some("claimed") => (
+                                format!("Task #{short} cancelled in ledger; Host cancel claimed"),
+                                ToastLevel::Info,
+                            ),
+                            outcome => (
+                                format!(
+                                    "Task #{short} cancelled in ledger; Host cancel: {}",
+                                    outcome.unwrap_or("unknown")
+                                ),
+                                ToastLevel::Warning,
+                            ),
+                        }
+                    } else if target_kind != "task" {
                         if turn_cancelled {
                             ("Cancelled active Host turn".to_owned(), ToastLevel::Info)
                         } else if cancel_claimed == Some(false) {
@@ -2502,12 +2507,15 @@ impl UiApp {
                         }
                         let text = match note {
                             Some(n) => format!("Rotated {target_kind} session: {n}"),
-                            None => format!(
-                                "Queued new {target_kind} session for #{}",
-                                short_id(&target_id)
-                            ),
+                            None => format!("Rotated {target_kind} session"),
                         };
-                        (text, ToastLevel::Success)
+                        match val["close_error"].as_str() {
+                            Some(error) => (
+                                format!("{text}; closing retired session failed: {error}"),
+                                ToastLevel::Warning,
+                            ),
+                            None => (text, ToastLevel::Success),
+                        }
                     } else {
                         let text = note.map(str::to_owned).unwrap_or_else(|| {
                             format!("Session rotation checked for {target_kind}")
@@ -2577,33 +2585,36 @@ impl UiApp {
             WorkerEvent::OlderInspectorLoaded {
                 kind,
                 session_id,
-                cursor: _,
+                cursor,
                 result,
             } => {
+                let key = (kind, session_id);
+                if self
+                    .inspector
+                    .as_ref()
+                    .and_then(|i| flow::inspector_session_target(&i.step))
+                    .as_ref()
+                    != Some(&key)
+                {
+                    return;
+                }
                 self.inspector_loading_older = false;
+                if self.inspector_next_cursor(&key.0, &key.1).as_ref() != Some(&cursor) {
+                    return;
+                }
                 match result {
                     Ok(page) => {
                         let page = *page;
-                        let key = (kind, session_id);
                         let entry = self.inspector_older_pages.entry(key).or_default();
-                        let mut merged = page.items;
-                        let seen: HashSet<i64> = merged.iter().filter_map(|i| i.position).collect();
-                        for existing in std::mem::take(&mut entry.items) {
-                            if let Some(pos) = existing.position
-                                && seen.contains(&pos)
-                            {
-                                continue;
-                            }
-                            merged.push(existing);
-                        }
-                        entry.items = merged;
+                        entry.items = merge_inspector_pages(
+                            &page.session_id,
+                            std::mem::take(&mut entry.items),
+                            page.items,
+                        );
                         entry.next_cursor = page.next_cursor;
                     }
                     Err(err) => {
-                        self.set_toast(
-                            format!("Load older history failed: {err}"),
-                            ToastLevel::Error,
-                        );
+                        self.set_toast(format!("Load history failed: {err}"), ToastLevel::Error);
                     }
                 }
             }
@@ -2715,22 +2726,28 @@ impl UiApp {
                     }
                 }
                 "worker" | "helper" => {
+                    let pending = &self.local_unconfirmed[idx];
                     let outcome = match self.snapshot.direct_receipts.iter().find(|dm| {
-                        dm.id == self.local_unconfirmed[idx].message_id
-                            && dm.target_kind == self.local_unconfirmed[idx].target_kind
-                            && (dm.target_id == self.local_unconfirmed[idx].target_id
-                                || dm.session_id.as_deref()
-                                    == Some(self.local_unconfirmed[idx].target_id.as_str()))
+                        dm.id == pending.message_id
+                            && dm.target_kind == pending.target_kind
+                            && dm.session_id.as_ref() == Some(&pending.target_id)
+                            && dm.source_thread_id == pending.thread_id
+                            && match &pending.origin_draft_key {
+                                DraftTargetKey::DirectWorker { assignment_id, .. } => {
+                                    dm.assignment_id_at_send.as_ref() == Some(assignment_id)
+                                }
+                                DraftTargetKey::DirectHelper(_) => {
+                                    dm.assignment_id_at_send.is_none()
+                                }
+                                _ => false,
+                            }
                     }) {
                         Some(dm)
-                            if matches!(
-                                dm.state.as_str(),
-                                "direct" | "via_router" | "queued_effect" | "answered"
-                            ) =>
+                            if matches!(dm.state.as_str(), "accepted" | "bound" | "answered") =>
                         {
                             DirectReceiptOutcome::Delivered
                         }
-                        Some(dm) if dm.state == "turn_failed" => {
+                        Some(dm) if dm.state == "failed" && dm.bound_turn_id.is_some() => {
                             DirectReceiptOutcome::TurnFailed(dm.error.clone())
                         }
                         Some(dm) if dm.state == "failed" => {
@@ -2829,19 +2846,8 @@ impl UiApp {
             if self.selected_thread_id.as_deref() != Some(da.thread_id.as_str()) {
                 self.active_direct_agent = None;
             } else if da.target_kind == "worker"
-                && let Some(sid) = da
-                    .session_id
-                    .as_deref()
-                    .map(str::trim)
-                    .filter(|s| !s.is_empty())
-                && flow::is_worker_session_rotated(
-                    self.snapshot
-                        .selected_thread_detail
-                        .as_deref()
-                        .filter(|d| d.thread.id == da.thread_id),
-                    &da.target_id,
-                    sid,
-                )
+                && let Some(detail) = self.matching_thread_detail()
+                && !worker_binding_visible(detail, &da.target_id, da.session_id.as_deref())
             {
                 self.active_direct_agent = None;
                 rotated_direct_cleared = true;
@@ -2849,7 +2855,7 @@ impl UiApp {
         }
         if rotated_direct_cleared {
             self.set_toast(
-                "Worker session rotated; returned Composer to Thread target",
+                "Worker session or assignment changed; returned Composer to Thread target",
                 ToastLevel::Info,
             );
         }
@@ -2864,6 +2870,11 @@ impl UiApp {
             && let Some(run) = detail.runs.iter().find(|r| r.run_seq == insp.run_seq)
             && let Some(fresh_step) = run.steps.iter().find(|s| s.id == insp.step.id)
         {
+            if flow::inspector_session_target(&insp.step)
+                != flow::inspector_session_target(fresh_step)
+            {
+                self.inspector_loading_older = false;
+            }
             insp.step = fresh_step.clone();
         }
 
@@ -3066,12 +3077,18 @@ impl UiApp {
             None
         };
         let (kind, sid) = target?;
-        // Prefer live overlay telemetry over potentially older transcript metadata.
+        // Never show a different turn's live telemetry in a historical inspector.
         let ov_ctx = self
             .snapshot
             .router_status
             .session_overlays
-            .get(&sid)
+            .get(overlay_session_id(&kind, &sid))
+            .filter(|o| {
+                !self
+                    .inspector
+                    .as_ref()
+                    .is_some_and(|i| overlay_turn_conflicts(i.step.run_turn_id.as_deref(), o))
+            })
             .and_then(|o| o.context.as_ref());
         let tr_ctx = self
             .snapshot
@@ -4595,7 +4612,7 @@ impl UiApp {
         };
         if let Some(run) = detail.runs.iter().find(|r| r.run_seq == run_seq)
             && let Some(step) = run.steps.iter().find(|s| s.id == step_id).cloned()
-            && matches!(step.stage, StepStage::Route | StepStage::Execute)
+            && flow::has_full_process_inspector(&step)
             && !flow::is_unbound_worker_step_in_context(self, &detail, run, &step)
         {
             self.open_inspector(detail.thread.id.clone(), run_seq, step);
@@ -5379,6 +5396,14 @@ impl UiApp {
             self.set_toast(format!("Cannot send: {reason}"), ToastLevel::Warning);
             return;
         }
+        if self.active_draft_target != draft_key || !self.direct_binding_visible(&draft_key) {
+            self.composer.restore_submission(entry);
+            self.set_toast(
+                "Target changed or unavailable; refresh and reselect before sending",
+                ToastLevel::Warning,
+            );
+            return;
+        }
         if let ComposerTarget::ThreadFollowUp { thread_id, .. } = &target
             && let Some(rt) = self.reply_target.as_ref()
             && let Some(rt_tid) = rt
@@ -5485,7 +5510,11 @@ impl UiApp {
                 worker_profile,
                 thread_title,
             } => {
-                let target_id = worker_direct_target_id(&assignment_id, session_id.as_deref());
+                let Some(target_id) = session_id else {
+                    self.composer.restore_submission(entry);
+                    self.set_toast("Worker session unavailable", ToastLevel::Warning);
+                    return;
+                };
                 self.in_flight_sends.insert(
                     msg_id.clone(),
                     InFlightSend {
@@ -5493,7 +5522,7 @@ impl UiApp {
                         draft_key,
                         sent_text: send_text.clone(),
                         draft_entry: Some(entry),
-                        thread_id: None,
+                        thread_id: origin_thread_id.clone(),
                         reply_to: None,
                         reply_target: None,
                         origin_mode,
@@ -5507,6 +5536,8 @@ impl UiApp {
                     target_id,
                     message_id: msg_id,
                     text: send_text,
+                    thread_id: self.selected_thread_id.clone(),
+                    expected_assignment_id: Some(assignment_id),
                 });
                 self.set_toast("Sending direct message to Worker…", ToastLevel::Info);
             }
@@ -5518,7 +5549,7 @@ impl UiApp {
                         draft_key,
                         sent_text: send_text.clone(),
                         draft_entry: Some(entry),
-                        thread_id: None,
+                        thread_id: origin_thread_id.clone(),
                         reply_to: None,
                         reply_target: None,
                         origin_mode,
@@ -5532,136 +5563,120 @@ impl UiApp {
                     target_id: session_id,
                     message_id: msg_id,
                     text: send_text,
+                    thread_id: self.selected_thread_id.clone(),
+                    expected_assignment_id: None,
                 });
-                self.set_toast("Sending direct message to Helper (mem)…", ToastLevel::Info);
+                self.set_toast("Sending direct message to Helper…", ToastLevel::Info);
             }
         }
     }
 
-    /// Classifies whether `sid` is actively running right now.
-    /// Returns `Some(true)` when Host overlay explicitly confirms active execution,
-    /// `Some(false)` when only ledger state implies running (no contradicting Host overlay),
-    /// and `None` when Host explicitly reports idle/closed/expired/ended or ledger is inactive.
-    fn classify_session_running(&self, sid: &str, ledger_active: bool) -> Option<bool> {
-        if let Some(ov) = self.snapshot.router_status.session_overlays.get(sid) {
-            if ov
-                .live_activity
-                .as_deref()
-                .is_some_and(|a| !a.trim().is_empty())
-            {
-                return Some(true);
+    fn direct_binding_visible(&self, key: &DraftTargetKey) -> bool {
+        let detail = self
+            .matching_thread_detail()
+            .filter(|d| self.selected_thread_id.as_ref() == Some(&d.thread.id));
+        match key {
+            DraftTargetKey::DirectWorker {
+                assignment_id,
+                session_id,
+            } => detail
+                .is_some_and(|d| worker_binding_visible(d, assignment_id, session_id.as_deref())),
+            DraftTargetKey::DirectHelper(sid) => {
+                !sid.trim().is_empty()
+                    && detail.is_some_and(|d| {
+                        d.helpers.iter().any(|h| {
+                            h.session_id == *sid
+                                && h.run_id
+                                    .as_deref()
+                                    .is_some_and(|run| !run.trim().is_empty())
+                        })
+                    })
             }
-            if let Some(hs) = ov
-                .host_status
-                .as_deref()
-                .map(str::trim)
-                .filter(|s| !s.is_empty())
-            {
-                if matches!(
-                    hs.to_ascii_lowercase().as_str(),
-                    "busy" | "running" | "active" | "working" | "routing"
-                ) {
-                    return Some(true);
-                }
-                return None;
-            }
-            if ov.session_live == Some(false) {
-                return None;
-            }
+            _ => true,
         }
-        if ledger_active { Some(false) } else { None }
     }
 
+    // Only an Execute owns a cancellable run. A live session on a task row may
+    // already be running a different assignment or a Direct follow-up.
     fn running_sessions_on_thread(
         &self,
         detail: &ThreadWorkflowDetail,
     ) -> Vec<RunningSessionCandidate> {
-        let mut out: Vec<RunningSessionCandidate> = Vec::new();
-        let mut push_unique =
-            |sid: String, label: String, member: Option<String>, host_confirmed: bool| {
-                let sid_trim = sid.trim();
-                if sid_trim.is_empty() {
-                    return;
-                }
-                if let Some(existing) = out.iter_mut().find(|c| c.session_id == sid_trim) {
-                    existing.host_confirmed |= host_confirmed;
-                    if existing.member.is_none() && member.is_some() {
-                        existing.member = member;
-                        existing.label = label;
-                    }
-                    return;
-                }
-                out.push(RunningSessionCandidate {
-                    session_id: sid_trim.to_owned(),
-                    label,
-                    member,
-                    host_confirmed,
-                });
-            };
-        let helper_member_for = |sid: &str| -> Option<String> {
-            detail
-                .helpers
-                .iter()
-                .find(|h| h.session_id.trim() == sid)
-                .map(|h| h.member.clone())
-        };
-        // 1. Prefer actively running Execute steps from the most recent Run first.
+        let mut out = Vec::new();
         for run in detail.runs.iter().rev() {
             for step in run.steps.iter().rev() {
                 if step.stage == StepStage::Execute
-                    && flow::is_step_running_now(self, detail, run, step)
+                    && matches!(step.target_kind.as_str(), "worker" | "helper")
                     && let Some(sid) = step.target_ref.as_deref().map(str::trim)
                     && !sid.is_empty()
-                    && let Some(host_confirmed) = self.classify_session_running(sid, true)
+                    && (flow::is_step_running_now(self, detail, run, step)
+                        || (step.status == "running"
+                            && !self
+                                .snapshot
+                                .router_status
+                                .session_overlays
+                                .contains_key(sid)))
                 {
-                    let member = if step.target_kind == "helper" {
-                        helper_member_for(sid)
-                    } else {
-                        None
-                    };
+                    let member = detail
+                        .helpers
+                        .iter()
+                        .find(|h| {
+                            step.target_kind == "helper"
+                                && h.session_id == sid
+                                && h.run_id == step.run_id
+                        })
+                        .map(|h| h.member.clone());
                     let label = match &member {
                         Some(m) => format!("helper {m}"),
                         None => step.target_kind.clone(),
                     };
-                    push_unique(sid.to_owned(), label, member, host_confirmed);
+                    out.push(RunningSessionCandidate {
+                        target_kind: step.target_kind.clone(),
+                        session_id: sid.to_owned(),
+                        run_id: step.run_id.clone(),
+                        expected_turn_id: step.run_turn_id.clone(),
+                        label,
+                        member,
+                    });
                 }
             }
-        }
-        // 2. Check active worker tasks with live sessions.
-        for t in &detail.tasks {
-            if let Some(sid) = t
-                .session_id
-                .as_deref()
-                .map(str::trim)
-                .filter(|s| !s.is_empty())
-            {
-                let ledger_active = !matches!(t.status.as_str(), "done" | "cancelled")
-                    && matches!(t.assignment_status.as_deref(), Some("running" | "active"));
-                if let Some(host_confirmed) = self.classify_session_running(sid, ledger_active) {
-                    push_unique(sid.to_owned(), "worker".to_owned(), None, host_confirmed);
-                }
-            }
-        }
-        // 3. Check active helpers.
-        for h in &detail.helpers {
-            let sid = h.session_id.trim();
-            if sid.is_empty() || matches!(h.state.as_str(), "expired" | "closed" | "ended") {
-                continue;
-            }
-            let ledger_active = matches!(h.state.as_str(), "dispatched" | "running" | "active");
-            if let Some(host_confirmed) = self.classify_session_running(sid, ledger_active) {
-                push_unique(
-                    sid.to_owned(),
-                    format!("helper {}", h.member),
-                    Some(h.member.clone()),
-                    host_confirmed,
-                );
-            }
-        }
-        if out.iter().any(|c| c.host_confirmed) {
-            out.retain(|c| c.host_confirmed);
         }
         out
+    }
+
+    fn cancel_run(
+        &mut self,
+        cand: &RunningSessionCandidate,
+        reason: Option<String>,
+    ) -> SlashOutcome {
+        if !self.snapshot.router_status.connected {
+            self.set_toast(
+                "Router/Host offline — cannot verify or cancel running Host turn",
+                ToastLevel::Warning,
+            );
+            return SlashOutcome::Rejected;
+        }
+        if cand.run_id.is_none() && cand.expected_turn_id.is_none() {
+            self.set_toast(
+                "Run identity unavailable; refresh before cancelling",
+                ToastLevel::Warning,
+            );
+            return SlashOutcome::Rejected;
+        }
+        self.pending_requests
+            .push_back(WorkerRequest::CancelTarget {
+                target_kind: cand.target_kind.clone(),
+                target_id: cand.session_id.clone(),
+                expected_revision: None,
+                run_id: cand.run_id.clone(),
+                expected_turn_id: cand.expected_turn_id.clone(),
+                reason,
+            });
+        self.set_toast(
+            format!("Cancelling {} #{}…", cand.label, short_id(&cand.session_id)),
+            ToastLevel::Info,
+        );
+        SlashOutcome::ExecutedClear
     }
 
     fn collect_thread_review_tasks(detail: &ThreadWorkflowDetail) -> Vec<(String, String, i64)> {
@@ -6140,6 +6155,27 @@ impl UiApp {
                 let running_sessions = self.running_sessions_on_thread(&detail);
                 let active_tasks = Self::collect_thread_active_tasks(&detail);
 
+                if (arg.is_empty() || arg.eq_ignore_ascii_case("run"))
+                    && let Some(insp) = self
+                        .inspector
+                        .as_ref()
+                        .filter(|i| i.step.stage == StepStage::Execute)
+                {
+                    let Some(cand) = running_sessions.iter().find(|c| {
+                        c.target_kind == insp.step.target_kind
+                            && Some(&c.session_id) == insp.step.target_ref.as_ref()
+                            && c.run_id == insp.step.run_id
+                            && c.expected_turn_id == insp.step.run_turn_id
+                    }) else {
+                        self.set_toast(
+                            "Inspected Execute is not running; refresh or specify a task ID",
+                            ToastLevel::Warning,
+                        );
+                        return SlashOutcome::Rejected;
+                    };
+                    return self.cancel_run(cand, None);
+                }
+
                 if arg.is_empty() {
                     match running_sessions.as_slice() {
                         [] => match active_tasks.as_slice() {
@@ -6156,6 +6192,8 @@ impl UiApp {
                                         target_kind: "task".to_owned(),
                                         target_id: task_id.clone(),
                                         expected_revision: Some(*rev),
+                                        run_id: None,
+                                        expected_turn_id: None,
                                         reason: None,
                                     });
                                 self.set_toast(
@@ -6179,25 +6217,7 @@ impl UiApp {
                                 SlashOutcome::Rejected
                             }
                         },
-                        [cand] => {
-                            if !cand.host_confirmed && !self.snapshot.router_status.connected {
-                                self.set_toast(
-                                    "Router/Host offline — cannot verify or cancel running Host turn (specify /cancel #<task_id> to cancel a task)",
-                                    ToastLevel::Warning,
-                                );
-                                SlashOutcome::Rejected
-                            } else {
-                                self.pending_requests
-                                    .push_back(WorkerRequest::CancelTarget {
-                                        target_kind: "session".to_owned(),
-                                        target_id: cand.session_id.clone(),
-                                        expected_revision: None,
-                                        reason: None,
-                                    });
-                                self.set_toast("Cancelling active Host turn…", ToastLevel::Info);
-                                SlashOutcome::ExecutedClear
-                            }
-                        }
+                        [cand] => self.cancel_run(cand, None),
                         many => {
                             self.set_toast(
                                 format!(
@@ -6232,7 +6252,7 @@ impl UiApp {
                             let needle = target_tok.strip_prefix('#').unwrap_or(target_tok).trim();
                             if needle.is_empty() {
                                 self.set_toast(
-                                    "Usage: /cancel run [<session_id | helper_member> [reason]]",
+                                    "Usage: /cancel run [<run_id | session_id | helper_member> [reason]]",
                                     ToastLevel::Warning,
                                 );
                                 return SlashOutcome::Rejected;
@@ -6275,30 +6295,7 @@ impl UiApp {
                                 }
                             }
                         };
-                        if !target_cand.host_confirmed && !self.snapshot.router_status.connected {
-                            self.set_toast(
-                                "Router/Host offline — cannot verify or cancel running Host turn",
-                                ToastLevel::Warning,
-                            );
-                            SlashOutcome::Rejected
-                        } else {
-                            self.pending_requests
-                                .push_back(WorkerRequest::CancelTarget {
-                                    target_kind: "session".to_owned(),
-                                    target_id: target_cand.session_id.clone(),
-                                    expected_revision: None,
-                                    reason: run_reason,
-                                });
-                            self.set_toast(
-                                format!(
-                                    "Cancelling {} #{}…",
-                                    target_cand.label,
-                                    short_id(&target_cand.session_id)
-                                ),
-                                ToastLevel::Info,
-                            );
-                            SlashOutcome::ExecutedClear
-                        }
+                        self.cancel_run(&target_cand, run_reason)
                     } else {
                         let reason = rest.map(str::to_owned);
                         let needle = first_tok.strip_prefix('#').unwrap_or(first_tok).trim();
@@ -6316,6 +6313,8 @@ impl UiApp {
                                         target_kind: "task".to_owned(),
                                         target_id: task_id.clone(),
                                         expected_revision: Some(rev),
+                                        run_id: None,
+                                        expected_turn_id: None,
                                         reason,
                                     });
                                 self.set_toast(
@@ -6622,13 +6621,22 @@ impl UiApp {
                         .push_back(WorkerRequest::RotateSession {
                             target_kind: "router".to_owned(),
                             target_id: String::new(),
+                            expected_session_id: self.snapshot.router_status.router_session.clone(),
                         });
                     self.set_toast("Checking Router session rotation…", ToastLevel::Info);
                 } else {
+                    let Some(session_id) = self
+                        .worker_session_for_rotation(target)
+                        .filter(|s| !s.trim().is_empty())
+                    else {
+                        self.set_toast("Worker binding unavailable; refresh and select a visible Worker session", ToastLevel::Warning);
+                        return SlashOutcome::Rejected;
+                    };
                     self.pending_requests
                         .push_back(WorkerRequest::RotateSession {
                             target_kind: "worker".to_owned(),
                             target_id: target.to_owned(),
+                            expected_session_id: Some(session_id),
                         });
                     self.set_toast(
                         format!("Rotating Worker session #{}…", short_id(target)),
@@ -6647,6 +6655,44 @@ impl UiApp {
                 SlashOutcome::Rejected
             }
         }
+    }
+
+    fn worker_session_for_rotation(&self, target: &str) -> Option<String> {
+        if let Some(detail) = self.matching_thread_detail() {
+            if let Some(worker) = detail
+                .task_dossier
+                .as_ref()
+                .and_then(|d| d.assignment.as_ref())
+                && (worker.id == target
+                    || worker.worker_session_id.as_deref() == Some(target)
+                    || worker.session_id.as_deref() == Some(target))
+            {
+                return worker.session_id.clone();
+            }
+            if let Some(task) = detail.tasks.iter().find(|t| {
+                t.assignment_id.as_deref() == Some(target)
+                    || t.session_id.as_deref() == Some(target)
+            }) {
+                return task.session_id.clone();
+            }
+        }
+        self.snapshot
+            .router_status
+            .worker_config_drifts
+            .iter()
+            .find(|w| w.rotatable && (w.assignment_id == target || w.session_id == target))
+            .map(|w| w.session_id.clone())
+            .or_else(|| {
+                self.snapshot
+                    .threads
+                    .iter()
+                    .find(|t| {
+                        t.primary_worker_id.as_deref() == Some(target)
+                            || t.primary_worker_session_id.as_deref() == Some(target)
+                    })?
+                    .primary_worker_session_id
+                    .clone()
+            })
     }
 
     fn clear_all_selections(&mut self) {
@@ -7635,6 +7681,8 @@ impl UiApp {
                         target_kind: "task".to_owned(),
                         target_id: task_id.clone(),
                         expected_revision: Some(expected_revision),
+                        run_id: None,
+                        expected_turn_id: None,
                         reason: None,
                     });
                 self.set_toast(
@@ -7775,7 +7823,22 @@ impl UiApp {
                 session_id,
                 label,
             } => {
-                if let Some(tid) = self.selected_thread_row().map(|t| t.id.clone()) {
+                let key = match target_kind.as_str() {
+                    "worker" => DraftTargetKey::DirectWorker {
+                        assignment_id: target_id.clone(),
+                        session_id: session_id.clone(),
+                    },
+                    "helper" => DraftTargetKey::DirectHelper(target_id.clone()),
+                    _ => return,
+                };
+                if !self.direct_binding_visible(&key) {
+                    self.set_toast(
+                        "Direct target unavailable; refresh before sending",
+                        ToastLevel::Warning,
+                    );
+                    return;
+                }
+                if let Some(tid) = self.explicit_selected_thread_row().map(|t| t.id.clone()) {
                     self.active_direct_agent = Some(DirectAgentTarget {
                         thread_id: tid,
                         target_kind,
@@ -7879,14 +7942,14 @@ impl UiApp {
                 session_id,
                 cursor,
             } => {
-                if !self.inspector_loading_older {
-                    self.inspector_loading_older = true;
-                    self.pending_requests
-                        .push_back(WorkerRequest::LoadOlderInspector {
-                            kind,
-                            session_id,
-                            cursor,
-                        });
+                if self
+                    .inspector
+                    .as_ref()
+                    .and_then(|i| flow::inspector_session_target(&i.step))
+                    .is_some_and(|(k, sid)| k == kind && sid == session_id)
+                    && self.inspector_next_cursor(&kind, &session_id).as_ref() == Some(&cursor)
+                {
+                    self.maybe_load_older_inspector();
                 }
             }
             DetailActionKind::RetryUnconfirmed(mid) => {
@@ -7902,6 +7965,40 @@ impl UiApp {
                         .map(|rt| rt.message_id.clone())
                         .or_else(|| self.unconfirmed_reply_to.get(&item.message_id).cloned());
                     let draft_key = item.origin_draft_key.clone();
+                    let expected_assignment_id = match (&draft_key, item.target_kind.as_str()) {
+                        (
+                            DraftTargetKey::DirectWorker {
+                                assignment_id,
+                                session_id: Some(sid),
+                            },
+                            "worker",
+                        ) if sid == &item.target_id && !assignment_id.trim().is_empty() => {
+                            Some(assignment_id.clone())
+                        }
+                        (DraftTargetKey::DirectHelper(sid), "helper") if sid == &item.target_id => {
+                            None
+                        }
+                        (_, "router") => None,
+                        _ => {
+                            self.set_toast(
+                                "Original Direct target unavailable; refresh before retrying",
+                                ToastLevel::Warning,
+                            );
+                            return;
+                        }
+                    };
+                    if item.target_kind != "router"
+                        && (item.target_id.trim().is_empty()
+                            || item.thread_id.is_none()
+                            || (item.thread_id == self.selected_thread_id
+                                && !self.direct_binding_visible(&draft_key)))
+                    {
+                        self.set_toast(
+                            "Direct binding changed; refresh before retrying",
+                            ToastLevel::Warning,
+                        );
+                        return;
+                    }
                     self.in_flight_sends.insert(
                         item.message_id.clone(),
                         InFlightSend {
@@ -7936,6 +8033,8 @@ impl UiApp {
                                 target_id: item.target_id,
                                 message_id: item.message_id,
                                 text: item.text,
+                                thread_id: item.thread_id,
+                                expected_assignment_id,
                             });
                         }
                         _ => {}
@@ -8079,6 +8178,7 @@ impl UiApp {
                 .push_back(WorkerRequest::LoadOlderInspector {
                     kind,
                     session_id: sid,
+                    router_session: self.snapshot.router_status.router_session.clone(),
                     cursor,
                 });
         }
@@ -8448,10 +8548,12 @@ enum TaskMatch {
 
 #[derive(Clone, Debug)]
 struct RunningSessionCandidate {
+    target_kind: String,
     session_id: String,
+    run_id: Option<String>,
+    expected_turn_id: Option<String>,
     label: String,
     member: Option<String>,
-    host_confirmed: bool,
 }
 
 enum RunningSessionMatch {
@@ -8463,7 +8565,13 @@ enum RunningSessionMatch {
 fn format_running_sessions(cands: &[RunningSessionCandidate]) -> String {
     cands
         .iter()
-        .map(|c| format!("{} #{}", c.label, short_id(&c.session_id)))
+        .map(|c| {
+            format!(
+                "{} #{}",
+                c.label,
+                short_id(c.run_id.as_deref().unwrap_or(&c.session_id))
+            )
+        })
         .collect::<Vec<_>>()
         .join(", ")
 }
@@ -8471,11 +8579,18 @@ fn format_running_sessions(cands: &[RunningSessionCandidate]) -> String {
 fn match_running_session(cands: &[RunningSessionCandidate], needle: &str) -> RunningSessionMatch {
     let exact_sid: Vec<RunningSessionCandidate> = cands
         .iter()
-        .filter(|c| c.session_id.eq_ignore_ascii_case(needle))
+        .filter(|c| {
+            c.session_id.eq_ignore_ascii_case(needle)
+                || c.run_id
+                    .as_deref()
+                    .is_some_and(|r| r.eq_ignore_ascii_case(needle))
+        })
         .cloned()
         .collect();
     if exact_sid.len() == 1 {
         return RunningSessionMatch::Unique(exact_sid.into_iter().next().unwrap());
+    } else if !exact_sid.is_empty() {
+        return RunningSessionMatch::Ambiguous(exact_sid);
     }
     let exact_member: Vec<RunningSessionCandidate> = cands
         .iter()
@@ -8494,7 +8609,12 @@ fn match_running_session(cands: &[RunningSessionCandidate], needle: &str) -> Run
     let needle_low = needle.to_ascii_lowercase();
     let sid_prefix: Vec<RunningSessionCandidate> = cands
         .iter()
-        .filter(|c| c.session_id.to_ascii_lowercase().starts_with(&needle_low))
+        .filter(|c| {
+            c.session_id.to_ascii_lowercase().starts_with(&needle_low)
+                || c.run_id
+                    .as_deref()
+                    .is_some_and(|r| r.to_ascii_lowercase().starts_with(&needle_low))
+        })
         .cloned()
         .collect();
     let prefix_hits = if !sid_prefix.is_empty() {
@@ -8742,19 +8862,25 @@ fn now_ms() -> i64 {
         .as_millis() as i64
 }
 
-fn draft_target_key_for_unconfirmed(
-    target_kind: &str,
-    target_id: &str,
-    thread_id: Option<&str>,
-) -> DraftTargetKey {
-    match target_kind {
-        "worker" => DraftTargetKey::DirectWorker(target_id.to_owned()),
-        "helper" => DraftTargetKey::DirectHelper(target_id.to_owned()),
-        _ => match thread_id {
-            Some(tid) => DraftTargetKey::ThreadFollowUp(tid.to_owned()),
-            None => DraftTargetKey::RouterNewThread,
-        },
-    }
+pub(super) fn worker_binding_visible(
+    detail: &ThreadWorkflowDetail,
+    assignment_id: &str,
+    session_id: Option<&str>,
+) -> bool {
+    let Some(sid) = session_id.filter(|s| !s.trim().is_empty()) else {
+        return false;
+    };
+    !assignment_id.trim().is_empty()
+        && detail
+            .tasks
+            .iter()
+            .chain(detail.task_dossier.iter().map(|d| &d.task))
+            .any(|task| {
+                task.assignment_id.as_deref() == Some(assignment_id)
+                    && task.session_id.as_deref() == Some(sid)
+                    && !flow::is_task_terminal(&task.status)
+                    && task.assignment_status.as_deref() == Some("active")
+            })
 }
 
 fn draft_key_supports_reply(key: &DraftTargetKey) -> bool {
@@ -8762,22 +8888,6 @@ fn draft_key_supports_reply(key: &DraftTargetKey) -> bool {
         key,
         DraftTargetKey::RouterNewThread | DraftTargetKey::ThreadFollowUp(_)
     )
-}
-
-fn worker_direct_target_id(assignment_id: &str, session_id: Option<&str>) -> String {
-    session_id
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .unwrap_or(assignment_id)
-        .to_owned()
-}
-
-fn default_target_label(target_kind: &str, target_id: &str) -> String {
-    match target_kind {
-        "worker" => format!("Worker {}", short_id(target_id)),
-        "helper" => format!("Helper {}", short_id(target_id)),
-        _ => "Router".to_owned(),
-    }
 }
 
 /// Escapes a leading `/` when restoring raw `sent_text` into the Composer so

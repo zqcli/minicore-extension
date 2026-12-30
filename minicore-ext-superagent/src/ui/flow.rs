@@ -43,8 +43,8 @@ use crate::ui::app::{FlowFocus, ProcessFoldMode, ResultsFoldMode, UiApp, Unconfi
 use crate::ui::chat;
 use crate::ui::data::{
     RouterStatus, SessionLiveOverlay, SessionTranscript, StreamItemKind, WorkerConfigDrift,
-    build_working_spans, format_agent_label, is_session_busy, overlay_turn_conflicts,
-    thread_priority_bucket,
+    build_working_spans, execute_inspect_target, format_agent_label, is_session_busy,
+    overlay_turn_conflicts, thread_priority_bucket,
 };
 use crate::ui::layout::{
     DetailActionKind, HitMap, HitTarget, LineChrome, MermaidSource, ProcessFilter, RenderedDoc,
@@ -230,6 +230,11 @@ fn hash_direct_message(h: &mut FnvHasher, dm: &crate::store::DirectMessage) {
     dm.target_kind.hash(h);
     dm.target_id.hash(h);
     dm.session_id.hash(h);
+    dm.assignment_id_at_send.hash(h);
+    dm.source_thread_id.hash(h);
+    dm.source_request_id.hash(h);
+    dm.bound_turn_id.hash(h);
+    dm.mode.hash(h);
     dm.text.hash(h);
     dm.state.hash(h);
     dm.error.hash(h);
@@ -242,6 +247,9 @@ fn hash_direct_message(h: &mut FnvHasher, dm: &crate::store::DirectMessage) {
 
 fn hash_report_row(h: &mut FnvHasher, r: &ReportRow) {
     r.id.hash(h);
+    r.seq.hash(h);
+    r.run_id.hash(h);
+    r.reviewed_report_ids.hash(h);
     r.assignment_id.hash(h);
     r.session_id.hash(h);
     r.turn_id.hash(h);
@@ -352,7 +360,11 @@ fn fingerprint_thread_detail(detail: &ThreadWorkflowDetail) -> u64 {
             step.duration_ms.hash(&mut h);
             step.badge.hash(&mut h);
             step.detail_text.hash(&mut h);
+            step.run_id.hash(&mut h);
+            step.session_id.hash(&mut h);
             step.run_turn_id.hash(&mut h);
+            step.task_message_id.hash(&mut h);
+            step.delivery_status.hash(&mut h);
             step.is_ack.hash(&mut h);
             step.linked_report_id.hash(&mut h);
             step.parent_executor_id.hash(&mut h);
@@ -390,6 +402,8 @@ fn fingerprint_thread_detail(detail: &ThreadWorkflowDetail) -> u64 {
             a.id.hash(&mut h);
             a.task_id.hash(&mut h);
             a.worker_profile.hash(&mut h);
+            a.worker_session_id.hash(&mut h);
+            a.worker_key.hash(&mut h);
             a.role.hash(&mut h);
             a.label.hash(&mut h);
             a.session_id.hash(&mut h);
@@ -429,6 +443,10 @@ fn fingerprint_thread_detail(detail: &ThreadWorkflowDetail) -> u64 {
 
     detail.helpers.len().hash(&mut h);
     for hl in &detail.helpers {
+        hl.run_id.hash(&mut h);
+        hl.execution_turn_id.hash(&mut h);
+        hl.execution_status.hash(&mut h);
+        hl.delivery_status.hash(&mut h);
         hl.session_id.hash(&mut h);
         hl.agent_id.hash(&mut h);
         hl.member.hash(&mut h);
@@ -447,6 +465,7 @@ fn fingerprint_router_status(rs: &RouterStatus) -> u64 {
     let mut h = FnvHasher::new();
     rs.connected.hash(&mut h);
     rs.error.hash(&mut h);
+    rs.router_session.hash(&mut h);
     rs.router_state.hash(&mut h);
     rs.router_live_activity.hash(&mut h);
     rs.router_turn_started_at.hash(&mut h);
@@ -564,12 +583,18 @@ fn fingerprint_transcripts(transcripts: &HashMap<(String, String), SessionTransc
                 StreamItemKind::User {
                     source,
                     automation_id,
+                    agent_sender_name,
+                    agent_relation,
+                    agent_message_kind,
                     text,
                     state,
                 } => {
                     0u8.hash(&mut eh);
                     source.hash(&mut eh);
                     automation_id.hash(&mut eh);
+                    agent_sender_name.hash(&mut eh);
+                    agent_relation.hash(&mut eh);
+                    agent_message_kind.hash(&mut eh);
                     text.hash(&mut eh);
                     state.hash(&mut eh);
                 }
@@ -981,18 +1006,7 @@ pub fn is_task_terminal(status: &str) -> bool {
 /// Computes the `(kind, session_id)` key to request from `inspect_session` for a workflow step.
 pub fn inspector_session_target(step: &WorkflowStepRow) -> Option<(String, String)> {
     match step.stage {
-        StepStage::Execute if step.target_kind == "worker" => step
-            .target_ref
-            .as_deref()
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-            .map(|sid| ("worker".to_owned(), sid.to_owned())),
-        StepStage::Execute if step.target_kind == "helper" => step
-            .target_ref
-            .as_deref()
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-            .map(|sid| ("helper".to_owned(), sid.to_owned())),
+        StepStage::Execute => execute_inspect_target(step),
         StepStage::Route => step
             .target_ref
             .as_deref()
@@ -1010,34 +1024,12 @@ pub fn inspector_session_target(step: &WorkflowStepRow) -> Option<(String, Strin
     }
 }
 
-/// Computes the `(kind, session_id)` key used when expanding a step inline
-/// inside the Thread Workflow Overview. When a Worker Execute step records a
-/// `run_turn_id`, requests the per-run slice `"turn:<sid>:<tid>"` so reused
-/// persistent workers never leak later runs into earlier runs.
+/// Inline and full inspectors use the same run-scoped transcript.
 pub fn inline_inspect_session_target(step: &WorkflowStepRow) -> Option<(String, String)> {
-    if step.stage == StepStage::Execute
-        && step.target_kind == "worker"
-        && let Some(sid) = step
-            .target_ref
-            .as_deref()
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-        && let Some(tid) = step
-            .run_turn_id
-            .as_deref()
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-    {
-        return Some(("worker".to_owned(), format!("turn:{sid}:{tid}")));
-    }
     inspector_session_target(step)
 }
 
-/// Computes the inline inspect target `(kind, session_id)` for a step inside a
-/// specific workflow run. While a Worker `Execute` step is actively running,
-/// returns the live session target `("worker", sid)` instead of pinning to an
-/// earlier `progress` report's `run_turn_id`. Once settled, delegates to
-/// [`inline_inspect_session_target`] so historical runs stay turn-isolated.
+/// Suppress inspection while a queued Worker has no bound Turn.
 pub fn inline_inspect_session_target_for_run(
     app: &UiApp,
     detail: &ThreadWorkflowDetail,
@@ -1047,13 +1039,22 @@ pub fn inline_inspect_session_target_for_run(
     if is_unbound_worker_step_in_context(app, detail, run, step) {
         return None;
     }
-    if step.stage == StepStage::Execute
-        && step.target_kind == "worker"
-        && is_step_running_now(app, detail, run, step)
-    {
-        return inspector_session_target(step);
-    }
     inline_inspect_session_target(step)
+}
+
+fn helper_for_step<'a>(
+    detail: &'a ThreadWorkflowDetail,
+    step: &WorkflowStepRow,
+) -> Option<&'a HelperFlowRow> {
+    let sid = step
+        .target_ref
+        .as_deref()
+        .filter(|s| !s.trim().is_empty())?;
+    let id = step.run_id.as_deref().filter(|s| !s.trim().is_empty())?;
+    detail
+        .helpers
+        .iter()
+        .find(|h| h.session_id == sid && h.run_id.as_deref() == Some(id))
 }
 
 /// Returns `true` when an `Execute` Helper step represents an expired/evicted memory session.
@@ -1065,10 +1066,7 @@ pub fn is_helper_step_expired(
     if step.stage != StepStage::Execute || step.target_kind != "helper" {
         return false;
     }
-    if matches!(
-        step.status.as_str(),
-        "expired" | "dismissed" | "cancelled" | "failed" | "closing"
-    ) {
+    if matches!(step.status.as_str(), "expired" | "dismissed" | "closing") {
         return true;
     }
     if matches!(
@@ -1118,10 +1116,8 @@ pub fn is_helper_step_expired(
         return false;
     }
     // Check if the inspected transcript explicitly reports an evicted/missing helper.
-    if let Some(tr) = app
-        .snapshot
-        .session_transcripts
-        .get(&("helper".to_owned(), sid.to_owned()))
+    if let Some(key) = execute_inspect_target(step)
+        && let Some(tr) = app.snapshot.session_transcripts.get(&key)
         && tr.items.is_empty()
         && tr
             .error
@@ -1225,6 +1221,15 @@ pub fn is_worker_step_live(
     if step.stage != StepStage::Execute || step.target_kind != "worker" {
         return false;
     }
+    if step.run_id.is_some()
+        && !detail.is_some_and(|d| {
+            step.secondary_ref.as_deref().is_some_and(|aid| {
+                super::app::worker_binding_visible(d, aid, step.target_ref.as_deref())
+            })
+        })
+    {
+        return false;
+    }
     if matches!(
         step.badge.as_deref(),
         Some("ended" | "failed" | "cancelled" | "dismissed" | "expired" | "closing")
@@ -1286,18 +1291,71 @@ pub fn is_worker_step_live(
     )
 }
 
-/// Returns the live session overlay for `step` only when `step.run_turn_id`
-/// does not conflict with `overlay.active_turn_id`.
+/// Bound delegations require an exact Turn match. Before binding, only a unique
+/// running delegation can own activity on a reused session.
 fn step_matching_overlay<'a>(
     app: &'a UiApp,
+    detail: &ThreadWorkflowDetail,
     step: &WorkflowStepRow,
 ) -> Option<&'a SessionLiveOverlay> {
-    let sid = step.target_ref.as_deref()?;
-    let ov = app.snapshot.router_status.session_overlays.get(sid)?;
-    if overlay_turn_conflicts(step.run_turn_id.as_deref(), ov) {
+    if !matches!(step.status.as_str(), "queued" | "running")
+        || step.badge.as_deref() == Some("cancelled")
+    {
         return None;
     }
-    Some(ov)
+    // A completed Helper awaiting result delivery also projects as queued.
+    if step.target_kind == "helper"
+        && helper_for_step(detail, step)
+            .and_then(|h| h.execution_status.as_deref())
+            .is_some_and(|s| !matches!(s, "queued" | "running"))
+    {
+        return None;
+    }
+    let sid = step.target_ref.as_deref()?;
+    let ov = app.snapshot.router_status.session_overlays.get(sid)?;
+    if ov.session_live == Some(false)
+        || !is_session_busy(
+            ov.host_status.as_deref(),
+            ov.live_activity.as_deref(),
+            "idle",
+        )
+    {
+        return None;
+    }
+    let active_turn = ov
+        .active_turn_id
+        .as_deref()
+        .map(str::trim)
+        .filter(|t| !t.is_empty());
+    if let Some(turn) = step
+        .run_turn_id
+        .as_deref()
+        .map(str::trim)
+        .filter(|t| !t.is_empty())
+    {
+        return (active_turn == Some(turn)).then_some(ov);
+    }
+    if step.status != "running" {
+        return None;
+    }
+    let mut found = false;
+    for other in detail
+        .runs
+        .iter()
+        .flat_map(|r| &r.steps)
+        .filter(|s| s.stage == StepStage::Execute && s.target_ref.as_deref() == Some(sid))
+    {
+        if active_turn.is_some() && other.run_turn_id.as_deref() == active_turn {
+            return None;
+        }
+        if other.status == "running" {
+            if found || canonical_exec_key(other) != canonical_exec_key(step) {
+                return None;
+            }
+            found = true;
+        }
+    }
+    found.then_some(ov)
 }
 
 /// Returns `true` when `step` is bound to a session whose live overlay reports
@@ -1421,32 +1479,13 @@ fn is_alert_step(step: &WorkflowStepRow) -> bool {
     step.semantic_kind.as_deref() == Some("alert") || step.target_kind == "alert"
 }
 
-/// Returns `true` when the Host live overlay explicitly reports this `Execute`
-/// step's session as actively executing (without a `run_turn_id` conflict).
-fn is_execute_overlay_running_now(app: &UiApp, step: &WorkflowStepRow) -> bool {
-    let Some(sid) = step.target_ref.as_deref() else {
-        return false;
-    };
-    let Some(ov) = app.snapshot.router_status.session_overlays.get(sid) else {
-        return false;
-    };
-    if overlay_turn_conflicts(step.run_turn_id.as_deref(), ov) {
-        return false;
-    }
-    is_session_busy(
-        ov.host_status.as_deref(),
-        ov.live_activity.as_deref(),
-        "idle",
-    )
-}
-
 /// Single authoritative predicate for whether an `Execute` step is currently in a
 /// silent `waiting_peer` wait (`status="waiting", badge=Some("waiting_peer")`,
 /// legacy `badge=Some("waiting_peer")`, or waiting_peer-only reports) while the
 /// Host live overlay is NOT actively executing this session+turn.
 fn is_execute_waiting_peer_step(
     app: &UiApp,
-    _detail: &ThreadWorkflowDetail,
+    detail: &ThreadWorkflowDetail,
     run: &WorkflowRunRow,
     step: &WorkflowStepRow,
 ) -> bool {
@@ -1459,7 +1498,7 @@ fn is_execute_waiting_peer_step(
     if !marked_waiting_peer {
         return false;
     }
-    !is_execute_overlay_running_now(app, step)
+    !is_step_running_now(app, detail, run, step)
 }
 
 /// Unified Execute status correction shared by RESULTS swimlanes, RESULTS footer,
@@ -1483,13 +1522,8 @@ fn effective_execute_status<'a>(
     if is_execute_step_queued_in_context(app, detail, run, step) {
         return "queued";
     }
-    if step.target_kind == "helper" && is_helper_step_expired(app, &detail.thread, step) {
-        return match step.status.as_str() {
-            "failed" => "failed",
-            "cancelled" => "cancelled",
-            "dismissed" => "dismissed",
-            _ => "expired",
-        };
+    if step.status == "running" && is_helper_step_expired(app, &detail.thread, step) {
+        return "expired";
     }
     if is_step_running_now(app, detail, run, step) {
         return "running";
@@ -1537,6 +1571,13 @@ fn effective_run_rollup(
             s.stage == StepStage::Execute && is_execute_step_queued_in_context(app, detail, run, s)
         })
         .count();
+    if is_active
+        && queued_execs < eff.queued
+        && run.steps.iter().any(|s| s.stage == StepStage::Execute)
+    {
+        eff.running += eff.queued - queued_execs;
+        eff.queued = queued_execs;
+    }
     let extra_queued = queued_execs.saturating_sub(eff.queued);
     if extra_queued > 0 {
         eff.queued += extra_queued;
@@ -1599,6 +1640,7 @@ fn effective_run_rollup(
         eff.running = 0;
         unconfirmed_execs.max(stale_running)
     } else {
+        eff.running = eff.running.saturating_sub(unconfirmed_execs);
         unconfirmed_execs
     };
     (eff, unconfirmed)
@@ -1611,6 +1653,32 @@ fn normalize_executor_status_label(status: &str) -> &str {
         "ended_no_delivery" => "ended",
         "in_progress" | "active" | "dispatched" => "running",
         other => other,
+    }
+}
+
+fn execute_status_label(step: &WorkflowStepRow, status: &str) -> String {
+    match step.delivery_status.as_deref() {
+        Some("failed") => format!("{status} · delivery failed"),
+        Some("pending") => format!("{status} · delivery pending"),
+        Some("unknown") => format!("{status} · delivery unknown"),
+        _ if step.badge.as_deref() == Some("ended_no_delivery") => "ended · no delivery".into(),
+        _ => status.to_owned(),
+    }
+}
+
+fn execute_glyph_and_style(
+    step: &WorkflowStepRow,
+    status: &str,
+    theme: &ThemeBundle,
+) -> (&'static str, Style) {
+    match step.delivery_status.as_deref() {
+        Some("failed") => ("!", theme.styles.failure()),
+        Some("pending") => ("◌", theme.styles.warning()),
+        Some("unknown") => ("?", theme.styles.warning()),
+        _ if status == "unconfirmed" => ("!", theme.styles.warning()),
+        _ if status == "waiting" => ("⏳", theme.styles.meta()),
+        _ if step.badge.as_deref() == Some("ended_no_delivery") => ("·", theme.styles.warning()),
+        _ => status_glyph_and_style(status, status == "blocked", theme),
     }
 }
 
@@ -1643,51 +1711,16 @@ pub fn is_step_running_now(
                     && matches!(run.status.as_str(), "running" | "pending" | "claimed"))
         }
         StepStage::Execute => {
-            if step.target_kind == "helper" && is_helper_step_expired(app, &detail.thread, step) {
-                return false;
-            }
-            if is_execute_step_queued_in_context(app, detail, run, step) {
-                return false;
-            }
-            if step.target_kind == "worker"
-                && (is_historical_settled_worker_run(detail, run, step)
-                    || is_unbound_direct_worker_step(run, step))
-            {
-                return false;
-            }
-            if is_execute_waiting_peer_step(app, detail, run, step) {
-                return false;
-            }
-            if matches!(
-                step.status.as_str(),
-                "done"
-                    | "completed"
-                    | "paused"
-                    | "ended"
-                    | "ended_no_delivery"
-                    | "failed"
-                    | "blocked"
-                    | "cancelled"
-                    | "dismissed"
-                    | "expired"
-                    | "unknown"
-                    | "queued"
-            ) {
-                return false;
-            }
-            if let Some(sid) = step.target_ref.as_deref()
-                && let Some(ov) = app.snapshot.router_status.session_overlays.get(sid)
-            {
-                if overlay_turn_conflicts(step.run_turn_id.as_deref(), ov) {
-                    return false;
-                }
-                return is_session_busy(
-                    ov.host_status.as_deref(),
-                    ov.live_activity.as_deref(),
-                    &step.status,
-                );
-            }
-            matches!(step.status.as_str(), "running" | "active" | "dispatched")
+            step_matching_overlay(app, detail, step).is_some()
+                && !is_queued_execute_step(run, step)
+                && !is_unbound_step_blocked_by_earlier_active_turn(
+                    run,
+                    step,
+                    detail,
+                    &app.snapshot.router_status,
+                )
+                && !is_unbound_direct_worker_step(run, step)
+                && !is_helper_step_expired(app, &detail.thread, step)
         }
         StepStage::Report | StepStage::Peer | StepStage::Trigger | StepStage::Deliver => false,
     }
@@ -1726,39 +1759,6 @@ pub fn is_run_active_now(app: &UiApp, detail: &ThreadWorkflowDetail, run: &Workf
         run.status.as_str(),
         "running" | "active" | "pending" | "claimed"
     )
-}
-
-/// Returns `true` when `step` is a persistent Worker Execute step belonging to
-/// a historical settled or superseded Run (not the latest run on the Thread and
-/// either reused by a later Run/Direct Run or already settled in a non-active
-/// status including `waiting`/`blocked`), so a later Run never falsely marks
-/// this historical Run live or leaks the live session stream into it.
-fn is_historical_settled_worker_run(
-    detail: &ThreadWorkflowDetail,
-    run: &WorkflowRunRow,
-    step: &WorkflowStepRow,
-) -> bool {
-    if step.stage != StepStage::Execute || step.target_kind != "worker" {
-        return false;
-    }
-    let is_not_latest = detail
-        .runs
-        .last()
-        .is_some_and(|latest| latest.run_seq != run.run_seq);
-    let run_settled = matches!(
-        run.status.as_str(),
-        "done"
-            | "completed"
-            | "handled"
-            | "failed"
-            | "cancelled"
-            | "review"
-            | "waiting"
-            | "blocked"
-    );
-    let step_not_active = !matches!(step.status.as_str(), "running" | "active" | "dispatched");
-    let reused_later = worker_reused_in_later_run(detail, run, step);
-    is_not_latest && (reused_later || (run_settled && step_not_active))
 }
 
 /// Returns `true` when `step` is a Direct Worker follow-up with no bound Turn
@@ -1811,18 +1811,16 @@ pub fn is_queued_execute_step(run: &WorkflowRunRow, step: &WorkflowStepRow) -> b
     if is_queued_direct_worker_step(run, step) {
         return true;
     }
-    if step.status == "queued" {
-        return true;
-    }
     let has_turn = step
         .run_turn_id
         .as_deref()
         .is_some_and(|t| !t.trim().is_empty());
     !has_turn
-        && matches!(
-            step.badge.as_deref(),
-            Some("queued_effect" | "dispatching" | "pending" | "queued" | "waiting_turn")
-        )
+        && (step.status == "queued"
+            || matches!(
+                step.badge.as_deref(),
+                Some("queued_effect" | "dispatching" | "pending" | "queued" | "waiting_turn")
+            ))
 }
 
 /// Returns `true` when a Worker Execute step has no bound Turn yet (unbound
@@ -1844,7 +1842,7 @@ pub fn is_unbound_step_blocked_by_earlier_active_turn(
     detail: &ThreadWorkflowDetail,
     status: &RouterStatus,
 ) -> bool {
-    if step.stage != StepStage::Execute {
+    if step.stage != StepStage::Execute || !matches!(step.status.as_str(), "queued" | "running") {
         return false;
     }
     if step
@@ -1888,9 +1886,10 @@ pub fn is_unbound_step_blocked_by_earlier_active_turn(
                             })
                         });
                     rep_matches
-                        && (s.parent_executor_id.is_none()
+                        && (executor_id(s).is_none()
                             || earlier.steps.iter().any(|ex| {
                                 ex.stage == StepStage::Execute
+                                    && step_belongs_to_execute(s, ex)
                                     && ex.target_ref.as_deref().map(str::trim) == Some(sid)
                             }))
                 }
@@ -1905,7 +1904,10 @@ fn is_execute_step_queued_in_context(
     run: &WorkflowRunRow,
     step: &WorkflowStepRow,
 ) -> bool {
-    is_queued_execute_step(run, step)
+    (step.stage == StepStage::Execute
+        && step.status == "queued"
+        && !is_step_running_now(app, detail, run, step))
+        || is_queued_execute_step(run, step)
         || is_unbound_step_blocked_by_earlier_active_turn(
             run,
             step,
@@ -1976,57 +1978,6 @@ fn is_queued_unbound_direct_run(run: &WorkflowRunRow) -> bool {
         .any(|s| is_queued_direct_worker_step(run, s))
 }
 
-/// Returns `true` strictly when a later Run (`run_seq > run.run_seq`) on the
-/// same Thread has actually started/executed against the exact same persistent
-/// Worker session (`target_ref`). Queued or failed-to-deliver Direct follow-ups
-/// without a bound Turn never supersede an earlier still-running Worker Run.
-fn worker_reused_in_later_run(
-    detail: &ThreadWorkflowDetail,
-    run: &WorkflowRunRow,
-    step: &WorkflowStepRow,
-) -> bool {
-    if step.stage != StepStage::Execute || step.target_kind != "worker" {
-        return false;
-    }
-    let Some(sid) = step
-        .target_ref
-        .as_deref()
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-    else {
-        return false;
-    };
-    detail.runs.iter().any(|later| {
-        later.run_seq > run.run_seq
-            && later.steps.iter().any(|s| {
-                if s.stage != StepStage::Execute
-                    || s.target_kind != "worker"
-                    || s.target_ref.as_deref().map(str::trim) != Some(sid)
-                {
-                    return false;
-                }
-                let has_turn = s
-                    .run_turn_id
-                    .as_deref()
-                    .is_some_and(|t| !t.trim().is_empty());
-                if later.trigger_kind == "direct" {
-                    has_turn
-                        || matches!(
-                            s.badge.as_deref(),
-                            Some("answered" | "turn_failed" | "direct")
-                        )
-                } else {
-                    has_turn
-                        || (!matches!(s.status.as_str(), "pending" | "queued")
-                            && !matches!(
-                                s.badge.as_deref(),
-                                Some("pending" | "queued" | "queued_effect" | "dispatching")
-                            ))
-                }
-            })
-    })
-}
-
 /// Computes the active Composer target based on current mode, Thread, and Node Inspector.
 pub fn flow_composer_target(app: &UiApp) -> ComposerTarget {
     if app.snapshot.loaded && !app.snapshot.ledger_ok {
@@ -2081,25 +2032,11 @@ pub fn flow_composer_target(app: &UiApp) -> ComposerTarget {
         if insp.step.target_kind == "helper"
             && let Some(t) = thread
             && !is_helper_step_expired(app, t, &insp.step)
-            && let Some(sid) = insp
-                .step
-                .target_ref
-                .as_deref()
-                .filter(|s| !s.trim().is_empty())
+            && let Some(helper) = detail.and_then(|d| helper_for_step(d, &insp.step))
         {
-            let member = insp
-                .step
-                .secondary_ref
-                .clone()
-                .or_else(|| {
-                    detail
-                        .and_then(|d| d.helpers.iter().find(|h| h.session_id == sid))
-                        .map(|h| h.member.clone())
-                })
-                .unwrap_or_else(|| short_id(sid));
             return ComposerTarget::DirectHelper {
-                session_id: sid.to_owned(),
-                member,
+                session_id: helper.session_id.clone(),
+                member: helper.member.clone(),
             };
         }
     }
@@ -2122,20 +2059,17 @@ pub fn flow_composer_target(app: &UiApp) -> ComposerTarget {
                     return false;
                 }
                 if da.target_kind == "worker" {
-                    let matches_id = if let Some(expected_sid) = da
-                        .session_id
-                        .as_deref()
-                        .map(str::trim)
-                        .filter(|s| !s.is_empty())
-                    {
-                        !is_worker_session_rotated(detail, &da.target_id, expected_sid)
-                            && s.target_ref.as_deref().map(str::trim) == Some(expected_sid)
-                    } else {
-                        s.secondary_ref.as_deref() == Some(da.target_id.as_str())
-                    };
-                    matches_id && is_worker_step_live(app, detail, s)
+                    s.secondary_ref.as_deref() == Some(da.target_id.as_str())
+                        && da
+                            .session_id
+                            .as_deref()
+                            .map(str::trim)
+                            .filter(|s| !s.is_empty())
+                            .is_some_and(|sid| s.target_ref.as_deref().map(str::trim) == Some(sid))
+                        && is_worker_step_live(app, detail, s)
                 } else {
                     s.target_ref.as_deref() == Some(da.target_id.as_str())
+                        && helper_for_step(d, s).is_some()
                         && !is_helper_step_expired(app, t, s)
                 }
             })
@@ -4247,7 +4181,11 @@ fn pipeline_step_label(step: &WorkflowStepRow) -> &'static str {
     }
 }
 
-fn step_live_activity<'a>(app: &'a UiApp, step: &WorkflowStepRow) -> Option<&'a str> {
+fn step_live_activity<'a>(
+    app: &'a UiApp,
+    detail: &ThreadWorkflowDetail,
+    step: &WorkflowStepRow,
+) -> Option<&'a str> {
     match step.stage {
         StepStage::Route => app
             .snapshot
@@ -4255,25 +4193,35 @@ fn step_live_activity<'a>(app: &'a UiApp, step: &WorkflowStepRow) -> Option<&'a 
             .router_live_activity
             .as_deref()
             .filter(|s| !s.trim().is_empty()),
-        StepStage::Execute => step_matching_overlay(app, step)
+        StepStage::Execute => step_matching_overlay(app, detail, step)
             .and_then(|ov| ov.live_activity.as_deref())
             .filter(|s| !s.trim().is_empty()),
         _ => None,
     }
 }
 
-fn step_tool_count(app: &UiApp, step: &WorkflowStepRow) -> Option<i64> {
+fn step_tool_count(
+    app: &UiApp,
+    detail: &ThreadWorkflowDetail,
+    step: &WorkflowStepRow,
+) -> Option<i64> {
     match step.stage {
         StepStage::Route => app.snapshot.router_status.router_tool_count,
-        StepStage::Execute => step_matching_overlay(app, step).and_then(|ov| ov.tool_count),
+        StepStage::Execute => step_matching_overlay(app, detail, step).and_then(|ov| ov.tool_count),
         _ => None,
     }
 }
 
-fn step_turn_started_at(app: &UiApp, step: &WorkflowStepRow) -> Option<i64> {
+fn step_turn_started_at(
+    app: &UiApp,
+    detail: &ThreadWorkflowDetail,
+    step: &WorkflowStepRow,
+) -> Option<i64> {
     match step.stage {
         StepStage::Route => app.snapshot.router_status.router_turn_started_at,
-        StepStage::Execute => step_matching_overlay(app, step).and_then(|ov| ov.turn_started_at),
+        StepStage::Execute => {
+            step_matching_overlay(app, detail, step).and_then(|ov| ov.turn_started_at)
+        }
         _ => None,
     }
 }
@@ -5012,13 +4960,7 @@ fn append_result_run_block(
         format!("Run #{}", run.run_seq)
     };
     if run.trigger_kind == "direct" {
-        let is_helper = run.steps.iter().any(|s| s.target_kind == "helper")
-            || run.trigger_label.to_ascii_lowercase().contains("helper");
-        meta_parts.push(if is_helper {
-            "Direct → Helper".to_owned()
-        } else {
-            "Direct → Worker".to_owned()
-        });
+        meta_parts.push(run.trigger_label.clone());
     }
     meta_parts.push(format_time_hhmm(run.started_at, tz));
     let card_w = width.max(rails::MIN_WIDTH);
@@ -5267,40 +5209,13 @@ fn append_result_run_block(
                     | "active"
             ));
 
-    // 3. Deduplicated Executors section: each unique Worker/Helper (`parent_executor_id`)
-    //    appears at most ONCE per Run, merging all of its Reports, Alerts, and linked
-    //    `legacy_progress` updates in chronological order. `StepStage::Peer` stays
-    //    strictly out of RESULTS (M4 isolation).
-    let mut exec_by_id: HashMap<&str, &WorkflowStepRow> = HashMap::new();
-    for step in &run.steps {
-        if step.stage == StepStage::Execute {
-            if let Some(pid) = step
-                .parent_executor_id
-                .as_deref()
-                .map(str::trim)
-                .filter(|s| !s.is_empty())
-            {
-                exec_by_id.entry(pid).or_insert(step);
-            }
-            if let Some(sec) = step
-                .secondary_ref
-                .as_deref()
-                .map(str::trim)
-                .filter(|s| !s.is_empty())
-            {
-                exec_by_id.entry(sec).or_insert(step);
-            }
-            if let Some(tref) = step
-                .target_ref
-                .as_deref()
-                .map(str::trim)
-                .filter(|s| !s.is_empty())
-            {
-                exec_by_id.entry(tref).or_insert(step);
-            }
-            exec_by_id.entry(step.id.as_str()).or_insert(step);
-        }
-    }
+    // One lane per delegation. Both assignment and session can be reused within a request.
+    let exec_by_id: HashMap<_, _> = run
+        .steps
+        .iter()
+        .filter(|s| s.stage == StepStage::Execute)
+        .map(|s| (canonical_exec_key(s), s))
+        .collect();
 
     let report_entries: Vec<(usize, &WorkflowStepRow)> = run
         .steps
@@ -5497,10 +5412,10 @@ fn append_result_run_block(
             Some((StepStage::Route, _)) => "Working · Router routing…",
             _ => "Working…",
         };
-        let live_act = running_step.and_then(|s| step_live_activity(app, s));
-        let tool_cnt = running_step.and_then(|s| step_tool_count(app, s));
+        let live_act = running_step.and_then(|s| step_live_activity(app, detail, s));
+        let tool_cnt = running_step.and_then(|s| step_tool_count(app, detail, s));
         let started_at = running_step
-            .and_then(|s| step_turn_started_at(app, s))
+            .and_then(|s| step_turn_started_at(app, detail, s))
             .or(Some(run.started_at));
         let mut wspans = vec![Span::raw("  ")];
         wspans.extend(build_working_spans(
@@ -6251,20 +6166,18 @@ fn append_direct_speaker_header<'a>(
     app: &UiApp,
 ) {
     let theme = &app.theme;
-    let exec_step = deliver_step
-        .parent_executor_id
-        .as_deref()
-        .and_then(|id| exec_by_id.get(id.trim()).copied())
-        .or_else(|| run.steps.iter().find(|s| s.stage == StepStage::Execute));
+    let exec_step = executor_id(deliver_step).and_then(|id| exec_by_id.get(id).copied());
     let is_helper = deliver_step.target_kind == "helper"
         || exec_step.is_some_and(|s| s.target_kind == "helper");
     let mut spans = vec![Span::raw("  "), Span::styled("● ", theme.styles.accent())];
-    if is_helper {
+    if run.trigger_kind == "direct" && exec_step.is_none() {
+        spans.push(Span::styled(run.trigger_label.clone(), theme.styles.bold()));
+    } else if is_helper {
         let member = deliver_step
             .executor_name
             .as_deref()
             .or_else(|| exec_step.and_then(|s| s.executor_name.as_deref()))
-            .or_else(|| exec_step.and_then(|s| s.secondary_ref.as_deref()))
+            .or_else(|| exec_step.and_then(|s| s.executor_label.as_deref()))
             .map(str::trim)
             .filter(|s| !s.is_empty());
         let label = match member {
@@ -6333,24 +6246,25 @@ fn stable_run_key(run: &WorkflowRunRow) -> String {
     }
 }
 
-fn canonical_exec_key(step: &WorkflowStepRow) -> &str {
-    step.parent_executor_id
+fn executor_id(step: &WorkflowStepRow) -> Option<&str> {
+    step.run_id
         .as_deref()
+        .or(step.parent_executor_id.as_deref())
         .map(str::trim)
         .filter(|s| !s.is_empty())
-        .or_else(|| {
-            step.secondary_ref
-                .as_deref()
-                .map(str::trim)
-                .filter(|s| !s.is_empty())
-        })
-        .or_else(|| {
-            step.target_ref
-                .as_deref()
-                .map(str::trim)
-                .filter(|s| !s.is_empty())
-        })
-        .unwrap_or(step.id.as_str())
+}
+
+fn canonical_exec_key(step: &WorkflowStepRow) -> &str {
+    executor_id(step).unwrap_or(&step.id)
+}
+
+/// A standalone follow-up has its own receipt, not an Execute transcript.
+pub(super) fn has_full_process_inspector(step: &WorkflowStepRow) -> bool {
+    matches!(step.stage, StepStage::Route | StepStage::Execute)
+        || (step.stage == StepStage::Peer
+            && step.direction.as_deref() == Some("in")
+            && step.status == "bound"
+            && executor_id(step).is_none())
 }
 
 fn append_wrapped_action_buttons(
@@ -6544,23 +6458,7 @@ fn is_waiting_peer_step(step: &WorkflowStepRow) -> bool {
 }
 
 fn step_belongs_to_execute(child: &WorkflowStepRow, exec_step: &WorkflowStepRow) -> bool {
-    let Some(pid) = child
-        .parent_executor_id
-        .as_deref()
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-    else {
-        return false;
-    };
-    [
-        exec_step.parent_executor_id.as_deref(),
-        exec_step.secondary_ref.as_deref(),
-        exec_step.target_ref.as_deref(),
-    ]
-    .into_iter()
-    .flatten()
-    .map(str::trim)
-    .any(|cand| !cand.is_empty() && cand == pid)
+    executor_id(child) == Some(canonical_exec_key(exec_step))
 }
 
 fn is_waiting_peer_only_execute(run: &WorkflowRunRow, exec_step: &WorkflowStepRow) -> bool {
@@ -6636,6 +6534,8 @@ pub(crate) fn worker_role_identity_style(
 
 fn peer_semantic_verb(step: &WorkflowStepRow) -> &str {
     match step.semantic_kind.as_deref() {
+        Some("follow_up") => "follow-up",
+        Some("steer") => "steer",
         Some("question" | "ask") => "ask",
         Some("reply") => "reply",
         Some("clarify") => "clarify",
@@ -6646,6 +6546,17 @@ fn peer_semantic_verb(step: &WorkflowStepRow) -> &str {
             "broadcast" => "broadcast",
             _ => "note",
         },
+    }
+}
+
+fn peer_glyph_and_style(status: &str, theme: &ThemeBundle) -> (&'static str, Style) {
+    match status {
+        "gated" => ("◌", theme.styles.warning()),
+        "accepted" => ("◇", theme.styles.accent()),
+        "bound" => ("✓", theme.styles.success()),
+        "rejected" => ("×", theme.styles.failure().add_modifier(Modifier::BOLD)),
+        "unknown" => ("?", theme.styles.warning()),
+        _ => status_glyph_and_style(status, status == "blocked", theme),
     }
 }
 
@@ -6733,35 +6644,8 @@ fn append_result_executor_lanes<'a>(
 
     let resolve_report_lane_key =
         |report_step: &'a WorkflowStepRow, matched_report: Option<&'a ReportRow>| -> String {
-            for cand in [
-                report_step.parent_executor_id.as_deref(),
-                matched_report.map(|r| r.assignment_id.as_str()),
-                matched_report.map(|r| r.session_id.as_str()),
-                report_step.secondary_ref.as_deref(),
-            ] {
-                if let Some(c) = cand.map(str::trim).filter(|s| !s.is_empty())
-                    && let Some(es) = exec_by_id.get(c).copied()
-                {
-                    return canonical_exec_key(es).to_owned();
-                }
-            }
-            report_step
-                .parent_executor_id
-                .as_deref()
-                .map(str::trim)
-                .filter(|s| !s.is_empty())
-                .or_else(|| {
-                    matched_report
-                        .map(|r| r.assignment_id.trim())
-                        .filter(|s| !s.is_empty())
-                })
-                .or_else(|| {
-                    report_step
-                        .secondary_ref
-                        .as_deref()
-                        .map(str::trim)
-                        .filter(|s| !s.is_empty())
-                })
+            executor_id(report_step)
+                .or_else(|| matched_report.and_then(|r| r.run_id.as_deref()))
                 .unwrap_or(report_step.id.as_str())
                 .to_owned()
         };
@@ -6873,49 +6757,14 @@ fn append_result_executor_lanes<'a>(
     let mut resolved_directives: Vec<(usize, String, &'a WorkflowStepRow)> =
         Vec::with_capacity(directive_entries.len());
     for &(orig_idx, d_step) in directive_entries {
-        let lane_key = d_step
-            .parent_executor_id
-            .as_deref()
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-            .and_then(|c| {
-                exec_by_id
-                    .get(c)
-                    .copied()
-                    .map(|es| canonical_exec_key(es).to_owned())
-            })
-            .or_else(|| {
-                d_step
-                    .linked_report_id
-                    .as_deref()
-                    .map(str::trim)
-                    .filter(|s| !s.is_empty())
-                    .and_then(|rid| report_lane_by_id.get(rid).cloned())
-            })
-            .or_else(|| {
-                [
-                    d_step.secondary_ref.as_deref(),
-                    d_step.target_ref.as_deref(),
-                ]
-                .into_iter()
-                .flatten()
+        let lane_key = executor_id(d_step).map(str::to_owned).or_else(|| {
+            d_step
+                .linked_report_id
+                .as_deref()
                 .map(str::trim)
                 .filter(|s| !s.is_empty())
-                .find_map(|c| {
-                    exec_by_id
-                        .get(c)
-                        .copied()
-                        .map(|es| canonical_exec_key(es).to_owned())
-                })
-            })
-            .or_else(|| {
-                d_step
-                    .parent_executor_id
-                    .as_deref()
-                    .map(str::trim)
-                    .filter(|s| !s.is_empty())
-                    .map(str::to_owned)
-            });
+                .and_then(|rid| report_lane_by_id.get(rid).cloned())
+        });
         if let Some(lk) = lane_key {
             keys_with_reports.insert(lk.clone());
             resolved_directives.push((orig_idx, lk, d_step));
@@ -6943,6 +6792,8 @@ fn append_result_executor_lanes<'a>(
                 | "unknown"
                 | "unconfirmed"
                 | "review"
+                | "ready"
+                | "ended"
                 | "ended_no_delivery"
                 | "pending"
                 | "claimed"
@@ -7068,7 +6919,7 @@ fn append_result_executor_lanes<'a>(
                 is_helper_lane
                     .then(|| {
                         exec_step.and_then(|s| {
-                            s.secondary_ref
+                            s.executor_label
                                 .as_deref()
                                 .map(str::trim)
                                 .filter(|s| !s.is_empty())
@@ -7247,13 +7098,17 @@ fn append_result_executor_lanes<'a>(
         } else {
             lane_status
         };
-        let (lane_glyph, lane_status_style) = if lane_status == "unconfirmed" {
-            ("!", theme.styles.warning())
+        let (lane_glyph, lane_status_style) = if let Some(es) = exec_step {
+            execute_glyph_and_style(es, lane_status_display, theme)
         } else if lane_only_waiting_peer && lane_status_display == "waiting" {
             ("⏳", theme.styles.meta())
         } else {
             status_glyph_and_style(lane_status, lane_status == "blocked", theme)
         };
+        let lane_status_display = exec_step.map_or_else(
+            || lane_status_display.to_owned(),
+            |es| execute_status_label(es, lane_status_display),
+        );
         let show_short_tag = !exec_name.contains(&format!("#{short_tag}"));
 
         // Track any approvable review tasks in this lane even when collapsed so
@@ -7358,7 +7213,7 @@ fn append_result_executor_lanes<'a>(
         }
         if let Some(title) = task_title {
             let tail_w = 3
-                + wrap::width(lane_status_display)
+                + wrap::width(&lane_status_display)
                 + 3
                 + wrap::width(&count_label)
                 + if !lane_expanded && latest_hhmm.is_some() {
@@ -7373,10 +7228,7 @@ fn append_result_executor_lanes<'a>(
             hdr_spans.push(Span::styled(title_clip, theme.styles.text()));
         }
         hdr_spans.push(Span::styled(" · ", theme.styles.faint()));
-        hdr_spans.push(Span::styled(
-            lane_status_display.to_owned(),
-            lane_status_style,
-        ));
+        hdr_spans.push(Span::styled(lane_status_display, lane_status_style));
         hdr_spans.push(Span::styled(" · ", theme.styles.faint()));
         hdr_spans.push(Span::styled(count_label, theme.styles.meta()));
         if !lane_expanded && let Some(hhmm) = latest_hhmm {
@@ -7496,12 +7348,12 @@ fn append_result_executor_lanes<'a>(
                         .timestamp_ms
                         .map(|ts| format_time_hhmm(ts, tz))
                         .unwrap_or_else(|| "     ".to_owned());
-                    let rel_label = format_peer_relation_label(d_step);
-                    let rel_style = if d_step.status == "failed" {
-                        theme.styles.failure().add_modifier(Modifier::BOLD)
-                    } else {
-                        theme.styles.accent()
-                    };
+                    let (glyph, rel_style) = peer_glyph_and_style(&d_step.status, theme);
+                    let rel_label = format!(
+                        "{glyph} {} · {}",
+                        d_step.status,
+                        format_peer_relation_label(d_step)
+                    );
                     let row_idx = doc.lines.len();
                     let mut spans = vec![
                         rails::chrome_span(Span::styled("  │ ", rail_style)),
@@ -8094,7 +7946,9 @@ fn append_run_result_meta_line(
     app: &UiApp,
 ) {
     let theme = &app.theme;
-    let role = if run
+    let role = if run.trigger_kind == "direct" {
+        run.trigger_label.as_str()
+    } else if run
         .steps
         .iter()
         .any(|s| s.stage == StepStage::Execute && s.target_kind == "worker")
@@ -8378,11 +8232,15 @@ fn build_process_session_summary(
     expired: bool,
 ) -> String {
     if queued {
-        return "◌ queued · waiting for worker turn".to_owned();
+        return if step.delivery_status.as_deref() == Some("pending") {
+            "◌ delivery pending".to_owned()
+        } else {
+            format!("◌ queued · waiting for {} turn", step.target_kind)
+        };
     }
     let mut parts: Vec<String> = Vec::new();
     let live_act = if running {
-        step_live_activity(app, step)
+        step_live_activity(app, detail, step)
     } else {
         None
     };
@@ -8395,7 +8253,7 @@ fn build_process_session_summary(
     let transcript = lookup_target
         .as_ref()
         .and_then(|key| app.snapshot.session_transcripts.get(key));
-    let tool_cnt = step_tool_count(app, step).or_else(|| {
+    let tool_cnt = step_tool_count(app, detail, step).or_else(|| {
         transcript.and_then(|tr| {
             i64::try_from(
                 tr.items
@@ -8414,13 +8272,12 @@ fn build_process_session_summary(
         });
     }
     if !running {
-        if expired {
+        let eff = effective_execute_status(app, detail, run, step);
+        if !eff.is_empty() {
+            parts.push(execute_status_label(step, eff));
+        }
+        if expired && eff != "expired" {
             parts.push("expired".to_owned());
-        } else {
-            let eff = effective_execute_status(app, detail, run, step);
-            if !eff.is_empty() {
-                parts.push(eff.to_owned());
-            }
         }
     }
     if let Some(dur) = step.duration_ms.filter(|&d| d > 0) {
@@ -8485,9 +8342,10 @@ fn build_execute_direct_buttons(
         let active = app.active_direct_agent.as_ref().is_some_and(|da| {
             da.target_kind == "worker"
                 && da.target_id == aid
-                && da.session_id.as_deref().is_none_or(|sid| {
+                && da.session_id.as_deref().is_some_and(|sid| {
                     let trimmed = sid.trim();
-                    trimmed.is_empty() || step.target_ref.as_deref().map(str::trim) == Some(trimmed)
+                    !trimmed.is_empty()
+                        && step.target_ref.as_deref().map(str::trim) == Some(trimmed)
                 })
         });
         buttons.push((
@@ -8506,19 +8364,9 @@ fn build_execute_direct_buttons(
         ));
     } else if step.target_kind == "helper"
         && !expired
-        && let Some(sid) = step.target_ref.as_deref().filter(|s| !s.trim().is_empty())
+        && let Some(helper) = helper_for_step(detail, step)
     {
-        let member = step
-            .secondary_ref
-            .clone()
-            .or_else(|| {
-                detail
-                    .helpers
-                    .iter()
-                    .find(|h| h.session_id == sid)
-                    .map(|h| h.member.clone())
-            })
-            .unwrap_or_else(|| short_id(sid));
+        let sid = helper.session_id.as_str();
         let active = app
             .active_direct_agent
             .as_ref()
@@ -8534,7 +8382,7 @@ fn build_execute_direct_buttons(
                 target_kind: "helper".to_owned(),
                 target_id: sid.to_owned(),
                 session_id: Some(sid.to_owned()),
-                label: member,
+                label: helper.member.clone(),
             }),
         ));
     }
@@ -8649,15 +8497,11 @@ fn build_run_header_line(
         Span::styled(format!(" · {hhmm}{dur_str}"), theme.styles.meta()),
     ];
     if run.trigger_kind == "direct" {
-        let is_helper = run.steps.iter().any(|s| s.target_kind == "helper")
-            || run.trigger_label.to_ascii_lowercase().contains("helper");
-        let direct_tag = if is_helper {
-            "Direct → Helper"
-        } else {
-            "Direct → Worker"
-        };
         spans.push(Span::styled(" · ", theme.styles.faint()));
-        spans.push(Span::styled(direct_tag, theme.styles.accent()));
+        spans.push(Span::styled(
+            run.trigger_label.clone(),
+            theme.styles.accent(),
+        ));
     }
     let mut used: usize = spans.iter().map(|s| wrap::width(&s.content)).sum();
 
@@ -8814,30 +8658,7 @@ fn append_workflow_run(
             let slot = top_steps.len();
             top_steps.push(step);
             if step.stage == StepStage::Execute {
-                if let Some(pid) = step
-                    .parent_executor_id
-                    .as_deref()
-                    .map(str::trim)
-                    .filter(|s| !s.is_empty())
-                {
-                    exec_slot_by_id.entry(pid).or_insert(slot);
-                }
-                if let Some(sec) = step
-                    .secondary_ref
-                    .as_deref()
-                    .map(str::trim)
-                    .filter(|s| !s.is_empty())
-                {
-                    exec_slot_by_id.entry(sec).or_insert(slot);
-                }
-                if let Some(tref) = step
-                    .target_ref
-                    .as_deref()
-                    .map(str::trim)
-                    .filter(|s| !s.is_empty())
-                {
-                    exec_slot_by_id.entry(tref).or_insert(slot);
-                }
+                exec_slot_by_id.insert(canonical_exec_key(step), slot);
             }
         }
     }
@@ -8845,12 +8666,7 @@ fn append_workflow_run(
     let mut orphan_steps: Vec<&WorkflowStepRow> = Vec::new();
     for &step in &all_process_steps {
         if matches!(step.stage, StepStage::Report | StepStage::Peer) {
-            let slot = step
-                .parent_executor_id
-                .as_deref()
-                .map(str::trim)
-                .filter(|s| !s.is_empty())
-                .and_then(|eid| exec_slot_by_id.get(eid).copied());
+            let slot = executor_id(step).and_then(|eid| exec_slot_by_id.get(eid).copied());
             if let Some(s_idx) = slot {
                 children_by_slot[s_idx].push(step);
             } else {
@@ -8907,20 +8723,10 @@ fn append_workflow_run(
                 .unwrap_or(group_no_override);
             let caret = if group_expanded { "▾" } else { "▸" };
             let eff_step_status = effective_execute_status(app, detail, run, step);
-            let (sglyph, sstyle) = if queued_direct_step {
-                ("◌", theme.styles.warning())
-            } else if running {
+            let (sglyph, sstyle) = if running {
                 (app.spinner_glyph(), theme.styles.accent())
-            } else if expired {
-                ("·", theme.styles.faint())
-            } else if eff_step_status == "cancelled" {
-                status_glyph_and_style("cancelled", false, theme)
-            } else if eff_step_status == "waiting"
-                || (eff_step_status == "paused" && is_waiting_peer_only_execute(run, step))
-            {
-                ("⏳", theme.styles.meta())
             } else {
-                status_glyph_and_style(&step.status, step.status == "blocked", theme)
+                execute_glyph_and_style(step, eff_step_status, theme)
             };
 
             let mut right_buttons: Vec<(String, Style, Option<DetailActionKind>)> = Vec::new();
@@ -8977,7 +8783,7 @@ fn append_workflow_run(
                 None
             };
             let collapsed_live = if !group_expanded && running {
-                step_live_activity(app, step).map(str::to_owned)
+                step_live_activity(app, detail, step).map(str::to_owned)
             } else {
                 None
             };
@@ -9075,7 +8881,7 @@ fn append_workflow_run(
                         spans.push(Span::styled(s_txt, theme.styles.meta()));
                     }
                 }
-                let mut tail_parts: Vec<String> = Vec::new();
+                let mut tail_parts = vec![execute_status_label(step, eff_step_status)];
                 if let Some(tt) = step
                     .task_title
                     .as_deref()
@@ -9084,14 +8890,6 @@ fn append_workflow_run(
                 {
                     tail_parts.push(tt.to_owned());
                 }
-                let status_display = if eff_step_status == "waiting"
-                    || (eff_step_status == "paused" && is_waiting_peer_only_execute(run, step))
-                {
-                    "waiting"
-                } else {
-                    eff_step_status
-                };
-                tail_parts.push(status_display.to_owned());
                 if let Some(dur) = step.duration_ms.filter(|&d| d > 0) {
                     tail_parts.push(format_duration_ms(dur));
                 }
@@ -9136,17 +8934,7 @@ fn append_workflow_run(
                 if let Some(dur) = step.duration_ms.filter(|&d| d > 0) {
                     desc_parts.push(format_duration_ms(dur));
                 }
-                if queued_direct_step {
-                    desc_parts.push("queued".to_owned());
-                } else if let Some(badge) = step.badge.as_deref().filter(|b| {
-                    !b.trim().is_empty()
-                        && !expired
-                        && !desc_parts
-                            .iter()
-                            .any(|p| p.to_ascii_lowercase().contains(&b.to_ascii_lowercase()))
-                }) {
-                    desc_parts.push(badge.to_owned());
-                }
+                desc_parts.push(execute_status_label(step, eff_step_status));
                 if let Some(ct) = counts_tag {
                     desc_parts.push(ct);
                 }
@@ -9427,7 +9215,6 @@ fn append_workflow_run(
                     Some(detail),
                     Some(run),
                     inner_w,
-                    true,
                     None,
                     app,
                 );
@@ -9458,25 +9245,12 @@ fn append_workflow_run(
                 };
                 let (cglyph, cstyle, kind_target) = match child.stage {
                     StepStage::Peer => {
-                        let kt = format_peer_relation_label(child);
-                        let (g, st) =
-                            if matches!(child.target_kind.as_str(), "clarify" | "broadcast") {
-                                match child.status.as_str() {
-                                    "failed" | "blocked" => {
-                                        ("!", theme.styles.failure().add_modifier(Modifier::BOLD))
-                                    }
-                                    "pending" | "queued" => ("◌", theme.styles.warning()),
-                                    _ => ("✓", theme.styles.accent()),
-                                }
-                            } else {
-                                match child.status.as_str() {
-                                    "failed" | "blocked" => {
-                                        ("!", theme.styles.failure().add_modifier(Modifier::BOLD))
-                                    }
-                                    _ => ("", theme.styles.accent()),
-                                }
-                            };
-                        (g, st, kt)
+                        let (g, st) = peer_glyph_and_style(&child.status, theme);
+                        (
+                            g,
+                            st,
+                            format!("{} · {}", child.status, format_peer_relation_label(child)),
+                        )
                     }
                     _ => {
                         let sem = child
@@ -9501,9 +9275,7 @@ fn append_workflow_run(
                                 "paused" | "waiting" => {
                                     ("⏸", theme.styles.warning().add_modifier(Modifier::BOLD))
                                 }
-                                "ready" | "completed" | "helper_result" => {
-                                    ("✓", theme.styles.success())
-                                }
+                                "ready" | "completed" => ("✓", theme.styles.success()),
                                 "failed" | "blocked" | "alert" => {
                                     ("!", theme.styles.failure().add_modifier(Modifier::BOLD))
                                 }
@@ -9687,6 +9459,8 @@ fn append_workflow_run(
             ("·", theme.styles.faint())
         } else if eff_step_status == "cancelled" {
             status_glyph_and_style("cancelled", false, theme)
+        } else if step.stage == StepStage::Peer {
+            peer_glyph_and_style(&step.status, theme)
         } else if step.stage == StepStage::Report && is_waiting_peer_step(step) {
             if step.resolved {
                 ("✓", theme.styles.faint())
@@ -9713,7 +9487,7 @@ fn append_workflow_run(
                         ));
                     }
                 }
-                StepStage::Route => {
+                _ if has_full_process_inspector(step) => {
                     right_buttons.push((
                         "[Full ↗]".to_owned(),
                         theme.styles.accent(),
@@ -9723,7 +9497,7 @@ fn append_workflow_run(
                         }),
                     ));
                 }
-                StepStage::Execute | StepStage::Report | StepStage::Peer => {}
+                _ => {}
             }
         } else if expired {
             right_buttons.push(("expired".to_owned(), theme.styles.faint(), None));
@@ -9731,6 +9505,7 @@ fn append_workflow_run(
 
         let mut desc_parts: Vec<String> = Vec::new();
         if step.stage == StepStage::Peer {
+            desc_parts.push(step.status.clone());
             desc_parts.push(format_peer_relation_label(step));
             if !step.summary.trim().is_empty() {
                 desc_parts.push(clean_inline_markdown_preview(&step.summary));
@@ -9955,7 +9730,6 @@ fn append_workflow_run(
                         Some(detail),
                         Some(run),
                         inner_w,
-                        true,
                         None,
                         app,
                     );
@@ -9988,8 +9762,8 @@ fn append_workflow_run(
             );
         } else if running {
             // Subtle live hint row under a collapsed actively executing step.
-            let live_act = step_live_activity(app, step);
-            let tool_cnt = step_tool_count(app, step);
+            let live_act = step_live_activity(app, detail, step);
+            let tool_cnt = step_tool_count(app, detail, step);
             if live_act.is_some() || tool_cnt.is_some_and(|c| c > 0) {
                 let mut hint_parts = Vec::new();
                 if let Some(a) = live_act {
@@ -10262,12 +10036,12 @@ fn draw_inspector_pane(
                 doc.push_chrome(Line::from(vec![
                     Span::raw("  "),
                     Span::styled(
-                        format!("{} Loading older history…", app.spinner_glyph()),
+                        format!("{} Loading more history…", app.spinner_glyph()),
                         theme.styles.dim(),
                     ),
                 ]));
             } else {
-                let btn = "[↑ Load older history]";
+                let btn = "[Load more history]";
                 doc.push_chrome(Line::from(vec![
                     Span::raw("  "),
                     Span::styled(btn, theme.styles.accent().add_modifier(Modifier::BOLD)),
@@ -10286,7 +10060,7 @@ fn draw_inspector_pane(
             doc.push_blank();
         } else if app.has_loaded_older_inspector(&kind, &sid) {
             doc.push_chrome(Line::from(Span::styled(
-                "  ── Beginning of session history ──",
+                "  ── No more history ──",
                 theme.styles.faint(),
             )));
             doc.push_blank();
@@ -10302,7 +10076,6 @@ fn draw_inspector_pane(
                 detail.as_deref(),
                 insp_run,
                 doc_w,
-                false,
                 merged_override.as_ref(),
                 app,
             );
@@ -10374,15 +10147,34 @@ fn draw_inspector_header(
             .to_owned(),
         _ => insp.step.title.clone(),
     };
-    let (glyph, gstyle) = if expired {
-        ("·", theme.styles.faint())
-    } else {
-        status_glyph_and_style(&insp.step.status, insp.step.status == "blocked", &theme)
-    };
-    let status_label = if expired {
-        "expired"
-    } else {
-        insp.step.status.as_str()
+    let step = &insp.step;
+    let ((glyph, gstyle), status_label) = match step.stage {
+        StepStage::Execute => {
+            let status = detail
+                .and_then(|d| {
+                    d.runs
+                        .iter()
+                        .find(|r| r.run_seq == insp.run_seq)
+                        .map(|r| effective_execute_status(app, d, r, step))
+                })
+                .unwrap_or(if step.status == "running" {
+                    "unconfirmed"
+                } else {
+                    &step.status
+                });
+            (
+                execute_glyph_and_style(step, status, &theme),
+                execute_status_label(step, status),
+            )
+        }
+        StepStage::Peer => (
+            peer_glyph_and_style(&step.status, &theme),
+            step.status.clone(),
+        ),
+        _ => (
+            status_glyph_and_style(&step.status, step.status == "blocked", &theme),
+            step.status.clone(),
+        ),
     };
 
     let title_spans = vec![
@@ -10405,7 +10197,9 @@ fn draw_inspector_header(
             HitTarget::FlowBackToList,
         ));
     }
-    if matches!(insp.step.stage, StepStage::Trigger | StepStage::Deliver) {
+    if matches!(insp.step.stage, StepStage::Trigger | StepStage::Deliver)
+        && insp.step.semantic_kind.as_deref() != Some("direct")
+    {
         right_links.push((
             "[Chat ↗]".to_owned(),
             theme.styles.accent(),
@@ -10470,7 +10264,7 @@ fn build_inspector_context_row(
     match step.stage {
         StepStage::Execute if step.target_kind == "helper" => {
             spans.push(Span::styled("mem", theme.surface.tag_mem_fg_style()));
-            if let Some(member) = step.secondary_ref.as_deref() {
+            if let Some(member) = step.executor_label.as_deref() {
                 spans.push(Span::styled(format!(" · {member}"), theme.styles.dim()));
             }
             if let Some(sid) = step.target_ref.as_deref() {
@@ -10481,7 +10275,7 @@ fn build_inspector_context_row(
                 if expired {
                     spans.push(Span::styled(" · expired", theme.styles.faint()));
                 } else {
-                    append_overlay_telemetry_spans(&mut spans, app, "helper", sid, theme);
+                    append_overlay_telemetry_spans(&mut spans, app, detail, step, theme);
                 }
             }
         }
@@ -10491,7 +10285,7 @@ fn build_inspector_context_row(
                     format!("session {}", short_id(sid)),
                     theme.styles.meta(),
                 ));
-                append_overlay_telemetry_spans(&mut spans, app, "worker", sid, theme);
+                append_overlay_telemetry_spans(&mut spans, app, detail, step, theme);
             } else {
                 spans.push(Span::styled("session binding…", theme.styles.warning()));
             }
@@ -10582,18 +10376,14 @@ fn build_inspector_context_row(
 fn append_overlay_telemetry_spans(
     spans: &mut Vec<Span<'static>>,
     app: &UiApp,
-    kind: &str,
-    sid: &str,
+    detail: Option<&ThreadWorkflowDetail>,
+    step: &WorkflowStepRow,
     theme: &ThemeBundle,
 ) {
-    let ov: Option<&SessionLiveOverlay> = app.snapshot.router_status.session_overlays.get(sid);
-    let tr = app
-        .snapshot
-        .session_transcripts
-        .get(&(kind.to_owned(), sid.to_owned()));
-    let host_status = ov
-        .and_then(|o| o.host_status.as_deref())
-        .or_else(|| tr.and_then(|t| t.host_status.as_deref()));
+    let ov = detail.and_then(|d| step_matching_overlay(app, d, step));
+    let tr =
+        execute_inspect_target(step).and_then(|key| app.snapshot.session_transcripts.get(&key));
+    let host_status = ov.and_then(|o| o.host_status.as_deref());
     if let Some(hs) = host_status {
         spans.push(Span::styled(format!(" · {hs}"), theme.styles.dim()));
     }
@@ -10653,7 +10443,6 @@ fn build_execute_subdoc(
     detail: Option<&ThreadWorkflowDetail>,
     run: Option<&WorkflowRunRow>,
     width: usize,
-    inline: bool,
     transcript_override: Option<&SessionTranscript>,
     app: &UiApp,
 ) {
@@ -10725,33 +10514,8 @@ fn build_execute_subdoc(
         return;
     }
 
-    let lookup_target = if inline {
-        if let (Some(d), Some(r)) = (detail, run) {
-            inline_inspect_session_target_for_run(app, d, r, step)
-        } else {
-            inline_inspect_session_target(step)
-        }
-    } else {
-        inspector_session_target(step)
-    };
-    let has_turn_slice = inline
-        && kind == "worker"
-        && lookup_target
-            .as_ref()
-            .is_some_and(|(_, sid_key)| sid_key.starts_with("turn:"));
+    let lookup_target = inspector_session_target(step);
     let expired = thread.is_some_and(|t| is_helper_step_expired(app, t, step));
-    let historical_settled_worker = detail
-        .zip(run)
-        .is_some_and(|(d, r)| is_historical_settled_worker_run(d, r, step));
-    let queued_direct_waiting = detail
-        .zip(run)
-        .is_some_and(|(d, r)| is_unbound_worker_step_in_context(app, d, r, step));
-    let reused_in_later_run = !has_turn_slice
-        && historical_settled_worker
-        && detail
-            .zip(run)
-            .is_some_and(|(d, r)| worker_reused_in_later_run(d, r, step));
-
     let transcript = transcript_override.or_else(|| {
         lookup_target
             .as_ref()
@@ -10785,11 +10549,8 @@ fn build_execute_subdoc(
                     theme.styles.meta().add_modifier(Modifier::BOLD),
                 )));
                 append_markdown_to_doc(doc, &snap, width, 2, theme.styles.text(), theme);
-            } else if let Some(h) = detail.and_then(|d| {
-                d.helpers
-                    .iter()
-                    .find(|h| Some(h.session_id.as_str()) == sid)
-            }) && let Some(raw) = h.result_preview.as_deref()
+            } else if let Some(h) = detail.and_then(|d| helper_for_step(d, step))
+                && let Some(raw) = h.result_preview.as_deref()
             {
                 let cleaned = strip_delegation_xml(raw);
                 if !cleaned.trim().is_empty() {
@@ -10823,35 +10584,9 @@ fn build_execute_subdoc(
     }
 
     let turn_conflict = step_has_turn_conflict(app, step);
-    let step_settled = matches!(
-        step.status.as_str(),
-        "done"
-            | "completed"
-            | "paused"
-            | "ended"
-            | "ended_no_delivery"
-            | "failed"
-            | "blocked"
-            | "cancelled"
-            | "dismissed"
-            | "expired"
-            | "unknown"
-            | "queued"
-    );
-    let is_busy =
-        if historical_settled_worker || queued_direct_waiting || step_settled || turn_conflict {
-            false
-        } else {
-            step_matching_overlay(app, step)
-                .map(|ov| {
-                    is_session_busy(
-                        ov.host_status.as_deref(),
-                        ov.live_activity.as_deref(),
-                        &step.status,
-                    )
-                })
-                .unwrap_or_else(|| matches!(step.status.as_str(), "running" | "active"))
-        };
+    let is_busy = detail
+        .zip(run)
+        .is_some_and(|(d, r)| is_step_running_now(app, d, r, step));
 
     if turn_conflict {
         doc.push_chrome(Line::from(vec![
@@ -10865,16 +10600,6 @@ fn build_execute_subdoc(
     }
 
     if let Some(tr) = transcript {
-        if reused_in_later_run {
-            doc.push_chrome(Line::from(vec![
-                Span::raw("  "),
-                Span::styled(
-                    "Latest worker session log (reused across runs)",
-                    theme.styles.meta(),
-                ),
-            ]));
-            doc.push_blank();
-        }
         stream::render_session_transcript_into(
             doc,
             tr,
@@ -10972,7 +10697,7 @@ fn build_execute_subdoc(
     } else if kind == "helper"
         && let Some(hsid) = sid
     {
-        if let Some(h) = detail.and_then(|d| d.helpers.iter().find(|h| h.session_id == hsid)) {
+        if let Some(h) = detail.and_then(|d| helper_for_step(d, step)) {
             append_helper_last_direct(doc, h, width, tz, theme);
         }
         for item in app.unconfirmed_for_target("helper", hsid) {
@@ -11429,13 +11154,7 @@ fn build_alert_subdoc_inner(
             .filter(|s| !s.is_empty())
             .map(str::to_owned)
     });
-    let assignment_id = pick("assignment_id").or_else(|| {
-        step.parent_executor_id
-            .as_deref()
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-            .map(str::to_owned)
-    });
+    let assignment_id = pick("assignment_id");
     let task_id = pick("task_id").or_else(|| {
         step.secondary_ref
             .as_deref()
@@ -11570,6 +11289,9 @@ fn build_alert_subdoc_inner(
     if let Some(ref tid) = turn_id {
         push_kv("Turn", tid);
     }
+    if let Some(id) = step.run_id.as_deref() {
+        push_kv("Run", id);
+    }
     if let Some(ref aid) = assignment_id {
         push_kv("Assignment", aid);
     }
@@ -11611,7 +11333,7 @@ fn build_peer_subdoc(doc: &mut RenderedDoc, step: &WorkflowStepRow, width: usize
     ];
     let status_trim = step.status.trim();
     if !status_trim.is_empty() {
-        let (sg, sst) = status_glyph_and_style(status_trim, status_trim == "blocked", theme);
+        let (sg, sst) = peer_glyph_and_style(status_trim, theme);
         let status_label = if sg.is_empty() || sg == "·" {
             status_trim.to_owned()
         } else {
@@ -11627,6 +11349,18 @@ fn build_peer_subdoc(doc: &mut RenderedDoc, step: &WorkflowStepRow, width: usize
         ));
     }
     doc.push_line(rails::rail_row(theme.styles.accent(), hdr_spans, width));
+    if has_full_process_inspector(step)
+        && let (Some(session), Some(turn)) = (&step.session_id, &step.run_turn_id)
+    {
+        doc.push_line(rails::rail_row(
+            theme.styles.card_rail(),
+            vec![Span::styled(
+                format!(" Session: {session} · Turn: {turn}"),
+                theme.styles.meta(),
+            )],
+            width,
+        ));
+    }
     if let Some(peer_task) = step
         .peer_task_title
         .as_deref()

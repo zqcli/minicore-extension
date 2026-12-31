@@ -1,0 +1,83 @@
+{
+  "binary_sha256": {
+    "host": "1833db85a4c6b616967643b87c5975939b5a11a71f0941b7df9efefc366563af",
+    "tui": "6940899b09c5c8fb87ed899f2889f52658281d45f3ac8ce44e8d30266f237672",
+    "extension": "485cb43641e06add60ffef2210aafd687e70138cc225b5f6066ff2f93f70d89a"
+  },
+  "unchanged_binaries": true,
+  "runs": [
+    {
+      "case": "maintenance",
+      "fixture": "next_version_maintenance.py",
+      "returncode": 0,
+      "seconds": 6.48
+    },
+    {
+      "case": "six-native",
+      "fixture": "next_version_primitives.py",
+      "returncode": 0,
+      "seconds": 1.76
+    },
+    {
+      "case": "interrupt",
+      "fixture": "next_version_interrupt.py",
+      "returncode": 0,
+      "seconds": 1.86
+    },
+    {
+      "case": "new-panel",
+      "fixture": "next_version_panel.py",
+      "returncode": 0,
+      "seconds": 4.19
+    },
+    {
+      "case": "baseline-embedded",
+      "fixture": "embedded_tui.py",
+      "returncode": 0,
+      "seconds": 2.19
+    },
+    {
+      "case": "direct",
+      "fixture": "next_version_delivery.py",
+      "returncode": 0,
+      "seconds": 1.73
+    },
+    {
+      "case": "unrelated",
+      "fixture": "next_version_delivery.py",
+      "returncode": 0,
+      "seconds": 1.85
+    },
+    {
+      "case": "router_first",
+      "fixture": "next_version_delivery.py",
+      "returncode": 0,
+      "seconds": 2.33
+    },
+    {
+      "case": "correct",
+      "fixture": "next_version_delivery.py",
+      "returncode": 0,
+      "seconds": 2.82
+    },
+    {
+      "case": "forget",
+      "fixture": "next_version_delivery.py",
+      "returncode": 0,
+      "seconds": 2.39
+    },
+    {
+      "case": "helper_edit",
+      "fixture": "next_version_delivery.py",
+      "returncode": 0,
+      "seconds": 2.32
+    },
+    {
+      "case": "no_grant",
+      "fixture": "next_version_delivery.py",
+      "returncode": 0,
+      "seconds": 1.78
+    }
+  ],
+  "inference": "Scripted local provider for actual tool/context boundaries; not a scored LLM or public benchmark."
+}

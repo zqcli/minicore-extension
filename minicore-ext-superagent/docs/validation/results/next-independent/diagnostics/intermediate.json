@@ -1,0 +1,102 @@
+{
+  "candidate": "70f91eea9631611125d276dc20c881bebf63522d7cdcd7b1b7e54407655b1491",
+  "candidate_maintenance_controlled_no_delay": "denied before receiving Host message.bound",
+  "first_fix": "fb5ae2e16ddb0fd0d844dd7708e7d65393dc6be68aacca9dfa126657527fc963",
+  "first_fix_maintenance_zero_delay_repeat": [
+    {
+      "case": "maintenance",
+      "returncode": 0,
+      "seconds": 7.39,
+      "fixture": "tests/fixtures/next_version_maintenance.py",
+      "parameters": []
+    },
+    {
+      "case": "maintenance",
+      "returncode": 0,
+      "seconds": 6.1,
+      "fixture": "tests/fixtures/next_version_maintenance.py",
+      "parameters": []
+    },
+    {
+      "case": "maintenance",
+      "returncode": 0,
+      "seconds": 5.82,
+      "fixture": "tests/fixtures/next_version_maintenance.py",
+      "parameters": []
+    }
+  ],
+  "first_fix_complete_suite": [
+    {
+      "case": "maintenance",
+      "fixture": "next_version_maintenance.py",
+      "returncode": 0,
+      "seconds": 10.73
+    },
+    {
+      "case": "six-native",
+      "fixture": "next_version_primitives.py",
+      "returncode": 1,
+      "seconds": 2.77
+    },
+    {
+      "case": "interrupt",
+      "fixture": "next_version_interrupt.py",
+      "returncode": 0,
+      "seconds": 3.64
+    },
+    {
+      "case": "new-panel",
+      "fixture": "next_version_panel.py",
+      "returncode": 0,
+      "seconds": 4.04
+    },
+    {
+      "case": "baseline-embedded",
+      "fixture": "embedded_tui.py",
+      "returncode": 0,
+      "seconds": 2.64
+    },
+    {
+      "case": "direct",
+      "fixture": "next_version_delivery.py",
+      "returncode": 0,
+      "seconds": 4.17
+    },
+    {
+      "case": "unrelated",
+      "fixture": "next_version_delivery.py",
+      "returncode": 0,
+      "seconds": 2.67
+    },
+    {
+      "case": "router_first",
+      "fixture": "next_version_delivery.py",
+      "returncode": 0,
+      "seconds": 2.3
+    },
+    {
+      "case": "correct",
+      "fixture": "next_version_delivery.py",
+      "returncode": 0,
+      "seconds": 2.24
+    },
+    {
+      "case": "forget",
+      "fixture": "next_version_delivery.py",
+      "returncode": 1,
+      "seconds": 1.88
+    },
+    {
+      "case": "helper_edit",
+      "fixture": "next_version_delivery.py",
+      "returncode": 1,
+      "seconds": 0.78
+    },
+    {
+      "case": "no_grant",
+      "fixture": "next_version_delivery.py",
+      "returncode": 0,
+      "seconds": 1.42
+    }
+  ]
+}

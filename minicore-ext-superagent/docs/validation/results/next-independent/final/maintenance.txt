@@ -1,0 +1,186 @@
+{
+  "inference": "scripted local provider; not model quality",
+  "test_boundary": "real native Host, Extension, IPC, SQLite and Markdown",
+  "empty_maintenance_no_model_or_md": true,
+  "ingress_ms_while_worker_active": 16.0,
+  "progress_committed_before_worker_finished": true,
+  "same_project_reused_and_other_project_clean": true,
+  "correct_forget_restart_model_bound_clean": true,
+  "inflight_invalidated_batch_no_saved_candidate": true,
+  "maintenance_observations": [
+    {
+      "section": "A1",
+      "batch": "9612c328c5b2b847d4b74b8b03e35b27",
+      "present_fixture_labels": [
+        "A1"
+      ]
+    },
+    {
+      "section": "A1",
+      "batch": "9612c328c5b2b847d4b74b8b03e35b27",
+      "present_fixture_labels": [
+        "A1"
+      ]
+    },
+    {
+      "section": "A1",
+      "batch": "9612c328c5b2b847d4b74b8b03e35b27",
+      "present_fixture_labels": [
+        "A1"
+      ]
+    },
+    {
+      "section": "A2",
+      "batch": "432fe98eb0e4461203f8329e52ac1679",
+      "present_fixture_labels": [
+        "A1",
+        "A2"
+      ]
+    },
+    {
+      "section": "A2",
+      "batch": "432fe98eb0e4461203f8329e52ac1679",
+      "present_fixture_labels": [
+        "A1",
+        "A2"
+      ]
+    },
+    {
+      "section": "A2",
+      "batch": "432fe98eb0e4461203f8329e52ac1679",
+      "present_fixture_labels": [
+        "A1",
+        "A2"
+      ]
+    },
+    {
+      "section": "B1",
+      "batch": "a987467e0ea389afb0b08d561f052db8",
+      "present_fixture_labels": [
+        "B1"
+      ]
+    },
+    {
+      "section": "B1",
+      "batch": "a987467e0ea389afb0b08d561f052db8",
+      "present_fixture_labels": [
+        "B1"
+      ]
+    },
+    {
+      "section": "B1",
+      "batch": "a987467e0ea389afb0b08d561f052db8",
+      "present_fixture_labels": [
+        "B1"
+      ]
+    },
+    {
+      "section": "A3",
+      "batch": "4fa2b11eee16a76a34bf6a23e2dd44b3",
+      "present_fixture_labels": [
+        "A3"
+      ]
+    },
+    {
+      "section": "A3",
+      "batch": "4fa2b11eee16a76a34bf6a23e2dd44b3",
+      "present_fixture_labels": [
+        "A3"
+      ]
+    },
+    {
+      "section": "A3",
+      "batch": "4fa2b11eee16a76a34bf6a23e2dd44b3",
+      "present_fixture_labels": [
+        "A3"
+      ]
+    },
+    {
+      "section": "A4",
+      "batch": "5e4879202005fc27e62ef983ea2c237b",
+      "present_fixture_labels": [
+        "A3",
+        "A4"
+      ]
+    },
+    {
+      "section": "A4",
+      "batch": "5e4879202005fc27e62ef983ea2c237b",
+      "present_fixture_labels": [
+        "A3",
+        "A4"
+      ]
+    },
+    {
+      "section": "A4",
+      "batch": "5e4879202005fc27e62ef983ea2c237b",
+      "present_fixture_labels": [
+        "A3",
+        "A4"
+      ]
+    },
+    {
+      "section": "A5",
+      "batch": "e35df8c399bcb1c9467986fa7fb4cd23",
+      "present_fixture_labels": [
+        "A3",
+        "A4",
+        "A5"
+      ]
+    },
+    {
+      "section": "A5",
+      "batch": "e35df8c399bcb1c9467986fa7fb4cd23",
+      "present_fixture_labels": [
+        "A3",
+        "A4",
+        "A5"
+      ]
+    },
+    {
+      "section": "A5",
+      "batch": "e35df8c399bcb1c9467986fa7fb4cd23",
+      "present_fixture_labels": [
+        "A3",
+        "A4",
+        "A5"
+      ]
+    }
+  ],
+  "session_by_section": {
+    "A1": "8ykmak5f2sgfwz3srada",
+    "A2": "8ykmak5f2sgfwz3srada",
+    "B1": "zfcwkhyd3jc24ngkr7a3",
+    "A3": "v2kqsjkr6akbs5m38a9p",
+    "A4": "v2kqsjkr6akbs5m38a9p"
+  },
+  "progress_after_restart": 6,
+  "explicit_and_omitted_custom_root_stay_suggest": true,
+  "model_bound_role_checks": {
+    "router": {
+      "native_tags": [
+        "host_instructions",
+        "role_instructions",
+        "session_context",
+        "subagent_protocol"
+      ],
+      "complete_shipped_role_in_system": true
+    },
+    "worker": {
+      "native_tags": [
+        "host_instructions",
+        "role_instructions",
+        "session_context",
+        "subagent_protocol"
+      ],
+      "complete_shipped_role_in_system": true
+    },
+    "maintenance": {
+      "native_tags": [
+        "host_instructions",
+        "role_instructions"
+      ],
+      "complete_shipped_role_in_system": true
+    }
+  }
+}

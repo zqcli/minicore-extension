@@ -1,0 +1,16 @@
+{"id": "q01", "answer": "...", "refs": ["..."], "abstain": false, "model": "minicore-qa-local"}
+{"id": "q02", "answer": "童车下方的小网兜", "refs": ["..."], "abstain": false, "model": "minicore-qa-local"}
+{"id": "q03", "answer": "", "refs": [], "abstain": null, "model": "minicore-qa-local", "error": "JSONDecodeError: Unterminated string starting at: line 1 column 152 (char 151)"}
+{"id": "q04", "answer": "将刀口沾上冷水，避免刀口黏在面团上。", "refs": ["..."], "abstain": false, "model": "minicore-qa-local"}
+{"id": "q05", "answer": "许宁拿着老磨坊那边的校准时用的基准砝码。", "refs": ["..."], "abstain": false, "model": "minicore-qa-local"}
+{"id": "q06", "answer": "入场条码", "refs": ["S696d0d073bce", "S8cc76091b055", "S8c5802391c81", "Sf745c689c081", "Sb05f51c66649", "S40fa5648ae8d", "Sb4e10d41b47e"], "abstain": false, "model": "minicore-qa-local"}
+{"id": "q07", "answer": "四千三百元", "refs": ["S749f158fb242", "S1af106da42bc", "S6d5971e0dc00", "S713e7cad9314"], "abstain": false, "model": "minicore-qa-local"}
+{"id": "q08", "answer": "", "refs": [], "abstain": null, "model": "minicore-qa-local", "error": "JSONDecodeError: Unterminated string starting at: line 1 column 169 (char 168)"}
+{"id": "q09", "answer": "没有。", "refs": ["..."], "abstain": false, "model": "minicore-qa-local"}
+{"id": "q10", "answer": "", "refs": [], "abstain": null, "model": "minicore-qa-local", "error": "JSONDecodeError: Unterminated string starting at: line 1 column 152 (char 151)"}
+{"id": "q11", "answer": "没有。", "refs": ["S749f158fb242", "Sacde54d2c12d", "S8a5cabd137b2", "S5cc841f5ca05"], "abstain": false, "model": "minicore-qa-local"}
+{"id": "q12", "answer": "", "refs": [], "abstain": null, "model": "minicore-qa-local", "error": "ValueError: invalid prediction shape"}
+{"id": "n09", "answer": "没有。", "refs": ["..."], "abstain": false, "model": "minicore-qa-local"}
+{"id": "n10", "answer": "木梭", "refs": ["..."], "abstain": false, "model": "minicore-qa-local"}
+{"id": "n11", "answer": "", "refs": [], "abstain": null, "model": "minicore-qa-local", "error": "ValueError: invalid prediction shape"}
+{"id": "n12", "answer": "...", "refs": ["..."], "abstain": false, "model": "minicore-qa-local"}

@@ -1,0 +1,20 @@
+[
+  {
+    "size": "120x35",
+    "theme": "dark",
+    "via": "actual pinned TUI,embedded Host,PTY CLI",
+    "entrypoint": "/superagent:ui:chat",
+    "input": "user",
+    "work": true,
+    "native_f6": true
+  },
+  {
+    "size": "60x20",
+    "theme": "light",
+    "via": "actual pinned TUI,embedded Host,PTY CLI",
+    "entrypoint": "/superagent:ui:chat",
+    "input": "user",
+    "work": true,
+    "native_f6": true
+  }
+]

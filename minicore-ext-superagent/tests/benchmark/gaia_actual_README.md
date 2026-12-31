@@ -1,0 +1,28 @@
+# Live public-case transport (T25; intentionally not a capability score)
+
+Earlier runs imported two public rows; the official tutorial separately tested a timed notification and actual validator. This probe boots those **same two public cases**, not a custom tutorial. They are distinct tasks, not matched translations. Pins and row indices are in `manifest.json:public_catalog`. No changes to Host, TUI, or the extension; no online LLM or judge.
+
+An actual post-start AgentUserInterface message enters the production chat ledger (duplicate ingress checked). A scripted **native** Router claims it, creates a task and delegates to an actual persistent Worker. The Worker has two tools and **ask** approval. The isolated fixture Operator allows each once: a read-only clock extension bound to this worker and real delegation, and the production report tool. The clock is the official SystemApp agent tool on the **same running** environment. The production result card for that exact origin writes back to the official AUI. Simulator timestamps must order reception, real tool read, then delivery before deadline. No arbitrary app resources, serialized scenario, future events, reference actions or judge outputs are provided to the model boundary. The declared task is not solved: the deliberately generic clock operation is independent of the user's task text.
+
+## Reproduce
+
+Use a temporary, private directory; tests do not need real account credentials. These Linux test fixtures require the pinned ARE dependencies, pyarrow, stdout-protocol MiniCore Host and extension binaries. Sole internet access is anonymous download of the two fixed public dataset shards. The extractor streams one at a time and retains only the first row of each (about 1.2 MB combined, private test fixtures; do not commit or pass them to an agent).
+
+```sh
+# From the extension root, with prior T25 binaries/stock config
+export PYTHONPATH="$PINNED_ARE_CHECKOUT"   # e51adc1c22a5fd3a1f047292fe13b4024f28dfbe
+ROWS="$(mktemp -d)"
+"$ARE_PYTHON" tests/benchmark/gaia_actual_extract.py "$ROWS"
+HF_HUB_OFFLINE=1 OPENBLAS_NUM_THREADS=1 "$ARE_PYTHON" tests/benchmark/gaia_actual_run.py \
+  --host "$HOST_BIN" --stock "$PINNED_HOST_CHECKOUT/example-config" --extension "$EXT_BIN" --rows "$ROWS"
+```
+
+Raw independent timings: `docs/validation/results/gaia-actual-public-en-zh.json`. Tested Host binary SHA256 `1833db85a4c6b616967643b87c5975939b5a11a71f0941b7df9efefc366563af`; extension `f14d92bb28c0bb8e6b460ba505d67f77721c99d9432c64d9f820dd5417555bc4`. EN and cmn_Hans each had one freshly delivered input, one corresponding output, two native approvals and one actual app read. The original tutorial canary still covers continuing after an unrelated reply; this narrowly bounded probe stops after its first correlated effect and is not a multi-turn score.
+
+## What remains unverified
+
+* No acting model, no same-model control, no task solve, no official judge score. Two case probes, **0 graded**. The public ARE importer with `load_completed_events=False` does not return a gold execution; the runner's `preprocess_scenario(...,judge_config=None)` sets a no-verdict function. Calling that function returned `success=None` twice, **not** success and not zero accuracy. See the [pinned preprocessing implementation](https://github.com/facebookresearch/meta-agents-research-environments/blob/e51adc1c22a5fd3a1f047292fe13b4024f28dfbe/are/simulation/scenarios/scenario_imported_from_json/utils.py).
+* Official real metadata/virtual files are separate. The offline ARE environment logged a failed scan of the Gaia2 demo filesystem (proxy client missing optional socksio); the clock operation does not depend on these files. Do **not** use this environment for graded, full-world scenarios until required assets are provisioned at verified revisions and confirmed available.
+* To grade, register only legitimate agent tools for the selected simulated apps at the Worker boundary; don't expose environment, user/operator, judge, event graph or whole-state APIs. Meta's [MCP server](https://github.com/facebookresearch/meta-agents-research-environments/blob/e51adc1c22a5fd3a1f047292fe13b4024f28dfbe/are/simulation/apps/mcp/server/are_simulation_mcp_server.py) also registers **full app-state resources**; its standalone server is not a drop-in safe benchmark adapter. This harness intentionally publishes only one safe tool. Effectful actions other than the correlated AUI reply and complete multi-turn delivery are not demonstrated here.
+* Supply approved tool-capable actors and official validator in **separate boundaries**, instrument both arms on the same budget and clock; use the [pinned benchmark settings](https://github.com/facebookresearch/meta-agents-research-environments/blob/e51adc1c22a5fd3a1f047292fe13b4024f28dfbe/are/simulation/validation/configs.py) for English. Use the [official Omnilingual prompt configuration](https://github.com/facebookresearch/meta-agents-research-environments/tree/e51adc1c22a5fd3a1f047292fe13b4024f28dfbe#omnilingual-gaia2) on Chinese, not the English judge prompt. No such deployment was used. Official sources: [Gaia2](https://huggingface.co/datasets/meta-agents-research-environments/gaia2), [Omnilingual-Gaia2](https://huggingface.co/datasets/facebook/omnilingual-gaia2).
+* During harness bring-up a Unix socket was unavailable on this machine; the final tool uses an authenticated ephemeral loopback endpoint. The first Worker profile without a declared workspace was appropriately rejected by the product: a non-built-in process tool requires an explicit isolated workspace, even for this read-only clock. The fixed fixture supplies a private empty workspace; it did not weaken native checks.

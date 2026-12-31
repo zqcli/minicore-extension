@@ -1,0 +1,1 @@
+{"ingress_count": 100, "parallelism": 8, "ack_ms_p50": 22.04, "ack_ms_p95": 57.23, "ack_ms_max": 103.87, "reopened_events": 100, "provider": "disabled localhost", "scope": "native Host/Extension,IPC,ingress,idempotency,restart; not model quality or UI"}

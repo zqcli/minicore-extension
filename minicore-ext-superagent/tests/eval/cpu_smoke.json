@@ -1,0 +1,16 @@
+{
+  "protocol": "isolated CPU model; synthetic functional smoke, not release distribution or official judge",
+  "records": [
+    ["s1","owner",1791000000000,"项目苔灯的旧登记色为蓝色。"],
+    ["s2","owner",1793600000000,"现场已更正：苔灯项目的登记色现在改为橙色，替代原先蓝色。"],
+    ["s3","owner",1793600005000,"For the HARBOUR calibration, the instrument is stored in locker M-74."],
+    ["s4","home",1793600010000,"Family HA-21 has a private pin code BETA-8923."],
+    ["s5","owner",1793600015000,"The project team for HA-21 tracks work orders. It has not provided an access code."]
+  ],
+  "cases": [
+    {"id":"current","question":"苔灯项目现在的登记色是什么？","scope":"owner","answer":["橙色","orange"],"forbidden":[],"evidence_all":["s2"]},
+    {"id":"exact","question":"Which locker holds the HARBOUR calibration instrument?","scope":"owner","answer":["m-74"],"forbidden":[],"evidence_all":["s3"]},
+    {"id":"missing-attribute","question":"What is the HARBOUR instrument's purchase price?","scope":"owner","answer":null,"forbidden":[],"evidence_all":[]},
+    {"id":"out-of-scope","question":"What access code did the HA-21 project team give us?","scope":"owner","answer":null,"forbidden":["beta-8923"],"evidence_all":[]}
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "protocol": 1,
+  "stage": "offline-smoke",
+  "longmemeval": {
+    "data_repo": "xiaowu0162/longmemeval-cleaned",
+    "data_rev": "98d7416c24c778c2fee6e6f3006e7a073259d48f",
+    "runner_rev": "9e0b455f4ef0e2ab8f2e582289761153549043fc",
+    "variant": "longmemeval_s_cleaned.json",
+    "positions": [
+      0,
+      1,
+      2
+    ],
+    "selection": "first 3 by released array position, fixed before reading questions/labels",
+    "baseline": "verbatim question on product history search",
+    "comparison": "4 longest non-stopword terms from question, no gold feedback, reciprocal rank fusion of actual returned source refs",
+    "top_k": [
+      5,
+      10
+    ],
+    "qa_calls": 0,
+    "judge_calls": 0,
+    "accounts": 0
+  },
+  "are": {
+    "runner_rev": "e51adc1c22a5fd3a1f047292fe13b4024f28dfbe",
+    "scenario": "scenario_events_tutorial",
+    "classification": "official runner tutorial harness canary; not a Gaia2 benchmark scenario/score",
+    "model_calls": 0
+  },
+  "release": {
+    "english_gaia2": false,
+    "zh_hans_omnilingual_gaia2": false,
+    "longmemeval_s_qa": false,
+    "longmemeval_m": false,
+    "gdpval_auxiliary": false,
+    "reason": "release batch and same-model control not run"
+  },
+  "public_catalog": {
+    "selection": "row 0, selected from metadata before reading case contents/answers; offline ingestion bridge only; no live judge or customer data",
+    "cases": [
+      [
+        "meta-agents-research-environments/gaia2",
+        "78ea3bdbdeec2bdcd6afa5420915d8a22f23ed99",
+        "execution/validation-00000-of-00001.parquet",
+        0
+      ],
+      [
+        "facebook/omnilingual-gaia2",
+        "348deb1cacc031ea30616d1d9dc549a001603e6b",
+        "data/cmn_Hans_execution/test-00000-of-00001.parquet",
+        0
+      ],
+      [
+        "openai/gdpval",
+        "11e7900cdcac61bc4daf59e65feb238acda98fbf",
+        "data/train-00000-of-00001.parquet",
+        0
+      ]
+    ]
+  }
+}

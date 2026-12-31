@@ -1,0 +1,14 @@
+# Parallel development boundaries
+
+Normative spec: SPEC.md v2.1. Host and TUI 0.28.0 pinned in §2, unchanged. Product package/binary: minicore-ext-superagent; installed extension ID: superagent.
+
+One server owns a SQLite Store and knowledge writer; local PTY uses authenticated loopback IPC only. Shared business identity is `common::CallContext` derived from native Host context. JSON at the process and IPC boundary, typed action validation inside each module. The Host bridge never owns a duplicate Task or publish state.
+
+Module owners:
+- store/: Store lifecycle, schema v3, stable business operations, ingress/task/report/execution/claims/schedules/projections.
+- host/: actual v4 stdio handshake, trusted identities/hook, Automation transport, scheduler and recovery.
+- knowledge/: SQLite structured memory, authoritative MD, FTS and evidence/guard.
+- ui/: PTY and user operations; no DB access.
+- ipc.rs/tools.rs/common.rs/main.rs/lib.rs/Cargo.toml: integration and commands/config (lead).
+
+The user-facing IPC and tools are §8, §9.1. Do not invent Host methods or represent mocked outcomes as actual Host outcomes. For fixture runs and benchmark reports distinguish native host, scripted provider, online model and public evaluator results. Coordinate shared contracts before changing another module. Commit only owned files. No remote push.

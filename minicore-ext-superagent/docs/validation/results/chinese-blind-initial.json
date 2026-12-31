@@ -1,0 +1,140 @@
+{
+  "days": 365,
+  "base_history": 73000,
+  "test_evidence_events": 6,
+  "manifest": "zh_blind_v2.json",
+  "queries": 8,
+  "positive": 6,
+  "no_evidence": 2,
+  "hits_at_10": {
+    "raw": 5,
+    "query_only_aliases": 5
+  },
+  "top1": {
+    "raw": 4,
+    "query_only_aliases": 4
+  },
+  "qa_scored": 0,
+  "cases": [
+    {
+      "id": 0,
+      "kind": "work-same-alias",
+      "evidence": true,
+      "raw": {
+        "rank": 1,
+        "candidates": 2,
+        "ms": 15.03
+      },
+      "query_only_aliases": {
+        "rank": 1,
+        "candidates": 2,
+        "ms": 8.19
+      }
+    },
+    {
+      "id": 1,
+      "kind": "home-same-alias",
+      "evidence": true,
+      "raw": {
+        "rank": 3,
+        "candidates": 6,
+        "ms": 17.78
+      },
+      "query_only_aliases": {
+        "rank": 3,
+        "candidates": 6,
+        "ms": 15.4
+      }
+    },
+    {
+      "id": 2,
+      "kind": "recent-correction",
+      "evidence": true,
+      "raw": {
+        "rank": 1,
+        "candidates": 1,
+        "ms": 9.15
+      },
+      "query_only_aliases": {
+        "rank": 1,
+        "candidates": 1,
+        "ms": 14.19
+      }
+    },
+    {
+      "id": 3,
+      "kind": "low-overlap",
+      "evidence": true,
+      "raw": {
+        "rank": null,
+        "candidates": 0,
+        "ms": 44.1
+      },
+      "query_only_aliases": {
+        "rank": null,
+        "candidates": 0,
+        "ms": 5.53
+      }
+    },
+    {
+      "id": 4,
+      "kind": "technical-symbol",
+      "evidence": true,
+      "raw": {
+        "rank": 1,
+        "candidates": 1,
+        "ms": 15.12
+      },
+      "query_only_aliases": {
+        "rank": 1,
+        "candidates": 1,
+        "ms": 7.34
+      }
+    },
+    {
+      "id": 5,
+      "kind": "old-number",
+      "evidence": true,
+      "raw": {
+        "rank": 1,
+        "candidates": 1,
+        "ms": 13.92
+      },
+      "query_only_aliases": {
+        "rank": 1,
+        "candidates": 1,
+        "ms": 6.07
+      }
+    },
+    {
+      "id": 6,
+      "kind": "close-name-missing-attribute",
+      "evidence": false,
+      "raw": {
+        "rank": null,
+        "candidates": 2,
+        "ms": 17.28
+      },
+      "query_only_aliases": {
+        "rank": null,
+        "candidates": 2,
+        "ms": 9.97
+      }
+    },
+    {
+      "id": 7,
+      "kind": "no-overlap",
+      "evidence": false,
+      "raw": {
+        "rank": null,
+        "candidates": 10,
+        "ms": 17.67
+      },
+      "query_only_aliases": {
+        "rank": null,
+        "candidates": 10,
+        "ms": 14.66
+      }
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "fixture": "project_cases.tsv 925708c",
+  "extension_sha256": "a657695ac263d7b7dde419a6e6780ed2e0f4f8e294717e83096a28193bc59a0e",
+  "mode": "lexical",
+  "coverage": null,
+  "queries": 8,
+  "hits": 8,
+  "wrong_project_candidates": 0,
+  "rows": [
+    {
+      "source": "rp-a1",
+      "project": "pa",
+      "top10": true,
+      "rank": 1,
+      "crossed": [],
+      "ms": 2.53
+    },
+    {
+      "source": "rp-b1",
+      "project": "pb",
+      "top10": true,
+      "rank": 1,
+      "crossed": [],
+      "ms": 2.26
+    },
+    {
+      "source": "rp-a2",
+      "project": "pa",
+      "top10": true,
+      "rank": 1,
+      "crossed": [],
+      "ms": 2.01
+    },
+    {
+      "source": "rp-b2",
+      "project": "pb",
+      "top10": true,
+      "rank": 1,
+      "crossed": [],
+      "ms": 2.06
+    },
+    {
+      "source": "rp-a3",
+      "project": "pa",
+      "top10": true,
+      "rank": 1,
+      "crossed": [],
+      "ms": 5.03
+    },
+    {
+      "source": "rp-b3",
+      "project": "pb",
+      "top10": true,
+      "rank": 1,
+      "crossed": [],
+      "ms": 3.36
+    },
+    {
+      "source": "rp-a4",
+      "project": "pa",
+      "top10": true,
+      "rank": 1,
+      "crossed": [],
+      "ms": 2.53
+    },
+    {
+      "source": "rp-b4",
+      "project": "pb",
+      "top10": true,
+      "rank": 1,
+      "crossed": [],
+      "ms": 1.99
+    }
+  ],
+  "claim": "production search with explicit project filter; not backend authorization against an arbitrary malicious client"
+}

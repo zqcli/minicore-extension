@@ -1,0 +1,82 @@
+{
+  "fixture": "project_cases.tsv 925708c",
+  "extension_sha256": "983e6d96285f99bd8362f5807a8ab420f99ccfbe9bb6641a8c2b9d01dd7562e2",
+  "mode": "hybrid",
+  "coverage": {
+    "indexed": 8,
+    "model_id": "intfloat/multilingual-e5-small@614241f622f53c4eeff9890bdc4f31cfecc418b3/onnx/model_qint8_avx512_vnni.onnx",
+    "note": "source_rows includes ineligible/forgotten or grounded duplicate sources; scan completion is not proof for every query",
+    "source_rows": 8,
+    "state": "scan_complete"
+  },
+  "queries": 8,
+  "hits": 8,
+  "wrong_project_candidates": 0,
+  "rows": [
+    {
+      "source": "rp-a1",
+      "project": "pa",
+      "top10": true,
+      "rank": 1,
+      "crossed": [],
+      "ms": 20.01
+    },
+    {
+      "source": "rp-b1",
+      "project": "pb",
+      "top10": true,
+      "rank": 1,
+      "crossed": [],
+      "ms": 14.82
+    },
+    {
+      "source": "rp-a2",
+      "project": "pa",
+      "top10": true,
+      "rank": 1,
+      "crossed": [],
+      "ms": 13.84
+    },
+    {
+      "source": "rp-b2",
+      "project": "pb",
+      "top10": true,
+      "rank": 1,
+      "crossed": [],
+      "ms": 19.41
+    },
+    {
+      "source": "rp-a3",
+      "project": "pa",
+      "top10": true,
+      "rank": 1,
+      "crossed": [],
+      "ms": 13.08
+    },
+    {
+      "source": "rp-b3",
+      "project": "pb",
+      "top10": true,
+      "rank": 1,
+      "crossed": [],
+      "ms": 15.29
+    },
+    {
+      "source": "rp-a4",
+      "project": "pa",
+      "top10": true,
+      "rank": 1,
+      "crossed": [],
+      "ms": 17.31
+    },
+    {
+      "source": "rp-b4",
+      "project": "pb",
+      "top10": true,
+      "rank": 1,
+      "crossed": [],
+      "ms": 10.52
+    }
+  ],
+  "claim": "production search with explicit project filter; not backend authorization against an arbitrary malicious client"
+}

@@ -1,0 +1,91 @@
+   Compiling minicore-ext-superagent v0.28.0 (/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev)
+    Finished `release` profile [optimized] target(s) in 1m 06s
+     Running unittests src/lib.rs (/PATH/TO/LOCAL/WORKSPACE/superagent-v21-build/release/build/minicore-ext-superagent/536550adbf97a2d1/out/minicore_ext_superagent-536550adbf97a2d1)
+
+running 78 tests
+test host::tests::defaulting_a_model_supplied_role_is_forbidden ... ok
+test host::rpc::tests::rejects_wrong_protocol ... ok
+test host::tests::fixed_maintenance_profile_is_dedicated_not_a_business_helper ... ok
+test common::tests::native_fault_identity_is_preserved ... ok
+test host::tests::host_id_shape ... ok
+test host::tests::database_alias_cannot_acquire_an_independent_writer_lease ... ok
+test host::tests::maintenance_profile_has_no_general_tools_and_can_propose ... ok
+test host::tests::native_receipt_requires_exact_origin_and_singular_association ... ok
+test host::tests::maintenance_binding_requires_original_input_in_exact_host_turn ... ok
+test host::tests::inspectors_exclude_reasoning_and_keep_stable_pages ... ok
+test host::tests::process_tools_cannot_inherit_unsafe_router_auto ... ok
+test host::tests::peer_scope_requires_an_entrusted_relationship ... ok
+test host::tests::wake_must_be_bound_to_the_exact_native_input ... ok
+test host::tests::queued_work_never_grants_an_unrelated_ordinary_turn_its_scope ... ok
+test host::tests::queued_stop_is_delegation_specific_and_never_picks_another_active_turn ... ok
+test ipc::tests::frame_limits ... ok
+test ipc::tests::actual_loopback_and_generation_cleanup ... ok
+test host::tests::one_active_native_writer_per_real_workspace_not_per_title ... ok
+test host::tests::unknown_write_is_not_replayed ... ok
+test host::rpc::tests::rejects_unterminated_or_oversized ... ok
+test knowledge::tests::lexical_identifiers_survive_mixed_scripts_and_exact_full_width_spelling ... ok
+test knowledge::tests::exact_user_delegated_memory_mutation ... ok
+test knowledge::tests::evidence_revisions_and_memory_status_are_authoritative ... ok
+test knowledge::tests::durable_pause_waits_for_inflight_replace_and_blocks_next_writer ... ok
+test knowledge::tests::natural_recall_and_scope_boundary ... ok
+test knowledge::tests::common_query_boilerplate_is_not_standalone_evidence ... ok
+test knowledge::tests::refuses_shared_or_symlinked_note_roots ... ok
+test knowledge::tests::lexical_rewrites_share_one_scoped_bm25_page ... ok
+test knowledge::tests::fact_update_forget_restore_and_delete ... ok
+test knowledge::tests::recall_uses_actual_task_and_item_links_not_thread_or_display_name ... ok
+test knowledge::tests::cjk_pairs_survive_changed_surrounding_words_without_unbounded_scans ... ok
+test knowledge::tests::semantic_scope_and_source_race_invariants ... ok
+test knowledge::tests::report_candidate_requires_actual_settlement_and_scoped_maintenance_turn ... ok
+test knowledge::tests::semantic_forget_invalidates_derivatives_and_cannot_reindex_old_work ... ok
+test knowledge::tests::cited_answers_use_current_sources_without_reviving_retired_values ... ok
+test knowledge::tests::stale_index_and_renamed_guard_do_not_reappear ... ok
+test store::tests::calendar_dst_gap_and_fold ... ok
+test knowledge::tests::query_variants_keep_one_bounded_candidate_set_and_deduplicate ... ok
+test knowledge::tests::preview_delete_cleans_only_attributable_section_or_reports_external_edit ... ok
+test store::tests::burst_claim_recovery_and_idempotent_slots ... ok
+test knowledge::tests::suggest_does_not_replace_even_on_first_creation ... ok
+test knowledge::tests::single_section_undo_and_crash_after_replace ... ok
+test store::tests::explicitly_linked_change_precedes_and_retires_old_one_shot_result ... ok
+test store::tests::deletion_must_match_the_previewed_derivatives ... ok
+test store::tests::exact_helper_memory_creation_cannot_outlive_a_linked_withdrawal ... ok
+test store::tests::fairness_keeps_due_semantic_result_in_front_of_fourth_new_request ... ok
+test store::tests::distinct_unknowns_are_visible_until_confirmed_not_merely_prepared_or_queued ... ok
+test store::tests::direct_requires_exact_evidence_and_current_knowledge_revision ... ok
+test store::tests::original_visibility_is_not_executor_authority ... ok
+test store::tests::retirement_releases_only_exact_old_unknown_assignment_without_changing_outcome ... ok
+test store::tests::projects_are_paginated_without_hidden_rows ... ok
+test store::tests::once_naturally_exhausted_is_still_current_manual_pause_invalidates ... ok
+test store::tests::stable_cursor_rejects_different_filters ... ok
+test store::tests::stale_revision_blocked_without_losing_report ... ok
+test tools::tests::registry_matches_spec ... ok
+test store::tests::explicit_questions_independent_of_final ... ok
+test ui::tests::a_late_source_neighborhood_does_not_replace_current_transcript ... ok
+test ui::tests::an_unknown_attention_item_inspects_the_old_exact_execution_not_the_new_task_turn ... ok
+test ui::tests::chat_scroll_prevents_late_result_from_moving_reader ... ok
+test ui::tests::a_receipt_for_another_message_cannot_acknowledge_this_draft ... ok
+test ui::tests::chinese_paste_is_one_draft_no_actions_from_readonly_inspect ... ok
+test ui::tests::compact_and_wide_views_use_real_counts_and_no_fabricated_usage ... ok
+test ui::tests::executors_use_observed_state_and_never_redirect_the_draft ... ok
+test ui::tests::proposal_review_is_revision_bound_and_confirmation_does_not_silently_apply ... ok
+test ui::tests::real_cli_pty ... ignored, requires built panel and Unix PTY screenshot tooling
+test ui::tests::retirement_proposal_and_unknown_release_are_exact_explicit_confirmations ... ok
+test ui::tests::memory_summary_distinguishes_counts_actual_changes_and_forgotten_metadata ... ok
+test ui::tests::save_and_restore_unconfirmed_drafts_without_caching_chat ... ok
+test ui::tests::simultaneous_acceptances_have_separate_ids_and_never_erase_the_next_draft ... ok
+test ui::tests::task_stop_binds_to_queued_execution_or_exact_running_turn_never_the_session ... ok
+test ui::tests::search_replacement_rejects_late_rows_and_blank_search_clears_prior_results ... ok
+test store::tests::worker_ready_requires_native_completion_and_current_revision ... ok
+test store::tests::task_revision_does_not_authorize_superseded_execution ... ok
+test store::tests::receipts_survive_process_restart_unknown_schema_unmodified ... ok
+test store::tests::watch_stops_future_checks_but_keeps_unresolved_user_decision ... ok
+test store::tests::same_task_user_change_precedes_earlier_queued_result_without_starving_unlinked ... ok
+test store::tests::helper_direct_and_late_router_share_slot_in_both_orders ... ok
+test ipc::tests::hybrid_wait_is_independent_of_fast_intake ... ok
+
+test result: ok. 77 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.72s
+
+     Running unittests src/main.rs (/PATH/TO/LOCAL/WORKSPACE/superagent-v21-build/release/build/minicore-ext-superagent/82d7a7505962b226/out/minicore_ext_superagent-82d7a7505962b226)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

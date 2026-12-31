@@ -1,0 +1,179 @@
+{
+  "protocol": "evaluator oracle, no production credit and no official judge; K3/K3; same fixed model and budget",
+  "model": {
+    "id": "minicore-qa-local",
+    "weights": "Qwen2.5-0.5B-Instruct-Q4_K_M.gguf",
+    "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "server_sha256": "06d6df38e280f2738011c1e1a59dfae3064fcad57cfb5b4151944f5725a85cd0",
+    "threads": 2,
+    "runtime": "llama.cpp CPU; no paid calls"
+  },
+  "frozen": 3,
+  "grade": "manual post-generation comparison; no official judge",
+  "measures": {
+    "production_k3": {
+      "semantic_correct": 1,
+      "grounded_correct": 0
+    },
+    "oracle_neighbors_k3": {
+      "semantic_correct": 1,
+      "grounded_correct": 0
+    },
+    "strict_failures_fixed_by_oracle": 0
+  },
+  "comparisons": [
+    {
+      "production_k3": {
+        "id": "e47becba",
+        "input_sha256": "03cbeeead2c6f16b82c04028082bbd3d349bf9ee236b1cff99c3440513e2ba70",
+        "shown": [
+          "history-session-0051:4",
+          "history-session-0051:5",
+          "history-session-0048:1"
+        ],
+        "answer": "Business Administration",
+        "refs": [
+          "..."
+        ],
+        "abstain": false,
+        "usage": {
+          "completion_tokens": 18,
+          "prompt_tokens": 731,
+          "total_tokens": 749,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "finish_reason": "stop",
+        "seconds": 11.607
+      },
+      "evaluator_oracle_neighbors_k3": {
+        "id": "e47becba",
+        "input_sha256": "34bd2d9b023eb36a29ef8cfbfb980cf138ea7c04cddf879d81eb036710f448e4",
+        "shown": [
+          "history-session-0051:4",
+          "history-session-0051:5",
+          "history-session-0051:3"
+        ],
+        "answer": "Business Administration",
+        "refs": [
+          "..."
+        ],
+        "abstain": false,
+        "usage": {
+          "completion_tokens": 17,
+          "prompt_tokens": 725,
+          "total_tokens": 742,
+          "prompt_tokens_details": {
+            "cached_tokens": 471
+          }
+        },
+        "finish_reason": "stop",
+        "seconds": 5.103
+      }
+    },
+    {
+      "production_k3": {
+        "id": "118b2229",
+        "input_sha256": "d9c205c70b785da2bff8b343d980de542f6ce63c9e1e1e8afab49e7a58a09956",
+        "shown": [
+          "history-session-0007:8",
+          "history-session-0007:0",
+          "history-session-0007:9"
+        ],
+        "answer": "An hour each way is a significant amount of time that can be utilized for personal development, entertainment, or relaxation.",
+        "refs": [
+          "..."
+        ],
+        "abstain": false,
+        "usage": {
+          "completion_tokens": 37,
+          "prompt_tokens": 506,
+          "total_tokens": 543,
+          "prompt_tokens_details": {
+            "cached_tokens": 127
+          }
+        },
+        "finish_reason": "stop",
+        "seconds": 7.917
+      },
+      "evaluator_oracle_neighbors_k3": {
+        "id": "118b2229",
+        "input_sha256": "8ef068d2a25f4c727f0fa4cf2a61ae8afa78b2d20c44ece65fa9a2d8e13c5976",
+        "shown": [
+          "history-session-0007:8",
+          "history-session-0007:7",
+          "history-session-0007:9"
+        ],
+        "answer": "An hour each way is a significant amount of time that can be utilized for personal development, entertainment, or relaxation.",
+        "refs": [
+          "...",
+          "..."
+        ],
+        "abstain": false,
+        "usage": {
+          "completion_tokens": 39,
+          "prompt_tokens": 719,
+          "total_tokens": 758,
+          "prompt_tokens_details": {
+            "cached_tokens": 212
+          }
+        },
+        "finish_reason": "stop",
+        "seconds": 11.357
+      }
+    },
+    {
+      "production_k3": {
+        "id": "51a45a95",
+        "input_sha256": "cf18a33ca48db49f2095caf756e84cf804173d08e4e2d34537dda6e36a2c5f1b",
+        "shown": [
+          "history-session-0042:4",
+          "history-session-0042:5",
+          "history-session-0042:1"
+        ],
+        "answer": "I redeemed a $5 coupon on coffee creamer last Sunday.",
+        "refs": [
+          "..."
+        ],
+        "abstain": false,
+        "usage": {
+          "completion_tokens": 27,
+          "prompt_tokens": 716,
+          "total_tokens": 743,
+          "prompt_tokens_details": {
+            "cached_tokens": 127
+          }
+        },
+        "finish_reason": "stop",
+        "seconds": 10.313
+      },
+      "evaluator_oracle_neighbors_k3": {
+        "id": "51a45a95",
+        "input_sha256": "594c826c77a4818cb643ee27f22a140a6c198a99b6548bb01ee82e97d5afdc35",
+        "shown": [
+          "history-session-0042:4",
+          "history-session-0042:3",
+          "history-session-0042:5"
+        ],
+        "answer": "...",
+        "refs": [
+          "history-session-0042:4",
+          "history-session-0042:3",
+          "history-session-0042:5"
+        ],
+        "abstain": false,
+        "usage": {
+          "completion_tokens": 45,
+          "prompt_tokens": 722,
+          "total_tokens": 767,
+          "prompt_tokens_details": {
+            "cached_tokens": 226
+          }
+        },
+        "finish_reason": "stop",
+        "seconds": 12.32
+      }
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "binary_sha256": {
+    "host": "1833db85a4c6b616967643b87c5975939b5a11a71f0941b7df9efefc366563af",
+    "tui": "6940899b09c5c8fb87ed899f2889f52658281d45f3ac8ce44e8d30266f237672",
+    "extension": "fb5ae2e16ddb0fd0d844dd7708e7d65393dc6be68aacca9dfa126657527fc963"
+  },
+  "unchanged_binaries": true,
+  "runs": [
+    {
+      "case": "maintenance",
+      "fixture": "next_version_maintenance.py",
+      "returncode": 0,
+      "seconds": 5.12
+    },
+    {
+      "case": "six-native",
+      "fixture": "next_version_primitives.py",
+      "returncode": 0,
+      "seconds": 1.59
+    },
+    {
+      "case": "interrupt",
+      "fixture": "next_version_interrupt.py",
+      "returncode": 0,
+      "seconds": 1.53
+    },
+    {
+      "case": "new-panel",
+      "fixture": "next_version_panel.py",
+      "returncode": 0,
+      "seconds": 3.05
+    },
+    {
+      "case": "baseline-embedded",
+      "fixture": "embedded_tui.py",
+      "returncode": 0,
+      "seconds": 2.14
+    },
+    {
+      "case": "direct",
+      "fixture": "next_version_delivery.py",
+      "returncode": 0,
+      "seconds": 1.38
+    },
+    {
+      "case": "unrelated",
+      "fixture": "next_version_delivery.py",
+      "returncode": 0,
+      "seconds": 1.42
+    },
+    {
+      "case": "router_first",
+      "fixture": "next_version_delivery.py",
+      "returncode": 0,
+      "seconds": 1.49
+    },
+    {
+      "case": "correct",
+      "fixture": "next_version_delivery.py",
+      "returncode": 0,
+      "seconds": 1.58
+    },
+    {
+      "case": "forget",
+      "fixture": "next_version_delivery.py",
+      "returncode": 0,
+      "seconds": 1.57
+    },
+    {
+      "case": "helper_edit",
+      "fixture": "next_version_delivery.py",
+      "returncode": 0,
+      "seconds": 1.8
+    },
+    {
+      "case": "no_grant",
+      "fixture": "next_version_delivery.py",
+      "returncode": 0,
+      "seconds": 1.39
+    }
+  ],
+  "inference": "Scripted local provider for actual tool/context boundaries; not a scored LLM or public benchmark."
+}

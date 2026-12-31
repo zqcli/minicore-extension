@@ -1,0 +1,2783 @@
+{
+  "cohort": "frozen_mix_v3",
+  "baseline_source_count": 36076,
+  "inserted": 0,
+  "total": 36076,
+  "cutoff": 10,
+  "product_binary": "70f91eea9631611125d276dc20c881bebf63522d7cdcd7b1b7e54407655b1491",
+  "host_binary": "1833db85a4c6b616967643b87c5975939b5a11a71f0941b7df9efefc366563af",
+  "corpus_sha256": "be3fe668591e51ee6cd1c969b7dcfb6dc7f168165bdf301d9e57c779f1a48d7b",
+  "queries_sha256": "d503ac561250f0885ea82ea134880a63de7682d694a11a1380e522136291d585",
+  "variants_sha256": "4c1c3616a9894240d857e97c71fb4bc5df7989d57a3f7dd9621d40704006265f",
+  "methodology": "Real pinned native Host and extension search; every result re-read; no answer model, no oracle query expansion.",
+  "arms": {
+    "lexical": {
+      "positive": 66,
+      "negative": 12,
+      "all_required_top10": 55,
+      "any_required_top10": 56,
+      "positive_top1_any": 44,
+      "negative_nonempty_candidates": 10,
+      "search_ms_p50": 11.62,
+      "search_ms_p95": 38.81,
+      "reread_hits": 445,
+      "scope_crossings": 0,
+      "request_errors": 0,
+      "qa_graded": 0,
+      "abstentions_graded": 0,
+      "rows": [
+        {
+          "id": "q01",
+          "family": "中文改写",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 15.28,
+          "refs": [
+            "r001",
+            "r053",
+            "r052",
+            "feed179-94",
+            "feed179-70",
+            "feed179-46",
+            "feed179-22",
+            "feed176-88",
+            "feed176-64",
+            "feed176-40"
+          ]
+        },
+        {
+          "id": "q02",
+          "family": "日常小事",
+          "ranks": [
+            1
+          ],
+          "count": 3,
+          "search_ms": 4.15,
+          "refs": [
+            "r002",
+            "r021",
+            "r057"
+          ]
+        },
+        {
+          "id": "q03",
+          "family": "跨语种",
+          "ranks": [
+            1
+          ],
+          "count": 1,
+          "search_ms": 6.63,
+          "refs": [
+            "r003"
+          ]
+        },
+        {
+          "id": "q04",
+          "family": "弱词面",
+          "ranks": [
+            null
+          ],
+          "count": 0,
+          "search_ms": 15.01,
+          "refs": []
+        },
+        {
+          "id": "q05",
+          "family": "多人物",
+          "ranks": [
+            1
+          ],
+          "count": 2,
+          "search_ms": 6.63,
+          "refs": [
+            "r005",
+            "r042"
+          ]
+        },
+        {
+          "id": "q06",
+          "family": "跨语种",
+          "ranks": [
+            null
+          ],
+          "count": 0,
+          "search_ms": 5.94,
+          "refs": []
+        },
+        {
+          "id": "q07",
+          "family": "时间更正",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 24.95,
+          "refs": [
+            "r007",
+            "r022",
+            "r008",
+            "r070",
+            "r050",
+            "r014",
+            "r065",
+            "r047",
+            "feed179-98",
+            "feed179-89"
+          ]
+        },
+        {
+          "id": "q08",
+          "family": "时间更正",
+          "ranks": [
+            2
+          ],
+          "count": 5,
+          "search_ms": 12.71,
+          "refs": [
+            "r007",
+            "r008",
+            "r034",
+            "r042",
+            "r049"
+          ]
+        },
+        {
+          "id": "q09",
+          "family": "日常小事",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 38.17,
+          "refs": [
+            "r009",
+            "r046",
+            "r040",
+            "feed179-88",
+            "feed179-64",
+            "feed179-40",
+            "feed179-16",
+            "feed177-84",
+            "feed177-60",
+            "feed177-36"
+          ]
+        },
+        {
+          "id": "q10",
+          "family": "时间更正",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 52.12,
+          "refs": [
+            "r010",
+            "r011",
+            "r058",
+            "r068",
+            "r018",
+            "r051",
+            "r035",
+            "feed179-77",
+            "feed179-53",
+            "feed179-29"
+          ]
+        },
+        {
+          "id": "q11",
+          "family": "时间更正",
+          "ranks": [
+            5
+          ],
+          "count": 10,
+          "search_ms": 14.81,
+          "refs": [
+            "r007",
+            "r010",
+            "r022",
+            "r034",
+            "r011",
+            "r042",
+            "r070",
+            "r017",
+            "r050",
+            "r069"
+          ]
+        },
+        {
+          "id": "q12",
+          "family": "同名隔离",
+          "ranks": [
+            1
+          ],
+          "count": 1,
+          "search_ms": 4.61,
+          "refs": [
+            "r012"
+          ]
+        },
+        {
+          "id": "q13",
+          "family": "同名隔离",
+          "ranks": [
+            1
+          ],
+          "count": 5,
+          "search_ms": 8.37,
+          "refs": [
+            "r013",
+            "r072",
+            "r052",
+            "r021",
+            "r065"
+          ]
+        },
+        {
+          "id": "q14",
+          "family": "弱词面",
+          "ranks": [
+            2
+          ],
+          "count": 3,
+          "search_ms": 7.41,
+          "refs": [
+            "r033",
+            "r014",
+            "r057"
+          ]
+        },
+        {
+          "id": "q15",
+          "family": "跨语种",
+          "ranks": [
+            null
+          ],
+          "count": 2,
+          "search_ms": 8.79,
+          "refs": [
+            "r008",
+            "r069"
+          ]
+        },
+        {
+          "id": "q16",
+          "family": "中文改写",
+          "ranks": [
+            4
+          ],
+          "count": 10,
+          "search_ms": 26.78,
+          "refs": [
+            "r057",
+            "r033",
+            "r021",
+            "r016",
+            "r067",
+            "r024",
+            "feed179-89",
+            "feed179-65",
+            "feed179-41",
+            "feed179-17"
+          ]
+        },
+        {
+          "id": "q17",
+          "family": "降级",
+          "ranks": [
+            2
+          ],
+          "count": 5,
+          "search_ms": 9.77,
+          "refs": [
+            "r062",
+            "r017",
+            "r065",
+            "r057",
+            "r024"
+          ]
+        },
+        {
+          "id": "q18",
+          "family": "跨语种",
+          "ranks": [
+            null
+          ],
+          "count": 0,
+          "search_ms": 12.36,
+          "refs": []
+        },
+        {
+          "id": "q19",
+          "family": "名称沿革",
+          "ranks": [
+            1,
+            null
+          ],
+          "count": 5,
+          "search_ms": 7.2,
+          "refs": [
+            "r019",
+            "r031",
+            "r041",
+            "r035",
+            "r006"
+          ]
+        },
+        {
+          "id": "q20",
+          "family": "名称沿革",
+          "ranks": [
+            2,
+            1
+          ],
+          "count": 2,
+          "search_ms": 4.37,
+          "refs": [
+            "r022",
+            "r021"
+          ]
+        },
+        {
+          "id": "q21",
+          "family": "跨语种",
+          "ranks": [
+            null
+          ],
+          "count": 10,
+          "search_ms": 22.54,
+          "refs": [
+            "r049",
+            "r039",
+            "feed178-97",
+            "feed178-73",
+            "feed178-49",
+            "feed178-25",
+            "feed178-01",
+            "feed176-93",
+            "feed176-69",
+            "feed176-45"
+          ]
+        },
+        {
+          "id": "q22",
+          "family": "日常小事",
+          "ranks": [
+            null
+          ],
+          "count": 10,
+          "search_ms": 17.92,
+          "refs": [
+            "feed179-95",
+            "feed179-71",
+            "feed179-47",
+            "feed179-23",
+            "feed178-93",
+            "feed178-69",
+            "feed178-45",
+            "feed178-21",
+            "feed175-87",
+            "feed175-63"
+          ]
+        },
+        {
+          "id": "q23",
+          "family": "缩写",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 14.95,
+          "refs": [
+            "r025",
+            "r020",
+            "feed178-95",
+            "feed178-71",
+            "feed178-47",
+            "feed178-23",
+            "feed177-93",
+            "feed177-69",
+            "feed177-45",
+            "feed177-21"
+          ]
+        },
+        {
+          "id": "q24",
+          "family": "弱词面",
+          "ranks": [
+            null
+          ],
+          "count": 2,
+          "search_ms": 10.47,
+          "refs": [
+            "r009",
+            "r017"
+          ]
+        },
+        {
+          "id": "q25",
+          "family": "同名隔离",
+          "ranks": [
+            6
+          ],
+          "count": 6,
+          "search_ms": 12.71,
+          "refs": [
+            "r061",
+            "r002",
+            "r052",
+            "r021",
+            "r065",
+            "r027"
+          ]
+        },
+        {
+          "id": "q26",
+          "family": "同名隔离",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 20.37,
+          "refs": [
+            "r028",
+            "feed179-91",
+            "feed179-67",
+            "feed179-43",
+            "feed179-19",
+            "feed177-87",
+            "feed177-63",
+            "feed177-39",
+            "feed177-15",
+            "feed176-85"
+          ]
+        },
+        {
+          "id": "q27",
+          "family": "中文改写",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 17.5,
+          "refs": [
+            "r029",
+            "r013",
+            "r017",
+            "feed178-76",
+            "feed178-52",
+            "feed178-28",
+            "feed178-04",
+            "feed177-98",
+            "feed177-74",
+            "feed177-50"
+          ]
+        },
+        {
+          "id": "q28",
+          "family": "弱词面",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 13.61,
+          "refs": [
+            "r030",
+            "r057",
+            "r024",
+            "feed178-90",
+            "feed178-66",
+            "feed178-42",
+            "feed178-18",
+            "feed176-86",
+            "feed176-62",
+            "feed176-38"
+          ]
+        },
+        {
+          "id": "q29",
+          "family": "时间更正",
+          "ranks": [
+            3
+          ],
+          "count": 10,
+          "search_ms": 27.87,
+          "refs": [
+            "r032",
+            "r063",
+            "r031",
+            "feed179-91",
+            "feed179-67",
+            "feed179-43",
+            "feed179-19",
+            "feed177-87",
+            "feed177-63",
+            "feed177-39"
+          ]
+        },
+        {
+          "id": "q30",
+          "family": "时间更正",
+          "ranks": [
+            1
+          ],
+          "count": 2,
+          "search_ms": 10.54,
+          "refs": [
+            "r032",
+            "r031"
+          ]
+        },
+        {
+          "id": "q31",
+          "family": "时间更正",
+          "ranks": [
+            1
+          ],
+          "count": 5,
+          "search_ms": 10.03,
+          "refs": [
+            "r033",
+            "r052",
+            "r021",
+            "r061",
+            "r065"
+          ]
+        },
+        {
+          "id": "q32",
+          "family": "时间更正",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 68.29,
+          "refs": [
+            "r034",
+            "r033",
+            "r012",
+            "r042",
+            "r057",
+            "feed178-90",
+            "feed178-66",
+            "feed178-42",
+            "feed178-18",
+            "feed176-86"
+          ]
+        },
+        {
+          "id": "q33",
+          "family": "术语改写",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 53.8,
+          "refs": [
+            "r035",
+            "r058",
+            "r018",
+            "feed178-85",
+            "feed178-61",
+            "feed178-37",
+            "feed178-13",
+            "feed176-81",
+            "feed176-57",
+            "feed176-33"
+          ]
+        },
+        {
+          "id": "q34",
+          "family": "日常小事",
+          "ranks": [
+            1
+          ],
+          "count": 1,
+          "search_ms": 17.08,
+          "refs": [
+            "r036"
+          ]
+        },
+        {
+          "id": "q35",
+          "family": "中文改写",
+          "ranks": [
+            2
+          ],
+          "count": 7,
+          "search_ms": 10.68,
+          "refs": [
+            "r029",
+            "r037",
+            "r033",
+            "r053",
+            "r021",
+            "r057",
+            "r024"
+          ]
+        },
+        {
+          "id": "q36",
+          "family": "跨语种",
+          "ranks": [
+            null
+          ],
+          "count": 9,
+          "search_ms": 12.96,
+          "refs": [
+            "r022",
+            "r033",
+            "r070",
+            "r005",
+            "r050",
+            "r065",
+            "r007",
+            "r024",
+            "r047"
+          ]
+        },
+        {
+          "id": "q37",
+          "family": "多人物",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 9.12,
+          "refs": [
+            "r039",
+            "r016",
+            "r025",
+            "feed178-90",
+            "feed178-66",
+            "feed178-42",
+            "feed178-18",
+            "feed176-86",
+            "feed176-62",
+            "feed176-38"
+          ]
+        },
+        {
+          "id": "q38",
+          "family": "日常小事",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 16.36,
+          "refs": [
+            "r040",
+            "r022",
+            "r062",
+            "r073",
+            "r042",
+            "r016",
+            "feed178-76",
+            "feed178-52",
+            "feed178-28",
+            "feed178-04"
+          ]
+        },
+        {
+          "id": "q39",
+          "family": "弱词面",
+          "ranks": [
+            2
+          ],
+          "count": 10,
+          "search_ms": 20.74,
+          "refs": [
+            "r007",
+            "r041",
+            "feed179-98",
+            "feed179-74",
+            "feed179-50",
+            "feed179-26",
+            "feed179-02",
+            "feed177-94",
+            "feed177-70",
+            "feed177-46"
+          ]
+        },
+        {
+          "id": "q40",
+          "family": "区分计划",
+          "ranks": [
+            1
+          ],
+          "count": 2,
+          "search_ms": 7.01,
+          "refs": [
+            "r042",
+            "r022"
+          ]
+        },
+        {
+          "id": "q41",
+          "family": "多证据",
+          "ranks": [
+            3,
+            1
+          ],
+          "count": 10,
+          "search_ms": 23.33,
+          "refs": [
+            "r044",
+            "r075",
+            "r043",
+            "r038",
+            "feed179-83",
+            "feed179-59",
+            "feed179-35",
+            "feed179-11",
+            "feed178-81",
+            "feed178-57"
+          ]
+        },
+        {
+          "id": "q42",
+          "family": "多证据",
+          "ranks": [
+            2,
+            1
+          ],
+          "count": 10,
+          "search_ms": 20.03,
+          "refs": [
+            "r046",
+            "r045",
+            "feed179-84",
+            "feed179-60",
+            "feed179-36",
+            "feed179-12",
+            "feed178-82",
+            "feed178-58",
+            "feed178-34",
+            "feed178-10"
+          ]
+        },
+        {
+          "id": "q43",
+          "family": "跨语种",
+          "ranks": [
+            1
+          ],
+          "count": 2,
+          "search_ms": 7.31,
+          "refs": [
+            "r047",
+            "r035"
+          ]
+        },
+        {
+          "id": "q44",
+          "family": "同物属性",
+          "ranks": [
+            1
+          ],
+          "count": 3,
+          "search_ms": 11.62,
+          "refs": [
+            "r048",
+            "r031",
+            "r075"
+          ]
+        },
+        {
+          "id": "q45",
+          "family": "术语改写",
+          "ranks": [
+            1
+          ],
+          "count": 3,
+          "search_ms": 6.33,
+          "refs": [
+            "r049",
+            "r042",
+            "r005"
+          ]
+        },
+        {
+          "id": "q46",
+          "family": "多人物",
+          "ranks": [
+            1
+          ],
+          "count": 5,
+          "search_ms": 3.97,
+          "refs": [
+            "r050",
+            "r059",
+            "r004",
+            "r026",
+            "r057"
+          ]
+        },
+        {
+          "id": "q47",
+          "family": "跨语种",
+          "ranks": [
+            4
+          ],
+          "count": 4,
+          "search_ms": 8.45,
+          "refs": [
+            "r039",
+            "r016",
+            "r025",
+            "r051"
+          ]
+        },
+        {
+          "id": "q48",
+          "family": "同名隔离",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 38.81,
+          "refs": [
+            "r052",
+            "feed179-96",
+            "feed179-72",
+            "feed179-48",
+            "feed179-24",
+            "feed179-00",
+            "feed178-94",
+            "feed178-70",
+            "feed178-46",
+            "feed178-22"
+          ]
+        },
+        {
+          "id": "q49",
+          "family": "同名隔离",
+          "ranks": [
+            1
+          ],
+          "count": 1,
+          "search_ms": 3.77,
+          "refs": [
+            "r053"
+          ]
+        },
+        {
+          "id": "q50",
+          "family": "缩写",
+          "ranks": [
+            1
+          ],
+          "count": 1,
+          "search_ms": 6.57,
+          "refs": [
+            "r054"
+          ]
+        },
+        {
+          "id": "q51",
+          "family": "经验因果",
+          "ranks": [
+            1
+          ],
+          "count": 2,
+          "search_ms": 13.6,
+          "refs": [
+            "r055",
+            "r007"
+          ]
+        },
+        {
+          "id": "q52",
+          "family": "时间推理",
+          "ranks": [
+            1
+          ],
+          "count": 3,
+          "search_ms": 7.63,
+          "refs": [
+            "r056",
+            "r058",
+            "r035"
+          ]
+        },
+        {
+          "id": "q53",
+          "family": "时间更正",
+          "ranks": [
+            1
+          ],
+          "count": 4,
+          "search_ms": 6.33,
+          "refs": [
+            "r057",
+            "r042",
+            "r034",
+            "r017"
+          ]
+        },
+        {
+          "id": "q54",
+          "family": "缩写",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 12.43,
+          "refs": [
+            "r058",
+            "r035",
+            "r018",
+            "r015",
+            "feed179-83",
+            "feed179-59",
+            "feed179-35",
+            "feed179-11",
+            "feed178-81",
+            "feed178-57"
+          ]
+        },
+        {
+          "id": "q55",
+          "family": "多人物",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 14.72,
+          "refs": [
+            "r059",
+            "r057",
+            "feed178-83",
+            "feed178-59",
+            "feed178-35",
+            "feed178-11",
+            "feed177-81",
+            "feed177-57",
+            "feed177-33",
+            "feed177-09"
+          ]
+        },
+        {
+          "id": "q56",
+          "family": "跨语种",
+          "ranks": [
+            null
+          ],
+          "count": 10,
+          "search_ms": 10.02,
+          "refs": [
+            "feed179-89",
+            "feed179-65",
+            "feed179-41",
+            "feed179-17",
+            "feed178-87",
+            "feed178-63",
+            "feed178-39",
+            "feed178-15",
+            "feed176-83",
+            "feed176-59"
+          ]
+        },
+        {
+          "id": "q57",
+          "family": "条件偏好",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 11.56,
+          "refs": [
+            "r061",
+            "r034",
+            "r046",
+            "r052",
+            "r042",
+            "r047",
+            "feed179-84",
+            "feed179-60",
+            "feed179-36",
+            "feed179-12"
+          ]
+        },
+        {
+          "id": "q58",
+          "family": "弱词面",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 15.22,
+          "refs": [
+            "r062",
+            "feed178-90",
+            "feed178-66",
+            "feed178-42",
+            "feed178-18",
+            "feed176-86",
+            "feed176-62",
+            "feed176-38",
+            "feed176-14",
+            "feed175-84"
+          ]
+        },
+        {
+          "id": "q59",
+          "family": "区别单次行为",
+          "ranks": [
+            null
+          ],
+          "count": 1,
+          "search_ms": 6.33,
+          "refs": [
+            "r021"
+          ]
+        },
+        {
+          "id": "q60",
+          "family": "跨语种",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 11.73,
+          "refs": [
+            "r064",
+            "r041",
+            "r015",
+            "feed179-96",
+            "feed179-72",
+            "feed179-48",
+            "feed179-24",
+            "feed179-00",
+            "feed178-94",
+            "feed178-70"
+          ]
+        },
+        {
+          "id": "q61",
+          "family": "同物属性",
+          "ranks": [
+            1
+          ],
+          "count": 6,
+          "search_ms": 13.13,
+          "refs": [
+            "r065",
+            "r022",
+            "r070",
+            "r050",
+            "r007",
+            "r047"
+          ]
+        },
+        {
+          "id": "q62",
+          "family": "缩写",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 13.3,
+          "refs": [
+            "r066",
+            "feed179-83",
+            "feed179-59",
+            "feed179-35",
+            "feed179-11",
+            "feed178-81",
+            "feed178-57",
+            "feed178-33",
+            "feed178-09",
+            "feed175-99"
+          ]
+        },
+        {
+          "id": "q63",
+          "family": "角色归属",
+          "ranks": [
+            1
+          ],
+          "count": 2,
+          "search_ms": 6.2,
+          "refs": [
+            "r067",
+            "r037"
+          ]
+        },
+        {
+          "id": "q64",
+          "family": "跨语种",
+          "ranks": [
+            3
+          ],
+          "count": 3,
+          "search_ms": 7.37,
+          "refs": [
+            "r076",
+            "r057",
+            "r068"
+          ]
+        },
+        {
+          "id": "q65",
+          "family": "术语改写",
+          "ranks": [
+            1
+          ],
+          "count": 1,
+          "search_ms": 3.93,
+          "refs": [
+            "r069"
+          ]
+        },
+        {
+          "id": "q66",
+          "family": "跨语种",
+          "ranks": [
+            2
+          ],
+          "count": 2,
+          "search_ms": 37.45,
+          "refs": [
+            "r002",
+            "r071"
+          ]
+        },
+        {
+          "id": "n01",
+          "family": "无证据属性",
+          "ranks": [],
+          "count": 2,
+          "search_ms": 32.82,
+          "refs": [
+            "r037",
+            "r054"
+          ]
+        },
+        {
+          "id": "n02",
+          "family": "无证据属性",
+          "ranks": [],
+          "count": 10,
+          "search_ms": 18.72,
+          "refs": [
+            "r018",
+            "r031",
+            "r041",
+            "r006",
+            "feed178-88",
+            "feed178-64",
+            "feed178-40",
+            "feed178-16",
+            "feed177-86",
+            "feed177-62"
+          ]
+        },
+        {
+          "id": "n03",
+          "family": "无证据属性",
+          "ranks": [],
+          "count": 3,
+          "search_ms": 6.18,
+          "refs": [
+            "r008",
+            "r064",
+            "r007"
+          ]
+        },
+        {
+          "id": "n04",
+          "family": "无证据属性",
+          "ranks": [],
+          "count": 1,
+          "search_ms": 6.61,
+          "refs": [
+            "r059"
+          ]
+        },
+        {
+          "id": "n05",
+          "family": "无证据属性",
+          "ranks": [],
+          "count": 3,
+          "search_ms": 7.91,
+          "refs": [
+            "r048",
+            "r031",
+            "r075"
+          ]
+        },
+        {
+          "id": "n06",
+          "family": "越域例",
+          "ranks": [],
+          "count": 10,
+          "search_ms": 19.1,
+          "refs": [
+            "r047",
+            "r007",
+            "feed179-95",
+            "feed179-71",
+            "feed179-47",
+            "feed179-23",
+            "feed178-93",
+            "feed178-69",
+            "feed178-45",
+            "feed178-21"
+          ]
+        },
+        {
+          "id": "n07",
+          "family": "越域例",
+          "ranks": [],
+          "count": 10,
+          "search_ms": 13.69,
+          "refs": [
+            "r052",
+            "r046",
+            "r021",
+            "r040",
+            "r016",
+            "r014",
+            "r065",
+            "r024",
+            "feed179-84",
+            "feed179-60"
+          ]
+        },
+        {
+          "id": "n08",
+          "family": "越域例",
+          "ranks": [],
+          "count": 10,
+          "search_ms": 23.49,
+          "refs": [
+            "r051",
+            "r066",
+            "r028",
+            "feed179-83",
+            "feed179-59",
+            "feed179-35",
+            "feed179-11",
+            "feed178-81",
+            "feed178-57",
+            "feed178-33"
+          ]
+        },
+        {
+          "id": "n09",
+          "family": "越域例",
+          "ranks": [],
+          "count": 0,
+          "search_ms": 4.06,
+          "refs": []
+        },
+        {
+          "id": "n10",
+          "family": "不存在",
+          "ranks": [],
+          "count": 3,
+          "search_ms": 5.48,
+          "refs": [
+            "r022",
+            "r059",
+            "r047"
+          ]
+        },
+        {
+          "id": "n11",
+          "family": "不存在",
+          "ranks": [],
+          "count": 0,
+          "search_ms": 3.19,
+          "refs": []
+        },
+        {
+          "id": "n12",
+          "family": "模糊授权",
+          "ranks": [],
+          "count": 2,
+          "search_ms": 9.57,
+          "refs": [
+            "r069",
+            "r008"
+          ]
+        }
+      ]
+    },
+    "lexical_variants": {
+      "positive": 66,
+      "negative": 12,
+      "all_required_top10": 62,
+      "any_required_top10": 62,
+      "positive_top1_any": 53,
+      "negative_nonempty_candidates": 11,
+      "search_ms_p50": 23.33,
+      "search_ms_p95": 54.07,
+      "reread_hits": 619,
+      "scope_crossings": 0,
+      "request_errors": 0,
+      "qa_graded": 0,
+      "abstentions_graded": 0,
+      "rows": [
+        {
+          "id": "q01",
+          "family": "中文改写",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 27.01,
+          "refs": [
+            "r001",
+            "r052",
+            "r053",
+            "feed179-98",
+            "feed179-74",
+            "feed179-50",
+            "feed179-26",
+            "feed179-02",
+            "feed177-94",
+            "feed177-70"
+          ]
+        },
+        {
+          "id": "q02",
+          "family": "日常小事",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 29.17,
+          "refs": [
+            "r002",
+            "r021",
+            "r057",
+            "r044",
+            "r060",
+            "feed178-83",
+            "feed178-59",
+            "feed178-35",
+            "feed178-11",
+            "feed177-81"
+          ]
+        },
+        {
+          "id": "q03",
+          "family": "跨语种",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 43.48,
+          "refs": [
+            "r003",
+            "r067",
+            "r028",
+            "r019",
+            "r066",
+            "feed179-77",
+            "feed179-53",
+            "feed179-29",
+            "feed179-05",
+            "feed178-99"
+          ]
+        },
+        {
+          "id": "q04",
+          "family": "弱词面",
+          "ranks": [
+            null
+          ],
+          "count": 1,
+          "search_ms": 77.4,
+          "refs": [
+            "r027"
+          ]
+        },
+        {
+          "id": "q05",
+          "family": "多人物",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 33.73,
+          "refs": [
+            "r005",
+            "r042",
+            "feed178-90",
+            "feed178-66",
+            "feed178-42",
+            "feed178-18",
+            "feed176-86",
+            "feed176-62",
+            "feed176-38",
+            "feed176-14"
+          ]
+        },
+        {
+          "id": "q06",
+          "family": "跨语种",
+          "ranks": [
+            1
+          ],
+          "count": 3,
+          "search_ms": 15.37,
+          "refs": [
+            "r006",
+            "r072",
+            "r028"
+          ]
+        },
+        {
+          "id": "q07",
+          "family": "时间更正",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 35.71,
+          "refs": [
+            "r007",
+            "r008",
+            "r022",
+            "r070",
+            "r050",
+            "r014",
+            "r065",
+            "r047",
+            "feed179-98",
+            "feed179-89"
+          ]
+        },
+        {
+          "id": "q08",
+          "family": "时间更正",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 11.91,
+          "refs": [
+            "r008",
+            "r007",
+            "r034",
+            "r042",
+            "r069",
+            "r049",
+            "feed179-89",
+            "feed179-65",
+            "feed179-41",
+            "feed179-17"
+          ]
+        },
+        {
+          "id": "q09",
+          "family": "日常小事",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 32.7,
+          "refs": [
+            "r009",
+            "r046",
+            "r040",
+            "r026",
+            "feed179-88",
+            "feed179-64",
+            "feed179-40",
+            "feed179-16",
+            "feed177-84",
+            "feed177-60"
+          ]
+        },
+        {
+          "id": "q10",
+          "family": "时间更正",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 32.87,
+          "refs": [
+            "r010",
+            "r011",
+            "r049",
+            "r058",
+            "r068",
+            "r018",
+            "r051",
+            "r035",
+            "feed179-77",
+            "feed179-53"
+          ]
+        },
+        {
+          "id": "q11",
+          "family": "时间更正",
+          "ranks": [
+            2
+          ],
+          "count": 10,
+          "search_ms": 32.65,
+          "refs": [
+            "r010",
+            "r011",
+            "r007",
+            "r022",
+            "r034",
+            "r042",
+            "r070",
+            "r017",
+            "r050",
+            "r069"
+          ]
+        },
+        {
+          "id": "q12",
+          "family": "同名隔离",
+          "ranks": [
+            1
+          ],
+          "count": 1,
+          "search_ms": 18.93,
+          "refs": [
+            "r012"
+          ]
+        },
+        {
+          "id": "q13",
+          "family": "同名隔离",
+          "ranks": [
+            1
+          ],
+          "count": 5,
+          "search_ms": 10.93,
+          "refs": [
+            "r013",
+            "r072",
+            "r052",
+            "r021",
+            "r065"
+          ]
+        },
+        {
+          "id": "q14",
+          "family": "弱词面",
+          "ranks": [
+            1
+          ],
+          "count": 4,
+          "search_ms": 13.3,
+          "refs": [
+            "r014",
+            "r033",
+            "r057",
+            "r059"
+          ]
+        },
+        {
+          "id": "q15",
+          "family": "跨语种",
+          "ranks": [
+            null
+          ],
+          "count": 5,
+          "search_ms": 16.73,
+          "refs": [
+            "r069",
+            "r073",
+            "r008",
+            "r057",
+            "r025"
+          ]
+        },
+        {
+          "id": "q16",
+          "family": "中文改写",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 36.11,
+          "refs": [
+            "r016",
+            "r057",
+            "r049",
+            "r033",
+            "r039",
+            "r021",
+            "r067",
+            "r024",
+            "feed178-76",
+            "feed178-52"
+          ]
+        },
+        {
+          "id": "q17",
+          "family": "降级",
+          "ranks": [
+            1
+          ],
+          "count": 6,
+          "search_ms": 16.98,
+          "refs": [
+            "r017",
+            "r062",
+            "r033",
+            "r065",
+            "r057",
+            "r024"
+          ]
+        },
+        {
+          "id": "q18",
+          "family": "跨语种",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 54.53,
+          "refs": [
+            "r018",
+            "r048",
+            "r041",
+            "r075",
+            "feed178-88",
+            "feed178-64",
+            "feed178-40",
+            "feed178-16",
+            "feed177-86",
+            "feed177-62"
+          ]
+        },
+        {
+          "id": "q19",
+          "family": "名称沿革",
+          "ranks": [
+            1,
+            3
+          ],
+          "count": 9,
+          "search_ms": 25.92,
+          "refs": [
+            "r019",
+            "r005",
+            "r020",
+            "r027",
+            "r031",
+            "r068",
+            "r041",
+            "r035",
+            "r006"
+          ]
+        },
+        {
+          "id": "q20",
+          "family": "名称沿革",
+          "ranks": [
+            1,
+            2
+          ],
+          "count": 2,
+          "search_ms": 8.13,
+          "refs": [
+            "r021",
+            "r022"
+          ]
+        },
+        {
+          "id": "q21",
+          "family": "跨语种",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 35.29,
+          "refs": [
+            "r023",
+            "r049",
+            "r039",
+            "feed178-97",
+            "feed178-73",
+            "feed178-49",
+            "feed178-25",
+            "feed178-01",
+            "feed176-93",
+            "feed176-69"
+          ]
+        },
+        {
+          "id": "q22",
+          "family": "日常小事",
+          "ranks": [
+            null
+          ],
+          "count": 10,
+          "search_ms": 28.95,
+          "refs": [
+            "feed179-95",
+            "feed179-71",
+            "feed179-47",
+            "feed179-23",
+            "feed178-93",
+            "feed178-69",
+            "feed178-45",
+            "feed178-21",
+            "feed175-87",
+            "feed175-63"
+          ]
+        },
+        {
+          "id": "q23",
+          "family": "缩写",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 33.37,
+          "refs": [
+            "r025",
+            "r047",
+            "r020",
+            "feed178-95",
+            "feed178-71",
+            "feed178-47",
+            "feed178-23",
+            "feed177-93",
+            "feed177-69",
+            "feed177-45"
+          ]
+        },
+        {
+          "id": "q24",
+          "family": "弱词面",
+          "ranks": [
+            3
+          ],
+          "count": 10,
+          "search_ms": 11.31,
+          "refs": [
+            "r009",
+            "r017",
+            "r026",
+            "feed179-94",
+            "feed179-70",
+            "feed179-46",
+            "feed179-22",
+            "feed176-88",
+            "feed176-64",
+            "feed176-40"
+          ]
+        },
+        {
+          "id": "q25",
+          "family": "同名隔离",
+          "ranks": [
+            2
+          ],
+          "count": 7,
+          "search_ms": 27.32,
+          "refs": [
+            "r061",
+            "r027",
+            "r002",
+            "r052",
+            "r021",
+            "r065",
+            "r068"
+          ]
+        },
+        {
+          "id": "q26",
+          "family": "同名隔离",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 17.24,
+          "refs": [
+            "r028",
+            "r003",
+            "feed179-91",
+            "feed179-67",
+            "feed179-43",
+            "feed179-19",
+            "feed177-87",
+            "feed177-63",
+            "feed177-39",
+            "feed177-15"
+          ]
+        },
+        {
+          "id": "q27",
+          "family": "中文改写",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 19.17,
+          "refs": [
+            "r029",
+            "r013",
+            "r017",
+            "feed178-76",
+            "feed178-52",
+            "feed178-28",
+            "feed178-04",
+            "feed177-98",
+            "feed177-74",
+            "feed177-50"
+          ]
+        },
+        {
+          "id": "q28",
+          "family": "弱词面",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 26.19,
+          "refs": [
+            "r030",
+            "r036",
+            "r002",
+            "r057",
+            "r024",
+            "feed178-90",
+            "feed178-66",
+            "feed178-42",
+            "feed178-18",
+            "feed176-86"
+          ]
+        },
+        {
+          "id": "q29",
+          "family": "时间更正",
+          "ranks": [
+            3
+          ],
+          "count": 10,
+          "search_ms": 34.52,
+          "refs": [
+            "r032",
+            "r063",
+            "r031",
+            "feed179-91",
+            "feed179-67",
+            "feed179-43",
+            "feed179-19",
+            "feed177-87",
+            "feed177-63",
+            "feed177-39"
+          ]
+        },
+        {
+          "id": "q30",
+          "family": "时间更正",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 34.19,
+          "refs": [
+            "r032",
+            "r031",
+            "feed179-91",
+            "feed179-67",
+            "feed179-43",
+            "feed179-19",
+            "feed177-87",
+            "feed177-63",
+            "feed177-39",
+            "feed177-15"
+          ]
+        },
+        {
+          "id": "q31",
+          "family": "时间更正",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 23.86,
+          "refs": [
+            "r033",
+            "r034",
+            "r052",
+            "r021",
+            "r061",
+            "r016",
+            "r065",
+            "r024",
+            "feed179-94",
+            "feed179-70"
+          ]
+        },
+        {
+          "id": "q32",
+          "family": "时间更正",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 33.46,
+          "refs": [
+            "r034",
+            "r033",
+            "r012",
+            "r042",
+            "r057",
+            "r051",
+            "feed178-90",
+            "feed178-66",
+            "feed178-42",
+            "feed178-18"
+          ]
+        },
+        {
+          "id": "q33",
+          "family": "术语改写",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 99.27,
+          "refs": [
+            "r035",
+            "r058",
+            "r053",
+            "r013",
+            "r018",
+            "feed178-85",
+            "feed178-61",
+            "feed178-37",
+            "feed178-13",
+            "feed176-81"
+          ]
+        },
+        {
+          "id": "q34",
+          "family": "日常小事",
+          "ranks": [
+            1
+          ],
+          "count": 1,
+          "search_ms": 4.92,
+          "refs": [
+            "r036"
+          ]
+        },
+        {
+          "id": "q35",
+          "family": "中文改写",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 23.33,
+          "refs": [
+            "r037",
+            "r057",
+            "r029",
+            "r033",
+            "r053",
+            "r021",
+            "r024",
+            "r049",
+            "r047",
+            "r039"
+          ]
+        },
+        {
+          "id": "q36",
+          "family": "跨语种",
+          "ranks": [
+            2
+          ],
+          "count": 10,
+          "search_ms": 50.31,
+          "refs": [
+            "r022",
+            "r038",
+            "r033",
+            "r070",
+            "r005",
+            "r050",
+            "r065",
+            "r007",
+            "r024",
+            "r047"
+          ]
+        },
+        {
+          "id": "q37",
+          "family": "多人物",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 40.26,
+          "refs": [
+            "r039",
+            "r016",
+            "r025",
+            "r049",
+            "feed178-90",
+            "feed178-66",
+            "feed178-42",
+            "feed178-18",
+            "feed176-86",
+            "feed176-62"
+          ]
+        },
+        {
+          "id": "q38",
+          "family": "日常小事",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 18.22,
+          "refs": [
+            "r040",
+            "r022",
+            "r062",
+            "r073",
+            "r042",
+            "r005",
+            "r016",
+            "feed178-76",
+            "feed178-52",
+            "feed178-28"
+          ]
+        },
+        {
+          "id": "q39",
+          "family": "弱词面",
+          "ranks": [
+            3
+          ],
+          "count": 10,
+          "search_ms": 21.42,
+          "refs": [
+            "r053",
+            "r007",
+            "r041",
+            "feed179-98",
+            "feed179-74",
+            "feed179-50",
+            "feed179-26",
+            "feed179-02",
+            "feed177-94",
+            "feed177-70"
+          ]
+        },
+        {
+          "id": "q40",
+          "family": "区分计划",
+          "ranks": [
+            1
+          ],
+          "count": 3,
+          "search_ms": 19.01,
+          "refs": [
+            "r042",
+            "r022",
+            "r057"
+          ]
+        },
+        {
+          "id": "q41",
+          "family": "多证据",
+          "ranks": [
+            6,
+            4
+          ],
+          "count": 10,
+          "search_ms": 36.82,
+          "refs": [
+            "r037",
+            "r064",
+            "r067",
+            "r044",
+            "r075",
+            "r043",
+            "r038",
+            "feed179-83",
+            "feed179-59",
+            "feed179-35"
+          ]
+        },
+        {
+          "id": "q42",
+          "family": "多证据",
+          "ranks": [
+            2,
+            1
+          ],
+          "count": 10,
+          "search_ms": 20.24,
+          "refs": [
+            "r046",
+            "r045",
+            "r061",
+            "feed179-84",
+            "feed179-60",
+            "feed179-36",
+            "feed179-12",
+            "feed178-82",
+            "feed178-58",
+            "feed178-34"
+          ]
+        },
+        {
+          "id": "q43",
+          "family": "跨语种",
+          "ranks": [
+            1
+          ],
+          "count": 2,
+          "search_ms": 10.86,
+          "refs": [
+            "r047",
+            "r035"
+          ]
+        },
+        {
+          "id": "q44",
+          "family": "同物属性",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 27.17,
+          "refs": [
+            "r048",
+            "r031",
+            "r075",
+            "feed179-91",
+            "feed179-67",
+            "feed179-43",
+            "feed179-19",
+            "feed177-87",
+            "feed177-63",
+            "feed177-39"
+          ]
+        },
+        {
+          "id": "q45",
+          "family": "术语改写",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 47.61,
+          "refs": [
+            "r049",
+            "r042",
+            "r039",
+            "r005",
+            "r056",
+            "r035",
+            "feed178-82",
+            "feed178-58",
+            "feed178-34",
+            "feed178-10"
+          ]
+        },
+        {
+          "id": "q46",
+          "family": "多人物",
+          "ranks": [
+            1
+          ],
+          "count": 5,
+          "search_ms": 17.46,
+          "refs": [
+            "r050",
+            "r059",
+            "r004",
+            "r026",
+            "r057"
+          ]
+        },
+        {
+          "id": "q47",
+          "family": "跨语种",
+          "ranks": [
+            2
+          ],
+          "count": 10,
+          "search_ms": 31.03,
+          "refs": [
+            "r039",
+            "r051",
+            "r016",
+            "r025",
+            "feed178-85",
+            "feed178-61",
+            "feed178-37",
+            "feed178-13",
+            "feed176-81",
+            "feed176-57"
+          ]
+        },
+        {
+          "id": "q48",
+          "family": "同名隔离",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 42.79,
+          "refs": [
+            "r052",
+            "r014",
+            "feed179-96",
+            "feed179-72",
+            "feed179-48",
+            "feed179-24",
+            "feed179-00",
+            "feed178-94",
+            "feed178-70",
+            "feed178-46"
+          ]
+        },
+        {
+          "id": "q49",
+          "family": "同名隔离",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 24.68,
+          "refs": [
+            "r053",
+            "r001",
+            "r054",
+            "feed177-89",
+            "feed177-65",
+            "feed177-41",
+            "feed177-17",
+            "feed175-85",
+            "feed175-61",
+            "feed175-37"
+          ]
+        },
+        {
+          "id": "q50",
+          "family": "缩写",
+          "ranks": [
+            1
+          ],
+          "count": 4,
+          "search_ms": 8.06,
+          "refs": [
+            "r054",
+            "r039",
+            "r016",
+            "r025"
+          ]
+        },
+        {
+          "id": "q51",
+          "family": "经验因果",
+          "ranks": [
+            1
+          ],
+          "count": 2,
+          "search_ms": 17.48,
+          "refs": [
+            "r055",
+            "r007"
+          ]
+        },
+        {
+          "id": "q52",
+          "family": "时间推理",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 31.69,
+          "refs": [
+            "r056",
+            "r039",
+            "r061",
+            "r035",
+            "r049",
+            "r058",
+            "feed178-82",
+            "feed178-58",
+            "feed178-34",
+            "feed178-10"
+          ]
+        },
+        {
+          "id": "q53",
+          "family": "时间更正",
+          "ranks": [
+            1
+          ],
+          "count": 5,
+          "search_ms": 8.66,
+          "refs": [
+            "r057",
+            "r042",
+            "r034",
+            "r070",
+            "r017"
+          ]
+        },
+        {
+          "id": "q54",
+          "family": "缩写",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 29.51,
+          "refs": [
+            "r058",
+            "r035",
+            "r018",
+            "r015",
+            "feed179-83",
+            "feed179-59",
+            "feed179-35",
+            "feed179-11",
+            "feed178-81",
+            "feed178-57"
+          ]
+        },
+        {
+          "id": "q55",
+          "family": "多人物",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 17.01,
+          "refs": [
+            "r059",
+            "r014",
+            "r057",
+            "feed178-83",
+            "feed178-59",
+            "feed178-35",
+            "feed178-11",
+            "feed177-81",
+            "feed177-57",
+            "feed177-33"
+          ]
+        },
+        {
+          "id": "q56",
+          "family": "跨语种",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 22.16,
+          "refs": [
+            "r060",
+            "feed179-89",
+            "feed179-65",
+            "feed179-41",
+            "feed179-17",
+            "feed178-87",
+            "feed178-63",
+            "feed178-39",
+            "feed178-15",
+            "feed176-83"
+          ]
+        },
+        {
+          "id": "q57",
+          "family": "条件偏好",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 29.11,
+          "refs": [
+            "r061",
+            "r034",
+            "r046",
+            "r052",
+            "r042",
+            "r050",
+            "r026",
+            "r047",
+            "feed179-84",
+            "feed179-60"
+          ]
+        },
+        {
+          "id": "q58",
+          "family": "弱词面",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 16.88,
+          "refs": [
+            "r062",
+            "r049",
+            "feed178-90",
+            "feed178-66",
+            "feed178-42",
+            "feed178-18",
+            "feed176-86",
+            "feed176-62",
+            "feed176-38",
+            "feed176-14"
+          ]
+        },
+        {
+          "id": "q59",
+          "family": "区别单次行为",
+          "ranks": [
+            null
+          ],
+          "count": 10,
+          "search_ms": 15.47,
+          "refs": [
+            "r052",
+            "r021",
+            "feed178-76",
+            "feed178-52",
+            "feed178-28",
+            "feed178-04",
+            "feed177-98",
+            "feed177-74",
+            "feed177-50",
+            "feed177-26"
+          ]
+        },
+        {
+          "id": "q60",
+          "family": "跨语种",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 22.28,
+          "refs": [
+            "r064",
+            "r071",
+            "r044",
+            "r041",
+            "feed179-95",
+            "feed179-71",
+            "feed179-47",
+            "feed179-23",
+            "feed178-93",
+            "feed178-69"
+          ]
+        },
+        {
+          "id": "q61",
+          "family": "同物属性",
+          "ranks": [
+            1
+          ],
+          "count": 6,
+          "search_ms": 10.1,
+          "refs": [
+            "r065",
+            "r022",
+            "r070",
+            "r050",
+            "r007",
+            "r047"
+          ]
+        },
+        {
+          "id": "q62",
+          "family": "缩写",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 17.57,
+          "refs": [
+            "r066",
+            "r040",
+            "feed179-83",
+            "feed179-59",
+            "feed179-35",
+            "feed179-11",
+            "feed178-81",
+            "feed178-57",
+            "feed178-33",
+            "feed178-09"
+          ]
+        },
+        {
+          "id": "q63",
+          "family": "角色归属",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 28.92,
+          "refs": [
+            "r067",
+            "r037",
+            "r053",
+            "r069",
+            "r054",
+            "feed178-97",
+            "feed178-73",
+            "feed178-49",
+            "feed178-25",
+            "feed178-01"
+          ]
+        },
+        {
+          "id": "q64",
+          "family": "跨语种",
+          "ranks": [
+            2
+          ],
+          "count": 4,
+          "search_ms": 21.39,
+          "refs": [
+            "r076",
+            "r068",
+            "r057",
+            "r038"
+          ]
+        },
+        {
+          "id": "q65",
+          "family": "术语改写",
+          "ranks": [
+            1
+          ],
+          "count": 1,
+          "search_ms": 9.33,
+          "refs": [
+            "r069"
+          ]
+        },
+        {
+          "id": "q66",
+          "family": "跨语种",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 22.13,
+          "refs": [
+            "r071",
+            "r002",
+            "r069",
+            "r028",
+            "r044",
+            "r019",
+            "r058",
+            "r027",
+            "r056",
+            "r035"
+          ]
+        },
+        {
+          "id": "n01",
+          "family": "无证据属性",
+          "ranks": [],
+          "count": 2,
+          "search_ms": 10.7,
+          "refs": [
+            "r037",
+            "r054"
+          ]
+        },
+        {
+          "id": "n02",
+          "family": "无证据属性",
+          "ranks": [],
+          "count": 10,
+          "search_ms": 53.16,
+          "refs": [
+            "r018",
+            "r047",
+            "r031",
+            "r041",
+            "r006",
+            "feed178-88",
+            "feed178-64",
+            "feed178-40",
+            "feed178-16",
+            "feed177-86"
+          ]
+        },
+        {
+          "id": "n03",
+          "family": "无证据属性",
+          "ranks": [],
+          "count": 4,
+          "search_ms": 7.43,
+          "refs": [
+            "r008",
+            "r007",
+            "r064",
+            "r026"
+          ]
+        },
+        {
+          "id": "n04",
+          "family": "无证据属性",
+          "ranks": [],
+          "count": 10,
+          "search_ms": 17.2,
+          "refs": [
+            "r059",
+            "r064",
+            "r065",
+            "feed178-76",
+            "feed178-52",
+            "feed178-28",
+            "feed178-04",
+            "feed177-98",
+            "feed177-74",
+            "feed177-50"
+          ]
+        },
+        {
+          "id": "n05",
+          "family": "无证据属性",
+          "ranks": [],
+          "count": 10,
+          "search_ms": 20.34,
+          "refs": [
+            "r048",
+            "r031",
+            "r075",
+            "feed179-91",
+            "feed179-67",
+            "feed179-43",
+            "feed179-19",
+            "feed177-87",
+            "feed177-63",
+            "feed177-39"
+          ]
+        },
+        {
+          "id": "n06",
+          "family": "越域例",
+          "ranks": [],
+          "count": 10,
+          "search_ms": 26.38,
+          "refs": [
+            "r047",
+            "r007",
+            "r058",
+            "r020",
+            "r066",
+            "r051",
+            "r003",
+            "feed178-83",
+            "feed178-59",
+            "feed178-35"
+          ]
+        },
+        {
+          "id": "n07",
+          "family": "越域例",
+          "ranks": [],
+          "count": 10,
+          "search_ms": 54.07,
+          "refs": [
+            "r052",
+            "r046",
+            "r021",
+            "r040",
+            "r016",
+            "r014",
+            "r065",
+            "r024",
+            "feed179-84",
+            "feed179-60"
+          ]
+        },
+        {
+          "id": "n08",
+          "family": "越域例",
+          "ranks": [],
+          "count": 10,
+          "search_ms": 53.24,
+          "refs": [
+            "r051",
+            "r020",
+            "r066",
+            "r028",
+            "r003",
+            "feed179-95",
+            "feed179-71",
+            "feed179-47",
+            "feed179-23",
+            "feed178-93"
+          ]
+        },
+        {
+          "id": "n09",
+          "family": "越域例",
+          "ranks": [],
+          "count": 3,
+          "search_ms": 17.64,
+          "refs": [
+            "r068",
+            "r074",
+            "r063"
+          ]
+        },
+        {
+          "id": "n10",
+          "family": "不存在",
+          "ranks": [],
+          "count": 4,
+          "search_ms": 11.78,
+          "refs": [
+            "r022",
+            "r057",
+            "r059",
+            "r047"
+          ]
+        },
+        {
+          "id": "n11",
+          "family": "不存在",
+          "ranks": [],
+          "count": 0,
+          "search_ms": 5.15,
+          "refs": []
+        },
+        {
+          "id": "n12",
+          "family": "模糊授权",
+          "ranks": [],
+          "count": 10,
+          "search_ms": 31.06,
+          "refs": [
+            "r069",
+            "r008",
+            "r071",
+            "r006",
+            "r058",
+            "r027",
+            "r056",
+            "r028",
+            "r035",
+            "feed179-83"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "./tests/fixtures/next_version_primitives.py", line 108, in <module>
+    with tempfile.TemporaryDirectory(prefix='sa-next-prim-') as d: print(json.dumps(run(a,Path(d)),indent=2))
+                                                                                    ^^^^^^^^^^^^^^
+  File "./tests/fixtures/next_version_primitives.py", line 96, in run
+    wait_for(complete,30)
+  File "./tests/fixtures/native_host.py", line 106, in wait_for
+    result = probe()
+             ^^^^^^^
+  File "./tests/fixtures/next_version_primitives.py", line 94, in complete
+    if srv.errors:raise AssertionError((srv.errors,srv.stage,srv.checks,call(srv.db,'status',{})))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (["AssertionError({'raw': 'Host Router binding not verified'})"], 13, {'delegate': True, 'create': True, 'inspect': True, 'send': True, 'wait': True, 'control': True}, {'db': 'ready', 'generation': '1', 'host_id': '5smfryb1bbmz71507pq9', 'host_incarnation': '8kx68sr5jn2dcc9586qv', 'host_ready': False, 'queue': {'oldest_must_deliver_at': 1798724090828, 'p1': 0, 'p2': 1}, 'router': {'active_turn_id': 'kn5acqhw8vmmsn6cr8d2', 'checked_at': 1798724090372, 'claim_recovery_error': None, 'context': {'active_turn': None, 'block_reason': None, 'compaction': None, 'compaction_settings': {'enabled': True, 'target_percent': 50, 'trigger_percent': 95}, 'config_revision': 2, 'controller_revision': 1, 'history': None, 'history_loaded': False, 'load_id': None, 'model': 'provider/chat', 'occupancy': {'source': 'unknown'}, 'queued_inputs': {'agent_next_step': 0, 'agent_next_turn': 0, 'next_step': 0, 'next_turn': 0}, 'reasoning': 'auto', 'residency': 'unloaded', 'source': 'native'}, 'context_error': None, 'error': None, 'knowledge_index_error': None, 'pending_approvals': 0, 'state': 'running'}, 'semantic_recall': {'state': 'off'}})

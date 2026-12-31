@@ -1,0 +1,38 @@
+{
+  "inputs": 100,
+  "concurrent_submitters": 8,
+  "acknowledged": 100,
+  "claimed": 100,
+  "visible_correctly_bound": 100,
+  "persisted_reply_slots": 100,
+  "duplicates": 0,
+  "wrong_destinations": 0,
+  "tasks": 0,
+  "passed": true,
+  "submit_to_ack_ms": {
+    "p50": 7.98,
+    "p95": 16.3,
+    "p99": 17.96,
+    "max": 24.15
+  },
+  "ack_to_observed_claim_ms": {
+    "p50": 3405.39,
+    "p95": 9366.46,
+    "p99": 9870.44,
+    "max": 10123.5
+  },
+  "claim_to_observed_scripted_publication_ms": {
+    "p50": 0,
+    "p95": 83.63,
+    "p99": 90.7,
+    "max": 102.69
+  },
+  "submit_to_observed_scripted_publication_ms": {
+    "p50": 3410.82,
+    "p95": 9372.37,
+    "p99": 9874.52,
+    "max": 10129.52
+  },
+  "provider_requests": 300,
+  "model": "local deterministic SSE; no paid inference or semantic latency"
+}

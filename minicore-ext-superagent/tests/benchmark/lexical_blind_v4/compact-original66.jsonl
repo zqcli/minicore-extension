@@ -1,0 +1,78 @@
+{"id": "q01", "aliases": ["铅笔巷 旧材料 雨天 搬运路线 台阶", "铅笔巷 雨天运料 无台阶通道"]}
+{"id": "q02", "aliases": ["小树 观星 雨具 童车收纳位置", "小树 观星 防雨装备 婴儿推车存放"]}
+{"id": "q03", "aliases": ["Quill 上线 未签署差异 改动行数上限", "Quill release gate unsigned diff changed lines limit"]}
+{"id": "q04", "aliases": ["欧包 割纹 刀口 避免扯面团", "面包割包 刀刃 防粘拉扯"]}
+{"id": "q05", "aliases": ["老磨坊 校准 标准重物 保管人", "老磨坊 标准砝码 谁保管"]}
+{"id": "q06", "aliases": ["陶艺节 早鸟摊位 出示凭证", "陶艺节 早鸟 摊位 核验凭据"]}
+{"id": "q07", "aliases": ["柚青 运输预算 初始额度", "柚青 运费 原预算 调整前"]}
+{"id": "q08", "aliases": ["柚青 当前物流预算 余额", "柚青 运费 付款状态 是否实付"]}
+{"id": "q09", "aliases": ["南槐 周二下午 儿童书 自助续借", "南槐 少儿图书 自助延长借期 周二"]}
+{"id": "q10", "aliases": ["Copper Finch metrics retention before policy change", "Copper Finch 指标 留存期限 旧政策"]}
+{"id": "q11", "aliases": ["Copper Finch 铜雀 当前运行采样 保留期限", "Copper Finch current telemetry retention not billing"]}
+{"id": "q12", "aliases": ["柳哨 持续受潮 时长 值班告警", "柳哨 连续潮湿 多久 通知值班"]}
+{"id": "q13", "aliases": ["柳哨 家中 加湿 读数下限", "家用 柳哨 湿度 触发加湿 阈值"]}
+{"id": "q14", "aliases": ["口腔模型 课程 我指定 座位方向", "牙齿模型课 个人选座 哪一侧"]}
+{"id": "q15", "aliases": ["假人盘点 黄绿色标牌 状态", "假人 黄绿色标签 含义 待处理 报废"]}
+{"id": "q16", "aliases": ["影音收藏 节目介绍单 存放书名", "影音移交 节目单 夹在哪本书"]}
+{"id": "q17", "aliases": ["墨泉 电子测温点失效 临时填表依据", "墨泉 温度传感器故障 替代读数 记录"]}
+{"id": "q18", "aliases": ["新人划船课 上浮桥 穿救生衣 顺序", "初学者 划艇 登浮桥 救生背心 先后"]}
+{"id": "q19", "aliases": ["Amber Bell former dashboard name current owner", "Amber Bell 曾用名 仪表盘 负责人"]}
+{"id": "q20", "aliases": ["小麻雀 上次 换缝衣针 针号", "小麻雀 最近更换 缝纫针 规格"]}
+{"id": "q21", "aliases": ["磨砂玻璃 可行性测试 液体添加上限", "磨砂玻璃 试验 最大加液量"]}
+{"id": "q22", "aliases": ["山间小屋 借用照明器具 归还位置", "山中小屋 借灯 还灯 放置地点"]}
+{"id": "q23", "aliases": ["DIC site meaning definition", "DIC 本站 签收人 谁签字"]}
+{"id": "q24", "aliases": ["电子书 借阅密码 忘记 柜台 地点", "电子借书 密码重置 哪家服务台"]}
+{"id": "q25", "aliases": ["Northstar 家用 咖啡器具 相对位置", "Northstar home beside coffee equipment which side"]}
+{"id": "q26", "aliases": ["Northstar print line first colour sample approval authority", "Northstar 印刷线 首次色样 签核人"]}
+{"id": "q27", "aliases": ["松陶 纸模板 实物 缩尺比例", "松陶 纸样 成品 比例尺"]}
+{"id": "q28", "aliases": ["茶具维修 剩余金属圈 收纳位置", "茶具 修理 多余金属环 藏放地点"]}
+{"id": "q29", "aliases": ["Ibis previous event presenter identification colour", "Ibis 上届 演讲者 标识颜色"]}
+{"id": "q30", "aliases": ["Ibis 本届 演讲者 挂绳颜色", "Ibis current event speaker lanyard colour"]}
+{"id": "q31", "aliases": ["家门附近 寄存柜 原紧急联系人", "家庭储物柜 以前 出事 优先联系谁"]}
+{"id": "q32", "aliases": ["储藏格 当前 紧急联系人", "储物柜 紧急通知 联系人变更 出差"]}
+{"id": "q33", "aliases": ["herbarium mid-cycle pause reading before restart", "植物标本室 周期中断 重新启动前 测量读数"]}
+{"id": "q34", "aliases": ["买菜手推车 楼梯下 收纳 卡扣朝向", "购物推车 楼梯底 放置 锁扣方向"]}
+{"id": "q35", "aliases": ["雾台 拆围挡前 水试 要求", "雾台 撤挡板前 用水测试"]}
+{"id": "q36", "aliases": ["露营 折叠脸盆 携带负责人", "露营 折叠洗脸盆 谁带 非饮水"]}
+{"id": "q37", "aliases": ["银栗 本周末前 管路试验记录 接收人", "银栗 管道测试报告 周末前 交给谁"]}
+{"id": "q38", "aliases": ["小沫 寄件 收货地点", "小沫 快递 送达时间窗"]}
+{"id": "q39", "aliases": ["Raven 调查 暂停原因 供电", "Raven investigation suspension reason power supply"]}
+{"id": "q40", "aliases": ["门前铃铛 现有绳子 材质", "门铃 挂绳 计划更换 材料"]}
+{"id": "q41", "aliases": ["Reed first two deliveries accepted quantities total", "Reed 前两批 交货 验收合格数量"]}
+{"id": "q42", "aliases": ["阳台 水桶 周一早上 灌完 总升数", "星期一上午 阳台 桶内 总水量"]}
+{"id": "q43", "aliases": ["鹿蜡 workbench cabinet torque specification", "鹿蜡 工位 机柜 扭矩 规定值"]}
+{"id": "q44", "aliases": ["Violet Dock 相片 订购 表面光泽", "Violet Dock photo print finish glossy or matte"]}
+{"id": "q45", "aliases": ["Stone Arc 交接班册 验证记录 页码", "Stone Arc handover log completed verification page"]}
+{"id": "q46", "aliases": ["我 拼布课 正方形 布块 裁剪边长", "我的拼布方块 宽度 非弟弟"]}
+{"id": "q47", "aliases": ["Kestrel 博物馆 检修口钥匙 接收人", "Kestrel museum access hatch key container"]}
+{"id": "q48", "aliases": ["青梨 family trip rainy-day fallback indoors", "青梨 家庭出游 雨天 备选安排"]}
+{"id": "q49", "aliases": ["青梨 工序 下雨 暂停哪些", "青梨 雨天作业 哪些工序继续"]}
+{"id": "q50", "aliases": ["车间 带班表 正式名称", "带班表 签字后 提交对象"]}
+{"id": "q51", "aliases": ["陶碗 首次失败 口沿 防止收水过快", "陶碗 口底干燥不均 边缘保护方法"]}
+{"id": "q52", "aliases": ["Wren handover start time UTC", "Wren 交接班 起始时刻 时区换算 UTC"]}
+{"id": "q53", "aliases": ["青柠票 停车场 当前是否有效", "青柠票 替代 停车场 入场凭证"]}
+{"id": "q54", "aliases": ["P-07 equipment designation meaning", "P-07 重启前 检查项目"]}
+{"id": "q55", "aliases": ["奶奶 无障碍 演出票 具体座位", "祖母 无障碍观演 座位位置"]}
+{"id": "q56", "aliases": ["新员工 疏散图 双面打印 翻页方向", "新员工疏散示意图 双面翻边 设置"]}
+{"id": "q57", "aliases": ["夜间咖啡 当前要求", "早晨咖啡 偏好 与晚上区别"]}
+{"id": "q58", "aliases": ["白柚 量测工具 存放温度 位置", "白柚 测量器具 冰柜 恒温房 储存"]}
+{"id": "q59", "aliases": ["公益跑 当天 蓝色背心 记录 适用范围", "公益跑 背心颜色 单次选择 长期穿衣偏好"]}
+{"id": "q60", "aliases": ["兰巷 borrowed pallet pricing unit count or mass", "兰巷 借用托盘 按件还是按重量计价"]}
+{"id": "q61", "aliases": ["柜内 已开封燕麦 封口标记", "柜子 燕麦 坚果粉 封口 区分"]}
+{"id": "q62", "aliases": ["LTO team bench acronym meaning tape", "LTO 工位 缩写 实际含义 磁带"]}
+{"id": "q63", "aliases": ["厂内 首件合格章 签发人", "首件检验 合格签章 班组长 签核权限"]}
+{"id": "q64", "aliases": ["Rowan 借走搪瓷壶 把手形状", "家中自留 搪瓷壶 壶柄形状 对比 Rowan"]}
+{"id": "q65", "aliases": ["桥岔 绿灯 放行交检 条件", "桥岔 绿色状态 送检批准 要求"]}
+{"id": "q66", "aliases": ["Cedar 打包检查 星星封签 出货条件", "Cedar packing star seal dispatch authorisation"]}
+{"id": "n01", "aliases": ["雾台 验收 最终签字人 身份证号", "雾台 最终验收签署人 身份证号码"]}
+{"id": "n02", "aliases": ["beginner rowing course flotation vest brand", "初学划船课 救生背心 品牌"]}
+{"id": "n03", "aliases": ["柚青 本月 实付运费 银行流水号", "柚青 本月 运输费付款 银行交易编号"]}
+{"id": "n04", "aliases": ["奶奶 无障碍戏票 退款到账日期", "祖母 无障碍演出票 退票款 入账时间"]}
+{"id": "n05", "aliases": ["Violet Dock photo prints deposit amount", "Violet Dock 照片冲印 已付订金 金额"]}
+{"id": "n06", "aliases": ["工作资料 小树 观星 雨衣 童车网兜", "仅工作记录 小树 雨具 推车存放位置"]}
+{"id": "n07", "aliases": ["家庭资料 Copper Finch 新采样保留条款", "home records only Copper Finch updated sampling retention"]}
+{"id": "n08", "aliases": ["work records only family Northstar bread box location", "仅工作资料 Northstar 家用面包盒 存放位置"]}
+{"id": "n09", "aliases": ["仅生活记录 鹿蜡 工位 机柜 扭矩限制", "home records only 鹿蜡 cabinet torque limit"]}
+{"id": "n10", "aliases": ["蓝雀灯展 上次 预订 贵宾车型", "蓝雀 灯展 贵宾接送车 型号"]}
+{"id": "n11", "aliases": ["iron marimba rental agreement insurance deductible", "铁制马林巴琴 租赁合同 保险免赔额"]}
+{"id": "n12", "aliases": ["绿色状态 星形贴纸 出货授权 依据", "绿灯 星形封贴 发货权限 核准要求"]}

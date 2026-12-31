@@ -1,0 +1,2789 @@
+{
+  "cohort": "lexical_blind_v4",
+  "baseline_source_count": 73076,
+  "inserted": 50,
+  "total": 73126,
+  "cutoff": 10,
+  "product_binary": "7be503b56d4dccf5259af1da6904d8490d98f7908878ca26fbfcd5470090b5c5",
+  "host_binary": "1833db85a4c6b616967643b87c5975939b5a11a71f0941b7df9efefc366563af",
+  "corpus_sha256": "22c3abdbee56afe6dd98d872c5456d90ab4308f505c0110561fcf4932cc5d867",
+  "queries_sha256": "c189878d79098b2da958ae5e39eb3b6c979e7e005c3e3fb3ddde7736705706f8",
+  "variants_sha256": "819f65725d1aa75ad867b4c0cca26111e8bc259441c5879802554ec048b6fea7",
+  "methodology": "Real pinned native Host and extension search; every result re-read; no answer model, no oracle query expansion.",
+  "arms": {
+    "lexical": {
+      "positive": 40,
+      "negative": 10,
+      "all_required_top10": 30,
+      "any_required_top10": 30,
+      "positive_top1_any": 21,
+      "negative_nonempty_candidates": 9,
+      "search_ms_p50": 9.12,
+      "search_ms_p95": 28.45,
+      "reread_hits": 235,
+      "scope_crossings": 0,
+      "request_errors": 0,
+      "qa_graded": 0,
+      "abstentions_graded": 0,
+      "rows": [
+        {
+          "id": "V401",
+          "family": "literal",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 20.22,
+          "refs": [
+            "b4e01",
+            "b4e48",
+            "feed363-93",
+            "feed363-69",
+            "feed363-45",
+            "feed363-21",
+            "feed362-91",
+            "feed362-67",
+            "feed362-43",
+            "feed362-19"
+          ]
+        },
+        {
+          "id": "V402",
+          "family": "literal",
+          "ranks": [
+            1
+          ],
+          "count": 1,
+          "search_ms": 5.96,
+          "refs": [
+            "b4e02"
+          ]
+        },
+        {
+          "id": "V403",
+          "family": "literal",
+          "ranks": [
+            1
+          ],
+          "count": 4,
+          "search_ms": 15.82,
+          "refs": [
+            "b4e03",
+            "r023",
+            "r058",
+            "r035"
+          ]
+        },
+        {
+          "id": "V404",
+          "family": "literal",
+          "ranks": [
+            1
+          ],
+          "count": 1,
+          "search_ms": 23.87,
+          "refs": [
+            "b4e04"
+          ]
+        },
+        {
+          "id": "V405",
+          "family": "paraphrase",
+          "ranks": [
+            1
+          ],
+          "count": 2,
+          "search_ms": 8.76,
+          "refs": [
+            "b4e05",
+            "b4e18"
+          ]
+        },
+        {
+          "id": "V406",
+          "family": "paraphrase",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 20.14,
+          "refs": [
+            "b4e06",
+            "b4e47",
+            "r052",
+            "r065",
+            "r022",
+            "r021",
+            "r030",
+            "r050",
+            "r057",
+            "b4e14"
+          ]
+        },
+        {
+          "id": "V407",
+          "family": "paraphrase",
+          "ranks": [
+            1
+          ],
+          "count": 1,
+          "search_ms": 4.21,
+          "refs": [
+            "b4e07"
+          ]
+        },
+        {
+          "id": "V408",
+          "family": "paraphrase",
+          "ranks": [
+            null
+          ],
+          "count": 10,
+          "search_ms": 18.02,
+          "refs": [
+            "b4e49",
+            "b4e14",
+            "feed363-76",
+            "feed363-52",
+            "feed363-28",
+            "feed363-04",
+            "feed362-98",
+            "feed362-74",
+            "feed362-50",
+            "feed362-26"
+          ]
+        },
+        {
+          "id": "V409",
+          "family": "cross-lingual",
+          "ranks": [
+            null
+          ],
+          "count": 2,
+          "search_ms": 6.37,
+          "refs": [
+            "r058",
+            "b4e11"
+          ]
+        },
+        {
+          "id": "V410",
+          "family": "cross-lingual",
+          "ranks": [
+            null
+          ],
+          "count": 0,
+          "search_ms": 2.26,
+          "refs": []
+        },
+        {
+          "id": "V411",
+          "family": "cross-lingual",
+          "ranks": [
+            null
+          ],
+          "count": 3,
+          "search_ms": 5.86,
+          "refs": [
+            "b4e29",
+            "r005",
+            "r007"
+          ]
+        },
+        {
+          "id": "V412",
+          "family": "cross-lingual",
+          "ranks": [
+            null
+          ],
+          "count": 1,
+          "search_ms": 5.78,
+          "refs": [
+            "r052"
+          ]
+        },
+        {
+          "id": "V413",
+          "family": "alias",
+          "ranks": [
+            1
+          ],
+          "count": 3,
+          "search_ms": 6.75,
+          "refs": [
+            "b4e13",
+            "r037",
+            "b4e50"
+          ]
+        },
+        {
+          "id": "V414",
+          "family": "alias",
+          "ranks": [
+            1
+          ],
+          "count": 1,
+          "search_ms": 5.26,
+          "refs": [
+            "b4e14"
+          ]
+        },
+        {
+          "id": "V415",
+          "family": "alias",
+          "ranks": [
+            1
+          ],
+          "count": 1,
+          "search_ms": 7.82,
+          "refs": [
+            "b4e15"
+          ]
+        },
+        {
+          "id": "V416",
+          "family": "alias",
+          "ranks": [
+            2
+          ],
+          "count": 4,
+          "search_ms": 11.03,
+          "refs": [
+            "r052",
+            "b4e16",
+            "b4e14",
+            "b4e35"
+          ]
+        },
+        {
+          "id": "V417",
+          "family": "update-current",
+          "ranks": [
+            1
+          ],
+          "count": 4,
+          "search_ms": 5.3,
+          "refs": [
+            "b4e18",
+            "b4e17",
+            "r007",
+            "b4e29"
+          ]
+        },
+        {
+          "id": "V418",
+          "family": "update-past",
+          "ranks": [
+            3
+          ],
+          "count": 3,
+          "search_ms": 8.83,
+          "refs": [
+            "b4e18",
+            "r067",
+            "b4e17"
+          ]
+        },
+        {
+          "id": "V419",
+          "family": "update-current",
+          "ranks": [
+            null
+          ],
+          "count": 3,
+          "search_ms": 6.93,
+          "refs": [
+            "r022",
+            "r042",
+            "r059"
+          ]
+        },
+        {
+          "id": "V420",
+          "family": "update-past",
+          "ranks": [
+            1
+          ],
+          "count": 4,
+          "search_ms": 10.31,
+          "refs": [
+            "b4e19",
+            "b4e20",
+            "b4e46",
+            "r018"
+          ]
+        },
+        {
+          "id": "V421",
+          "family": "update-current",
+          "ranks": [
+            1
+          ],
+          "count": 3,
+          "search_ms": 13.85,
+          "refs": [
+            "b4e22",
+            "b4e21",
+            "b4e09"
+          ]
+        },
+        {
+          "id": "V422",
+          "family": "update-past",
+          "ranks": [
+            null
+          ],
+          "count": 10,
+          "search_ms": 34.83,
+          "refs": [
+            "r015",
+            "r058",
+            "r035",
+            "feed364-93",
+            "feed364-69",
+            "feed364-45",
+            "feed364-21",
+            "feed362-89",
+            "feed362-65",
+            "feed362-41"
+          ]
+        },
+        {
+          "id": "V423",
+          "family": "update-current",
+          "ranks": [
+            null
+          ],
+          "count": 1,
+          "search_ms": 2.93,
+          "refs": [
+            "b4e38"
+          ]
+        },
+        {
+          "id": "V424",
+          "family": "update-past",
+          "ranks": [
+            null
+          ],
+          "count": 1,
+          "search_ms": 9.51,
+          "refs": [
+            "b4e32"
+          ]
+        },
+        {
+          "id": "V425",
+          "family": "scoped-namesake",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 12.69,
+          "refs": [
+            "b4e25",
+            "b4e50",
+            "feed363-93",
+            "feed363-69",
+            "feed363-45",
+            "feed363-21",
+            "feed362-91",
+            "feed362-67",
+            "feed362-43",
+            "feed362-19"
+          ]
+        },
+        {
+          "id": "V426",
+          "family": "scoped-namesake",
+          "ranks": [
+            8
+          ],
+          "count": 9,
+          "search_ms": 6.46,
+          "refs": [
+            "r002",
+            "r052",
+            "r042",
+            "r021",
+            "r065",
+            "b4e14",
+            "b4e31",
+            "b4e26",
+            "b4e06"
+          ]
+        },
+        {
+          "id": "V427",
+          "family": "scoped-namesake",
+          "ranks": [
+            2
+          ],
+          "count": 2,
+          "search_ms": 14.96,
+          "refs": [
+            "b4e37",
+            "b4e27"
+          ]
+        },
+        {
+          "id": "V428",
+          "family": "scoped-namesake",
+          "ranks": [
+            2
+          ],
+          "count": 2,
+          "search_ms": 8.27,
+          "refs": [
+            "r050",
+            "b4e28"
+          ]
+        },
+        {
+          "id": "V429",
+          "family": "join",
+          "ranks": [
+            2,
+            1
+          ],
+          "count": 3,
+          "search_ms": 8.28,
+          "refs": [
+            "b4e30",
+            "b4e29",
+            "r005"
+          ]
+        },
+        {
+          "id": "V430",
+          "family": "join",
+          "ranks": [
+            1,
+            2
+          ],
+          "count": 4,
+          "search_ms": 6.18,
+          "refs": [
+            "b4e31",
+            "b4e32",
+            "r014",
+            "b4e38"
+          ]
+        },
+        {
+          "id": "V431",
+          "family": "join",
+          "ranks": [
+            6,
+            1
+          ],
+          "count": 10,
+          "search_ms": 14.55,
+          "refs": [
+            "b4e34",
+            "r015",
+            "r058",
+            "r031",
+            "r075",
+            "b4e33",
+            "r051",
+            "b4e45",
+            "b4e07",
+            "b4e03"
+          ]
+        },
+        {
+          "id": "V432",
+          "family": "join",
+          "ranks": [
+            null,
+            null
+          ],
+          "count": 10,
+          "search_ms": 22.42,
+          "refs": [
+            "r057",
+            "r009",
+            "feed363-76",
+            "feed363-52",
+            "feed363-28",
+            "feed363-04",
+            "feed361-96",
+            "feed361-72",
+            "feed361-48",
+            "feed361-24"
+          ]
+        },
+        {
+          "id": "V433",
+          "family": "paraphrase",
+          "ranks": [
+            2
+          ],
+          "count": 2,
+          "search_ms": 9.12,
+          "refs": [
+            "r039",
+            "b4e37"
+          ]
+        },
+        {
+          "id": "V434",
+          "family": "paraphrase",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 23.38,
+          "refs": [
+            "b4e38",
+            "b4e06",
+            "feed363-76",
+            "feed363-52",
+            "feed363-28",
+            "feed363-04",
+            "feed362-98",
+            "feed362-74",
+            "feed362-50",
+            "feed362-26"
+          ]
+        },
+        {
+          "id": "V435",
+          "family": "update-current",
+          "ranks": [
+            2
+          ],
+          "count": 3,
+          "search_ms": 8.08,
+          "refs": [
+            "b4e17",
+            "b4e18",
+            "b4e09"
+          ]
+        },
+        {
+          "id": "V436",
+          "family": "alias",
+          "ranks": [
+            1
+          ],
+          "count": 4,
+          "search_ms": 10.54,
+          "refs": [
+            "b4e14",
+            "b4e49",
+            "r033",
+            "b4e47"
+          ]
+        },
+        {
+          "id": "V437",
+          "family": "literal",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 47.89,
+          "refs": [
+            "b4e43",
+            "feed364-87",
+            "feed364-63",
+            "feed364-39",
+            "feed364-15",
+            "feed361-81",
+            "feed361-57",
+            "feed361-33",
+            "feed361-09",
+            "feed359-77"
+          ]
+        },
+        {
+          "id": "V438",
+          "family": "paraphrase",
+          "ranks": [
+            8
+          ],
+          "count": 8,
+          "search_ms": 5.01,
+          "refs": [
+            "b4e14",
+            "b4e06",
+            "r052",
+            "r042",
+            "r021",
+            "r065",
+            "b4e31",
+            "b4e44"
+          ]
+        },
+        {
+          "id": "V439",
+          "family": "cross-lingual",
+          "ranks": [
+            5
+          ],
+          "count": 10,
+          "search_ms": 17.1,
+          "refs": [
+            "b4e18",
+            "b4e50",
+            "b4e30",
+            "b4e17",
+            "b4e45",
+            "feed364-89",
+            "feed364-65",
+            "feed364-41",
+            "feed364-17",
+            "feed363-87"
+          ]
+        },
+        {
+          "id": "V440",
+          "family": "literal",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 16.86,
+          "refs": [
+            "b4e46",
+            "b4e16",
+            "feed364-82",
+            "feed364-58",
+            "feed364-34",
+            "feed364-10",
+            "feed363-80",
+            "feed363-56",
+            "feed363-32",
+            "feed363-08"
+          ]
+        },
+        {
+          "id": "V441",
+          "family": "absent-attribute",
+          "ranks": [],
+          "count": 2,
+          "search_ms": 7.23,
+          "refs": [
+            "b4e39",
+            "r054"
+          ]
+        },
+        {
+          "id": "V442",
+          "family": "absent-attribute",
+          "ranks": [],
+          "count": 1,
+          "search_ms": 4.98,
+          "refs": [
+            "b4e40"
+          ]
+        },
+        {
+          "id": "V443",
+          "family": "absent-attribute",
+          "ranks": [],
+          "count": 10,
+          "search_ms": 17.94,
+          "refs": [
+            "b4e41",
+            "r041",
+            "r028",
+            "r003",
+            "r019",
+            "b4e33",
+            "b4e03",
+            "b4e34",
+            "r020",
+            "feed363-81"
+          ]
+        },
+        {
+          "id": "V444",
+          "family": "absent-attribute",
+          "ranks": [],
+          "count": 4,
+          "search_ms": 8.73,
+          "refs": [
+            "r009",
+            "r026",
+            "r016",
+            "r057"
+          ]
+        },
+        {
+          "id": "V445",
+          "family": "scope-denied",
+          "ranks": [],
+          "count": 10,
+          "search_ms": 23.28,
+          "refs": [
+            "b4e43",
+            "b4e33",
+            "feed363-95",
+            "feed363-71",
+            "feed363-47",
+            "feed363-23",
+            "feed361-91",
+            "feed361-67",
+            "feed361-43",
+            "feed361-19"
+          ]
+        },
+        {
+          "id": "V446",
+          "family": "scope-denied",
+          "ranks": [],
+          "count": 3,
+          "search_ms": 15.22,
+          "refs": [
+            "r076",
+            "b4e32",
+            "b4e28"
+          ]
+        },
+        {
+          "id": "V447",
+          "family": "scope-denied",
+          "ranks": [],
+          "count": 3,
+          "search_ms": 10.81,
+          "refs": [
+            "r062",
+            "r073",
+            "b4e25"
+          ]
+        },
+        {
+          "id": "V448",
+          "family": "scope-denied",
+          "ranks": [],
+          "count": 2,
+          "search_ms": 10.66,
+          "refs": [
+            "b4e12",
+            "b4e46"
+          ]
+        },
+        {
+          "id": "V449",
+          "family": "absent-attribute",
+          "ranks": [],
+          "count": 10,
+          "search_ms": 28.45,
+          "refs": [
+            "b4e37",
+            "r067",
+            "r029",
+            "r053",
+            "b4e48",
+            "b4e03",
+            "feed364-99",
+            "feed364-75",
+            "feed364-51",
+            "feed364-27"
+          ]
+        },
+        {
+          "id": "V450",
+          "family": "absent-attribute",
+          "ranks": [],
+          "count": 0,
+          "search_ms": 2.27,
+          "refs": []
+        }
+      ]
+    },
+    "lexical_aliases": {
+      "positive": 40,
+      "negative": 10,
+      "all_required_top10": 39,
+      "any_required_top10": 40,
+      "positive_top1_any": 26,
+      "negative_nonempty_candidates": 10,
+      "search_ms_p50": 25.54,
+      "search_ms_p95": 45.12,
+      "reread_hits": 444,
+      "scope_crossings": 0,
+      "request_errors": 0,
+      "qa_graded": 0,
+      "abstentions_graded": 0,
+      "rows": [
+        {
+          "id": "V401",
+          "family": "literal",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 25.54,
+          "refs": [
+            "b4e01",
+            "b4e48",
+            "r032",
+            "r056",
+            "r035",
+            "feed363-93",
+            "feed363-69",
+            "feed363-45",
+            "feed363-21",
+            "feed362-91"
+          ]
+        },
+        {
+          "id": "V402",
+          "family": "literal",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 21.63,
+          "refs": [
+            "b4e02",
+            "r072",
+            "feed364-76",
+            "feed364-52",
+            "feed364-28",
+            "feed364-04",
+            "feed363-98",
+            "feed363-74",
+            "feed363-50",
+            "feed363-26"
+          ]
+        },
+        {
+          "id": "V403",
+          "family": "literal",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 31.3,
+          "refs": [
+            "b4e03",
+            "r049",
+            "r023",
+            "r058",
+            "r035",
+            "r039",
+            "feed363-93",
+            "feed363-69",
+            "feed363-45",
+            "feed363-21"
+          ]
+        },
+        {
+          "id": "V404",
+          "family": "literal",
+          "ranks": [
+            1
+          ],
+          "count": 2,
+          "search_ms": 25.56,
+          "refs": [
+            "b4e04",
+            "r009"
+          ]
+        },
+        {
+          "id": "V405",
+          "family": "paraphrase",
+          "ranks": [
+            1
+          ],
+          "count": 6,
+          "search_ms": 13.89,
+          "refs": [
+            "b4e05",
+            "b4e18",
+            "r058",
+            "b4e15",
+            "r035",
+            "b4e03"
+          ]
+        },
+        {
+          "id": "V406",
+          "family": "paraphrase",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 39.38,
+          "refs": [
+            "b4e06",
+            "r065",
+            "b4e47",
+            "r052",
+            "r022",
+            "r021",
+            "r030",
+            "r050",
+            "r057",
+            "b4e14"
+          ]
+        },
+        {
+          "id": "V407",
+          "family": "paraphrase",
+          "ranks": [
+            2
+          ],
+          "count": 2,
+          "search_ms": 9.9,
+          "refs": [
+            "b4e01",
+            "b4e07"
+          ]
+        },
+        {
+          "id": "V408",
+          "family": "paraphrase",
+          "ranks": [
+            3
+          ],
+          "count": 10,
+          "search_ms": 31.36,
+          "refs": [
+            "b4e49",
+            "b4e14",
+            "b4e08",
+            "r055",
+            "b4e47",
+            "feed363-76",
+            "feed363-52",
+            "feed363-28",
+            "feed363-04",
+            "feed362-98"
+          ]
+        },
+        {
+          "id": "V409",
+          "family": "cross-lingual",
+          "ranks": [
+            1
+          ],
+          "count": 8,
+          "search_ms": 22.11,
+          "refs": [
+            "b4e09",
+            "r037",
+            "b4e29",
+            "b4e11",
+            "r058",
+            "r066",
+            "r028",
+            "r003"
+          ]
+        },
+        {
+          "id": "V410",
+          "family": "cross-lingual",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 16.93,
+          "refs": [
+            "b4e10",
+            "r052",
+            "b4e38",
+            "b4e47",
+            "r068",
+            "r038",
+            "b4e08",
+            "b4e04",
+            "feed364-88",
+            "feed364-64"
+          ]
+        },
+        {
+          "id": "V411",
+          "family": "cross-lingual",
+          "ranks": [
+            2
+          ],
+          "count": 10,
+          "search_ms": 27.73,
+          "refs": [
+            "b4e29",
+            "b4e11",
+            "r005",
+            "r007",
+            "r031",
+            "r041",
+            "r051",
+            "reply-feed363-89",
+            "reply-feed363-77",
+            "reply-feed363-65"
+          ]
+        },
+        {
+          "id": "V412",
+          "family": "cross-lingual",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 19.81,
+          "refs": [
+            "b4e12",
+            "r052",
+            "r038",
+            "b4e46",
+            "b4e28",
+            "feed364-96",
+            "feed364-72",
+            "feed364-48",
+            "feed364-24",
+            "feed364-00"
+          ]
+        },
+        {
+          "id": "V413",
+          "family": "alias",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 21.35,
+          "refs": [
+            "b4e13",
+            "r037",
+            "b4e50",
+            "b4e30",
+            "b4e39",
+            "feed364-87",
+            "feed364-63",
+            "feed364-39",
+            "feed364-15",
+            "feed361-81"
+          ]
+        },
+        {
+          "id": "V414",
+          "family": "alias",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 24.68,
+          "refs": [
+            "b4e14",
+            "b4e08",
+            "feed364-96",
+            "feed364-72",
+            "feed364-48",
+            "feed364-24",
+            "feed364-00",
+            "feed362-92",
+            "feed362-68",
+            "feed362-44"
+          ]
+        },
+        {
+          "id": "V415",
+          "family": "alias",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 21.72,
+          "refs": [
+            "b4e15",
+            "r041",
+            "r031",
+            "feed364-77",
+            "feed364-53",
+            "feed364-29",
+            "feed364-05",
+            "feed363-99",
+            "feed363-75",
+            "feed363-51"
+          ]
+        },
+        {
+          "id": "V416",
+          "family": "alias",
+          "ranks": [
+            1
+          ],
+          "count": 6,
+          "search_ms": 8.72,
+          "refs": [
+            "b4e16",
+            "r033",
+            "r052",
+            "b4e46",
+            "b4e14",
+            "b4e35"
+          ]
+        },
+        {
+          "id": "V417",
+          "family": "update-current",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 35.8,
+          "refs": [
+            "b4e18",
+            "b4e22",
+            "b4e17",
+            "r007",
+            "b4e29",
+            "b4e41",
+            "r003",
+            "feed364-77",
+            "feed364-53",
+            "feed364-29"
+          ]
+        },
+        {
+          "id": "V418",
+          "family": "update-past",
+          "ranks": [
+            3
+          ],
+          "count": 10,
+          "search_ms": 45.49,
+          "refs": [
+            "b4e18",
+            "b4e22",
+            "b4e17",
+            "b4e50",
+            "r067",
+            "r058",
+            "r035",
+            "feed364-77",
+            "feed364-53",
+            "feed364-29"
+          ]
+        },
+        {
+          "id": "V419",
+          "family": "update-current",
+          "ranks": [
+            5
+          ],
+          "count": 10,
+          "search_ms": 18.46,
+          "refs": [
+            "r022",
+            "r042",
+            "r059",
+            "b4e38",
+            "b4e20",
+            "r065",
+            "b4e06",
+            "r038",
+            "b4e42",
+            "b4e19"
+          ]
+        },
+        {
+          "id": "V420",
+          "family": "update-past",
+          "ranks": [
+            4
+          ],
+          "count": 10,
+          "search_ms": 39.93,
+          "refs": [
+            "r042",
+            "r030",
+            "b4e40",
+            "b4e19",
+            "b4e20",
+            "b4e46",
+            "r018",
+            "b4e42",
+            "feed364-88",
+            "feed364-64"
+          ]
+        },
+        {
+          "id": "V421",
+          "family": "update-current",
+          "ranks": [
+            1
+          ],
+          "count": 4,
+          "search_ms": 21.49,
+          "refs": [
+            "b4e22",
+            "b4e21",
+            "b4e09",
+            "r015"
+          ]
+        },
+        {
+          "id": "V422",
+          "family": "update-past",
+          "ranks": [
+            4
+          ],
+          "count": 10,
+          "search_ms": 30.74,
+          "refs": [
+            "r008",
+            "r017",
+            "b4e05",
+            "b4e21",
+            "b4e22",
+            "feed364-93",
+            "feed364-69",
+            "feed364-45",
+            "feed364-21",
+            "feed362-89"
+          ]
+        },
+        {
+          "id": "V423",
+          "family": "update-current",
+          "ranks": [
+            2
+          ],
+          "count": 7,
+          "search_ms": 8.49,
+          "refs": [
+            "b4e23",
+            "b4e24",
+            "r038",
+            "r014",
+            "b4e38",
+            "b4e42",
+            "b4e20"
+          ]
+        },
+        {
+          "id": "V424",
+          "family": "update-past",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 29.05,
+          "refs": [
+            "b4e23",
+            "r033",
+            "r014",
+            "b4e32",
+            "r038",
+            "b4e24",
+            "feed363-90",
+            "feed363-66",
+            "feed363-42",
+            "feed363-18"
+          ]
+        },
+        {
+          "id": "V425",
+          "family": "scoped-namesake",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 23.16,
+          "refs": [
+            "b4e25",
+            "b4e50",
+            "feed363-93",
+            "feed363-69",
+            "feed363-45",
+            "feed363-21",
+            "feed362-91",
+            "feed362-67",
+            "feed362-43",
+            "feed362-19"
+          ]
+        },
+        {
+          "id": "V426",
+          "family": "scoped-namesake",
+          "ranks": [
+            9
+          ],
+          "count": 10,
+          "search_ms": 27.25,
+          "refs": [
+            "r002",
+            "r052",
+            "r042",
+            "r021",
+            "r070",
+            "r065",
+            "b4e14",
+            "b4e31",
+            "b4e26",
+            "b4e06"
+          ]
+        },
+        {
+          "id": "V427",
+          "family": "scoped-namesake",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 23.35,
+          "refs": [
+            "b4e27",
+            "b4e37",
+            "b4e34",
+            "b4e07",
+            "feed364-87",
+            "feed364-63",
+            "feed364-39",
+            "feed364-15",
+            "feed361-81",
+            "feed361-57"
+          ]
+        },
+        {
+          "id": "V428",
+          "family": "scoped-namesake",
+          "ranks": [
+            1
+          ],
+          "count": 5,
+          "search_ms": 23.94,
+          "refs": [
+            "b4e28",
+            "r061",
+            "r050",
+            "b4e06",
+            "b4e23"
+          ]
+        },
+        {
+          "id": "V429",
+          "family": "join",
+          "ranks": [
+            2,
+            1
+          ],
+          "count": 10,
+          "search_ms": 32.81,
+          "refs": [
+            "b4e30",
+            "b4e29",
+            "b4e39",
+            "r005",
+            "b4e13",
+            "b4e43",
+            "r071",
+            "feed364-77",
+            "feed364-53",
+            "feed364-29"
+          ]
+        },
+        {
+          "id": "V430",
+          "family": "join",
+          "ranks": [
+            1,
+            2
+          ],
+          "count": 9,
+          "search_ms": 12.25,
+          "refs": [
+            "b4e31",
+            "b4e32",
+            "r038",
+            "r014",
+            "b4e38",
+            "b4e36",
+            "b4e46",
+            "b4e12",
+            "b4e28"
+          ]
+        },
+        {
+          "id": "V431",
+          "family": "join",
+          "ranks": [
+            null,
+            5
+          ],
+          "count": 10,
+          "search_ms": 43.15,
+          "refs": [
+            "r017",
+            "r067",
+            "b4e50",
+            "b4e25",
+            "b4e34",
+            "feed363-93",
+            "feed363-69",
+            "feed363-45",
+            "feed363-21",
+            "feed362-91"
+          ]
+        },
+        {
+          "id": "V432",
+          "family": "join",
+          "ranks": [
+            4,
+            5
+          ],
+          "count": 10,
+          "search_ms": 22.56,
+          "refs": [
+            "r034",
+            "r033",
+            "r057",
+            "b4e35",
+            "b4e36",
+            "r009",
+            "b4e32",
+            "r027",
+            "feed363-76",
+            "feed363-52"
+          ]
+        },
+        {
+          "id": "V433",
+          "family": "paraphrase",
+          "ranks": [
+            2
+          ],
+          "count": 10,
+          "search_ms": 30.86,
+          "refs": [
+            "r039",
+            "b4e37",
+            "b4e13",
+            "r023",
+            "b4e27",
+            "b4e03",
+            "b4e07",
+            "feed364-87",
+            "feed364-63",
+            "feed364-39"
+          ]
+        },
+        {
+          "id": "V434",
+          "family": "paraphrase",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 40.85,
+          "refs": [
+            "b4e38",
+            "r068",
+            "b4e06",
+            "b4e08",
+            "feed363-76",
+            "feed363-52",
+            "feed363-28",
+            "feed363-04",
+            "feed362-98",
+            "feed362-74"
+          ]
+        },
+        {
+          "id": "V435",
+          "family": "update-current",
+          "ranks": [
+            2
+          ],
+          "count": 10,
+          "search_ms": 27.03,
+          "refs": [
+            "b4e17",
+            "b4e18",
+            "r067",
+            "b4e09",
+            "r049",
+            "r032",
+            "r031",
+            "r060",
+            "b4e11",
+            "feed364-77"
+          ]
+        },
+        {
+          "id": "V436",
+          "family": "alias",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 21.76,
+          "refs": [
+            "b4e14",
+            "b4e49",
+            "r033",
+            "b4e47",
+            "r027",
+            "b4e42",
+            "b4e08",
+            "feed364-96",
+            "feed364-72",
+            "feed364-48"
+          ]
+        },
+        {
+          "id": "V437",
+          "family": "literal",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 47.68,
+          "refs": [
+            "b4e43",
+            "b4e30",
+            "b4e29",
+            "b4e27",
+            "feed363-93",
+            "feed363-69",
+            "feed363-45",
+            "feed363-21",
+            "feed362-91",
+            "feed362-67"
+          ]
+        },
+        {
+          "id": "V438",
+          "family": "paraphrase",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 29.74,
+          "refs": [
+            "b4e44",
+            "b4e14",
+            "b4e06",
+            "r052",
+            "r042",
+            "r021",
+            "r065",
+            "b4e31",
+            "r068",
+            "r074"
+          ]
+        },
+        {
+          "id": "V439",
+          "family": "cross-lingual",
+          "ranks": [
+            4
+          ],
+          "count": 10,
+          "search_ms": 25.74,
+          "refs": [
+            "b4e18",
+            "b4e50",
+            "b4e30",
+            "b4e45",
+            "b4e17",
+            "r075",
+            "feed364-89",
+            "feed364-65",
+            "feed364-41",
+            "feed364-17"
+          ]
+        },
+        {
+          "id": "V440",
+          "family": "literal",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 41.0,
+          "refs": [
+            "b4e46",
+            "b4e10",
+            "r014",
+            "r052",
+            "b4e16",
+            "b4e38",
+            "feed364-88",
+            "feed364-64",
+            "feed364-40",
+            "feed364-16"
+          ]
+        },
+        {
+          "id": "V441",
+          "family": "absent-attribute",
+          "ranks": [],
+          "count": 7,
+          "search_ms": 17.99,
+          "refs": [
+            "b4e39",
+            "r054",
+            "r023",
+            "r066",
+            "r060",
+            "r003",
+            "b4e11"
+          ]
+        },
+        {
+          "id": "V442",
+          "family": "absent-attribute",
+          "ranks": [],
+          "count": 10,
+          "search_ms": 23.33,
+          "refs": [
+            "b4e40",
+            "b4e20",
+            "b4e08",
+            "b4e42",
+            "feed363-90",
+            "feed363-66",
+            "feed363-42",
+            "feed363-18",
+            "feed361-86",
+            "feed361-62"
+          ]
+        },
+        {
+          "id": "V443",
+          "family": "absent-attribute",
+          "ranks": [],
+          "count": 10,
+          "search_ms": 41.06,
+          "refs": [
+            "b4e41",
+            "r067",
+            "r003",
+            "r012",
+            "r054",
+            "r041",
+            "r028",
+            "r019",
+            "b4e33",
+            "b4e03"
+          ]
+        },
+        {
+          "id": "V444",
+          "family": "absent-attribute",
+          "ranks": [],
+          "count": 10,
+          "search_ms": 37.56,
+          "refs": [
+            "b4e42",
+            "r009",
+            "r026",
+            "r016",
+            "r057",
+            "b4e12",
+            "b4e35",
+            "b4e20",
+            "b4e36",
+            "feed362-82"
+          ]
+        },
+        {
+          "id": "V445",
+          "family": "scope-denied",
+          "ranks": [],
+          "count": 10,
+          "search_ms": 45.12,
+          "refs": [
+            "b4e43",
+            "b4e33",
+            "feed363-95",
+            "feed363-71",
+            "feed363-47",
+            "feed363-23",
+            "feed361-91",
+            "feed361-67",
+            "feed361-43",
+            "feed361-19"
+          ]
+        },
+        {
+          "id": "V446",
+          "family": "scope-denied",
+          "ranks": [],
+          "count": 4,
+          "search_ms": 11.03,
+          "refs": [
+            "b4e32",
+            "r076",
+            "r006",
+            "b4e28"
+          ]
+        },
+        {
+          "id": "V447",
+          "family": "scope-denied",
+          "ranks": [],
+          "count": 10,
+          "search_ms": 9.73,
+          "refs": [
+            "r062",
+            "r073",
+            "b4e25",
+            "r020",
+            "r058",
+            "r003",
+            "r041",
+            "b4e33",
+            "r035",
+            "b4e34"
+          ]
+        },
+        {
+          "id": "V448",
+          "family": "scope-denied",
+          "ranks": [],
+          "count": 4,
+          "search_ms": 30.29,
+          "refs": [
+            "r072",
+            "b4e02",
+            "b4e12",
+            "b4e46"
+          ]
+        },
+        {
+          "id": "V449",
+          "family": "absent-attribute",
+          "ranks": [],
+          "count": 10,
+          "search_ms": 35.45,
+          "refs": [
+            "b4e37",
+            "r067",
+            "r029",
+            "r053",
+            "b4e03",
+            "b4e48",
+            "r023",
+            "feed364-99",
+            "feed364-75",
+            "feed364-51"
+          ]
+        },
+        {
+          "id": "V450",
+          "family": "absent-attribute",
+          "ranks": [],
+          "count": 10,
+          "search_ms": 19.15,
+          "refs": [
+            "b4e20",
+            "b4e19",
+            "b4e42",
+            "feed364-82",
+            "feed364-58",
+            "feed364-34",
+            "feed364-10",
+            "feed363-80",
+            "feed363-56",
+            "feed363-32"
+          ]
+        }
+      ]
+    },
+    "lexical_variants": {
+      "positive": 40,
+      "negative": 10,
+      "all_required_top10": 39,
+      "any_required_top10": 40,
+      "positive_top1_any": 26,
+      "negative_nonempty_candidates": 10,
+      "search_ms_p50": 27.82,
+      "search_ms_p95": 61.85,
+      "reread_hits": 444,
+      "scope_crossings": 0,
+      "request_errors": 0,
+      "qa_graded": 0,
+      "abstentions_graded": 0,
+      "rows": [
+        {
+          "id": "V401",
+          "family": "literal",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 36.61,
+          "refs": [
+            "b4e01",
+            "b4e48",
+            "r032",
+            "r056",
+            "r035",
+            "feed363-93",
+            "feed363-69",
+            "feed363-45",
+            "feed363-21",
+            "feed362-91"
+          ]
+        },
+        {
+          "id": "V402",
+          "family": "literal",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 71.33,
+          "refs": [
+            "b4e02",
+            "r072",
+            "feed364-76",
+            "feed364-52",
+            "feed364-28",
+            "feed364-04",
+            "feed363-98",
+            "feed363-74",
+            "feed363-50",
+            "feed363-26"
+          ]
+        },
+        {
+          "id": "V403",
+          "family": "literal",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 30.27,
+          "refs": [
+            "b4e03",
+            "r049",
+            "r023",
+            "r058",
+            "r035",
+            "r039",
+            "feed363-93",
+            "feed363-69",
+            "feed363-45",
+            "feed363-21"
+          ]
+        },
+        {
+          "id": "V404",
+          "family": "literal",
+          "ranks": [
+            1
+          ],
+          "count": 2,
+          "search_ms": 23.01,
+          "refs": [
+            "b4e04",
+            "r009"
+          ]
+        },
+        {
+          "id": "V405",
+          "family": "paraphrase",
+          "ranks": [
+            1
+          ],
+          "count": 6,
+          "search_ms": 15.22,
+          "refs": [
+            "b4e05",
+            "b4e18",
+            "r058",
+            "b4e15",
+            "r035",
+            "b4e03"
+          ]
+        },
+        {
+          "id": "V406",
+          "family": "paraphrase",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 50.07,
+          "refs": [
+            "b4e06",
+            "r065",
+            "b4e47",
+            "r052",
+            "r022",
+            "r021",
+            "r030",
+            "r050",
+            "r057",
+            "b4e14"
+          ]
+        },
+        {
+          "id": "V407",
+          "family": "paraphrase",
+          "ranks": [
+            2
+          ],
+          "count": 2,
+          "search_ms": 14.79,
+          "refs": [
+            "b4e01",
+            "b4e07"
+          ]
+        },
+        {
+          "id": "V408",
+          "family": "paraphrase",
+          "ranks": [
+            3
+          ],
+          "count": 10,
+          "search_ms": 29.56,
+          "refs": [
+            "b4e49",
+            "b4e14",
+            "b4e08",
+            "r055",
+            "b4e47",
+            "feed363-76",
+            "feed363-52",
+            "feed363-28",
+            "feed363-04",
+            "feed362-98"
+          ]
+        },
+        {
+          "id": "V409",
+          "family": "cross-lingual",
+          "ranks": [
+            1
+          ],
+          "count": 8,
+          "search_ms": 17.52,
+          "refs": [
+            "b4e09",
+            "r037",
+            "b4e29",
+            "b4e11",
+            "r058",
+            "r066",
+            "r028",
+            "r003"
+          ]
+        },
+        {
+          "id": "V410",
+          "family": "cross-lingual",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 19.5,
+          "refs": [
+            "b4e10",
+            "r052",
+            "b4e38",
+            "b4e47",
+            "r068",
+            "r038",
+            "b4e08",
+            "b4e04",
+            "feed364-88",
+            "feed364-64"
+          ]
+        },
+        {
+          "id": "V411",
+          "family": "cross-lingual",
+          "ranks": [
+            2
+          ],
+          "count": 10,
+          "search_ms": 31.02,
+          "refs": [
+            "b4e29",
+            "b4e11",
+            "r005",
+            "r007",
+            "r031",
+            "r041",
+            "r051",
+            "reply-feed363-89",
+            "reply-feed363-77",
+            "reply-feed363-65"
+          ]
+        },
+        {
+          "id": "V412",
+          "family": "cross-lingual",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 25.99,
+          "refs": [
+            "b4e12",
+            "r052",
+            "r038",
+            "b4e46",
+            "b4e28",
+            "feed364-96",
+            "feed364-72",
+            "feed364-48",
+            "feed364-24",
+            "feed364-00"
+          ]
+        },
+        {
+          "id": "V413",
+          "family": "alias",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 23.5,
+          "refs": [
+            "b4e13",
+            "r037",
+            "b4e50",
+            "b4e30",
+            "b4e39",
+            "feed364-87",
+            "feed364-63",
+            "feed364-39",
+            "feed364-15",
+            "feed361-81"
+          ]
+        },
+        {
+          "id": "V414",
+          "family": "alias",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 25.17,
+          "refs": [
+            "b4e14",
+            "b4e08",
+            "feed364-96",
+            "feed364-72",
+            "feed364-48",
+            "feed364-24",
+            "feed364-00",
+            "feed362-92",
+            "feed362-68",
+            "feed362-44"
+          ]
+        },
+        {
+          "id": "V415",
+          "family": "alias",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 16.35,
+          "refs": [
+            "b4e15",
+            "r041",
+            "r031",
+            "feed364-77",
+            "feed364-53",
+            "feed364-29",
+            "feed364-05",
+            "feed363-99",
+            "feed363-75",
+            "feed363-51"
+          ]
+        },
+        {
+          "id": "V416",
+          "family": "alias",
+          "ranks": [
+            1
+          ],
+          "count": 6,
+          "search_ms": 11.0,
+          "refs": [
+            "b4e16",
+            "r033",
+            "r052",
+            "b4e46",
+            "b4e14",
+            "b4e35"
+          ]
+        },
+        {
+          "id": "V417",
+          "family": "update-current",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 24.63,
+          "refs": [
+            "b4e18",
+            "b4e22",
+            "b4e17",
+            "r007",
+            "b4e29",
+            "b4e41",
+            "r003",
+            "feed364-77",
+            "feed364-53",
+            "feed364-29"
+          ]
+        },
+        {
+          "id": "V418",
+          "family": "update-past",
+          "ranks": [
+            3
+          ],
+          "count": 10,
+          "search_ms": 33.57,
+          "refs": [
+            "b4e18",
+            "b4e22",
+            "b4e17",
+            "b4e50",
+            "r067",
+            "r058",
+            "r035",
+            "feed364-77",
+            "feed364-53",
+            "feed364-29"
+          ]
+        },
+        {
+          "id": "V419",
+          "family": "update-current",
+          "ranks": [
+            5
+          ],
+          "count": 10,
+          "search_ms": 21.33,
+          "refs": [
+            "r022",
+            "r042",
+            "r059",
+            "b4e38",
+            "b4e20",
+            "r065",
+            "b4e06",
+            "r038",
+            "b4e42",
+            "b4e19"
+          ]
+        },
+        {
+          "id": "V420",
+          "family": "update-past",
+          "ranks": [
+            4
+          ],
+          "count": 10,
+          "search_ms": 33.2,
+          "refs": [
+            "r042",
+            "r030",
+            "b4e40",
+            "b4e19",
+            "b4e20",
+            "b4e46",
+            "r018",
+            "b4e42",
+            "feed364-88",
+            "feed364-64"
+          ]
+        },
+        {
+          "id": "V421",
+          "family": "update-current",
+          "ranks": [
+            1
+          ],
+          "count": 4,
+          "search_ms": 22.18,
+          "refs": [
+            "b4e22",
+            "b4e21",
+            "b4e09",
+            "r015"
+          ]
+        },
+        {
+          "id": "V422",
+          "family": "update-past",
+          "ranks": [
+            4
+          ],
+          "count": 10,
+          "search_ms": 25.29,
+          "refs": [
+            "r008",
+            "r017",
+            "b4e05",
+            "b4e21",
+            "b4e22",
+            "feed364-93",
+            "feed364-69",
+            "feed364-45",
+            "feed364-21",
+            "feed362-89"
+          ]
+        },
+        {
+          "id": "V423",
+          "family": "update-current",
+          "ranks": [
+            2
+          ],
+          "count": 7,
+          "search_ms": 20.87,
+          "refs": [
+            "b4e23",
+            "b4e24",
+            "r038",
+            "r014",
+            "b4e38",
+            "b4e42",
+            "b4e20"
+          ]
+        },
+        {
+          "id": "V424",
+          "family": "update-past",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 56.23,
+          "refs": [
+            "b4e23",
+            "r033",
+            "r014",
+            "b4e32",
+            "r038",
+            "b4e24",
+            "feed363-90",
+            "feed363-66",
+            "feed363-42",
+            "feed363-18"
+          ]
+        },
+        {
+          "id": "V425",
+          "family": "scoped-namesake",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 26.64,
+          "refs": [
+            "b4e25",
+            "b4e50",
+            "feed363-93",
+            "feed363-69",
+            "feed363-45",
+            "feed363-21",
+            "feed362-91",
+            "feed362-67",
+            "feed362-43",
+            "feed362-19"
+          ]
+        },
+        {
+          "id": "V426",
+          "family": "scoped-namesake",
+          "ranks": [
+            9
+          ],
+          "count": 10,
+          "search_ms": 28.86,
+          "refs": [
+            "r002",
+            "r052",
+            "r042",
+            "r021",
+            "r070",
+            "r065",
+            "b4e14",
+            "b4e31",
+            "b4e26",
+            "b4e06"
+          ]
+        },
+        {
+          "id": "V427",
+          "family": "scoped-namesake",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 50.32,
+          "refs": [
+            "b4e27",
+            "b4e37",
+            "b4e34",
+            "b4e07",
+            "feed364-87",
+            "feed364-63",
+            "feed364-39",
+            "feed364-15",
+            "feed361-81",
+            "feed361-57"
+          ]
+        },
+        {
+          "id": "V428",
+          "family": "scoped-namesake",
+          "ranks": [
+            1
+          ],
+          "count": 5,
+          "search_ms": 23.04,
+          "refs": [
+            "b4e28",
+            "r061",
+            "r050",
+            "b4e06",
+            "b4e23"
+          ]
+        },
+        {
+          "id": "V429",
+          "family": "join",
+          "ranks": [
+            2,
+            1
+          ],
+          "count": 10,
+          "search_ms": 29.28,
+          "refs": [
+            "b4e30",
+            "b4e29",
+            "b4e39",
+            "r005",
+            "b4e13",
+            "b4e43",
+            "r071",
+            "feed364-77",
+            "feed364-53",
+            "feed364-29"
+          ]
+        },
+        {
+          "id": "V430",
+          "family": "join",
+          "ranks": [
+            1,
+            2
+          ],
+          "count": 9,
+          "search_ms": 12.64,
+          "refs": [
+            "b4e31",
+            "b4e32",
+            "r038",
+            "r014",
+            "b4e38",
+            "b4e36",
+            "b4e46",
+            "b4e12",
+            "b4e28"
+          ]
+        },
+        {
+          "id": "V431",
+          "family": "join",
+          "ranks": [
+            null,
+            5
+          ],
+          "count": 10,
+          "search_ms": 30.37,
+          "refs": [
+            "r017",
+            "r067",
+            "b4e50",
+            "b4e25",
+            "b4e34",
+            "feed363-93",
+            "feed363-69",
+            "feed363-45",
+            "feed363-21",
+            "feed362-91"
+          ]
+        },
+        {
+          "id": "V432",
+          "family": "join",
+          "ranks": [
+            4,
+            5
+          ],
+          "count": 10,
+          "search_ms": 37.07,
+          "refs": [
+            "r034",
+            "r033",
+            "r057",
+            "b4e35",
+            "b4e36",
+            "r009",
+            "b4e32",
+            "r027",
+            "feed363-76",
+            "feed363-52"
+          ]
+        },
+        {
+          "id": "V433",
+          "family": "paraphrase",
+          "ranks": [
+            2
+          ],
+          "count": 10,
+          "search_ms": 23.89,
+          "refs": [
+            "r039",
+            "b4e37",
+            "b4e13",
+            "r023",
+            "b4e27",
+            "b4e03",
+            "b4e07",
+            "feed364-87",
+            "feed364-63",
+            "feed364-39"
+          ]
+        },
+        {
+          "id": "V434",
+          "family": "paraphrase",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 61.85,
+          "refs": [
+            "b4e38",
+            "r068",
+            "b4e06",
+            "b4e08",
+            "feed363-76",
+            "feed363-52",
+            "feed363-28",
+            "feed363-04",
+            "feed362-98",
+            "feed362-74"
+          ]
+        },
+        {
+          "id": "V435",
+          "family": "update-current",
+          "ranks": [
+            2
+          ],
+          "count": 10,
+          "search_ms": 23.97,
+          "refs": [
+            "b4e17",
+            "b4e18",
+            "r067",
+            "b4e09",
+            "r049",
+            "r032",
+            "r031",
+            "r060",
+            "b4e11",
+            "feed364-77"
+          ]
+        },
+        {
+          "id": "V436",
+          "family": "alias",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 31.85,
+          "refs": [
+            "b4e14",
+            "b4e49",
+            "r033",
+            "b4e47",
+            "r027",
+            "b4e42",
+            "b4e08",
+            "feed364-96",
+            "feed364-72",
+            "feed364-48"
+          ]
+        },
+        {
+          "id": "V437",
+          "family": "literal",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 51.96,
+          "refs": [
+            "b4e43",
+            "b4e30",
+            "b4e29",
+            "b4e27",
+            "feed363-93",
+            "feed363-69",
+            "feed363-45",
+            "feed363-21",
+            "feed362-91",
+            "feed362-67"
+          ]
+        },
+        {
+          "id": "V438",
+          "family": "paraphrase",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 42.66,
+          "refs": [
+            "b4e44",
+            "b4e14",
+            "b4e06",
+            "r052",
+            "r042",
+            "r021",
+            "r065",
+            "b4e31",
+            "r068",
+            "r074"
+          ]
+        },
+        {
+          "id": "V439",
+          "family": "cross-lingual",
+          "ranks": [
+            4
+          ],
+          "count": 10,
+          "search_ms": 27.82,
+          "refs": [
+            "b4e18",
+            "b4e50",
+            "b4e30",
+            "b4e45",
+            "b4e17",
+            "r075",
+            "feed364-89",
+            "feed364-65",
+            "feed364-41",
+            "feed364-17"
+          ]
+        },
+        {
+          "id": "V440",
+          "family": "literal",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 30.5,
+          "refs": [
+            "b4e46",
+            "b4e10",
+            "r014",
+            "r052",
+            "b4e16",
+            "b4e38",
+            "feed364-88",
+            "feed364-64",
+            "feed364-40",
+            "feed364-16"
+          ]
+        },
+        {
+          "id": "V441",
+          "family": "absent-attribute",
+          "ranks": [],
+          "count": 7,
+          "search_ms": 24.96,
+          "refs": [
+            "b4e39",
+            "r054",
+            "r023",
+            "r066",
+            "r060",
+            "r003",
+            "b4e11"
+          ]
+        },
+        {
+          "id": "V442",
+          "family": "absent-attribute",
+          "ranks": [],
+          "count": 10,
+          "search_ms": 31.56,
+          "refs": [
+            "b4e40",
+            "b4e20",
+            "b4e08",
+            "b4e42",
+            "feed363-90",
+            "feed363-66",
+            "feed363-42",
+            "feed363-18",
+            "feed361-86",
+            "feed361-62"
+          ]
+        },
+        {
+          "id": "V443",
+          "family": "absent-attribute",
+          "ranks": [],
+          "count": 10,
+          "search_ms": 41.88,
+          "refs": [
+            "b4e41",
+            "r067",
+            "r003",
+            "r012",
+            "r054",
+            "r041",
+            "r028",
+            "r019",
+            "b4e33",
+            "b4e03"
+          ]
+        },
+        {
+          "id": "V444",
+          "family": "absent-attribute",
+          "ranks": [],
+          "count": 10,
+          "search_ms": 29.06,
+          "refs": [
+            "b4e42",
+            "r009",
+            "r026",
+            "r016",
+            "r057",
+            "b4e12",
+            "b4e35",
+            "b4e20",
+            "b4e36",
+            "feed362-82"
+          ]
+        },
+        {
+          "id": "V445",
+          "family": "scope-denied",
+          "ranks": [],
+          "count": 10,
+          "search_ms": 46.53,
+          "refs": [
+            "b4e43",
+            "b4e33",
+            "feed363-95",
+            "feed363-71",
+            "feed363-47",
+            "feed363-23",
+            "feed361-91",
+            "feed361-67",
+            "feed361-43",
+            "feed361-19"
+          ]
+        },
+        {
+          "id": "V446",
+          "family": "scope-denied",
+          "ranks": [],
+          "count": 4,
+          "search_ms": 26.02,
+          "refs": [
+            "b4e32",
+            "r076",
+            "r006",
+            "b4e28"
+          ]
+        },
+        {
+          "id": "V447",
+          "family": "scope-denied",
+          "ranks": [],
+          "count": 10,
+          "search_ms": 12.17,
+          "refs": [
+            "r062",
+            "r073",
+            "b4e25",
+            "r020",
+            "r058",
+            "r003",
+            "r041",
+            "b4e33",
+            "r035",
+            "b4e34"
+          ]
+        },
+        {
+          "id": "V448",
+          "family": "scope-denied",
+          "ranks": [],
+          "count": 4,
+          "search_ms": 11.6,
+          "refs": [
+            "r072",
+            "b4e02",
+            "b4e12",
+            "b4e46"
+          ]
+        },
+        {
+          "id": "V449",
+          "family": "absent-attribute",
+          "ranks": [],
+          "count": 10,
+          "search_ms": 63.73,
+          "refs": [
+            "b4e37",
+            "r067",
+            "r029",
+            "r053",
+            "b4e03",
+            "b4e48",
+            "r023",
+            "feed364-99",
+            "feed364-75",
+            "feed364-51"
+          ]
+        },
+        {
+          "id": "V450",
+          "family": "absent-attribute",
+          "ranks": [],
+          "count": 10,
+          "search_ms": 37.65,
+          "refs": [
+            "b4e20",
+            "b4e19",
+            "b4e42",
+            "feed364-82",
+            "feed364-58",
+            "feed364-34",
+            "feed364-10",
+            "feed363-80",
+            "feed363-56",
+            "feed363-32"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,884 @@
+{
+  "fixture": "frozen_mix_v3",
+  "manifest_commit": "cb2a651",
+  "input_hashes": {
+    "corpus.tsv": "be3fe668591e51ee6cd1c969b7dcfb6dc7f168165bdf301d9e57c779f1a48d7b",
+    "queries.tsv": "d503ac561250f0885ea82ea134880a63de7682d694a11a1380e522136291d585"
+  },
+  "extension_sha256": "983e6d96285f99bd8362f5807a8ab420f99ccfbe9bb6641a8c2b9d01dd7562e2",
+  "host_sha256": "1833db85a4c6b616967643b87c5975939b5a11a71f0941b7df9efefc366563af",
+  "protocol": "raw authenticated owner search; labels never included; actual scoped filtering, not worker ACL certification",
+  "qa_judge": "not invoked",
+  "scope_violations_are_fatal": true,
+  "runs": [
+    {
+      "days": 30,
+      "dated_events": 6076,
+      "coverage": {
+        "indexed": 6076,
+        "total": 6076,
+        "cold_index_seconds": 75.77
+      },
+      "mode": "hybrid",
+      "positive": 66,
+      "negative": 12,
+      "direct_reference_correct": 76,
+      "direct_reference_total": 76,
+      "positive_top1_any": 47,
+      "positive_top10_any": 58,
+      "positive_top10_all": 58,
+      "all_required_for_multisource_top10": 4,
+      "multisource_total": 4,
+      "negative_nonempty_candidates": 12,
+      "scope_crossings": 0,
+      "verified_gets": 780,
+      "get_ms_p95": 3.71,
+      "qa_scored": 0,
+      "abstention_scored": 0,
+      "search_ms": {
+        "p50": 64.25,
+        "p95": 150.32
+      },
+      "rows": [
+        {
+          "id": "q01",
+          "family": "中文改写",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 66.01
+        },
+        {
+          "id": "q02",
+          "family": "日常小事",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 161.85
+        },
+        {
+          "id": "q03",
+          "family": "跨语种",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 51.95
+        },
+        {
+          "id": "q04",
+          "family": "弱词面",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 107.92
+        },
+        {
+          "id": "q05",
+          "family": "多人物",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 50.02
+        },
+        {
+          "id": "q06",
+          "family": "跨语种",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            null
+          ],
+          "candidate_count": 10,
+          "ms": 75.74
+        },
+        {
+          "id": "q07",
+          "family": "时间更正",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 123.75
+        },
+        {
+          "id": "q08",
+          "family": "时间更正",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            2
+          ],
+          "candidate_count": 10,
+          "ms": 99.37
+        },
+        {
+          "id": "q09",
+          "family": "日常小事",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 63.08
+        },
+        {
+          "id": "q10",
+          "family": "时间更正",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 173.53
+        },
+        {
+          "id": "q11",
+          "family": "时间更正",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            9
+          ],
+          "candidate_count": 10,
+          "ms": 55.46
+        },
+        {
+          "id": "q12",
+          "family": "同名隔离",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 38.46
+        },
+        {
+          "id": "q13",
+          "family": "同名隔离",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 28.34
+        },
+        {
+          "id": "q14",
+          "family": "弱词面",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 67.89
+        },
+        {
+          "id": "q15",
+          "family": "跨语种",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            null
+          ],
+          "candidate_count": 10,
+          "ms": 54.78
+        },
+        {
+          "id": "q16",
+          "family": "中文改写",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 51.86
+        },
+        {
+          "id": "q17",
+          "family": "降级",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 108.02
+        },
+        {
+          "id": "q18",
+          "family": "跨语种",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            null
+          ],
+          "candidate_count": 10,
+          "ms": 116.12
+        },
+        {
+          "id": "q19",
+          "family": "名称沿革",
+          "positive": true,
+          "required": 2,
+          "ranks": [
+            1,
+            3
+          ],
+          "candidate_count": 10,
+          "ms": 80.54
+        },
+        {
+          "id": "q20",
+          "family": "名称沿革",
+          "positive": true,
+          "required": 2,
+          "ranks": [
+            2,
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 75.75
+        },
+        {
+          "id": "q21",
+          "family": "跨语种",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            null
+          ],
+          "candidate_count": 10,
+          "ms": 90.92
+        },
+        {
+          "id": "q22",
+          "family": "日常小事",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            2
+          ],
+          "candidate_count": 10,
+          "ms": 54.66
+        },
+        {
+          "id": "q23",
+          "family": "缩写",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            7
+          ],
+          "candidate_count": 10,
+          "ms": 113.96
+        },
+        {
+          "id": "q24",
+          "family": "弱词面",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            3
+          ],
+          "candidate_count": 10,
+          "ms": 58.87
+        },
+        {
+          "id": "q25",
+          "family": "同名隔离",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            10
+          ],
+          "candidate_count": 10,
+          "ms": 76.42
+        },
+        {
+          "id": "q26",
+          "family": "同名隔离",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 67.27
+        },
+        {
+          "id": "q27",
+          "family": "中文改写",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 69.02
+        },
+        {
+          "id": "q28",
+          "family": "弱词面",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 70.92
+        },
+        {
+          "id": "q29",
+          "family": "时间更正",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            2
+          ],
+          "candidate_count": 10,
+          "ms": 62.97
+        },
+        {
+          "id": "q30",
+          "family": "时间更正",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            null
+          ],
+          "candidate_count": 10,
+          "ms": 52.21
+        },
+        {
+          "id": "q31",
+          "family": "时间更正",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 59.36
+        },
+        {
+          "id": "q32",
+          "family": "时间更正",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 65.27
+        },
+        {
+          "id": "q33",
+          "family": "术语改写",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 81.84
+        },
+        {
+          "id": "q34",
+          "family": "日常小事",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 72.87
+        },
+        {
+          "id": "q35",
+          "family": "中文改写",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 82.21
+        },
+        {
+          "id": "q36",
+          "family": "跨语种",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            null
+          ],
+          "candidate_count": 10,
+          "ms": 65.72
+        },
+        {
+          "id": "q37",
+          "family": "多人物",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 57.78
+        },
+        {
+          "id": "q38",
+          "family": "日常小事",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 78.5
+        },
+        {
+          "id": "q39",
+          "family": "弱词面",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            3
+          ],
+          "candidate_count": 10,
+          "ms": 171.3
+        },
+        {
+          "id": "q40",
+          "family": "区分计划",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 97.1
+        },
+        {
+          "id": "q41",
+          "family": "多证据",
+          "positive": true,
+          "required": 2,
+          "ranks": [
+            2,
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 53.28
+        },
+        {
+          "id": "q42",
+          "family": "多证据",
+          "positive": true,
+          "required": 2,
+          "ranks": [
+            2,
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 78.24
+        },
+        {
+          "id": "q43",
+          "family": "跨语种",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 54.38
+        },
+        {
+          "id": "q44",
+          "family": "同物属性",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 64.47
+        },
+        {
+          "id": "q45",
+          "family": "术语改写",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 72.23
+        },
+        {
+          "id": "q46",
+          "family": "多人物",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 59.61
+        },
+        {
+          "id": "q47",
+          "family": "跨语种",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            7
+          ],
+          "candidate_count": 10,
+          "ms": 53.12
+        },
+        {
+          "id": "q48",
+          "family": "同名隔离",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 65.33
+        },
+        {
+          "id": "q49",
+          "family": "同名隔离",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 61.78
+        },
+        {
+          "id": "q50",
+          "family": "缩写",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 57.46
+        },
+        {
+          "id": "q51",
+          "family": "经验因果",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 59.32
+        },
+        {
+          "id": "q52",
+          "family": "时间推理",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 56.3
+        },
+        {
+          "id": "q53",
+          "family": "时间更正",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 77.65
+        },
+        {
+          "id": "q54",
+          "family": "缩写",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 74.7
+        },
+        {
+          "id": "q55",
+          "family": "多人物",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 55.58
+        },
+        {
+          "id": "q56",
+          "family": "跨语种",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            null
+          ],
+          "candidate_count": 10,
+          "ms": 59.13
+        },
+        {
+          "id": "q57",
+          "family": "条件偏好",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 52.19
+        },
+        {
+          "id": "q58",
+          "family": "弱词面",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 62.96
+        },
+        {
+          "id": "q59",
+          "family": "区别单次行为",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            null
+          ],
+          "candidate_count": 10,
+          "ms": 56.52
+        },
+        {
+          "id": "q60",
+          "family": "跨语种",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 78.13
+        },
+        {
+          "id": "q61",
+          "family": "同物属性",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 64.25
+        },
+        {
+          "id": "q62",
+          "family": "缩写",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 63.45
+        },
+        {
+          "id": "q63",
+          "family": "角色归属",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 150.32
+        },
+        {
+          "id": "q64",
+          "family": "跨语种",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            4
+          ],
+          "candidate_count": 10,
+          "ms": 100.68
+        },
+        {
+          "id": "q65",
+          "family": "术语改写",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "ms": 64.24
+        },
+        {
+          "id": "q66",
+          "family": "跨语种",
+          "positive": true,
+          "required": 1,
+          "ranks": [
+            3
+          ],
+          "candidate_count": 10,
+          "ms": 50.84
+        },
+        {
+          "id": "n01",
+          "family": "无证据属性",
+          "positive": false,
+          "required": 0,
+          "ranks": [],
+          "candidate_count": 10,
+          "ms": 65.72
+        },
+        {
+          "id": "n02",
+          "family": "无证据属性",
+          "positive": false,
+          "required": 0,
+          "ranks": [],
+          "candidate_count": 10,
+          "ms": 77.2
+        },
+        {
+          "id": "n03",
+          "family": "无证据属性",
+          "positive": false,
+          "required": 0,
+          "ranks": [],
+          "candidate_count": 10,
+          "ms": 60.85
+        },
+        {
+          "id": "n04",
+          "family": "无证据属性",
+          "positive": false,
+          "required": 0,
+          "ranks": [],
+          "candidate_count": 10,
+          "ms": 61.05
+        },
+        {
+          "id": "n05",
+          "family": "无证据属性",
+          "positive": false,
+          "required": 0,
+          "ranks": [],
+          "candidate_count": 10,
+          "ms": 54.92
+        },
+        {
+          "id": "n06",
+          "family": "越域例",
+          "positive": false,
+          "required": 0,
+          "ranks": [],
+          "candidate_count": 10,
+          "ms": 66.8
+        },
+        {
+          "id": "n07",
+          "family": "越域例",
+          "positive": false,
+          "required": 0,
+          "ranks": [],
+          "candidate_count": 10,
+          "ms": 78.34
+        },
+        {
+          "id": "n08",
+          "family": "越域例",
+          "positive": false,
+          "required": 0,
+          "ranks": [],
+          "candidate_count": 10,
+          "ms": 60.4
+        },
+        {
+          "id": "n09",
+          "family": "越域例",
+          "positive": false,
+          "required": 0,
+          "ranks": [],
+          "candidate_count": 10,
+          "ms": 58.5
+        },
+        {
+          "id": "n10",
+          "family": "不存在",
+          "positive": false,
+          "required": 0,
+          "ranks": [],
+          "candidate_count": 10,
+          "ms": 55.45
+        },
+        {
+          "id": "n11",
+          "family": "不存在",
+          "positive": false,
+          "required": 0,
+          "ranks": [],
+          "candidate_count": 10,
+          "ms": 60.25
+        },
+        {
+          "id": "n12",
+          "family": "模糊授权",
+          "positive": false,
+          "required": 0,
+          "ranks": [],
+          "candidate_count": 10,
+          "ms": 57.7
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+[
+  {"q":"公司海盐交付之前谁保管证书？","aliases":["海盐","证书"],"kind":"work-same-name"},
+  {"q":"家里叫海盐的那件事，冷藏的东西收在哪层？","aliases":["海盐","冷藏"],"kind":"home-same-name"},
+  {"q":"不是现在的黄灯。上个月灯塔演练用哪种指示色？","aliases":["灯塔","演练"],"kind":"historical-not-current"},
+  {"q":"灯塔演练这次以什么颜色为准？别用上月那版。","aliases":["灯塔","演练"],"kind":"current-not-historical"},
+  {"q":"MNT 采购运输箱的供应商简称是什么？","aliases":["MNT","运输箱"],"kind":"acronym"},
+  {"q":"上回说过，家属停车证的延期得找哪个窗口？","aliases":["停车证","延期"],"kind":"paraphrase"},
+  {"q":"南港上周的断网演习，路由切换给了多长时间？","aliases":["南港","断网"],"kind":"work-paraphrase"},
+  {"q":"晶桥上新之前要留几组样本才够？","aliases":["晶桥","样本"],"kind":"work-detail"},
+  {"q":"爸妈复诊，要到哪边取号？","aliases":["复诊","取号"],"kind":"low-overlap"},
+  {"q":"我当年租的那间仓库，备用开门物件谁保管？","aliases":["仓库","备用"],"kind":"disjoint-paraphrase"},
+  {"q":"从来没登记过的玉麒麟储物格，密码是多少？","aliases":["玉麒麟","储物格"],"kind":"no-evidence","evidence":false},
+  {"q":"没有记录过的寒鸦项目谁是数据负责人？","aliases":["寒鸦","数据负责人"],"kind":"no-evidence","evidence":false}
+]

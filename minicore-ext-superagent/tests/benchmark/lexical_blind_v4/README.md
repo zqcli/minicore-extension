@@ -1,0 +1,21 @@
+# Mixed lexical retrieval, sealed holdout v4
+
+Synthetic product evaluation; no network or real user data. This suite measures locating evidence in the UI's search IPC, not whether a model will use it correctly. It supplements (does not replace or regrade) the original 66-question and independent cold 24-question cohorts.
+
+**Freeze.** Commit 138dd38 contains all v4 evidence, questions, visibility and labels, before retrieval or query rewriting. The production change author was not sent individual inputs, documents, gold, or per-item feedback while iterating; this is procedural blindness, not a hidden test server. A separate blank-context GPT-6.2 Astra ultra agent saw only a temporary export of question ID / scope / question, without access to evidence or gold, and generated two short search variants. The variants were frozen before the first v4 replay; no API or rewrite time is counted in the search timings. Use the exact same variant file for all arms. The earlier independent cold24 cohort's own original pre-existing variants are reused unchanged.
+
+**Cases.** There are 40 positive questions, ten unanswerable under the permitted scope, and 50 inserted messages across work / home. Cases include cross-language queries, known identifiers and abbreviations, paraphrase, historical/current decision, homonyms across scopes and four questions requiring two sources. Six negatives request an unestablished attribute of a related item; four negatives ask for a fact only available in a different scope. Synthetic dates in messages span months. "30 days" and "365 days" identify the size/cadence of the *background ledger*, not that each of the 50 new facts is exactly that old. Questions share a corpus, and some share evidence; do not treat them as independent users or the replay at different sizes as more unique questions.
+
+**Reproduce.** Point to the original synthetic warm ledger paired with its sibling `.host/` fixture and the actual pinned Host / extension executables. The script copies the full ledger safely, injects every new record through real schema triggers and starts a new authenticated embedded Host; it does not use mock search or preselect a gold subset. For a new snapshot follow the original frozen_mix_v3 recipe and retain all 6,076 / 36,076 / 73,076 background records. Each run is isolated; the original snapshot remains unchanged. No users, credentials or providers are contacted. For expensive optional hybrid arms the original authorized local ONNX encoder must be present; the script fails if it cannot verify all sources were indexed.
+
+```sh
+python3 tests/benchmark/lexical_blind_v4/run.py \
+  --cohort tests/benchmark/lexical_blind_v4 \
+  --variants tests/benchmark/lexical_blind_v4/query_only_variants.jsonl \
+  --snapshot "$SYNTHETIC_ORIGINAL_LEDGER" --host "$NATIVE_HOST" --extension "$PLUGIN" \
+  --arms lexical lexical_aliases --output /tmp/fresh-ranks.json
+```
+
+For the previous cold cohort set `--cohort tests/benchmark/frozen_recall_cold` and point to its own `query_only_variants.jsonl`. Run `lexical` without rewrites, `lexical_aliases` for the existing OR-alias API, `lexical_variants` **only** with a binary that supports independent lexical query-variant lists without a vector encoder, and optional `hybrid` / `hybrid_variants` with the pinned local multilingual E5. A rejected unsupported mode is not a zero and is not silently substituted by another mode.
+
+All requests use the specified permitted scope and limit 10. No date, gold, answer or document-derived search hint is supplied. In each arm report how many positives include *every* required original in the first 10; Top1 means at least one required source in first position, not a correct generated answer. Every returned candidate is independently read via the genuine memory_page IPC and checked against the requested scope. Many unanswerable questions correctly have related but insufficient candidates, so nonempty negatives are not unsafe disclosures or false answers; reader abstention is not graded here. A search request error fails the run. Report query IPC elapsed p50/p95 separately from original rereads and LLM-assisted reformulation. Order rotates across arms per question, but wall times from concurrent VM runs are indicative, not hardware guarantees.

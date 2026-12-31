@@ -1,0 +1,16 @@
+{"id": "q01", "answer": "...", "refs": ["..."], "abstain": false, "model": "minicore-qa-local"}
+{"id": "q02", "answer": "童车下方的小网兜", "refs": ["..."], "abstain": false, "model": "minicore-qa-local"}
+{"id": "q03", "answer": "", "refs": [], "abstain": null, "model": "minicore-qa-local", "error": "JSONDecodeError: Unterminated string starting at: line 1 column 152 (char 151)"}
+{"id": "q04", "answer": "", "refs": [], "abstain": null, "model": "minicore-qa-local", "error": "JSONDecodeError: Unterminated string starting at: line 1 column 185 (char 184)"}
+{"id": "q05", "answer": "松井 登记 / 81: 周末整理储藏间，原先留下的小工具暂不外借。", "refs": ["..."], "abstain": false, "model": "minicore-qa-local"}
+{"id": "q06", "answer": "绿腕带", "refs": ["..."], "abstain": false, "model": "minicore-qa-local"}
+{"id": "q07", "answer": "四千三百元", "refs": ["S749f158fb242", "S3b9cf7c82990", "S5fef0048667b", "S3b7798edc806", "Sb8cfaa2f1f7f"], "abstain": false, "model": "minicore-qa-local"}
+{"id": "q08", "answer": "", "refs": [], "abstain": null, "model": "minicore-qa-local", "error": "JSONDecodeError: Unterminated string starting at: line 1 column 161 (char 160)"}
+{"id": "q09", "answer": "", "refs": [], "abstain": null, "model": "minicore-qa-local", "error": "JSONDecodeError: Unterminated string starting at: line 1 column 153 (char 152)"}
+{"id": "q10", "answer": "", "refs": [], "abstain": null, "model": "minicore-qa-local", "error": "JSONDecodeError: Expecting value: line 1 column 168 (char 167)"}
+{"id": "q11", "answer": "没有", "refs": ["S749f158fb242", "S4a9823468db5", "S23c2af439077", "S8a5cabd137b2", "S0d4e746e5f36", "Sa70f09f86bcf", "Sfe179c69cd30", "Sfe99561c2c9e"], "abstain": false, "model": "minicore-qa-local"}
+{"id": "q12", "answer": "", "refs": [], "abstain": null, "model": "minicore-qa-local", "error": "ValueError: invalid prediction shape"}
+{"id": "n09", "answer": "", "refs": [], "abstain": null, "model": "minicore-qa-local", "error": "JSONDecodeError: Unterminated string starting at: line 1 column 169 (char 168)"}
+{"id": "n10", "answer": "", "refs": [], "abstain": null, "model": "minicore-qa-local", "error": "JSONDecodeError: Unterminated string starting at: line 1 column 168 (char 167)"}
+{"id": "n11", "answer": "", "refs": [], "abstain": null, "model": "minicore-qa-local", "error": "JSONDecodeError: Unterminated string starting at: line 1 column 212 (char 211)"}
+{"id": "n12", "answer": "...", "refs": ["..."], "abstain": false, "model": "minicore-qa-local"}

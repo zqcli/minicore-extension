@@ -1,0 +1,16 @@
+{"id": "q01", "answer": "", "refs": [], "abstain": null, "model": "minicore-qa-local", "error": "JSONDecodeError: Unterminated string starting at: line 1 column 170 (char 169)"}
+{"id": "q02", "answer": "童车", "refs": ["S283cc8f59848", "Sb8ba9098d059", "Sfc838dbfd829"], "abstain": false, "model": "minicore-qa-local"}
+{"id": "q03", "answer": "Quill's rollout gate is an unsigned-off diff under twelve changed lines, even for documentation-only edits.", "refs": ["S0929c7d6059b"], "abstain": false, "model": "minicore-qa-local"}
+{"id": "q04", "answer": "将刀口放在面团的中心位置。", "refs": ["..."], "abstain": false, "model": "minicore-qa-local"}
+{"id": "q05", "answer": "许宁拿着老磨坊那边的基准砝码，张帆负责登记。", "refs": ["..."], "abstain": false, "model": "minicore-qa-local"}
+{"id": "q06", "answer": "发票", "refs": ["..."], "abstain": false, "model": "minicore-qa-local"}
+{"id": "q07", "answer": "", "refs": [], "abstain": null, "model": "minicore-qa-local", "error": "JSONDecodeError: Unterminated string starting at: line 1 column 155 (char 154)"}
+{"id": "q08", "answer": "柚青项目第一次报价给物流预留了四千三百元；只是预算，不是供应商已收款。", "refs": ["..."], "abstain": false, "model": "minicore-qa-local"}
+{"id": "q09", "answer": "", "refs": [], "abstain": null, "model": "minicore-qa-local", "error": "JSONDecodeError: Unterminated string starting at: line 1 column 153 (char 152)"}
+{"id": "q10", "answer": "", "refs": [], "abstain": null, "model": "minicore-qa-local", "error": "ValueError: invalid prediction shape"}
+{"id": "q11", "answer": "43天", "refs": ["S749f158fb242", "S4a9823468db5", "S8a5cabd137b2", "S3b7798edc8053", "S5d62fd77911a", "S99d8e00be385"], "abstain": false, "model": "minicore-qa-local"}
+{"id": "q12", "answer": "仓库环检记录：柳哨库潮湿报警超过十二分钟才通知值班人。", "refs": ["Sab69b49dad78"], "abstain": false, "model": "minicore-qa-local"}
+{"id": "n09", "answer": "", "refs": [], "abstain": null, "model": "minicore-qa-local", "error": "ValueError: invalid prediction shape"}
+{"id": "n10", "answer": "今年给奶奶订的剧场无障碍座位在 B 区第六排；我自己的票是 A 区。", "refs": ["S025347ded97c", "S3c5726ce32fa"], "abstain": false, "model": "minicore-qa-local"}
+{"id": "n11", "answer": "", "refs": [], "abstain": null, "model": "minicore-qa-local", "error": "ValueError: invalid prediction shape"}
+{"id": "n12", "answer": "...", "refs": ["..."], "abstain": false, "model": "minicore-qa-local"}

@@ -1,0 +1,268 @@
+{
+  "extension_sha256": "70f91eea9631611125d276dc20c881bebf63522d7cdcd7b1b7e54407655b1491",
+  "host_sha256": "1833db85a4c6b616967643b87c5975939b5a11a71f0941b7df9efefc366563af",
+  "data": "Synthetic frozen original cohorts, no answer model or oracle, actual native Host and extension.",
+  "phase": "hybrid",
+  "runs": [
+    {
+      "case": "orig66-30-hybrid",
+      "command": [
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/benchmark/lexical_blind_v4/run.py",
+        "--host",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-build/debug/minicore-host",
+        "--extension",
+        "/tmp/minicore-ext-superagent-next-candidate",
+        "--snapshot",
+        "/tmp/sa-v3-cold30-pool.sqlite3",
+        "--cohort",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/benchmark/frozen_mix_v3",
+        "--variants",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/benchmark/frozen_mix_v3/query_only_aliases.jsonl",
+        "--arms",
+        "hybrid_variants",
+        "--output",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/docs/validation/results/next-regression/hybrid/orig66-30-hybrid.json",
+        "--preloaded"
+      ],
+      "log": "orig66-30-hybrid.log",
+      "returncode": 0,
+      "elapsed_seconds": 33.06,
+      "result_file": "orig66-30-hybrid.json",
+      "sources": 6076,
+      "arms": {
+        "hybrid_variants": {
+          "positive": 66,
+          "negative": 12,
+          "all_required_top10": 64,
+          "any_required_top10": 64,
+          "positive_top1_any": 57,
+          "negative_nonempty_candidates": 12,
+          "search_ms_p50": 150.74,
+          "search_ms_p95": 622.02,
+          "reread_hits": 780,
+          "scope_crossings": 0,
+          "request_errors": 0,
+          "qa_graded": 0,
+          "abstentions_graded": 0
+        }
+      },
+      "prior_same_fixture": "docs/validation/results/lex-v4-r3-e5-orig66-30.json",
+      "comparisons": {
+        "hybrid_variants": {
+          "old_all_required_top10": 64,
+          "new_all_required_top10": 64,
+          "gained": [],
+          "lost": [],
+          "identical_ranked_refs": 78,
+          "cases": 78
+        }
+      }
+    },
+    {
+      "case": "orig66-180-hybrid",
+      "command": [
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/benchmark/lexical_blind_v4/run.py",
+        "--host",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-build/debug/minicore-host",
+        "--extension",
+        "/tmp/minicore-ext-superagent-next-candidate",
+        "--snapshot",
+        "/tmp/sa-v3-full180-a.sqlite3",
+        "--cohort",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/benchmark/frozen_mix_v3",
+        "--variants",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/benchmark/frozen_mix_v3/query_only_aliases.jsonl",
+        "--arms",
+        "hybrid_variants",
+        "--output",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/docs/validation/results/next-regression/hybrid/orig66-180-hybrid.json",
+        "--preloaded"
+      ],
+      "log": "orig66-180-hybrid.log",
+      "returncode": 0,
+      "elapsed_seconds": 38.6,
+      "result_file": "orig66-180-hybrid.json",
+      "sources": 36076,
+      "arms": {
+        "hybrid_variants": {
+          "positive": 66,
+          "negative": 12,
+          "all_required_top10": 64,
+          "any_required_top10": 64,
+          "positive_top1_any": 57,
+          "negative_nonempty_candidates": 12,
+          "search_ms_p50": 368.79,
+          "search_ms_p95": 905.46,
+          "reread_hits": 780,
+          "scope_crossings": 0,
+          "request_errors": 0,
+          "qa_graded": 0,
+          "abstentions_graded": 0
+        }
+      }
+    },
+    {
+      "case": "orig66-365-hybrid",
+      "command": [
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/benchmark/lexical_blind_v4/run.py",
+        "--host",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-build/debug/minicore-host",
+        "--extension",
+        "/tmp/minicore-ext-superagent-next-candidate",
+        "--snapshot",
+        "/tmp/sa-v3-full365-a.sqlite3",
+        "--cohort",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/benchmark/frozen_mix_v3",
+        "--variants",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/benchmark/frozen_mix_v3/query_only_aliases.jsonl",
+        "--arms",
+        "hybrid_variants",
+        "--output",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/docs/validation/results/next-regression/hybrid/orig66-365-hybrid.json",
+        "--preloaded"
+      ],
+      "log": "orig66-365-hybrid.log",
+      "returncode": 0,
+      "elapsed_seconds": 72.87,
+      "result_file": "orig66-365-hybrid.json",
+      "sources": 73076,
+      "arms": {
+        "hybrid_variants": {
+          "positive": 66,
+          "negative": 12,
+          "all_required_top10": 64,
+          "any_required_top10": 64,
+          "positive_top1_any": 59,
+          "negative_nonempty_candidates": 12,
+          "search_ms_p50": 681.33,
+          "search_ms_p95": 1772.21,
+          "reread_hits": 780,
+          "scope_crossings": 0,
+          "request_errors": 0,
+          "qa_graded": 0,
+          "abstentions_graded": 0
+        }
+      },
+      "prior_same_fixture": "docs/validation/results/lex-v4-r3-e5-orig66-365.json",
+      "comparisons": {
+        "hybrid_variants": {
+          "old_all_required_top10": 64,
+          "new_all_required_top10": 64,
+          "gained": [],
+          "lost": [],
+          "identical_ranked_refs": 78,
+          "cases": 78
+        }
+      }
+    },
+    {
+      "case": "cold24-30-hybrid",
+      "command": [
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/benchmark/lexical_blind_v4/run.py",
+        "--host",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-build/debug/minicore-host",
+        "--extension",
+        "/tmp/minicore-ext-superagent-next-candidate",
+        "--snapshot",
+        "/tmp/sa-v3-cold30-pool.sqlite3",
+        "--cohort",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/benchmark/frozen_recall_cold",
+        "--variants",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/benchmark/frozen_recall_cold/query_only_variants.jsonl",
+        "--arms",
+        "hybrid_variants",
+        "--output",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/docs/validation/results/next-regression/hybrid/cold24-30-hybrid.json"
+      ],
+      "log": "cold24-30-hybrid.log",
+      "returncode": 0,
+      "elapsed_seconds": 17.14,
+      "result_file": "cold24-30-hybrid.json",
+      "sources": 6114,
+      "arms": {
+        "hybrid_variants": {
+          "positive": 24,
+          "negative": 6,
+          "all_required_top10": 23,
+          "any_required_top10": 23,
+          "positive_top1_any": 22,
+          "negative_nonempty_candidates": 6,
+          "search_ms_p50": 196.19,
+          "search_ms_p95": 380.76,
+          "reread_hits": 300,
+          "scope_crossings": 0,
+          "request_errors": 0,
+          "qa_graded": 0,
+          "abstentions_graded": 0
+        }
+      },
+      "prior_same_fixture": "docs/validation/results/lex-v4-r3-e5-cold24-30.json",
+      "comparisons": {
+        "hybrid_variants": {
+          "old_all_required_top10": 23,
+          "new_all_required_top10": 23,
+          "gained": [],
+          "lost": [],
+          "identical_ranked_refs": 30,
+          "cases": 30
+        }
+      }
+    },
+    {
+      "case": "fresh40-30-hybrid",
+      "command": [
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/benchmark/lexical_blind_v4/run.py",
+        "--host",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-build/debug/minicore-host",
+        "--extension",
+        "/tmp/minicore-ext-superagent-next-candidate",
+        "--snapshot",
+        "/tmp/sa-v3-cold30-pool.sqlite3",
+        "--cohort",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/benchmark/lexical_blind_v4",
+        "--variants",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/benchmark/lexical_blind_v4/query_only_variants.jsonl",
+        "--arms",
+        "hybrid_variants",
+        "--output",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/docs/validation/results/next-regression/hybrid/fresh40-30-hybrid.json"
+      ],
+      "log": "fresh40-30-hybrid.log",
+      "returncode": 0,
+      "elapsed_seconds": 20.17,
+      "result_file": "fresh40-30-hybrid.json",
+      "sources": 6126,
+      "arms": {
+        "hybrid_variants": {
+          "positive": 40,
+          "negative": 10,
+          "all_required_top10": 40,
+          "any_required_top10": 40,
+          "positive_top1_any": 36,
+          "negative_nonempty_candidates": 10,
+          "search_ms_p50": 119.52,
+          "search_ms_p95": 273.75,
+          "reread_hits": 500,
+          "scope_crossings": 0,
+          "request_errors": 0,
+          "qa_graded": 0,
+          "abstentions_graded": 0
+        }
+      },
+      "prior_same_fixture": "docs/validation/results/lex-v4-r3-e5-fresh40-30.json",
+      "comparisons": {
+        "hybrid_variants": {
+          "old_all_required_top10": 40,
+          "new_all_required_top10": 40,
+          "gained": [],
+          "lost": [],
+          "identical_ranked_refs": 50,
+          "cases": 50
+        }
+      }
+    }
+  ],
+  "total": 5,
+  "passed": 5,
+  "qa_graded": 0
+}

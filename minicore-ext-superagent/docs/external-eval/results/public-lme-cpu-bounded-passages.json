@@ -1,0 +1,150 @@
+{
+  "track": "LongMemEval-S frozen public prefix; actual Host + extension owner search/get; CPU reader only",
+  "model": {
+    "id": "minicore-qa-local",
+    "weights": "Qwen2.5-0.5B-Instruct-Q4_K_M.gguf",
+    "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "server_sha256": "06d6df38e280f2738011c1e1a59dfae3064fcad57cfb5b4151944f5725a85cd0",
+    "threads": 2,
+    "runtime": "llama.cpp CPU; no paid calls"
+  },
+  "generation": {
+    "temperature": 0,
+    "seed": 731,
+    "max_tokens": 120
+  },
+  "binary_sha256": "f14d92bb28c0bb8e6b460ba505d67f77721c99d9432c64d9f820dd5417555bc4",
+  "frozen": 3,
+  "model_calls_with_usage": 3,
+  "model_output_errors": 1,
+  "retrieval_or_index_errors": 0,
+  "official_grades": 0,
+  "manual_semantic_correct": 1,
+  "correct_with_required_visible_sources": 1,
+  "correct_and_all_citations_support_the_answer": 0,
+  "notes": "The degree answer cites seven opened IDs, of which two support it; no imaginary refs there, but five irrelevant refs. The commute output ended at the token limit. The coupon answer states amount rather than store. No removed failures.",
+  "rows": [
+    {
+      "id": "e47becba",
+      "index": {
+        "checked_at": 1798714185294,
+        "indexed": 550,
+        "model_id": "intfloat/multilingual-e5-small@614241f622f53c4eeff9890bdc4f31cfecc418b3/onnx/model_qint8_avx512_vnni.onnx",
+        "note": "source_rows includes ineligible/forgotten or grounded duplicate sources; scan completion is not proof for every query",
+        "source_rows": 550,
+        "state": "scan_complete"
+      },
+      "input_sha256": "2af85689f9bb185ed67dba89ecb784ffb1406823132edaae9fe4d25ac1517c30",
+      "shown": [
+        "history-session-0051:4",
+        "history-session-0051:5",
+        "history-session-0018:1",
+        "history-session-0048:1",
+        "history-session-0043:6",
+        "history-session-0043:0",
+        "history-session-0020:10",
+        "history-session-0044:1",
+        "history-session-0004:3",
+        "history-session-0043:8"
+      ],
+      "answer": "Business Administration",
+      "refs": [
+        "history-session-0051:4",
+        "history-session-0051:5",
+        "history-session-0048:1",
+        "history-session-0043:6",
+        "history-session-0043:0",
+        "history-session-0020:10",
+        "history-session-0044:1"
+      ],
+      "abstain": false,
+      "usage": {
+        "completion_tokens": 105,
+        "prompt_tokens": 1321,
+        "total_tokens": 1426,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "finish_reason": "stop",
+      "seconds": 31.603
+    },
+    {
+      "id": "118b2229",
+      "index": {
+        "checked_at": 1798714379383,
+        "indexed": 485,
+        "model_id": "intfloat/multilingual-e5-small@614241f622f53c4eeff9890bdc4f31cfecc418b3/onnx/model_qint8_avx512_vnni.onnx",
+        "note": "source_rows includes ineligible/forgotten or grounded duplicate sources; scan completion is not proof for every query",
+        "source_rows": 485,
+        "state": "scan_complete"
+      },
+      "input_sha256": "166f2153fd2ecc488f5c60e8945822cd5f42480c102e274620afa7c653f52cf9",
+      "shown": [
+        "history-session-0007:8",
+        "history-session-0007:9",
+        "history-session-0007:0",
+        "history-session-0000:0",
+        "history-session-0015:1",
+        "history-session-0014:2",
+        "history-session-0014:3",
+        "history-session-0031:6",
+        "history-session-0025:1",
+        "history-session-0001:4"
+      ],
+      "answer": "",
+      "refs": [],
+      "abstain": null,
+      "usage": {
+        "completion_tokens": 120,
+        "prompt_tokens": 1601,
+        "total_tokens": 1721,
+        "prompt_tokens_details": {
+          "cached_tokens": 127
+        }
+      },
+      "finish_reason": "length",
+      "seconds": 26.104,
+      "error": "JSONDecodeError: Unterminated string starting at: line 1 column 301 (char 300)"
+    },
+    {
+      "id": "51a45a95",
+      "index": {
+        "checked_at": 1798714593458,
+        "indexed": 529,
+        "model_id": "intfloat/multilingual-e5-small@614241f622f53c4eeff9890bdc4f31cfecc418b3/onnx/model_qint8_avx512_vnni.onnx",
+        "note": "source_rows includes ineligible/forgotten or grounded duplicate sources; scan completion is not proof for every query",
+        "source_rows": 529,
+        "state": "scan_complete"
+      },
+      "input_sha256": "2f57403d11e3b134aadc988ab0a3969b6a6f5ce68fd21592af98c214cfbb5248",
+      "shown": [
+        "history-session-0042:4",
+        "history-session-0042:5",
+        "history-session-0042:1",
+        "history-session-0042:0",
+        "history-session-0042:7",
+        "history-session-0042:3",
+        "history-session-0036:5",
+        "history-session-0018:2",
+        "history-session-0015:11",
+        "history-session-0018:1"
+      ],
+      "answer": "I actually redeemed a $5 coupon on coffee creamer last Sunday, which was a nice surprise since I didn't know I had it in my email inbox.",
+      "refs": [
+        "..."
+      ],
+      "abstain": false,
+      "usage": {
+        "completion_tokens": 47,
+        "prompt_tokens": 2195,
+        "total_tokens": 2242,
+        "prompt_tokens_details": {
+          "cached_tokens": 127
+        }
+      },
+      "finish_reason": "stop",
+      "seconds": 44.548
+    }
+  ]
+}

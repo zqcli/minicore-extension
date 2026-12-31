@@ -1,0 +1,843 @@
+{
+  "extension_sha256": "d1cd2e32ba74a7e289d6fd0d26cbc6a812477b8677de2e75679e99c8ef8139e7",
+  "host_sha256": "1833db85a4c6b616967643b87c5975939b5a11a71f0941b7df9efefc366563af",
+  "mode": "aliases",
+  "semantic_model": null,
+  "vectors_after": 0,
+  "semantic_state_after": "off",
+  "assertions_passed": true,
+  "corpus_rows": 73076,
+  "search_concurrency": 8,
+  "send_concurrency": 8,
+  "overlap_ms": 174.43,
+  "lexical_times_ms": {
+    "attempted": 8,
+    "success": 8,
+    "errors": 0,
+    "p50": 87.55,
+    "p95": 170.48,
+    "max": 170.48
+  },
+  "ingress_times_ms": {
+    "attempted": 100,
+    "success": 100,
+    "errors": 0,
+    "p50": 7.86,
+    "p95": 99.04,
+    "max": 150.92
+  },
+  "matched_receipts": 100,
+  "unique_receipts": 100,
+  "independent_exactly_once_rows": 100,
+  "verified_via_message_status": 100,
+  "status_errors": [],
+  "search_samples": [
+    {
+      "i": 0,
+      "start_ms": 11.19,
+      "finish_ms": 87.39,
+      "ms": 76.2,
+      "error": null,
+      "receipt": {
+        "count": 10,
+        "requested_scope": null,
+        "requested_limit": 10,
+        "aliases_used": 2
+      }
+    },
+    {
+      "i": 1,
+      "start_ms": 12.66,
+      "finish_ms": 100.21,
+      "ms": 87.55,
+      "error": null,
+      "receipt": {
+        "count": 10,
+        "requested_scope": null,
+        "requested_limit": 10,
+        "aliases_used": 2
+      }
+    },
+    {
+      "i": 2,
+      "start_ms": 15.62,
+      "finish_ms": 186.1,
+      "ms": 170.48,
+      "error": null,
+      "receipt": {
+        "count": 10,
+        "requested_scope": null,
+        "requested_limit": 10,
+        "aliases_used": 2
+      }
+    },
+    {
+      "i": 3,
+      "start_ms": 13.14,
+      "finish_ms": 27.6,
+      "ms": 14.47,
+      "error": null,
+      "receipt": {
+        "count": 1,
+        "requested_scope": null,
+        "requested_limit": 10,
+        "aliases_used": 2
+      }
+    },
+    {
+      "i": 4,
+      "start_ms": 16.8,
+      "finish_ms": 155.39,
+      "ms": 138.58,
+      "error": null,
+      "receipt": {
+        "count": 10,
+        "requested_scope": null,
+        "requested_limit": 10,
+        "aliases_used": 2
+      }
+    },
+    {
+      "i": 5,
+      "start_ms": 12.43,
+      "finish_ms": 141.81,
+      "ms": 129.38,
+      "error": null,
+      "receipt": {
+        "count": 3,
+        "requested_scope": null,
+        "requested_limit": 10,
+        "aliases_used": 2
+      }
+    },
+    {
+      "i": 6,
+      "start_ms": 13.17,
+      "finish_ms": 134.4,
+      "ms": 121.22,
+      "error": null,
+      "receipt": {
+        "count": 10,
+        "requested_scope": null,
+        "requested_limit": 10,
+        "aliases_used": 2
+      }
+    },
+    {
+      "i": 7,
+      "start_ms": 12.9,
+      "finish_ms": 55.78,
+      "ms": 42.88,
+      "error": null,
+      "receipt": {
+        "count": 10,
+        "requested_scope": null,
+        "requested_limit": 10,
+        "aliases_used": 2
+      }
+    }
+  ],
+  "ingress_samples": [
+    {
+      "i": 0,
+      "start_ms": 15.48,
+      "finish_ms": 87.73,
+      "ms": 72.25,
+      "error": null
+    },
+    {
+      "i": 1,
+      "start_ms": 13.22,
+      "finish_ms": 33.62,
+      "ms": 20.4,
+      "error": null
+    },
+    {
+      "i": 2,
+      "start_ms": 17.6,
+      "finish_ms": 102.48,
+      "ms": 84.89,
+      "error": null
+    },
+    {
+      "i": 3,
+      "start_ms": 12.24,
+      "finish_ms": 156.06,
+      "ms": 143.82,
+      "error": null
+    },
+    {
+      "i": 4,
+      "start_ms": 12.49,
+      "finish_ms": 142.61,
+      "ms": 130.11,
+      "error": null
+    },
+    {
+      "i": 5,
+      "start_ms": 17.17,
+      "finish_ms": 102.78,
+      "ms": 85.61,
+      "error": null
+    },
+    {
+      "i": 6,
+      "start_ms": 12.13,
+      "finish_ms": 101.81,
+      "ms": 89.69,
+      "error": null
+    },
+    {
+      "i": 7,
+      "start_ms": 11.67,
+      "finish_ms": 101.04,
+      "ms": 89.37,
+      "error": null
+    },
+    {
+      "i": 8,
+      "start_ms": 34.67,
+      "finish_ms": 185.59,
+      "ms": 150.92,
+      "error": null
+    },
+    {
+      "i": 9,
+      "start_ms": 87.78,
+      "finish_ms": 188.87,
+      "ms": 101.09,
+      "error": null
+    },
+    {
+      "i": 10,
+      "start_ms": 101.08,
+      "finish_ms": 194.87,
+      "ms": 93.79,
+      "error": null
+    },
+    {
+      "i": 11,
+      "start_ms": 101.83,
+      "finish_ms": 205.04,
+      "ms": 103.2,
+      "error": null
+    },
+    {
+      "i": 12,
+      "start_ms": 102.51,
+      "finish_ms": 199.25,
+      "ms": 96.74,
+      "error": null
+    },
+    {
+      "i": 13,
+      "start_ms": 102.99,
+      "finish_ms": 202.03,
+      "ms": 99.04,
+      "error": null
+    },
+    {
+      "i": 14,
+      "start_ms": 142.64,
+      "finish_ms": 204.3,
+      "ms": 61.66,
+      "error": null
+    },
+    {
+      "i": 15,
+      "start_ms": 156.09,
+      "finish_ms": 201.6,
+      "ms": 45.52,
+      "error": null
+    },
+    {
+      "i": 16,
+      "start_ms": 185.63,
+      "finish_ms": 202.22,
+      "ms": 16.59,
+      "error": null
+    },
+    {
+      "i": 17,
+      "start_ms": 188.92,
+      "finish_ms": 202.67,
+      "ms": 13.75,
+      "error": null
+    },
+    {
+      "i": 18,
+      "start_ms": 194.96,
+      "finish_ms": 198.75,
+      "ms": 3.79,
+      "error": null
+    },
+    {
+      "i": 19,
+      "start_ms": 198.78,
+      "finish_ms": 200.3,
+      "ms": 1.52,
+      "error": null
+    },
+    {
+      "i": 20,
+      "start_ms": 199.27,
+      "finish_ms": 215.2,
+      "ms": 15.93,
+      "error": null
+    },
+    {
+      "i": 21,
+      "start_ms": 200.33,
+      "finish_ms": 214.96,
+      "ms": 14.63,
+      "error": null
+    },
+    {
+      "i": 22,
+      "start_ms": 201.64,
+      "finish_ms": 203.53,
+      "ms": 1.9,
+      "error": null
+    },
+    {
+      "i": 23,
+      "start_ms": 202.05,
+      "finish_ms": 213.63,
+      "ms": 11.59,
+      "error": null
+    },
+    {
+      "i": 24,
+      "start_ms": 202.24,
+      "finish_ms": 212.77,
+      "ms": 10.53,
+      "error": null
+    },
+    {
+      "i": 25,
+      "start_ms": 202.7,
+      "finish_ms": 214.13,
+      "ms": 11.43,
+      "error": null
+    },
+    {
+      "i": 26,
+      "start_ms": 203.56,
+      "finish_ms": 225.1,
+      "ms": 21.54,
+      "error": null
+    },
+    {
+      "i": 27,
+      "start_ms": 204.32,
+      "finish_ms": 214.53,
+      "ms": 10.2,
+      "error": null
+    },
+    {
+      "i": 28,
+      "start_ms": 205.08,
+      "finish_ms": 217.26,
+      "ms": 12.18,
+      "error": null
+    },
+    {
+      "i": 29,
+      "start_ms": 212.8,
+      "finish_ms": 223.11,
+      "ms": 10.31,
+      "error": null
+    },
+    {
+      "i": 30,
+      "start_ms": 213.66,
+      "finish_ms": 218.1,
+      "ms": 4.44,
+      "error": null
+    },
+    {
+      "i": 31,
+      "start_ms": 214.16,
+      "finish_ms": 226.34,
+      "ms": 12.18,
+      "error": null
+    },
+    {
+      "i": 32,
+      "start_ms": 214.55,
+      "finish_ms": 225.95,
+      "ms": 11.39,
+      "error": null
+    },
+    {
+      "i": 33,
+      "start_ms": 214.99,
+      "finish_ms": 231.22,
+      "ms": 16.23,
+      "error": null
+    },
+    {
+      "i": 34,
+      "start_ms": 215.23,
+      "finish_ms": 223.48,
+      "ms": 8.24,
+      "error": null
+    },
+    {
+      "i": 35,
+      "start_ms": 217.31,
+      "finish_ms": 244.45,
+      "ms": 27.14,
+      "error": null
+    },
+    {
+      "i": 36,
+      "start_ms": 218.12,
+      "finish_ms": 221.2,
+      "ms": 3.08,
+      "error": null
+    },
+    {
+      "i": 37,
+      "start_ms": 221.23,
+      "finish_ms": 239.26,
+      "ms": 18.03,
+      "error": null
+    },
+    {
+      "i": 38,
+      "start_ms": 223.13,
+      "finish_ms": 235.12,
+      "ms": 11.99,
+      "error": null
+    },
+    {
+      "i": 39,
+      "start_ms": 223.51,
+      "finish_ms": 230.91,
+      "ms": 7.4,
+      "error": null
+    },
+    {
+      "i": 40,
+      "start_ms": 225.2,
+      "finish_ms": 246.05,
+      "ms": 20.85,
+      "error": null
+    },
+    {
+      "i": 41,
+      "start_ms": 225.98,
+      "finish_ms": 230.55,
+      "ms": 4.57,
+      "error": null
+    },
+    {
+      "i": 42,
+      "start_ms": 226.4,
+      "finish_ms": 231.83,
+      "ms": 5.43,
+      "error": null
+    },
+    {
+      "i": 43,
+      "start_ms": 230.58,
+      "finish_ms": 233.39,
+      "ms": 2.81,
+      "error": null
+    },
+    {
+      "i": 44,
+      "start_ms": 230.94,
+      "finish_ms": 232.39,
+      "ms": 1.45,
+      "error": null
+    },
+    {
+      "i": 45,
+      "start_ms": 231.25,
+      "finish_ms": 232.73,
+      "ms": 1.47,
+      "error": null
+    },
+    {
+      "i": 46,
+      "start_ms": 231.98,
+      "finish_ms": 237.62,
+      "ms": 5.64,
+      "error": null
+    },
+    {
+      "i": 47,
+      "start_ms": 232.41,
+      "finish_ms": 236.81,
+      "ms": 4.4,
+      "error": null
+    },
+    {
+      "i": 48,
+      "start_ms": 232.75,
+      "finish_ms": 237.26,
+      "ms": 4.51,
+      "error": null
+    },
+    {
+      "i": 49,
+      "start_ms": 233.43,
+      "finish_ms": 238.4,
+      "ms": 4.97,
+      "error": null
+    },
+    {
+      "i": 50,
+      "start_ms": 236.45,
+      "finish_ms": 246.33,
+      "ms": 9.88,
+      "error": null
+    },
+    {
+      "i": 51,
+      "start_ms": 236.83,
+      "finish_ms": 239.65,
+      "ms": 2.82,
+      "error": null
+    },
+    {
+      "i": 52,
+      "start_ms": 237.28,
+      "finish_ms": 241.4,
+      "ms": 4.12,
+      "error": null
+    },
+    {
+      "i": 53,
+      "start_ms": 237.65,
+      "finish_ms": 240.51,
+      "ms": 2.85,
+      "error": null
+    },
+    {
+      "i": 54,
+      "start_ms": 238.43,
+      "finish_ms": 242.55,
+      "ms": 4.12,
+      "error": null
+    },
+    {
+      "i": 55,
+      "start_ms": 239.29,
+      "finish_ms": 243.5,
+      "ms": 4.21,
+      "error": null
+    },
+    {
+      "i": 56,
+      "start_ms": 239.67,
+      "finish_ms": 243.83,
+      "ms": 4.16,
+      "error": null
+    },
+    {
+      "i": 57,
+      "start_ms": 240.54,
+      "finish_ms": 248.39,
+      "ms": 7.86,
+      "error": null
+    },
+    {
+      "i": 58,
+      "start_ms": 241.43,
+      "finish_ms": 245.84,
+      "ms": 4.41,
+      "error": null
+    },
+    {
+      "i": 59,
+      "start_ms": 242.58,
+      "finish_ms": 247.51,
+      "ms": 4.93,
+      "error": null
+    },
+    {
+      "i": 60,
+      "start_ms": 243.52,
+      "finish_ms": 247.87,
+      "ms": 4.34,
+      "error": null
+    },
+    {
+      "i": 61,
+      "start_ms": 243.86,
+      "finish_ms": 248.12,
+      "ms": 4.27,
+      "error": null
+    },
+    {
+      "i": 62,
+      "start_ms": 244.5,
+      "finish_ms": 249.79,
+      "ms": 5.29,
+      "error": null
+    },
+    {
+      "i": 63,
+      "start_ms": 245.86,
+      "finish_ms": 250.58,
+      "ms": 4.71,
+      "error": null
+    },
+    {
+      "i": 64,
+      "start_ms": 246.08,
+      "finish_ms": 250.0,
+      "ms": 3.92,
+      "error": null
+    },
+    {
+      "i": 65,
+      "start_ms": 246.58,
+      "finish_ms": 254.6,
+      "ms": 8.02,
+      "error": null
+    },
+    {
+      "i": 66,
+      "start_ms": 247.56,
+      "finish_ms": 254.95,
+      "ms": 7.39,
+      "error": null
+    },
+    {
+      "i": 67,
+      "start_ms": 247.9,
+      "finish_ms": 255.28,
+      "ms": 7.38,
+      "error": null
+    },
+    {
+      "i": 68,
+      "start_ms": 248.15,
+      "finish_ms": 253.67,
+      "ms": 5.52,
+      "error": null
+    },
+    {
+      "i": 69,
+      "start_ms": 248.56,
+      "finish_ms": 253.03,
+      "ms": 4.47,
+      "error": null
+    },
+    {
+      "i": 70,
+      "start_ms": 249.83,
+      "finish_ms": 260.68,
+      "ms": 10.85,
+      "error": null
+    },
+    {
+      "i": 71,
+      "start_ms": 250.03,
+      "finish_ms": 258.32,
+      "ms": 8.29,
+      "error": null
+    },
+    {
+      "i": 72,
+      "start_ms": 250.6,
+      "finish_ms": 262.27,
+      "ms": 11.66,
+      "error": null
+    },
+    {
+      "i": 73,
+      "start_ms": 253.06,
+      "finish_ms": 301.77,
+      "ms": 48.71,
+      "error": null
+    },
+    {
+      "i": 74,
+      "start_ms": 253.69,
+      "finish_ms": 262.6,
+      "ms": 8.91,
+      "error": null
+    },
+    {
+      "i": 75,
+      "start_ms": 254.77,
+      "finish_ms": 305.51,
+      "ms": 50.74,
+      "error": null
+    },
+    {
+      "i": 76,
+      "start_ms": 254.96,
+      "finish_ms": 303.02,
+      "ms": 48.06,
+      "error": null
+    },
+    {
+      "i": 77,
+      "start_ms": 255.33,
+      "finish_ms": 303.63,
+      "ms": 48.29,
+      "error": null
+    },
+    {
+      "i": 78,
+      "start_ms": 258.35,
+      "finish_ms": 311.39,
+      "ms": 53.05,
+      "error": null
+    },
+    {
+      "i": 79,
+      "start_ms": 260.74,
+      "finish_ms": 307.22,
+      "ms": 46.48,
+      "error": null
+    },
+    {
+      "i": 80,
+      "start_ms": 262.31,
+      "finish_ms": 306.55,
+      "ms": 44.25,
+      "error": null
+    },
+    {
+      "i": 81,
+      "start_ms": 262.61,
+      "finish_ms": 306.29,
+      "ms": 43.68,
+      "error": null
+    },
+    {
+      "i": 82,
+      "start_ms": 301.85,
+      "finish_ms": 305.72,
+      "ms": 3.88,
+      "error": null
+    },
+    {
+      "i": 83,
+      "start_ms": 303.05,
+      "finish_ms": 307.66,
+      "ms": 4.61,
+      "error": null
+    },
+    {
+      "i": 84,
+      "start_ms": 303.66,
+      "finish_ms": 311.26,
+      "ms": 7.6,
+      "error": null
+    },
+    {
+      "i": 85,
+      "start_ms": 305.61,
+      "finish_ms": 310.92,
+      "ms": 5.31,
+      "error": null
+    },
+    {
+      "i": 86,
+      "start_ms": 305.75,
+      "finish_ms": 312.34,
+      "ms": 6.6,
+      "error": null
+    },
+    {
+      "i": 87,
+      "start_ms": 306.32,
+      "finish_ms": 313.51,
+      "ms": 7.19,
+      "error": null
+    },
+    {
+      "i": 88,
+      "start_ms": 306.59,
+      "finish_ms": 315.52,
+      "ms": 8.93,
+      "error": null
+    },
+    {
+      "i": 89,
+      "start_ms": 307.32,
+      "finish_ms": 313.91,
+      "ms": 6.59,
+      "error": null
+    },
+    {
+      "i": 90,
+      "start_ms": 307.67,
+      "finish_ms": 313.19,
+      "ms": 5.52,
+      "error": null
+    },
+    {
+      "i": 91,
+      "start_ms": 310.95,
+      "finish_ms": 314.78,
+      "ms": 3.84,
+      "error": null
+    },
+    {
+      "i": 92,
+      "start_ms": 311.29,
+      "finish_ms": 318.56,
+      "ms": 7.27,
+      "error": null
+    },
+    {
+      "i": 93,
+      "start_ms": 311.44,
+      "finish_ms": 316.09,
+      "ms": 4.65,
+      "error": null
+    },
+    {
+      "i": 94,
+      "start_ms": 312.94,
+      "finish_ms": 319.18,
+      "ms": 6.24,
+      "error": null
+    },
+    {
+      "i": 95,
+      "start_ms": 313.21,
+      "finish_ms": 316.2,
+      "ms": 2.99,
+      "error": null
+    },
+    {
+      "i": 96,
+      "start_ms": 313.54,
+      "finish_ms": 320.48,
+      "ms": 6.94,
+      "error": null
+    },
+    {
+      "i": 97,
+      "start_ms": 313.93,
+      "finish_ms": 316.34,
+      "ms": 2.41,
+      "error": null
+    },
+    {
+      "i": 98,
+      "start_ms": 314.8,
+      "finish_ms": 316.43,
+      "ms": 1.62,
+      "error": null
+    },
+    {
+      "i": 99,
+      "start_ms": 315.56,
+      "finish_ms": 319.65,
+      "ms": 4.09,
+      "error": null
+    }
+  ],
+  "note": "Actual simultaneous native Host IPC, all receipts are not model answers; provider disabled; failure retained; pXX over successes."
+}

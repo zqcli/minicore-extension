@@ -1,0 +1,24 @@
+{
+  "production_commit": "08c9b09301f6b6761e2e97e95f83280944d00d8d",
+  "extension_sha256": "7be503b56d4dccf5259af1da6904d8490d98f7908878ca26fbfcd5470090b5c5",
+  "host_sha256": "1833db85a4c6b616967643b87c5975939b5a11a71f0941b7df9efefc366563af",
+  "tui_sha256": "6940899b09c5c8fb87ed899f2889f52658281d45f3ac8ce44e8d30266f237672",
+  "cargo_fmt": "pass",
+  "cargo_clippy_release_all_targets_strict": "pass",
+  "rustdoc_release_strict_no_deps": "pass",
+  "release_build_locked_offline": "pass",
+  "regular_tests_passed": 65,
+  "regular_tests_failed": 0,
+  "opt_in_real_pty_passed": 1,
+  "total_tests_passed": 66,
+  "embedded_native_tui": [
+    "dark 120x35",
+    "light 60x20"
+  ],
+  "native_vector_free_recall_cited_reply": "pass",
+  "native_real_optional_encoder_cited_reply": "pass",
+  "actual_cli_migration": "pass",
+  "synthetic_isolated_fixture_only": true,
+  "model_quality_scored": false,
+  "note": "Actual stock Host/TUI and production Extension binaries; scripted provider. Standalone PTY uses actual authenticated IPC/ledger, not Host."
+}

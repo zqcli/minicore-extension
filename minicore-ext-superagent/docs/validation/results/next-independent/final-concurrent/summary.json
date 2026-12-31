@@ -1,0 +1,34 @@
+{
+  "local_head_at_acceptance": "66c6dc76c57f085fe1fece7b185b91a3b2c26ae2",
+  "extension_sha256": "485cb43641e06add60ffef2210aafd687e70138cc225b5f6066ff2f93f70d89a",
+  "unchanged_binary": true,
+  "host_sha256": "1833db85a4c6b616967643b87c5975939b5a11a71f0941b7df9efefc366563af",
+  "tui_sha256": "6940899b09c5c8fb87ed899f2889f52658281d45f3ac8ce44e8d30266f237672",
+  "inference": "scripted loopback for deterministic boundary, not paid-model or public benchmark scoring",
+  "runs": [
+    {
+      "case": "six-native",
+      "returncode": 0,
+      "seconds": 1.42,
+      "fixture": "tests/fixtures/next_version_primitives.py",
+      "parameters": []
+    },
+    {
+      "case": "forget",
+      "returncode": 0,
+      "seconds": 2.31,
+      "fixture": "tests/fixtures/next_version_delivery.py",
+      "parameters": [
+        "--case",
+        "forget"
+      ]
+    },
+    {
+      "case": "maintenance",
+      "returncode": 0,
+      "seconds": 6.54,
+      "fixture": "tests/fixtures/next_version_maintenance.py",
+      "parameters": []
+    }
+  ]
+}

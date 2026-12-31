@@ -1,0 +1,51 @@
+# id|family|user-provided scope|natural question|all necessary evidence IDs (empty means unanswerable)
+V401|literal|work|印刷间光谱仪那套白瓷基板放在哪个盒？|b4e01
+V402|literal|home|天文社的遮光罩丢了那次，去哪里领、拿什么作凭据？|b4e02
+V403|literal|work|Where do the solvent-smelling Oriole transit crates go before anyone can test them?|b4e03
+V404|literal|home|For the matinee senior pass, is a companion allowed and at which counter is ID checked?|b4e04
+V405|paraphrase|work|做阻燃整理之前寄出去的玻璃纤维织物，裁样时顺哪个方向取几根？|b4e05
+V406|paraphrase|home|上烘焙课要查豆子的身世，不是问它哪天装袋。家里的那包应该报哪一串？|b4e06
+V407|paraphrase|work|What are we supposed to clean that dirty optical sensor at the stretch-wrap machine with?|b4e07
+V408|paraphrase|home|小朋友在周末捏的陶杯已经烧过了，该去哪个位置取？|b4e08
+V409|cross-lingual|work|Does the condensate from the heat pump's cold coil join the rainwater circuit, or which drain?|b4e09
+V410|cross-lingual|home|Where are kids supposed to have their hands stamped on the lantern-riddle outing?|b4e10
+V411|cross-lingual|work|铜排接头测微小电阻该夹什么？检修用的普通表是不是也行？|b4e11
+V412|cross-lingual|home|老城徒步的导览耳机押金，是在什么地方退？|b4e12
+V413|alias|work|Pinstripe那个试用结束后该找谁验收？|b4e13
+V414|alias|home|“河狸”那门课有份备用谱，帮我回忆放哪里了。|b4e14
+V415|alias|work|TRW 回路取样用哪个阀位？|b4e15
+V416|alias|home|下雨改集合点的话，骑行那条 Paper Kite 的备用碰头地点是哪里？|b4e16
+V417|update-current|work|现在电镀的颜色样板是不是采购签一下就算？|b4e18
+V418|update-past|work|工程变更之前，电镀颜色样板暂时认谁签的字？|b4e17
+V419|update-current|home|邻里种子互换最后订的是哪天、在哪儿？|b4e20
+V420|update-past|home|Before they found a place for the seed swap, what time and spot were originally suggested?|b4e19
+V421|update-current|work|膜厚那个审核，今天还要给纸本吗，还是去别的系统？|b4e22
+V422|update-past|work|Before we went digital, what medium did process audit accept for film thickness readings?|b4e21
+V423|update-current|home|独木舟野餐的水按敲定的办法谁带？|b4e24
+V424|update-past|home|最早商量划船聚餐还在等许可证那会儿，喝的东西谁准备？|b4e23
+V425|scoped-namesake|work|桥砂最终在哪个位置量声音？|b4e25
+V426|scoped-namesake|home|桥砂下次去看医生，家里要拿哪本册子？|b4e26
+V427|scoped-namesake|work|Nightingale的支架完工照片，底下垫哪种卡纸？|b4e27
+V428|scoped-namesake|home|报修 Nightingale 要报的机号在船的哪个部位？|b4e28
+V429|join|work|扭力标定那份实物最后到底谁收、外面用的什么颜色封签？|b4e29,b4e30
+V430|join|home|老照片那件事找谁扫的，约定的文件格式和锐化要求又是什么？|b4e31,b4e32
+V431|join|work|For the oven qualification, how long should we let the temperature settle and where should the witness sensor sit?|b4e33,b4e34
+V432|join|home|社区卖的那种大麦面包要怎么包，过敏原登记表又去找谁？|b4e35,b4e36
+V433|paraphrase|work|除尘管道做完发烟检漏，是哪个角落要留照、发去哪里留档？|b4e37
+V434|paraphrase|home|带回家的香草花盆要绑哪种颜色，才不会和收工具的袋子搞混？|b4e38
+V435|update-current|work|新规里电镀色样会签究竟是一个部门还是两个？|b4e18
+V436|alias|home|手风琴课：孩子给老师起了什么外号，当时提到的替补乐谱怎么找？|b4e14
+V437|literal|work|How is the Flint calibration file labelled and where were its shims kept?|b4e43
+V438|paraphrase|home|家里Flint那盒棋少了一匹马，备用的藏在哪个袋子？|b4e44
+V439|cross-lingual|work|Wick的临时访客证原来是在厂区哪里取？|b4e45
+V440|literal|home|At which landmark do we meet the family for the Wick retreat?|b4e46
+V441|absent-attribute|work|清洗车间送去修的那台电导测量仪最后花了多少钱？|
+V442|absent-attribute|home|亲子自然画册最后印了多少册？|
+V443|absent-attribute|work|What did the technician sign off as the cause of the amber warning light on the crate press?|
+V444|absent-attribute|home|社区合唱团在图书馆录的那个选拔节目最后打了多少分？|
+V445|scope-denied|work|Where did the Flint chess set's spare knight end up?|
+V446|scope-denied|home|Nightingale 项目对支架的拍摄背景卡有什么技术要求？|
+V447|scope-denied|work|桥砂那只猫看病之前，主人带的是哪份证明？|
+V448|scope-denied|home|Wick visitor badge for the factory tour: which entrance?|
+V449|absent-attribute|work|谁确认了 Oriole 运输试验隔离区的现场联系电话？|
+V450|absent-attribute|home|邻里交换种子那天租用温室最终付了多少钱？|

@@ -1,0 +1,21 @@
+Traceback (most recent call last):
+  File "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/fixtures/semantic_recall_e2e.py", line 188, in <module>
+    main()
+  File "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/fixtures/semantic_recall_e2e.py", line 177, in main
+    result = exercise(args, Path(tmp))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/fixtures/semantic_recall_e2e.py", line 18, in exercise
+    db = prepare(args.host, args.extension, args.stock, base)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/fixtures/native_host.py", line 121, in prepare
+    with native(host,base) as h:
+         ^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py", line 144, in __exit__
+    next(self.gen)
+  File "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/fixtures/native_host.py", line 77, in native
+    manager.close()
+  File "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/fixtures/native_host.py", line 62, in close
+    self.call("host.shutdown", operation_id=uid(), strategy="force")
+  File "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/fixtures/native_host.py", line 54, in call
+    raise RuntimeError(f"Host terminated during {method}; see private fixture log")
+RuntimeError: Host terminated during host.shutdown; see private fixture log

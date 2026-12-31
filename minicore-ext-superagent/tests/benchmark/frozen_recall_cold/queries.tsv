@@ -1,0 +1,31 @@
+# id|category|scope|question|all-required refs (comma-separated; empty means absent)
+CQ01|cross-language|work|涂漆输送线首件量产前，传动部分的哪项参数需要留到维修台账中？|cold001
+CQ02|cross-language|home|孩子参加器乐汇演那天，什么时间之前去哪里拿学校借的可升降凳子？|cold002
+CQ03|cross-language|work|Who performs the go-live acceptance check of the machine-vision inspection station on the Galaxy production line?|cold003
+CQ04|cross-language|home|What replacement cartridge part number did the installer tell us to buy for our wall-mounted water purifier?|cold004
+CQ05|cross-language|work|试行陶瓷表面喷涂工艺，签过字的偏差处理单质量部门要保留多久？|cold005
+CQ06|cross-language|home|Where did the housing estate allow us to put the garden rain barrel?|cold006
+CQ07|paraphrase|work|上次交班说地底电线通道排水设备那个开关自动断开了，能不能我们自己给它重新送电？|cold007
+CQ08|paraphrase|home|小组英语成果汇报那个孩子是做布置工作的，还是需要提前学会主持的第一段？|cold008
+CQ09|paraphrase|work|Which side will take the earliest returned packages out of circulation for an eyes-on review, and where do they go?|cold009
+CQ10|paraphrase|home|娃在水里教动作的那种班遇到有事缺席，有没有办法不额外交钱把那节学回来，怎么操作？|cold010
+CQ11|multi-source|work|给新装的那套裁玻璃机上的电脑做地址登记，我还缺固定IP末段、连接端口和网络分区，这三项先前都定好了吗？|cold011,cold012
+CQ12|multi-source|home|这回跟班去实地看植物要家里准备什么收纳小物件？最终几点去哪儿接人？|cold013,cold014
+CQ13|multi-source|work|For Ombria, where are the little spare transducer fittings physically kept, and which colleague can access the collection during working days?|cold015,cold016
+CQ14|multi-source|home|给老人中心送奶奶的晚餐忘了最终送达钟点和她报名不要哪道配餐，帮我一起回忆。|cold017,cold018
+CQ15|correction-time|work|装箱间原规划车辆掉头的半径与安全审核后生效的下限分别是多少？|cold019,cold020
+CQ16|correction-time|home|明信片俱乐部起初建议的课程日和最终实际上课日分别是哪天？请区分提交前后。|cold021,cold022
+CQ17|correction-time|work|What spare-part turnaround is enforceable under the executed SLA for the amber sealers, not the draft figure?|cold023,cold024
+CQ18|correction-time|home|去开冬令营家长会讨论过照片分发，新旧方式差别是什么？我想确认改过的意见。|cold025,cold026
+CQ19|same-name|work|白鸽工作上的迁移预案正式上线不算在内，之前演练审批号记得吗？|cold027
+CQ20|same-name|home|在孩子白鸽队练歌时陪同的人用哪个证件编号进场？|cold028
+CQ21|same-name|work|Checking the Tulip engineering build, what's the pressure-trigger calibration acceptance band?|cold029
+CQ22|same-name|home|给家里叫Tulip的小动物预约上次门诊建议的趾甲修剪具体日期，哪天？|cold030
+CQ23|exact-id|work|F-19这次备用的红色仪表最后由哪位同事负责确认签名？|cold031
+CQ24|exact-id|work|PL-8316中间件续签获批的是含税多少，不算附带硬件？|cold032
+CQ25|absent-attribute|home|镇游泳池夏天孩子的课程新生价是多少钱？|
+CQ26|absent-attribute|work|新装包装压机的问题最终确定是什么原因？|
+CQ27|absent-attribute|home|少年宫亲子机器人比赛约的是早上几点集合？|
+CQ28|absent-attribute|work|定制高可见性外套供应商承诺哪一天寄出？|
+CQ29|absent-attribute|home|奶奶参加春季戏曲那次报名交了多少钱？|
+CQ30|absent-attribute|work|West Pier培训申请财务最后核准了多少钱？|

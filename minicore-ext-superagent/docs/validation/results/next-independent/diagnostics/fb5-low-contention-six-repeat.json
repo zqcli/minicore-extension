@@ -1,0 +1,37 @@
+[
+  {
+    "case": "six-native",
+    "returncode": 0,
+    "seconds": 1.94,
+    "fixture": "tests/fixtures/next_version_primitives.py",
+    "parameters": []
+  },
+  {
+    "case": "six-native",
+    "returncode": 0,
+    "seconds": 1.92,
+    "fixture": "tests/fixtures/next_version_primitives.py",
+    "parameters": []
+  },
+  {
+    "case": "six-native",
+    "returncode": 0,
+    "seconds": 2.44,
+    "fixture": "tests/fixtures/next_version_primitives.py",
+    "parameters": []
+  },
+  {
+    "case": "six-native",
+    "returncode": 0,
+    "seconds": 2.3,
+    "fixture": "tests/fixtures/next_version_primitives.py",
+    "parameters": []
+  },
+  {
+    "case": "six-native",
+    "returncode": 0,
+    "seconds": 1.96,
+    "fixture": "tests/fixtures/next_version_primitives.py",
+    "parameters": []
+  }
+]

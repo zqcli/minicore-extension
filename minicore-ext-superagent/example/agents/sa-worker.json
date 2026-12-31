@@ -1,6 +1,6 @@
 {
   "key": "sa-worker",
-  "name": "Durable assignment executor",
+  "name": "Super-agent Worker",
   "role": "sa-worker",
   "session_defaults": {
     "model": "REPLACE_WITH_CONFIGURED_NATIVE_MODEL",
@@ -24,13 +24,16 @@
         "name": "agent"
       },
       {
+        "name": "superagent_assign"
+      },
+      {
         "name": "superagent_report"
       },
       {
         "name": "superagent_memory"
       },
       {
-        "name": "superagent_message"
+        "name": "superagent_recall"
       }
     ],
     "execution": {
@@ -38,6 +41,7 @@
     },
     "workspace": {
       "path": "/absolute/path/to/an/existing/project-workspace"
-    }
+    },
+    "web_search": "off"
   }
 }

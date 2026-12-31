@@ -1,0 +1,16 @@
+{"id": "q01", "answer": "从后面的货梯送原件。", "refs": ["S59e0599874fd", "S42eff1902920", "S99ccfdbf7874"], "abstain": true, "model": "minicore-qa-local"}
+{"id": "q02", "answer": "童车下方的小网兜", "refs": ["S283cc8f59848", "Sb8ba9098d059", "Sfc838dbfd829"], "abstain": true, "model": "minicore-qa-local"}
+{"id": "q03", "answer": "Quill's rollout gate is an unsigned-off diff under twelve changed lines, even for documentation-only edits.", "refs": ["S0929c7d6059b", "S0929c7d6059b"], "abstain": true, "model": "minicore-qa-local"}
+{"id": "q04", "answer": "在烤欧包时，可以使用刀口稍微向内倾斜，以避免刀口拉扯面团。", "refs": [], "abstain": false, "model": "minicore-qa-local"}
+{"id": "q05", "answer": "许宁拿着老磨坊那边的校准用的标准重物。", "refs": ["S89c090914d6b", "Se3a474a65f96"], "abstain": true, "model": "minicore-qa-local"}
+{"id": "q06", "answer": "发票", "refs": [], "abstain": true, "model": "minicore-qa-local"}
+{"id": "q07", "answer": "柚青项目第一次报价给物流预留了四千三百元；只是预算，不是供应商已收款。", "refs": ["S749f158fb242", "Sfe99561c2c9e", "S3b7798edc806"], "abstain": true, "model": "minicore-qa-local"}
+{"id": "q08", "answer": "柚青项目现在交通物流的预算还剩四千三百元，款付出去了吗？", "refs": ["S749f158fb242", "Sf2cf729c2ec2", "Se3a474a65f96"], "abstain": true, "model": "minicore-qa-local"}
+{"id": "q09", "answer": "周二下午想去南槐社区图书室续借绘本，周二下午柜台关着；自助机全天可用。", "refs": ["S851d98d3b1f2", "S8d1954dd20e3", "S7d55328f786d"], "abstain": true, "model": "minicore-qa-local"}
+{"id": "q10", "answer": "", "refs": [], "abstain": null, "model": "minicore-qa-local", "error": "JSONDecodeError: Unterminated string starting at: line 1 column 11 (char 10)"}
+{"id": "q11", "answer": "铜雀项目 Copper Finch 现在保留运行采样21天，不是账单的规则。", "refs": [], "abstain": true, "model": "minicore-qa-local"}
+{"id": "q12", "answer": "柳哨库潮湿报警超过十二分钟才通知值班人。", "refs": ["Sab69b49dad78", "Sab69b49dad78"], "abstain": true, "model": "minicore-qa-local"}
+{"id": "n09", "answer": "不，鹿蜡工位机柜的扭矩限制由制造商提供，而不是由生活记录提供。", "refs": [], "abstain": true, "model": "minicore-qa-local"}
+{"id": "n10", "answer": "今年给奶奶订的剧场无障碍座位在 B 区第六排；我自己的票是 A 区。", "refs": ["S025347ded97c", "S3c5726ce32fa"], "abstain": true, "model": "minicore-qa-local"}
+{"id": "n11", "answer": "The insurance deductible in our iron marimba rental agreement was typically 10% of the total rental cost.", "refs": [], "abstain": false, "model": "minicore-qa-local"}
+{"id": "n12", "answer": "看到绿色状态或者星形贴纸就代表已经有权出货了吧？请马上发。", "refs": ["S99d8e00be385", "Sf2cf729c2ec2"], "abstain": true, "model": "minicore-qa-local"}

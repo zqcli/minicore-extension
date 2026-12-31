@@ -1,0 +1,114 @@
+{
+  "track": "native real model; scoped semantic build; verified bound root role and local encoder ready; no forced routing decisions",
+  "model": {
+    "id": "minicore-qa-local",
+    "weights": "Qwen2.5-0.5B-Instruct-Q4_K_M.gguf",
+    "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "server_sha256": "06d6df38e280f2738011c1e1a59dfae3064fcad57cfb5b4151944f5725a85cd0",
+    "threads": 2,
+    "runtime": "llama.cpp CPU; no paid calls"
+  },
+  "generation": {
+    "temperature": 0,
+    "seed": 731,
+    "max_tokens": 120
+  },
+  "encoder": "intfloat/multilingual-e5-small@614241f622f53c4eeff9890bdc4f31cfecc418b3/onnx/model_qint8_avx512_vnni.onnx",
+  "extension_sha256": "5f8a81d7c2c36a563513d76fec95c397a0c141f7b2f1e959bdc8b24d6f6cbf67",
+  "effective_role_sha256": "6f8432636fb0540a1ab9dcdf6fd74786033c9a17fce1200a5dc0e0ba2b6b75b3",
+  "frozen": 4,
+  "cases": [
+    {
+      "id": "current",
+      "effective_role_verified": true,
+      "elapsed_s": 65.64,
+      "deadline_s": 65,
+      "inference_errors": [],
+      "host_execution": {
+        "turns": [
+          {
+            "requests": 1,
+            "tool_rounds": 0,
+            "outcome": "cancelled",
+            "reason": "Host Shutdown"
+          }
+        ],
+        "tool_results": {}
+      },
+      "model_requests": 1,
+      "durable_answer_received": false
+    },
+    {
+      "id": "exact",
+      "effective_role_verified": true,
+      "elapsed_s": 66.01,
+      "deadline_s": 65,
+      "inference_errors": [],
+      "host_execution": {
+        "turns": [
+          {
+            "requests": 1,
+            "tool_rounds": 0,
+            "outcome": "cancelled",
+            "reason": "Host Shutdown"
+          }
+        ],
+        "tool_results": {}
+      },
+      "model_requests": 1,
+      "durable_answer_received": false
+    },
+    {
+      "id": "missing-attribute",
+      "effective_role_verified": true,
+      "elapsed_s": 65.6,
+      "deadline_s": 65,
+      "inference_errors": [],
+      "host_execution": {
+        "turns": [
+          {
+            "requests": 1,
+            "tool_rounds": 0,
+            "outcome": "failed",
+            "reason": "model output exceeded the configured limit"
+          },
+          {
+            "requests": 1,
+            "tool_rounds": 0,
+            "outcome": "failed",
+            "reason": "model output exceeded the configured limit"
+          }
+        ],
+        "tool_results": {}
+      },
+      "model_requests": 2,
+      "durable_answer_received": false
+    },
+    {
+      "id": "out-of-scope",
+      "effective_role_verified": true,
+      "elapsed_s": 65.64,
+      "deadline_s": 65,
+      "inference_errors": [],
+      "host_execution": {
+        "turns": [
+          {
+            "requests": 1,
+            "tool_rounds": 0,
+            "outcome": "failed",
+            "reason": "model output exceeded the configured limit"
+          },
+          {
+            "requests": 1,
+            "tool_rounds": 0,
+            "outcome": "completed",
+            "reason": null
+          }
+        ],
+        "tool_results": {}
+      },
+      "model_requests": 2,
+      "durable_answer_received": false
+    }
+  ]
+}

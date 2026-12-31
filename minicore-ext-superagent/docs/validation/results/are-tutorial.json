@@ -1,0 +1,31 @@
+{
+  "reference": {
+    "arm": "official runner only; scripted echo; no MiniCore",
+    "notification_at": 9.113237857818604,
+    "independent_reply_at": 9.113238334655762,
+    "world_write_at": 9.113444328308105,
+    "verified_at": 15.122602701187134,
+    "deadline": 30,
+    "scenario": "scenario_events_tutorial",
+    "oracle": false,
+    "graded_benchmark": 0
+  },
+  "product": {
+    "official_scenario": "scenario_events_tutorial",
+    "oracle": false,
+    "notification_at": 9.053853273391724,
+    "first_answer_at": 9.270595788955688,
+    "world_write_at": 9.365525484085083,
+    "verified_at": 15.088354587554932,
+    "deadline": 30,
+    "native_tool_calls": [
+      "superagent_inbox",
+      "superagent_reply",
+      "superagent_inbox",
+      "superagent_reply"
+    ],
+    "model": "local deterministic protocol fixture",
+    "graded_benchmark": 0,
+    "note": "official tutorial verifier confirms response presence and inbox properties, not answer relevance"
+  }
+}

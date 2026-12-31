@@ -1,0 +1,10 @@
+[
+  {"kind":"work-same-alias","source":"工厂松针项目上线后，参加夜间轮值的同事从东侧门卫取卡。","day":0,"q":"厂里那个松针，值夜班时门卡在哪领？","aliases":["松针","值夜班"]},
+  {"kind":"home-same-alias","source":"家里也把小院整理计划叫松针。园艺工具收进工具棚的红色高柜。","day":14,"q":"家里的松针安排中，修花坛用的东西收哪儿？","aliases":["家里","松针"]},
+  {"kind":"recent-correction","source":"海岬产品复测改到周五下午。先前的周一安排取消。","day":363,"q":"按新安排，海岬复测这周什么时候？","aliases":["海岬","复测"]},
+  {"kind":"low-overlap","source":"姑妈复查所需的资料袋放在鞋柜下方第二格。","day":0,"q":"长辈去医院随访，要带的那叠纸搁哪了？","aliases":["长辈","随访"]},
+  {"kind":"technical-symbol","source":"D7-B 演习遇到短时断电时，由锦云小组负责记录。","day":61,"q":"D7-B 演习出现掉电，谁把过程写下来？","aliases":["D7-B","演习"]},
+  {"kind":"old-number","source":"秋棠试点批次当年的默认抽查数量是十七件。","day":1,"q":"秋棠试点最早每批抽多少件？","aliases":["秋棠","试点"]},
+  {"kind":"close-name-missing-attribute","q":"能告诉我工厂松针门卡的发卡器序列号吗？","aliases":["松针","门卡"],"evidence":false},
+  {"kind":"no-overlap","q":"榴紫芝罕牌订票乘客的里程兑换值是多少？","aliases":["榴紫芝罕牌"],"evidence":false}
+]

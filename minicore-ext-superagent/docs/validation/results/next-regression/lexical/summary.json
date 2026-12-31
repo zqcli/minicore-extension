@@ -1,0 +1,419 @@
+{
+  "extension_sha256": "70f91eea9631611125d276dc20c881bebf63522d7cdcd7b1b7e54407655b1491",
+  "host_sha256": "1833db85a4c6b616967643b87c5975939b5a11a71f0941b7df9efefc366563af",
+  "data": "Synthetic frozen original cohorts, no answer model or oracle, actual native Host and extension.",
+  "phase": "lexical",
+  "runs": [
+    {
+      "case": "orig66-30-lexical",
+      "command": [
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/benchmark/lexical_blind_v4/run.py",
+        "--host",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-build/debug/minicore-host",
+        "--extension",
+        "/tmp/minicore-ext-superagent-next-candidate",
+        "--snapshot",
+        "/tmp/sa-v3-cold30-pool.sqlite3",
+        "--cohort",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/benchmark/frozen_mix_v3",
+        "--variants",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/benchmark/frozen_mix_v3/query_only_aliases.jsonl",
+        "--arms",
+        "lexical",
+        "lexical_variants",
+        "--output",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/docs/validation/results/next-regression/lexical/orig66-30-lexical.json",
+        "--preloaded"
+      ],
+      "log": "orig66-30-lexical.log",
+      "returncode": 0,
+      "elapsed_seconds": 6.29,
+      "result_file": "orig66-30-lexical.json",
+      "sources": 6076,
+      "arms": {
+        "lexical": {
+          "positive": 66,
+          "negative": 12,
+          "all_required_top10": 55,
+          "any_required_top10": 56,
+          "positive_top1_any": 44,
+          "negative_nonempty_candidates": 10,
+          "search_ms_p50": 9.14,
+          "search_ms_p95": 24.69,
+          "reread_hits": 445,
+          "scope_crossings": 0,
+          "request_errors": 0,
+          "qa_graded": 0,
+          "abstentions_graded": 0
+        },
+        "lexical_variants": {
+          "positive": 66,
+          "negative": 12,
+          "all_required_top10": 62,
+          "any_required_top10": 62,
+          "positive_top1_any": 53,
+          "negative_nonempty_candidates": 11,
+          "search_ms_p50": 17.32,
+          "search_ms_p95": 41.98,
+          "reread_hits": 619,
+          "scope_crossings": 0,
+          "request_errors": 0,
+          "qa_graded": 0,
+          "abstentions_graded": 0
+        }
+      }
+    },
+    {
+      "case": "orig66-180-lexical",
+      "command": [
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/benchmark/lexical_blind_v4/run.py",
+        "--host",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-build/debug/minicore-host",
+        "--extension",
+        "/tmp/minicore-ext-superagent-next-candidate",
+        "--snapshot",
+        "/tmp/sa-v3-full180-a.sqlite3",
+        "--cohort",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/benchmark/frozen_mix_v3",
+        "--variants",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/benchmark/frozen_mix_v3/query_only_aliases.jsonl",
+        "--arms",
+        "lexical",
+        "lexical_variants",
+        "--output",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/docs/validation/results/next-regression/lexical/orig66-180-lexical.json",
+        "--preloaded"
+      ],
+      "log": "orig66-180-lexical.log",
+      "returncode": 0,
+      "elapsed_seconds": 7.97,
+      "result_file": "orig66-180-lexical.json",
+      "sources": 36076,
+      "arms": {
+        "lexical": {
+          "positive": 66,
+          "negative": 12,
+          "all_required_top10": 55,
+          "any_required_top10": 56,
+          "positive_top1_any": 44,
+          "negative_nonempty_candidates": 10,
+          "search_ms_p50": 11.62,
+          "search_ms_p95": 38.81,
+          "reread_hits": 445,
+          "scope_crossings": 0,
+          "request_errors": 0,
+          "qa_graded": 0,
+          "abstentions_graded": 0
+        },
+        "lexical_variants": {
+          "positive": 66,
+          "negative": 12,
+          "all_required_top10": 62,
+          "any_required_top10": 62,
+          "positive_top1_any": 53,
+          "negative_nonempty_candidates": 11,
+          "search_ms_p50": 23.33,
+          "search_ms_p95": 54.07,
+          "reread_hits": 619,
+          "scope_crossings": 0,
+          "request_errors": 0,
+          "qa_graded": 0,
+          "abstentions_graded": 0
+        }
+      }
+    },
+    {
+      "case": "orig66-365-lexical",
+      "command": [
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/benchmark/lexical_blind_v4/run.py",
+        "--host",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-build/debug/minicore-host",
+        "--extension",
+        "/tmp/minicore-ext-superagent-next-candidate",
+        "--snapshot",
+        "/tmp/sa-v3-full365-a.sqlite3",
+        "--cohort",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/benchmark/frozen_mix_v3",
+        "--variants",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/benchmark/frozen_mix_v3/query_only_aliases.jsonl",
+        "--arms",
+        "lexical",
+        "lexical_variants",
+        "--output",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/docs/validation/results/next-regression/lexical/orig66-365-lexical.json",
+        "--preloaded"
+      ],
+      "log": "orig66-365-lexical.log",
+      "returncode": 0,
+      "elapsed_seconds": 10.3,
+      "result_file": "orig66-365-lexical.json",
+      "sources": 73076,
+      "arms": {
+        "lexical": {
+          "positive": 66,
+          "negative": 12,
+          "all_required_top10": 55,
+          "any_required_top10": 56,
+          "positive_top1_any": 44,
+          "negative_nonempty_candidates": 10,
+          "search_ms_p50": 14.66,
+          "search_ms_p95": 55.61,
+          "reread_hits": 445,
+          "scope_crossings": 0,
+          "request_errors": 0,
+          "qa_graded": 0,
+          "abstentions_graded": 0
+        },
+        "lexical_variants": {
+          "positive": 66,
+          "negative": 12,
+          "all_required_top10": 62,
+          "any_required_top10": 62,
+          "positive_top1_any": 53,
+          "negative_nonempty_candidates": 11,
+          "search_ms_p50": 25.91,
+          "search_ms_p95": 108.63,
+          "reread_hits": 619,
+          "scope_crossings": 0,
+          "request_errors": 0,
+          "qa_graded": 0,
+          "abstentions_graded": 0
+        }
+      },
+      "prior_same_fixture": "docs/validation/results/lex-v4-r3-orig66.json",
+      "comparisons": {
+        "lexical": {
+          "old_all_required_top10": 55,
+          "new_all_required_top10": 55,
+          "gained": [],
+          "lost": [],
+          "identical_ranked_refs": 78,
+          "cases": 78
+        },
+        "lexical_variants": {
+          "old_all_required_top10": 62,
+          "new_all_required_top10": 62,
+          "gained": [],
+          "lost": [],
+          "identical_ranked_refs": 78,
+          "cases": 78
+        }
+      }
+    },
+    {
+      "case": "cold24-30-lexical",
+      "command": [
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/benchmark/lexical_blind_v4/run.py",
+        "--host",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-build/debug/minicore-host",
+        "--extension",
+        "/tmp/minicore-ext-superagent-next-candidate",
+        "--snapshot",
+        "/tmp/sa-v3-cold30-pool.sqlite3",
+        "--cohort",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/benchmark/frozen_recall_cold",
+        "--variants",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/benchmark/frozen_recall_cold/query_only_variants.jsonl",
+        "--arms",
+        "lexical",
+        "lexical_variants",
+        "--output",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/docs/validation/results/next-regression/lexical/cold24-30-lexical.json"
+      ],
+      "log": "cold24-30-lexical.log",
+      "returncode": 0,
+      "elapsed_seconds": 2.98,
+      "result_file": "cold24-30-lexical.json",
+      "sources": 6114,
+      "arms": {
+        "lexical": {
+          "positive": 24,
+          "negative": 6,
+          "all_required_top10": 12,
+          "any_required_top10": 13,
+          "positive_top1_any": 12,
+          "negative_nonempty_candidates": 6,
+          "search_ms_p50": 14.3,
+          "search_ms_p95": 41.69,
+          "reread_hits": 198,
+          "scope_crossings": 0,
+          "request_errors": 0,
+          "qa_graded": 0,
+          "abstentions_graded": 0
+        },
+        "lexical_variants": {
+          "positive": 24,
+          "negative": 6,
+          "all_required_top10": 22,
+          "any_required_top10": 22,
+          "positive_top1_any": 19,
+          "negative_nonempty_candidates": 6,
+          "search_ms_p50": 23.18,
+          "search_ms_p95": 57.62,
+          "reread_hits": 274,
+          "scope_crossings": 0,
+          "request_errors": 0,
+          "qa_graded": 0,
+          "abstentions_graded": 0
+        }
+      },
+      "prior_same_fixture": "docs/validation/results/lex-v4-r3-cold24.json",
+      "comparisons": {
+        "lexical": {
+          "old_all_required_top10": 12,
+          "new_all_required_top10": 12,
+          "gained": [],
+          "lost": [],
+          "identical_ranked_refs": 30,
+          "cases": 30
+        },
+        "lexical_variants": {
+          "old_all_required_top10": 22,
+          "new_all_required_top10": 22,
+          "gained": [],
+          "lost": [],
+          "identical_ranked_refs": 30,
+          "cases": 30
+        }
+      }
+    },
+    {
+      "case": "fresh40-30-lexical",
+      "command": [
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/benchmark/lexical_blind_v4/run.py",
+        "--host",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-build/debug/minicore-host",
+        "--extension",
+        "/tmp/minicore-ext-superagent-next-candidate",
+        "--snapshot",
+        "/tmp/sa-v3-cold30-pool.sqlite3",
+        "--cohort",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/benchmark/lexical_blind_v4",
+        "--variants",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/benchmark/lexical_blind_v4/query_only_variants.jsonl",
+        "--arms",
+        "lexical",
+        "lexical_variants",
+        "--output",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/docs/validation/results/next-regression/lexical/fresh40-30-lexical.json"
+      ],
+      "log": "fresh40-30-lexical.log",
+      "returncode": 0,
+      "elapsed_seconds": 4.63,
+      "result_file": "fresh40-30-lexical.json",
+      "sources": 6126,
+      "arms": {
+        "lexical": {
+          "positive": 40,
+          "negative": 10,
+          "all_required_top10": 30,
+          "any_required_top10": 30,
+          "positive_top1_any": 21,
+          "negative_nonempty_candidates": 9,
+          "search_ms_p50": 7.5,
+          "search_ms_p95": 22.13,
+          "reread_hits": 235,
+          "scope_crossings": 0,
+          "request_errors": 0,
+          "qa_graded": 0,
+          "abstentions_graded": 0
+        },
+        "lexical_variants": {
+          "positive": 40,
+          "negative": 10,
+          "all_required_top10": 39,
+          "any_required_top10": 39,
+          "positive_top1_any": 26,
+          "negative_nonempty_candidates": 10,
+          "search_ms_p50": 22.82,
+          "search_ms_p95": 44.28,
+          "reread_hits": 444,
+          "scope_crossings": 0,
+          "request_errors": 0,
+          "qa_graded": 0,
+          "abstentions_graded": 0
+        }
+      }
+    },
+    {
+      "case": "fresh40-365-lexical",
+      "command": [
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/benchmark/lexical_blind_v4/run.py",
+        "--host",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-build/debug/minicore-host",
+        "--extension",
+        "/tmp/minicore-ext-superagent-next-candidate",
+        "--snapshot",
+        "/tmp/sa-v3-full365-a.sqlite3",
+        "--cohort",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/benchmark/lexical_blind_v4",
+        "--variants",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/benchmark/lexical_blind_v4/query_only_variants.jsonl",
+        "--arms",
+        "lexical",
+        "lexical_variants",
+        "--output",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/docs/validation/results/next-regression/lexical/fresh40-365-lexical.json"
+      ],
+      "log": "fresh40-365-lexical.log",
+      "returncode": 0,
+      "elapsed_seconds": 9.39,
+      "result_file": "fresh40-365-lexical.json",
+      "sources": 73126,
+      "arms": {
+        "lexical": {
+          "positive": 40,
+          "negative": 10,
+          "all_required_top10": 30,
+          "any_required_top10": 30,
+          "positive_top1_any": 21,
+          "negative_nonempty_candidates": 9,
+          "search_ms_p50": 11.35,
+          "search_ms_p95": 50.19,
+          "reread_hits": 235,
+          "scope_crossings": 0,
+          "request_errors": 0,
+          "qa_graded": 0,
+          "abstentions_graded": 0
+        },
+        "lexical_variants": {
+          "positive": 40,
+          "negative": 10,
+          "all_required_top10": 39,
+          "any_required_top10": 40,
+          "positive_top1_any": 26,
+          "negative_nonempty_candidates": 10,
+          "search_ms_p50": 52.52,
+          "search_ms_p95": 125.43,
+          "reread_hits": 444,
+          "scope_crossings": 0,
+          "request_errors": 0,
+          "qa_graded": 0,
+          "abstentions_graded": 0
+        }
+      },
+      "prior_same_fixture": "docs/validation/results/lex-v4-r3-fresh40-365.json",
+      "comparisons": {
+        "lexical": {
+          "old_all_required_top10": 30,
+          "new_all_required_top10": 30,
+          "gained": [],
+          "lost": [],
+          "identical_ranked_refs": 50,
+          "cases": 50
+        },
+        "lexical_variants": {
+          "old_all_required_top10": 39,
+          "new_all_required_top10": 39,
+          "gained": [],
+          "lost": [],
+          "identical_ranked_refs": 50,
+          "cases": 50
+        }
+      }
+    }
+  ],
+  "total": 6,
+  "passed": 6,
+  "qa_graded": 0
+}

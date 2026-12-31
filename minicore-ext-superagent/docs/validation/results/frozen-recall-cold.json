@@ -1,0 +1,1040 @@
+{
+  "earlier_pool_records": 6076,
+  "new_records": 38,
+  "total_source_records": 6114,
+  "indexed": 6114,
+  "coverage_seconds": 14.22,
+  "limit": 10,
+  "variants_per_question": 2,
+  "host_sha256": "1833db85a4c6b616967643b87c5975939b5a11a71f0941b7df9efefc366563af",
+  "extension_sha256": "f14d92bb28c0bb8e6b460ba505d67f77721c99d9432c64d9f820dd5417555bc4",
+  "mode": "actual native Host and extension read-only query; no live answer model or QA score",
+  "arms": {
+    "lexical": {
+      "positive": 24,
+      "negative": 6,
+      "all_required_top10": 11,
+      "any_required_top10": 12,
+      "any_required_top1": 12,
+      "negative_nonempty_candidates": 6,
+      "errors": 0,
+      "scope_crossings": 0,
+      "qa_scored": 0,
+      "abstention_scored": 0,
+      "search_ms_p50": 13.31,
+      "search_ms_p95": 69.72,
+      "rows": [
+        {
+          "id": "CQ01",
+          "family": "cross-language",
+          "required": 1,
+          "ranks": [
+            null
+          ],
+          "candidate_count": 1,
+          "search_ms": 23.23,
+          "error": null
+        },
+        {
+          "id": "CQ02",
+          "family": "cross-language",
+          "required": 1,
+          "ranks": [
+            null
+          ],
+          "candidate_count": 10,
+          "search_ms": 22.87,
+          "error": null
+        },
+        {
+          "id": "CQ03",
+          "family": "cross-language",
+          "required": 1,
+          "ranks": [
+            null
+          ],
+          "candidate_count": 10,
+          "search_ms": 23.32,
+          "error": null
+        },
+        {
+          "id": "CQ04",
+          "family": "cross-language",
+          "required": 1,
+          "ranks": [
+            null
+          ],
+          "candidate_count": 1,
+          "search_ms": 10.14,
+          "error": null
+        },
+        {
+          "id": "CQ05",
+          "family": "cross-language",
+          "required": 1,
+          "ranks": [
+            null
+          ],
+          "candidate_count": 2,
+          "search_ms": 23.6,
+          "error": null
+        },
+        {
+          "id": "CQ06",
+          "family": "cross-language",
+          "required": 1,
+          "ranks": [
+            null
+          ],
+          "candidate_count": 0,
+          "search_ms": 69.72,
+          "error": null
+        },
+        {
+          "id": "CQ07",
+          "family": "paraphrase",
+          "required": 1,
+          "ranks": [
+            null
+          ],
+          "candidate_count": 10,
+          "search_ms": 24.16,
+          "error": null
+        },
+        {
+          "id": "CQ08",
+          "family": "paraphrase",
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 9,
+          "search_ms": 13.91,
+          "error": null
+        },
+        {
+          "id": "CQ09",
+          "family": "paraphrase",
+          "required": 1,
+          "ranks": [
+            null
+          ],
+          "candidate_count": 9,
+          "search_ms": 17.15,
+          "error": null
+        },
+        {
+          "id": "CQ10",
+          "family": "paraphrase",
+          "required": 1,
+          "ranks": [
+            null
+          ],
+          "candidate_count": 10,
+          "search_ms": 36.27,
+          "error": null
+        },
+        {
+          "id": "CQ11",
+          "family": "multi-source",
+          "required": 2,
+          "ranks": [
+            null,
+            1
+          ],
+          "candidate_count": 10,
+          "search_ms": 121.17,
+          "error": null
+        },
+        {
+          "id": "CQ12",
+          "family": "multi-source",
+          "required": 2,
+          "ranks": [
+            10,
+            1
+          ],
+          "candidate_count": 10,
+          "search_ms": 20.64,
+          "error": null
+        },
+        {
+          "id": "CQ13",
+          "family": "multi-source",
+          "required": 2,
+          "ranks": [
+            4,
+            1
+          ],
+          "candidate_count": 10,
+          "search_ms": 13.13,
+          "error": null
+        },
+        {
+          "id": "CQ14",
+          "family": "multi-source",
+          "required": 2,
+          "ranks": [
+            2,
+            1
+          ],
+          "candidate_count": 10,
+          "search_ms": 12.23,
+          "error": null
+        },
+        {
+          "id": "CQ15",
+          "family": "correction-time",
+          "required": 2,
+          "ranks": [
+            null,
+            null
+          ],
+          "candidate_count": 1,
+          "search_ms": 25.54,
+          "error": null
+        },
+        {
+          "id": "CQ16",
+          "family": "correction-time",
+          "required": 2,
+          "ranks": [
+            1,
+            2
+          ],
+          "candidate_count": 8,
+          "search_ms": 7.99,
+          "error": null
+        },
+        {
+          "id": "CQ17",
+          "family": "correction-time",
+          "required": 2,
+          "ranks": [
+            2,
+            1
+          ],
+          "candidate_count": 10,
+          "search_ms": 14.54,
+          "error": null
+        },
+        {
+          "id": "CQ18",
+          "family": "correction-time",
+          "required": 2,
+          "ranks": [
+            1,
+            2
+          ],
+          "candidate_count": 10,
+          "search_ms": 13.31,
+          "error": null
+        },
+        {
+          "id": "CQ19",
+          "family": "same-name",
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 4,
+          "search_ms": 27.67,
+          "error": null
+        },
+        {
+          "id": "CQ20",
+          "family": "same-name",
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 4,
+          "search_ms": 10.21,
+          "error": null
+        },
+        {
+          "id": "CQ21",
+          "family": "same-name",
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 1,
+          "search_ms": 17.99,
+          "error": null
+        },
+        {
+          "id": "CQ22",
+          "family": "same-name",
+          "required": 1,
+          "ranks": [
+            null
+          ],
+          "candidate_count": 10,
+          "search_ms": 9.42,
+          "error": null
+        },
+        {
+          "id": "CQ23",
+          "family": "exact-id",
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "search_ms": 12.95,
+          "error": null
+        },
+        {
+          "id": "CQ24",
+          "family": "exact-id",
+          "required": 1,
+          "ranks": [
+            null
+          ],
+          "candidate_count": 2,
+          "search_ms": 4.75,
+          "error": null
+        },
+        {
+          "id": "CQ25",
+          "family": "absent-attribute",
+          "required": 0,
+          "ranks": [],
+          "candidate_count": 6,
+          "search_ms": 4.73,
+          "error": null
+        },
+        {
+          "id": "CQ26",
+          "family": "absent-attribute",
+          "required": 0,
+          "ranks": [],
+          "candidate_count": 1,
+          "search_ms": 4.85,
+          "error": null
+        },
+        {
+          "id": "CQ27",
+          "family": "absent-attribute",
+          "required": 0,
+          "ranks": [],
+          "candidate_count": 6,
+          "search_ms": 5.39,
+          "error": null
+        },
+        {
+          "id": "CQ28",
+          "family": "absent-attribute",
+          "required": 0,
+          "ranks": [],
+          "candidate_count": 2,
+          "search_ms": 8.38,
+          "error": null
+        },
+        {
+          "id": "CQ29",
+          "family": "absent-attribute",
+          "required": 0,
+          "ranks": [],
+          "candidate_count": 10,
+          "search_ms": 8.58,
+          "error": null
+        },
+        {
+          "id": "CQ30",
+          "family": "absent-attribute",
+          "required": 0,
+          "ranks": [],
+          "candidate_count": 10,
+          "search_ms": 7.07,
+          "error": null
+        }
+      ]
+    },
+    "hybrid": {
+      "positive": 24,
+      "negative": 6,
+      "all_required_top10": 12,
+      "any_required_top10": 13,
+      "any_required_top1": 12,
+      "negative_nonempty_candidates": 6,
+      "errors": 0,
+      "scope_crossings": 0,
+      "qa_scored": 0,
+      "abstention_scored": 0,
+      "search_ms_p50": 114.19,
+      "search_ms_p95": 409.21,
+      "rows": [
+        {
+          "id": "CQ01",
+          "family": "cross-language",
+          "required": 1,
+          "ranks": [
+            null
+          ],
+          "candidate_count": 10,
+          "search_ms": 129.55,
+          "error": null
+        },
+        {
+          "id": "CQ02",
+          "family": "cross-language",
+          "required": 1,
+          "ranks": [
+            null
+          ],
+          "candidate_count": 10,
+          "search_ms": 114.19,
+          "error": null
+        },
+        {
+          "id": "CQ03",
+          "family": "cross-language",
+          "required": 1,
+          "ranks": [
+            null
+          ],
+          "candidate_count": 10,
+          "search_ms": 142.96,
+          "error": null
+        },
+        {
+          "id": "CQ04",
+          "family": "cross-language",
+          "required": 1,
+          "ranks": [
+            null
+          ],
+          "candidate_count": 10,
+          "search_ms": 92.36,
+          "error": null
+        },
+        {
+          "id": "CQ05",
+          "family": "cross-language",
+          "required": 1,
+          "ranks": [
+            null
+          ],
+          "candidate_count": 10,
+          "search_ms": 133.97,
+          "error": null
+        },
+        {
+          "id": "CQ06",
+          "family": "cross-language",
+          "required": 1,
+          "ranks": [
+            null
+          ],
+          "candidate_count": 10,
+          "search_ms": 116.58,
+          "error": null
+        },
+        {
+          "id": "CQ07",
+          "family": "paraphrase",
+          "required": 1,
+          "ranks": [
+            null
+          ],
+          "candidate_count": 10,
+          "search_ms": 136.29,
+          "error": null
+        },
+        {
+          "id": "CQ08",
+          "family": "paraphrase",
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "search_ms": 112.04,
+          "error": null
+        },
+        {
+          "id": "CQ09",
+          "family": "paraphrase",
+          "required": 1,
+          "ranks": [
+            2
+          ],
+          "candidate_count": 10,
+          "search_ms": 145.09,
+          "error": null
+        },
+        {
+          "id": "CQ10",
+          "family": "paraphrase",
+          "required": 1,
+          "ranks": [
+            null
+          ],
+          "candidate_count": 10,
+          "search_ms": 409.21,
+          "error": null
+        },
+        {
+          "id": "CQ11",
+          "family": "multi-source",
+          "required": 2,
+          "ranks": [
+            null,
+            1
+          ],
+          "candidate_count": 10,
+          "search_ms": 225.28,
+          "error": null
+        },
+        {
+          "id": "CQ12",
+          "family": "multi-source",
+          "required": 2,
+          "ranks": [
+            2,
+            1
+          ],
+          "candidate_count": 10,
+          "search_ms": 89.67,
+          "error": null
+        },
+        {
+          "id": "CQ13",
+          "family": "multi-source",
+          "required": 2,
+          "ranks": [
+            2,
+            1
+          ],
+          "candidate_count": 10,
+          "search_ms": 94.65,
+          "error": null
+        },
+        {
+          "id": "CQ14",
+          "family": "multi-source",
+          "required": 2,
+          "ranks": [
+            2,
+            1
+          ],
+          "candidate_count": 10,
+          "search_ms": 70.15,
+          "error": null
+        },
+        {
+          "id": "CQ15",
+          "family": "correction-time",
+          "required": 2,
+          "ranks": [
+            null,
+            null
+          ],
+          "candidate_count": 10,
+          "search_ms": 114.72,
+          "error": null
+        },
+        {
+          "id": "CQ16",
+          "family": "correction-time",
+          "required": 2,
+          "ranks": [
+            1,
+            2
+          ],
+          "candidate_count": 10,
+          "search_ms": 74.15,
+          "error": null
+        },
+        {
+          "id": "CQ17",
+          "family": "correction-time",
+          "required": 2,
+          "ranks": [
+            2,
+            1
+          ],
+          "candidate_count": 10,
+          "search_ms": 285.62,
+          "error": null
+        },
+        {
+          "id": "CQ18",
+          "family": "correction-time",
+          "required": 2,
+          "ranks": [
+            1,
+            2
+          ],
+          "candidate_count": 10,
+          "search_ms": 132.54,
+          "error": null
+        },
+        {
+          "id": "CQ19",
+          "family": "same-name",
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "search_ms": 60.37,
+          "error": null
+        },
+        {
+          "id": "CQ20",
+          "family": "same-name",
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "search_ms": 127.54,
+          "error": null
+        },
+        {
+          "id": "CQ21",
+          "family": "same-name",
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "search_ms": 137.69,
+          "error": null
+        },
+        {
+          "id": "CQ22",
+          "family": "same-name",
+          "required": 1,
+          "ranks": [
+            null
+          ],
+          "candidate_count": 10,
+          "search_ms": 466.98,
+          "error": null
+        },
+        {
+          "id": "CQ23",
+          "family": "exact-id",
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "search_ms": 142.72,
+          "error": null
+        },
+        {
+          "id": "CQ24",
+          "family": "exact-id",
+          "required": 1,
+          "ranks": [
+            null
+          ],
+          "candidate_count": 10,
+          "search_ms": 39.17,
+          "error": null
+        },
+        {
+          "id": "CQ25",
+          "family": "absent-attribute",
+          "required": 0,
+          "ranks": [],
+          "candidate_count": 10,
+          "search_ms": 50.8,
+          "error": null
+        },
+        {
+          "id": "CQ26",
+          "family": "absent-attribute",
+          "required": 0,
+          "ranks": [],
+          "candidate_count": 10,
+          "search_ms": 44.24,
+          "error": null
+        },
+        {
+          "id": "CQ27",
+          "family": "absent-attribute",
+          "required": 0,
+          "ranks": [],
+          "candidate_count": 10,
+          "search_ms": 35.63,
+          "error": null
+        },
+        {
+          "id": "CQ28",
+          "family": "absent-attribute",
+          "required": 0,
+          "ranks": [],
+          "candidate_count": 10,
+          "search_ms": 41.11,
+          "error": null
+        },
+        {
+          "id": "CQ29",
+          "family": "absent-attribute",
+          "required": 0,
+          "ranks": [],
+          "candidate_count": 10,
+          "search_ms": 45.23,
+          "error": null
+        },
+        {
+          "id": "CQ30",
+          "family": "absent-attribute",
+          "required": 0,
+          "ranks": [],
+          "candidate_count": 10,
+          "search_ms": 42.3,
+          "error": null
+        }
+      ]
+    },
+    "hybrid_variants": {
+      "positive": 24,
+      "negative": 6,
+      "all_required_top10": 23,
+      "any_required_top10": 23,
+      "any_required_top1": 22,
+      "negative_nonempty_candidates": 6,
+      "errors": 0,
+      "scope_crossings": 0,
+      "qa_scored": 0,
+      "abstention_scored": 0,
+      "search_ms_p50": 219.65,
+      "search_ms_p95": 510.4,
+      "rows": [
+        {
+          "id": "CQ01",
+          "family": "cross-language",
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "search_ms": 248.94,
+          "error": null
+        },
+        {
+          "id": "CQ02",
+          "family": "cross-language",
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "search_ms": 300.31,
+          "error": null
+        },
+        {
+          "id": "CQ03",
+          "family": "cross-language",
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "search_ms": 421.76,
+          "error": null
+        },
+        {
+          "id": "CQ04",
+          "family": "cross-language",
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "search_ms": 205.23,
+          "error": null
+        },
+        {
+          "id": "CQ05",
+          "family": "cross-language",
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "search_ms": 278.76,
+          "error": null
+        },
+        {
+          "id": "CQ06",
+          "family": "cross-language",
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "search_ms": 162.84,
+          "error": null
+        },
+        {
+          "id": "CQ07",
+          "family": "paraphrase",
+          "required": 1,
+          "ranks": [
+            null
+          ],
+          "candidate_count": 10,
+          "search_ms": 290.54,
+          "error": null
+        },
+        {
+          "id": "CQ08",
+          "family": "paraphrase",
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "search_ms": 219.65,
+          "error": null
+        },
+        {
+          "id": "CQ09",
+          "family": "paraphrase",
+          "required": 1,
+          "ranks": [
+            5
+          ],
+          "candidate_count": 10,
+          "search_ms": 535.24,
+          "error": null
+        },
+        {
+          "id": "CQ10",
+          "family": "paraphrase",
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "search_ms": 345.16,
+          "error": null
+        },
+        {
+          "id": "CQ11",
+          "family": "multi-source",
+          "required": 2,
+          "ranks": [
+            1,
+            2
+          ],
+          "candidate_count": 10,
+          "search_ms": 510.4,
+          "error": null
+        },
+        {
+          "id": "CQ12",
+          "family": "multi-source",
+          "required": 2,
+          "ranks": [
+            1,
+            3
+          ],
+          "candidate_count": 10,
+          "search_ms": 102.62,
+          "error": null
+        },
+        {
+          "id": "CQ13",
+          "family": "multi-source",
+          "required": 2,
+          "ranks": [
+            2,
+            1
+          ],
+          "candidate_count": 10,
+          "search_ms": 154.47,
+          "error": null
+        },
+        {
+          "id": "CQ14",
+          "family": "multi-source",
+          "required": 2,
+          "ranks": [
+            1,
+            2
+          ],
+          "candidate_count": 10,
+          "search_ms": 228.96,
+          "error": null
+        },
+        {
+          "id": "CQ15",
+          "family": "correction-time",
+          "required": 2,
+          "ranks": [
+            1,
+            2
+          ],
+          "candidate_count": 10,
+          "search_ms": 177.35,
+          "error": null
+        },
+        {
+          "id": "CQ16",
+          "family": "correction-time",
+          "required": 2,
+          "ranks": [
+            1,
+            2
+          ],
+          "candidate_count": 10,
+          "search_ms": 144.69,
+          "error": null
+        },
+        {
+          "id": "CQ17",
+          "family": "correction-time",
+          "required": 2,
+          "ranks": [
+            2,
+            1
+          ],
+          "candidate_count": 10,
+          "search_ms": 270.8,
+          "error": null
+        },
+        {
+          "id": "CQ18",
+          "family": "correction-time",
+          "required": 2,
+          "ranks": [
+            1,
+            2
+          ],
+          "candidate_count": 10,
+          "search_ms": 153.28,
+          "error": null
+        },
+        {
+          "id": "CQ19",
+          "family": "same-name",
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "search_ms": 274.03,
+          "error": null
+        },
+        {
+          "id": "CQ20",
+          "family": "same-name",
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "search_ms": 240.38,
+          "error": null
+        },
+        {
+          "id": "CQ21",
+          "family": "same-name",
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "search_ms": 319.59,
+          "error": null
+        },
+        {
+          "id": "CQ22",
+          "family": "same-name",
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "search_ms": 269.65,
+          "error": null
+        },
+        {
+          "id": "CQ23",
+          "family": "exact-id",
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "search_ms": 304.41,
+          "error": null
+        },
+        {
+          "id": "CQ24",
+          "family": "exact-id",
+          "required": 1,
+          "ranks": [
+            1
+          ],
+          "candidate_count": 10,
+          "search_ms": 159.51,
+          "error": null
+        },
+        {
+          "id": "CQ25",
+          "family": "absent-attribute",
+          "required": 0,
+          "ranks": [],
+          "candidate_count": 10,
+          "search_ms": 68.66,
+          "error": null
+        },
+        {
+          "id": "CQ26",
+          "family": "absent-attribute",
+          "required": 0,
+          "ranks": [],
+          "candidate_count": 10,
+          "search_ms": 164.61,
+          "error": null
+        },
+        {
+          "id": "CQ27",
+          "family": "absent-attribute",
+          "required": 0,
+          "ranks": [],
+          "candidate_count": 10,
+          "search_ms": 119.89,
+          "error": null
+        },
+        {
+          "id": "CQ28",
+          "family": "absent-attribute",
+          "required": 0,
+          "ranks": [],
+          "candidate_count": 10,
+          "search_ms": 64.04,
+          "error": null
+        },
+        {
+          "id": "CQ29",
+          "family": "absent-attribute",
+          "required": 0,
+          "ranks": [],
+          "candidate_count": 10,
+          "search_ms": 89.87,
+          "error": null
+        },
+        {
+          "id": "CQ30",
+          "family": "absent-attribute",
+          "required": 0,
+          "ranks": [],
+          "candidate_count": 10,
+          "search_ms": 78.4,
+          "error": null
+        }
+      ]
+    }
+  }
+}

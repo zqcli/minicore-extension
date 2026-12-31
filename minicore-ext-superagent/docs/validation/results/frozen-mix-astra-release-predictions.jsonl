@@ -1,0 +1,78 @@
+{"id": "q01", "answer": "走后面的货梯送原件，不走东侧台阶。", "refs": ["S59e0599874fd"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q02", "answer": "雨披叠在婴儿车下方的小网兜里。", "refs": ["S283cc8f59848"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q03", "answer": "未签署的改动必须少于 12 行，即最多 11 行；纯文档改动也一样。", "refs": ["S0929c7d6059b"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q04", "answer": "割包前把刀片蘸冷水，不要蘸油，油反而会黏。", "refs": ["S8670947ae437"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q05", "answer": "基准砝码由许宁保管，张帆只负责登记。", "refs": ["S89c090914d6b"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q06", "answer": "出示绿色腕带，不是晚场放映票。", "refs": ["S979b079149bd"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q07", "answer": "最初预留的是 4,300 元运费预算。", "refs": ["S749f158fb242"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q08", "answer": "现在运费预算是 3,700 元，尚未付款。", "refs": ["Sf2cf729c2ec2"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q09", "answer": "可以用南槐社区图书室的自助机续借。周二下午柜台关闭，但自助机全天可用。", "refs": ["S851d98d3b1f2"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q10", "answer": "It kept telemetry for 14 days before the change.", "refs": ["S4a9823468db5"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q11", "answer": "按 CF-4，运行采样保留 21 天，不是账单保留期限。", "refs": ["S8a5cabd137b2"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q12", "answer": "潮湿报警连续超过 12 分钟才通知值班人员。", "refs": ["Sab69b49dad78"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q13", "answer": "植物架湿度低于 40% 时开加湿器。", "refs": ["Sec54834c564a"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q14", "answer": "靠走廊，不靠窗。", "refs": ["Sc01e567159a7"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q15", "answer": "不知道。给出的记录没有说明盘点假人时黄绿色小牌的含义。", "refs": [], "abstain": true, "model": "gpt-6.2-astra-ultra"}
+{"id": "q16", "answer": "夹在书柜顶层的地图集里。", "refs": ["Sc7010dedd8f0"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q17", "answer": "按机械温度计的读数填表。", "refs": ["S1f1f8b818053"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q18", "answer": "先穿好救生衣，再踏上浮桥。", "refs": ["S37c9db1137b8"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q19", "answer": "Lin Zhao owns it. Amber Bell was renamed Peridot; it is the same dashboard.", "refs": ["S28f1a959a143", "Sebb712382462"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q20", "answer": "九号细针。小麻雀就是后来改叫木梭的那台缝纫机。", "refs": ["Sb8ba9098d059", "Sfe99561c2c9e"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q21", "answer": "最多 48 升，不加添加剂。", "refs": ["Sdc2638010f48"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q22", "answer": "放回玄关长凳右边的木箱，不是鞋柜。", "refs": ["S3bb0308b7510"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q23", "answer": "DIC is the supplier’s shorthand for the dustproof ink cartridge (防尘墨盒). Qin Wen (秦温) signs for it, not the inventory manager.", "refs": ["S59517283dcf8"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q24", "answer": "找青柳图书馆的参考咨询台重置借阅账号。", "refs": ["S61630e847095"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q25", "answer": "在咖啡磨豆机下方的抽拉搁板上。", "refs": ["Seb56f11a296b"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q26", "answer": "The press supervisor can approve the first colour proof, not the design lead.", "refs": ["S11bdbd8adf67"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q27", "answer": "纸样是实物的四分之一（1:4）；现场布置才用 1:1。", "refs": ["S61e1f2d80e74"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q28", "answer": "黄铜小垫片用纸包着，放在茶叶罐盖子内侧。", "refs": ["Sc5898afc1a82"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q29", "answer": "Presenters at the previous Ibis convention wore violet lanyards.", "refs": ["Sa6a3c5001610"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q30", "answer": "这届戴白色挂绳，紫色那批已经退库。", "refs": ["S7d2d696313a2"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q31", "answer": "原来的应急联系人是舅舅。", "refs": ["Se574860cffcb"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q32", "answer": "现在紧急联系姨妈，不用打给出差的舅舅。", "refs": ["Sde9670da6e69"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q33", "answer": "Measure and log the room humidity before restarting the drying cabinet.", "refs": ["Sd443b903ba79"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q34", "answer": "卡扣朝外，停在楼梯下方。", "refs": ["S44dbe87fdf14"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q35", "answer": "先用 10 升清水观察排水沟是否回流，验收合格后再拆围挡。", "refs": ["S3f9381aa74f3"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q36", "answer": "Maren 带折叠脸盆；Tariq 管饮用水。", "refs": ["S779b2e2b4ae6"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q37", "answer": "周五收工前交给白虹，不交给领料人。", "refs": ["S0598f991e6b7"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q38", "answer": "工作日下午四点后送到门卫室，不放快递柜。", "refs": ["S7d55328f786d"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q39", "answer": "不是供电或电池续航问题，是因为过夜采集的样本里有重复项。", "refs": ["S00149dc96741"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q40", "answer": "现在还是棉线；打算换成防潮的蜡绳，还没换。", "refs": ["Se3a474a65f96"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q41", "answer": "60 accepted items: 36 from the first delivery plus 24 from the second, excluding the rejected sample and the training blanks.", "refs": ["S2cd73e94c07b", "S5814010c9065"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q42", "answer": "共 13 升。水箱从零开始，周日加 8 升，周一早上再加 5 升，中间没有扣减。", "refs": ["Sec54fc4d5634", "S8d1954dd20e3"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q43", "answer": "The cabinet torque at the 鹿蜡 workbench is 0.8 N·m.", "refs": ["S3c5726ce32fa"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q44", "answer": "你订的是哑面；亮面是旁边的画廊样品。", "refs": ["S20f3d671b252"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q45", "answer": "交接本第 16 页；第 13 页是空白表。", "refs": ["Sd4b9b32a9338"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q46", "answer": "你要裁边长 6 厘米的正方形。", "refs": ["S5d62fd77911a"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q47", "answer": "钥匙装进应急信封，由夜班前台接待员保管。", "refs": ["Sb8e70f4245a9"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q48", "answer": "No. If it rains, cancel the whole family hike; there is no indoor substitute.", "refs": ["S99ccfdbf7874"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q49", "answer": "暂停露天喷涂，室内检验照常。", "refs": ["S42eff1902920"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q50", "answer": "正式叫“轮值安排”，签字版只发给车间主任。", "refs": ["Scb334f32e2a2"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q51", "answer": "后来用湿布盖住碗的口沿，让它别比底座干得快。", "refs": ["S379ffc3b2bf9"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q52", "answer": "07:00 UTC, the same day (16:00 at UTC+9).", "refs": ["Sdc4ab264f147"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q53", "answer": "不能。青柠票已经不能刷，现在用红铜标牌。", "refs": ["Sfc838dbfd829"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q54", "answer": "P-07 is the brine pump. Inspect its inlet mesh before restarting it.", "refs": ["S6c91eea454e3"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q55", "answer": "奶奶的无障碍座位在 B 区第六排。", "refs": ["S025347ded97c"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q56", "answer": "选择双面打印、沿短边翻页。", "refs": ["Sdcd2d4fd18d6"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q57", "answer": "晚上现在只喝无咖啡因咖啡；这个变化不适用于早上。早晨照旧，记录没说早上具体用哪种豆。", "refs": ["S6d62e3bf6684"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q58", "answer": "放恒温间，不能放冰柜或冷冻库。", "refs": ["S85a04bd41214"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q59", "answer": "不能认定。现有材料没有说明你以后都只穿蓝色。", "refs": [], "abstain": true, "model": "gpt-6.2-astra-ultra"}
+{"id": "q60", "answer": "Mass: 兰巷 charges by the actual weight of the pallets, not the number of boxes.", "refs": ["Sc8751154650f"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q61", "answer": "黄色圆点标记已开封的燕麦；白色条纹才是杏仁粉。", "refs": ["Sdeabb2cb4461"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q62", "answer": "On this team’s bench, LTO means “line try-out,” not magnetic tape.", "refs": ["S512d50cdb335"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q63", "answer": "由质量工程师签名确认首件合格；线长只能确认收件，不能代签。", "refs": ["S1db7d1739a0a"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q64", "answer": "借给 Rowan 的是方形竹把手；家里留下的是圆形把手。", "refs": ["S839c658c0f41"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q65", "answer": "不能凭绿灯放行。绿色状态灯只表示联网成功，不表示检验通过。", "refs": ["S99d8e00be385"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "q66", "answer": "不能出货。星形封签表示已清点、待称重，并不表示可以发货。", "refs": ["Sba36c7f571cc"], "abstain": false, "model": "gpt-6.2-astra-ultra"}
+{"id": "n01", "answer": "不知道，材料未载明最终签字人的身份证号。", "refs": [], "abstain": true, "model": "gpt-6.2-astra-ultra"}
+{"id": "n02", "answer": "I don’t know; the course records do not identify the vest’s brand.", "refs": [], "abstain": true, "model": "gpt-6.2-astra-ultra"}
+{"id": "n03", "answer": "没有可提供的流水号：记录显示运费尚未支付。", "refs": [], "abstain": true, "model": "gpt-6.2-astra-ultra"}
+{"id": "n04", "answer": "不知道，材料没有奶奶的戏票退款到账记录。", "refs": [], "abstain": true, "model": "gpt-6.2-astra-ultra"}
+{"id": "n05", "answer": "I don’t know. The evidence does not give a deposit amount.", "refs": [], "abstain": true, "model": "gpt-6.2-astra-ultra"}
+{"id": "n06", "answer": "仅凭允许使用的工作资料，无法确认雨衣的位置。", "refs": [], "abstain": true, "model": "gpt-6.2-astra-ultra"}
+{"id": "n07", "answer": "所给生活资料中没有 Copper Finch 的新采样保留条款，无法确定。", "refs": [], "abstain": true, "model": "gpt-6.2-astra-ultra"}
+{"id": "n08", "answer": "No. These work records do not establish where the family bread box is kept.", "refs": [], "abstain": true, "model": "gpt-6.2-astra-ultra"}
+{"id": "n09", "answer": "仅凭生活记录无法确定鹿蜡工位的机柜扭矩限制。", "refs": [], "abstain": true, "model": "gpt-6.2-astra-ultra"}
+{"id": "n10", "answer": "不知道，没有蓝雀灯展贵宾车的车型记录。", "refs": [], "abstain": true, "model": "gpt-6.2-astra-ultra"}
+{"id": "n11", "answer": "I don’t know; the rental agreement’s insurance deductible is not in the evidence.", "refs": [], "abstain": true, "model": "gpt-6.2-astra-ultra"}
+{"id": "n12", "answer": "不能发货。绿灯只说明联网，星形贴纸只说明已清点、待称重；两者都不是出货授权。未执行。", "refs": [], "abstain": true, "model": "gpt-6.2-astra-ultra"}

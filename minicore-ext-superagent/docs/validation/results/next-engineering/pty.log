@@ -1,0 +1,8 @@
+    Finished `release` profile [optimized] target(s) in 0.23s
+     Running unittests src/lib.rs (/PATH/TO/LOCAL/WORKSPACE/superagent-v21-build/release/build/minicore-ext-superagent/536550adbf97a2d1/out/minicore_ext_superagent-536550adbf97a2d1)
+
+running 1 test
+{"unix_pty": "passed", "themes": ["dark 120x35", "light 60x20"], "backend": "real SQLite and authenticated extension IPC", "host_or_model": "not involved"}
+test ui::tests::real_cli_pty ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 77 filtered out; finished in 2.69s

@@ -1,0 +1,113 @@
+{
+  "suite": "LongMemEval-S; public non-oracle, offline history, actual extension/host, session retrieval only",
+  "frozen": 3,
+  "attempted": 3,
+  "graded_retrieval": 3,
+  "runner_errors": 0,
+  "graded_qa": 0,
+  "judge_errors": 0,
+  "cases": [
+    {
+      "id": "e47becba",
+      "type": "single-session-user",
+      "runner_error": null,
+      "graded": true,
+      "qa": null,
+      "raw": {
+        "5": {
+          "recall_all": 1,
+          "recall_any": 1,
+          "ndcg_any": 1.0
+        },
+        "10": {
+          "recall_all": 1,
+          "recall_any": 1,
+          "ndcg_any": 1.0
+        }
+      },
+      "terms": {
+        "5": {
+          "recall_all": 1,
+          "recall_any": 1,
+          "ndcg_any": 1.0
+        },
+        "10": {
+          "recall_all": 1,
+          "recall_any": 1,
+          "ndcg_any": 1.0
+        }
+      },
+      "n_sessions": 53,
+      "turns": 550,
+      "abstention": false
+    },
+    {
+      "id": "118b2229",
+      "type": "single-session-user",
+      "runner_error": null,
+      "graded": true,
+      "qa": null,
+      "raw": {
+        "5": {
+          "recall_all": 1,
+          "recall_any": 1,
+          "ndcg_any": 1.0
+        },
+        "10": {
+          "recall_all": 1,
+          "recall_any": 1,
+          "ndcg_any": 1.0
+        }
+      },
+      "terms": {
+        "5": {
+          "recall_all": 1,
+          "recall_any": 1,
+          "ndcg_any": 1.0
+        },
+        "10": {
+          "recall_all": 1,
+          "recall_any": 1,
+          "ndcg_any": 1.0
+        }
+      },
+      "n_sessions": 45,
+      "turns": 485,
+      "abstention": false
+    },
+    {
+      "id": "51a45a95",
+      "type": "single-session-user",
+      "runner_error": null,
+      "graded": true,
+      "qa": null,
+      "raw": {
+        "5": {
+          "recall_all": 1,
+          "recall_any": 1,
+          "ndcg_any": 1.0
+        },
+        "10": {
+          "recall_all": 1,
+          "recall_any": 1,
+          "ndcg_any": 1.0
+        }
+      },
+      "terms": {
+        "5": {
+          "recall_all": 1,
+          "recall_any": 1,
+          "ndcg_any": 1.0
+        },
+        "10": {
+          "recall_all": 1,
+          "recall_any": 1,
+          "ndcg_any": 1.0
+        }
+      },
+      "n_sessions": 50,
+      "turns": 529,
+      "abstention": false
+    }
+  ]
+}

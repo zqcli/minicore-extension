@@ -1,0 +1,53 @@
+[
+  {
+    "days": 30,
+    "public_history": 6000,
+    "queries": 10,
+    "literal_top10_hits": 10,
+    "direct_refs": 10,
+    "retrieval_ms_p95": 12.753,
+    "ack": {
+      "ingress_count": 100,
+      "parallelism": 8,
+      "ack_ms_p50": 25.16,
+      "ack_ms_p95": 158.81,
+      "ack_ms_max": 193.43
+    },
+    "real_model": false,
+    "paraphrase_or_QA": null
+  },
+  {
+    "days": 180,
+    "public_history": 36000,
+    "queries": 10,
+    "literal_top10_hits": 10,
+    "direct_refs": 10,
+    "retrieval_ms_p95": 28.519,
+    "ack": {
+      "ingress_count": 100,
+      "parallelism": 8,
+      "ack_ms_p50": 43.56,
+      "ack_ms_p95": 123.98,
+      "ack_ms_max": 160.56
+    },
+    "real_model": false,
+    "paraphrase_or_QA": null
+  },
+  {
+    "days": 365,
+    "public_history": 73000,
+    "queries": 10,
+    "literal_top10_hits": 10,
+    "direct_refs": 10,
+    "retrieval_ms_p95": 2.089,
+    "ack": {
+      "ingress_count": 100,
+      "parallelism": 8,
+      "ack_ms_p50": 11.11,
+      "ack_ms_p95": 43.41,
+      "ack_ms_max": 81.57
+    },
+    "real_model": false,
+    "paraphrase_or_QA": null
+  }
+]

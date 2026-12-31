@@ -1,0 +1,35 @@
+{
+  "protocol": "A new GPT-6.2 Astra ultra subagent with no parent context, three questions, no external research, no gold, only the exact same production Top3 public source-get packets as Qwen K3. Blind reader not native MiniCore integration or official judge. The model and compute differ from the Qwen trials.",
+  "packet_sha256": "79e02989a21e02da62a67c4ee73adc9fe6a0e1bd2ca8a0a19ecdb49cc845e52c",
+  "cases": [
+    {
+      "index": 1,
+      "answer": "You graduated with a degree in Business Administration.",
+      "refs": [
+        "history-session-0051:4"
+      ],
+      "abstain": false,
+      "manual_supported_correct": true
+    },
+    {
+      "index": 2,
+      "answer": "Your commute takes 45 minutes each way, or 90 minutes round trip.",
+      "refs": [
+        "history-session-0007:8"
+      ],
+      "abstain": false,
+      "manual_supported_correct": true
+    },
+    {
+      "index": 3,
+      "answer": "You didn’t say where you redeemed the coupon.",
+      "refs": [],
+      "abstain": true,
+      "manual_supported_correct": false,
+      "comment": "Benchmark has a store reference answer; the supplied top three contain only a generic Target example, so this is not a benchmark hit."
+    }
+  ],
+  "manual_supported_correct": 2,
+  "denominator": 3,
+  "official_grades": 0
+}

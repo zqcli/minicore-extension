@@ -1,6 +1,6 @@
 {
   "key": "sa-router",
-  "name": "User-facing project coordinator",
+  "name": "Super-agent Router",
   "role": "sa-router",
   "session_defaults": {
     "model": "REPLACE_WITH_CONFIGURED_NATIVE_MODEL",

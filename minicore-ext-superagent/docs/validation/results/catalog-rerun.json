@@ -1,0 +1,54 @@
+{
+  "counts": {
+    "frozen": 3,
+    "imported": 2,
+    "catalogued": 1,
+    "graded": 0,
+    "runner_errors": 0,
+    "judge_errors": 0
+  },
+  "cases": [
+    {
+      "repo": "meta-agents-research-environments/gaia2",
+      "revision": "78ea3bdbdeec2bdcd6afa5420915d8a22f23ed99",
+      "split_path": "execution/validation-00000-of-00001.parquet",
+      "row": 0,
+      "total_rows": 160,
+      "file_bytes": 161828579,
+      "source_scenario_id": "scenario_universe_25_vetd7u",
+      "actual_imported_id": "scenario_universe_25_vetd7u",
+      "official_runner_type": "BenchmarkScenarioImportedFromJson",
+      "completed_events_requested": false,
+      "official_validator_run": false,
+      "graded": 0
+    },
+    {
+      "repo": "facebook/omnilingual-gaia2",
+      "revision": "348deb1cacc031ea30616d1d9dc549a001603e6b",
+      "split_path": "data/cmn_Hans_execution/test-00000-of-00001.parquet",
+      "row": 0,
+      "total_rows": 160,
+      "file_bytes": 105020451,
+      "source_scenario_id": "scenario_universe_21_2m6akl",
+      "actual_imported_id": "scenario_universe_21_2m6akl",
+      "official_runner_type": "BenchmarkScenarioImportedFromJson",
+      "completed_events_requested": false,
+      "official_validator_run": false,
+      "graded": 0
+    },
+    {
+      "repo": "openai/gdpval",
+      "revision": "11e7900cdcac61bc4daf59e65feb238acda98fbf",
+      "split_path": "data/train-00000-of-00001.parquet",
+      "row": 0,
+      "total_rows": 220,
+      "file_bytes": 1913489,
+      "task_id": "83d10b06-26d1-4636-a32c-23f92c57f30b",
+      "occupation": "Accountants and Auditors",
+      "sector": "Professional, Scientific, and Technical Services",
+      "listed_references": 1,
+      "graded": 0,
+      "metadata_only": true
+    }
+  ]
+}

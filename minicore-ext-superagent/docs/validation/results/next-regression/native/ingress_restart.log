@@ -1,0 +1,2 @@
+actual host/extension handshake; status fields: ['db', 'generation', 'host_id', 'host_incarnation', 'host_ready', 'queue', 'router', 'semantic_recall']
+{"ingress_count": 100, "parallelism": 8, "ack_ms_p50": 8.86, "ack_ms_p95": 18.59, "ack_ms_max": 20.99, "reopened_events": 100, "provider": "disabled localhost", "scope": "native Host/Extension,IPC,ingress,idempotency,restart; not model quality or UI"}

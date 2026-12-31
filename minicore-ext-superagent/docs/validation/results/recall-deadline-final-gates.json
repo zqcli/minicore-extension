@@ -1,0 +1,23 @@
+{
+  "source_commit": "ff6c05b02d66ae4087dbf674162f4c55197bb5b7",
+  "extension_sha256": "d1cd2e32ba74a7e289d6fd0d26cbc6a812477b8677de2e75679e99c8ef8139e7",
+  "host_revision": "d3734d5e10fe35d40692d85d81d1747ad63a0298",
+  "tui_revision": "cad7a856d4c73fe98940963abd41f96a6470278e",
+  "changed_since_f14d92bb": "Only explicit hybrid IPC read deadline and bounded query wait for encoder; no candidate ranking, model identity, data schema, normal fast IPC or Host/TUI change.",
+  "warm_cold_observation": "A fully indexed warm ledger still lazily cold-loads the model: initial explicit hybrid fixture socket timed out at 4 seconds; retry with aligned long deadline 5239ms; raw Top10 remained 58/66.",
+  "slow_loopback": {"passed": true, "wait_exceeds_regular_deadline": true, "independent_chat_send_finished": true},
+  "format":"passed","strict_clippy":"passed","locked_release":"passed",
+  "regular_rust_tests":63,"regular_rust_failures":0,"opt_in_real_pty_tests":1,"opt_in_real_pty_failures":0,
+  "strict_rustdoc":"passed","doctest":"passed; no examples",
+  "migration_cli":"passed","native_embedded_tui":"both sizes/themes and F6 passed",
+  "semantic_race_and_acl":"passed; details in semantic-recall-final-deadline-guards.json",
+  "router_burst": {
+    "actual_host": true, "actual_extension": true, "inference": "scripted",
+    "inputs":100,"concurrent_submitters":8,"acknowledged":100,"correctly_bound":100,
+    "duplicates":0,"wrong_destinations":0,"spurious_tasks":0,
+    "receipt_p50_ms":9.17,"receipt_p95_ms":19.75,"receipt_max_ms":20.97,
+    "scripted_publication_p50_ms":5435.51,"scripted_publication_p95_ms":10068.18,
+    "provider_requests":300
+  },
+  "full_native_suite": "All previous Host executor, maintenance and large worklist gates were directly rerun on f14d92bb; the final binary changes only the opt-in query deadline. See recall-engineering-regression.json."
+}

@@ -1,0 +1,42 @@
+{
+  "foreground_mutations_ms": 5.25,
+  "late_old_vectors_absent": true,
+  "deleted_and_derivative_history_rejected": true,
+  "scope_gates": [
+    {
+      "selector": {
+        "scope": "work"
+      },
+      "encoder_called": false,
+      "error": "{'code': 'REQUEST_FAILED', 'message': 'semantic indexing not authorized for requested scope'}"
+    },
+    {
+      "selector": {
+        "scopes": [
+          "work"
+        ]
+      },
+      "encoder_called": false,
+      "error": "{'code': 'REQUEST_FAILED', 'message': 'semantic indexing not authorized for requested scopes'}"
+    },
+    {
+      "selector": {
+        "scopes": [
+          "owner",
+          "work"
+        ]
+      },
+      "encoder_called": false,
+      "error": "{'code': 'REQUEST_FAILED', 'message': 'semantic indexing not authorized for requested scopes'}"
+    }
+  ],
+  "default_scope_restricted": true,
+  "current_value_eventually_indexed": true,
+  "restart_discards_prior_model_and_scope": true,
+  "bad_dimensions_error": "{'code': 'REQUEST_FAILED', 'message': 'invalid embedding dimensions'}",
+  "bad_dimensions_index_rows": 0,
+  "host_sha256": "1833db85a4c6b616967643b87c5975939b5a11a71f0941b7df9efefc366563af",
+  "extension_sha256": "fb5ae2e16ddb0fd0d844dd7708e7d65393dc6be68aacca9dfa126657527fc963",
+  "inference": "deliberately delayed synthetic vectors; no semantic quality score",
+  "baseline_explicit_unauthorized_scope_observation": "Pre-fix 1831667: both explicit selectors sent one query to the encoder"
+}

@@ -1,0 +1,23 @@
+{
+  "key": "sa-maintenance",
+  "name": "Super-agent Maintenance",
+  "role": "sa-maintenance",
+  "session_defaults": {
+    "model": "REPLACE_WITH_CONFIGURED_NATIVE_MODEL",
+    "tools": [
+      {
+        "name": "superagent_recall"
+      },
+      {
+        "name": "superagent_memory"
+      }
+    ],
+    "execution": {
+      "approval": "auto"
+    },
+    "workspace": {
+      "path": "/absolute/path/to/an/existing/private-workspace"
+    },
+    "web_search": "off"
+  }
+}

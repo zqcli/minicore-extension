@@ -1,0 +1,15 @@
+{
+  "case": "legacy-v2-wal-to-v3",
+  "status": "pass",
+  "counts": {
+    "assignments": 2,
+    "events": 6,
+    "executions": 2,
+    "projects": 2,
+    "reports": 1,
+    "tasks": 2
+  },
+  "unknown_executions": 1,
+  "source_untouched": true,
+  "existing_destination_rejected": true
+}

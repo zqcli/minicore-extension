@@ -9,8 +9,11 @@
           "args": [
             "serve",
             "--db",
-            "/ABSOLUTE/PATH/TO/superagent.sqlite3"
-          ]
+            "/PRIVATE/SUPERAGENT/ledger.sqlite3"
+          ],
+          "logging": {
+            "kind": "host"
+          }
         },
         "settings": {
           "router_agent": "<ROUTER_AGENT_ID>",
@@ -18,8 +21,15 @@
           "worker_agents": [
             "<WORKER_AGENT_ID>"
           ],
-          "chat_enabled": true,
-          "helper_agent": "<HELPER_AGENT_ID>"
+          "helper_agents": [
+            "<HELPER_AGENT_ID>"
+          ],
+          "notes_dir": "/PRIVATE/SUPERAGENT/notes",
+          "notes_write_mode": "managed",
+          "knowledge_maintenance": {
+            "mode": "idle",
+            "helper_agent": "<MAINTENANCE_AGENT_ID>"
+          }
         },
         "grants": {
           "tools": true,
@@ -27,7 +37,8 @@
             "agents": [
               "<ROUTER_AGENT_ID>",
               "<WORKER_AGENT_ID>",
-              "<HELPER_AGENT_ID>"
+              "<HELPER_AGENT_ID>",
+              "<MAINTENANCE_AGENT_ID>"
             ],
             "allow_message_events": true
           },
@@ -41,27 +52,13 @@
             "superagent_memory",
             "superagent_recall",
             "superagent_inbox",
-            "superagent_reply",
-            "superagent_message"
+            "superagent_reply"
           ]
         }
       },
       "ui": {
         "tui": {
           "panels": [
-            {
-              "id": "board",
-              "title": "Task board",
-              "slot": "modal",
-              "command": "/ABSOLUTE/PATH/TO/minicore-ext-superagent",
-              "args": [
-                "board",
-                "--db",
-                "/ABSOLUTE/PATH/TO/superagent.sqlite3"
-              ],
-              "width_percent": 96,
-              "height_percent": 85
-            },
             {
               "id": "chat",
               "title": "Super-agent",
@@ -71,7 +68,7 @@
               "args": [
                 "chat",
                 "--db",
-                "/ABSOLUTE/PATH/TO/superagent.sqlite3"
+                "/PRIVATE/SUPERAGENT/ledger.sqlite3"
               ]
             }
           ]

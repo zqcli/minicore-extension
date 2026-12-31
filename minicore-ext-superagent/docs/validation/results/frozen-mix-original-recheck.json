@@ -1,0 +1,1172 @@
+{
+  "old": {
+    "extension_sha256": "a657695ac263d7b7dde419a6e6780ed2e0f4f8e294717e83096a28193bc59a0e",
+    "3scales": [
+      {
+        "days": 30,
+        "public_history": 6000,
+        "queries": 10,
+        "literal_top10_hits": 10,
+        "direct_refs": 10,
+        "retrieval_ms_p95": 4.618,
+        "ack": {
+          "ingress_count": 100,
+          "parallelism": 8,
+          "ack_ms_p50": 20.37,
+          "ack_ms_p95": 36.94,
+          "ack_ms_max": 55.7
+        },
+        "real_model": false,
+        "qa": null,
+        "zh_question_top10_hits": 10,
+        "zh_probes": [
+          {
+            "case": 0,
+            "type": "supplier/name",
+            "rank": 1
+          },
+          {
+            "case": 1,
+            "type": "household/paraphrase",
+            "rank": 1
+          },
+          {
+            "case": 2,
+            "type": "household/disjoint",
+            "rank": null
+          },
+          {
+            "case": 3,
+            "type": "family/paraphrase",
+            "rank": 1
+          },
+          {
+            "case": 4,
+            "type": "work/same-name",
+            "rank": 2
+          },
+          {
+            "case": 5,
+            "type": "home/same-name",
+            "rank": 1
+          },
+          {
+            "case": 6,
+            "type": "work/correction",
+            "rank": 1
+          },
+          {
+            "case": 7,
+            "type": "home/update",
+            "rank": null
+          },
+          {
+            "case": 8,
+            "type": "work/alias",
+            "rank": 1
+          },
+          {
+            "case": 9,
+            "type": "work/paraphrase",
+            "rank": 1
+          },
+          {
+            "case": 10,
+            "type": "home/reorder",
+            "rank": 1
+          },
+          {
+            "case": 11,
+            "type": "home/alias",
+            "rank": 1
+          }
+        ]
+      },
+      {
+        "days": 180,
+        "public_history": 36000,
+        "queries": 10,
+        "literal_top10_hits": 10,
+        "direct_refs": 10,
+        "retrieval_ms_p95": 4.359,
+        "ack": {
+          "ingress_count": 100,
+          "parallelism": 8,
+          "ack_ms_p50": 9.61,
+          "ack_ms_p95": 23.18,
+          "ack_ms_max": 29.69
+        },
+        "real_model": false,
+        "qa": null,
+        "zh_question_top10_hits": 10,
+        "zh_probes": [
+          {
+            "case": 0,
+            "type": "supplier/name",
+            "rank": 1
+          },
+          {
+            "case": 1,
+            "type": "household/paraphrase",
+            "rank": 1
+          },
+          {
+            "case": 2,
+            "type": "household/disjoint",
+            "rank": null
+          },
+          {
+            "case": 3,
+            "type": "family/paraphrase",
+            "rank": 1
+          },
+          {
+            "case": 4,
+            "type": "work/same-name",
+            "rank": 2
+          },
+          {
+            "case": 5,
+            "type": "home/same-name",
+            "rank": 1
+          },
+          {
+            "case": 6,
+            "type": "work/correction",
+            "rank": 1
+          },
+          {
+            "case": 7,
+            "type": "home/update",
+            "rank": null
+          },
+          {
+            "case": 8,
+            "type": "work/alias",
+            "rank": 1
+          },
+          {
+            "case": 9,
+            "type": "work/paraphrase",
+            "rank": 1
+          },
+          {
+            "case": 10,
+            "type": "home/reorder",
+            "rank": 1
+          },
+          {
+            "case": 11,
+            "type": "home/alias",
+            "rank": 1
+          }
+        ]
+      },
+      {
+        "days": 365,
+        "public_history": 73000,
+        "queries": 10,
+        "literal_top10_hits": 10,
+        "direct_refs": 10,
+        "retrieval_ms_p95": 4.943,
+        "ack": {
+          "ingress_count": 100,
+          "parallelism": 8,
+          "ack_ms_p50": 6.96,
+          "ack_ms_p95": 13.62,
+          "ack_ms_max": 17.01
+        },
+        "real_model": false,
+        "qa": null,
+        "zh_question_top10_hits": 10,
+        "zh_probes": [
+          {
+            "case": 0,
+            "type": "supplier/name",
+            "rank": 1
+          },
+          {
+            "case": 1,
+            "type": "household/paraphrase",
+            "rank": 1
+          },
+          {
+            "case": 2,
+            "type": "household/disjoint",
+            "rank": null
+          },
+          {
+            "case": 3,
+            "type": "family/paraphrase",
+            "rank": 1
+          },
+          {
+            "case": 4,
+            "type": "work/same-name",
+            "rank": 2
+          },
+          {
+            "case": 5,
+            "type": "home/same-name",
+            "rank": 1
+          },
+          {
+            "case": 6,
+            "type": "work/correction",
+            "rank": 1
+          },
+          {
+            "case": 7,
+            "type": "home/update",
+            "rank": null
+          },
+          {
+            "case": 8,
+            "type": "work/alias",
+            "rank": 1
+          },
+          {
+            "case": 9,
+            "type": "work/paraphrase",
+            "rank": 1
+          },
+          {
+            "case": 10,
+            "type": "home/reorder",
+            "rank": 1
+          },
+          {
+            "case": 11,
+            "type": "home/alias",
+            "rank": 1
+          }
+        ]
+      }
+    ],
+    "holdout": {
+      "days": 365,
+      "base_history": 73000,
+      "test_evidence_events": 10,
+      "manifest": "zh_holdout.json",
+      "queries": 12,
+      "positive": 10,
+      "no_evidence": 2,
+      "hits_at_10": {
+        "raw": 8,
+        "query_only_aliases": 8
+      },
+      "top1": {
+        "raw": 7,
+        "query_only_aliases": 7
+      },
+      "qa_scored": 0,
+      "cases": [
+        {
+          "id": 0,
+          "kind": "work-same-name",
+          "evidence": true,
+          "raw": {
+            "rank": 1,
+            "candidates": 3,
+            "ms": 15.92
+          },
+          "query_only_aliases": {
+            "rank": 1,
+            "candidates": 3,
+            "ms": 15.76
+          }
+        },
+        {
+          "id": 1,
+          "kind": "home-same-name",
+          "evidence": true,
+          "raw": {
+            "rank": 1,
+            "candidates": 4,
+            "ms": 3.93
+          },
+          "query_only_aliases": {
+            "rank": 1,
+            "candidates": 4,
+            "ms": 2.98
+          }
+        },
+        {
+          "id": 2,
+          "kind": "historical-not-current",
+          "evidence": true,
+          "raw": {
+            "rank": 1,
+            "candidates": 10,
+            "ms": 5.14
+          },
+          "query_only_aliases": {
+            "rank": 1,
+            "candidates": 10,
+            "ms": 5.43
+          }
+        },
+        {
+          "id": 3,
+          "kind": "current-not-historical",
+          "evidence": true,
+          "raw": {
+            "rank": 2,
+            "candidates": 3,
+            "ms": 3.43
+          },
+          "query_only_aliases": {
+            "rank": 2,
+            "candidates": 3,
+            "ms": 6.57
+          }
+        },
+        {
+          "id": 4,
+          "kind": "acronym",
+          "evidence": true,
+          "raw": {
+            "rank": 1,
+            "candidates": 2,
+            "ms": 4.53
+          },
+          "query_only_aliases": {
+            "rank": 1,
+            "candidates": 2,
+            "ms": 13.21
+          }
+        },
+        {
+          "id": 5,
+          "kind": "paraphrase",
+          "evidence": true,
+          "raw": {
+            "rank": 1,
+            "candidates": 1,
+            "ms": 3.67
+          },
+          "query_only_aliases": {
+            "rank": 1,
+            "candidates": 1,
+            "ms": 2.11
+          }
+        },
+        {
+          "id": 6,
+          "kind": "work-paraphrase",
+          "evidence": true,
+          "raw": {
+            "rank": 1,
+            "candidates": 1,
+            "ms": 4.4
+          },
+          "query_only_aliases": {
+            "rank": 1,
+            "candidates": 1,
+            "ms": 5.9
+          }
+        },
+        {
+          "id": 7,
+          "kind": "work-detail",
+          "evidence": true,
+          "raw": {
+            "rank": 1,
+            "candidates": 2,
+            "ms": 2.84
+          },
+          "query_only_aliases": {
+            "rank": 1,
+            "candidates": 2,
+            "ms": 3.22
+          }
+        },
+        {
+          "id": 8,
+          "kind": "low-overlap",
+          "evidence": true,
+          "raw": {
+            "rank": null,
+            "candidates": 0,
+            "ms": 2.23
+          },
+          "query_only_aliases": {
+            "rank": null,
+            "candidates": 0,
+            "ms": 1.94
+          }
+        },
+        {
+          "id": 9,
+          "kind": "disjoint-paraphrase",
+          "evidence": true,
+          "raw": {
+            "rank": null,
+            "candidates": 2,
+            "ms": 4.66
+          },
+          "query_only_aliases": {
+            "rank": null,
+            "candidates": 2,
+            "ms": 2.96
+          }
+        },
+        {
+          "id": 10,
+          "kind": "no-evidence",
+          "evidence": false,
+          "raw": {
+            "rank": null,
+            "candidates": 10,
+            "ms": 4.29
+          },
+          "query_only_aliases": {
+            "rank": null,
+            "candidates": 10,
+            "ms": 12.86
+          }
+        },
+        {
+          "id": 11,
+          "kind": "no-evidence",
+          "evidence": false,
+          "raw": {
+            "rank": null,
+            "candidates": 0,
+            "ms": 7.53
+          },
+          "query_only_aliases": {
+            "rank": null,
+            "candidates": 0,
+            "ms": 6.18
+          }
+        }
+      ]
+    },
+    "blind2": {
+      "days": 365,
+      "base_history": 73000,
+      "test_evidence_events": 6,
+      "manifest": "zh_blind_v2.json",
+      "queries": 8,
+      "positive": 6,
+      "no_evidence": 2,
+      "hits_at_10": {
+        "raw": 5,
+        "query_only_aliases": 5
+      },
+      "top1": {
+        "raw": 4,
+        "query_only_aliases": 4
+      },
+      "qa_scored": 0,
+      "cases": [
+        {
+          "id": 0,
+          "kind": "work-same-alias",
+          "evidence": true,
+          "raw": {
+            "rank": 1,
+            "candidates": 2,
+            "ms": 6.37
+          },
+          "query_only_aliases": {
+            "rank": 1,
+            "candidates": 2,
+            "ms": 7.8
+          }
+        },
+        {
+          "id": 1,
+          "kind": "home-same-alias",
+          "evidence": true,
+          "raw": {
+            "rank": 3,
+            "candidates": 6,
+            "ms": 4.28
+          },
+          "query_only_aliases": {
+            "rank": 3,
+            "candidates": 6,
+            "ms": 4.28
+          }
+        },
+        {
+          "id": 2,
+          "kind": "recent-correction",
+          "evidence": true,
+          "raw": {
+            "rank": 1,
+            "candidates": 1,
+            "ms": 3.21
+          },
+          "query_only_aliases": {
+            "rank": 1,
+            "candidates": 1,
+            "ms": 2.43
+          }
+        },
+        {
+          "id": 3,
+          "kind": "low-overlap",
+          "evidence": true,
+          "raw": {
+            "rank": null,
+            "candidates": 0,
+            "ms": 3.9
+          },
+          "query_only_aliases": {
+            "rank": null,
+            "candidates": 0,
+            "ms": 3.67
+          }
+        },
+        {
+          "id": 4,
+          "kind": "technical-symbol",
+          "evidence": true,
+          "raw": {
+            "rank": 1,
+            "candidates": 1,
+            "ms": 4.91
+          },
+          "query_only_aliases": {
+            "rank": 1,
+            "candidates": 1,
+            "ms": 3.13
+          }
+        },
+        {
+          "id": 5,
+          "kind": "old-number",
+          "evidence": true,
+          "raw": {
+            "rank": 1,
+            "candidates": 1,
+            "ms": 6.24
+          },
+          "query_only_aliases": {
+            "rank": 1,
+            "candidates": 1,
+            "ms": 3.24
+          }
+        },
+        {
+          "id": 6,
+          "kind": "close-name-missing-attribute",
+          "evidence": false,
+          "raw": {
+            "rank": null,
+            "candidates": 2,
+            "ms": 3.22
+          },
+          "query_only_aliases": {
+            "rank": null,
+            "candidates": 2,
+            "ms": 3.07
+          }
+        },
+        {
+          "id": 7,
+          "kind": "no-overlap",
+          "evidence": false,
+          "raw": {
+            "rank": null,
+            "candidates": 10,
+            "ms": 8.15
+          },
+          "query_only_aliases": {
+            "rank": null,
+            "candidates": 10,
+            "ms": 5.82
+          }
+        }
+      ]
+    }
+  },
+  "new": {
+    "extension_sha256": "5f8a81d7c2c36a563513d76fec95c397a0c141f7b2f1e959bdc8b24d6f6cbf67",
+    "3scales": [
+      {
+        "days": 30,
+        "public_history": 6000,
+        "queries": 10,
+        "literal_top10_hits": 10,
+        "direct_refs": 10,
+        "retrieval_ms_p95": 3.024,
+        "ack": {
+          "ingress_count": 100,
+          "parallelism": 8,
+          "ack_ms_p50": 10.63,
+          "ack_ms_p95": 36.22,
+          "ack_ms_max": 79.14
+        },
+        "real_model": false,
+        "qa": null,
+        "zh_question_top10_hits": 10,
+        "zh_probes": [
+          {
+            "case": 0,
+            "type": "supplier/name",
+            "rank": 1
+          },
+          {
+            "case": 1,
+            "type": "household/paraphrase",
+            "rank": 1
+          },
+          {
+            "case": 2,
+            "type": "household/disjoint",
+            "rank": null
+          },
+          {
+            "case": 3,
+            "type": "family/paraphrase",
+            "rank": 1
+          },
+          {
+            "case": 4,
+            "type": "work/same-name",
+            "rank": 2
+          },
+          {
+            "case": 5,
+            "type": "home/same-name",
+            "rank": 1
+          },
+          {
+            "case": 6,
+            "type": "work/correction",
+            "rank": 1
+          },
+          {
+            "case": 7,
+            "type": "home/update",
+            "rank": null
+          },
+          {
+            "case": 8,
+            "type": "work/alias",
+            "rank": 1
+          },
+          {
+            "case": 9,
+            "type": "work/paraphrase",
+            "rank": 1
+          },
+          {
+            "case": 10,
+            "type": "home/reorder",
+            "rank": 1
+          },
+          {
+            "case": 11,
+            "type": "home/alias",
+            "rank": 1
+          }
+        ]
+      },
+      {
+        "days": 180,
+        "public_history": 36000,
+        "queries": 10,
+        "literal_top10_hits": 10,
+        "direct_refs": 10,
+        "retrieval_ms_p95": 3.09,
+        "ack": {
+          "ingress_count": 100,
+          "parallelism": 8,
+          "ack_ms_p50": 12.09,
+          "ack_ms_p95": 36.55,
+          "ack_ms_max": 63.25
+        },
+        "real_model": false,
+        "qa": null,
+        "zh_question_top10_hits": 10,
+        "zh_probes": [
+          {
+            "case": 0,
+            "type": "supplier/name",
+            "rank": 1
+          },
+          {
+            "case": 1,
+            "type": "household/paraphrase",
+            "rank": 1
+          },
+          {
+            "case": 2,
+            "type": "household/disjoint",
+            "rank": null
+          },
+          {
+            "case": 3,
+            "type": "family/paraphrase",
+            "rank": 1
+          },
+          {
+            "case": 4,
+            "type": "work/same-name",
+            "rank": 2
+          },
+          {
+            "case": 5,
+            "type": "home/same-name",
+            "rank": 1
+          },
+          {
+            "case": 6,
+            "type": "work/correction",
+            "rank": 1
+          },
+          {
+            "case": 7,
+            "type": "home/update",
+            "rank": null
+          },
+          {
+            "case": 8,
+            "type": "work/alias",
+            "rank": 1
+          },
+          {
+            "case": 9,
+            "type": "work/paraphrase",
+            "rank": 1
+          },
+          {
+            "case": 10,
+            "type": "home/reorder",
+            "rank": 1
+          },
+          {
+            "case": 11,
+            "type": "home/alias",
+            "rank": 1
+          }
+        ]
+      },
+      {
+        "days": 365,
+        "public_history": 73000,
+        "queries": 10,
+        "literal_top10_hits": 10,
+        "direct_refs": 10,
+        "retrieval_ms_p95": 17.094,
+        "ack": {
+          "ingress_count": 100,
+          "parallelism": 8,
+          "ack_ms_p50": 12.7,
+          "ack_ms_p95": 41.42,
+          "ack_ms_max": 66.89
+        },
+        "real_model": false,
+        "qa": null,
+        "zh_question_top10_hits": 10,
+        "zh_probes": [
+          {
+            "case": 0,
+            "type": "supplier/name",
+            "rank": 1
+          },
+          {
+            "case": 1,
+            "type": "household/paraphrase",
+            "rank": 1
+          },
+          {
+            "case": 2,
+            "type": "household/disjoint",
+            "rank": null
+          },
+          {
+            "case": 3,
+            "type": "family/paraphrase",
+            "rank": 1
+          },
+          {
+            "case": 4,
+            "type": "work/same-name",
+            "rank": 2
+          },
+          {
+            "case": 5,
+            "type": "home/same-name",
+            "rank": 1
+          },
+          {
+            "case": 6,
+            "type": "work/correction",
+            "rank": 1
+          },
+          {
+            "case": 7,
+            "type": "home/update",
+            "rank": null
+          },
+          {
+            "case": 8,
+            "type": "work/alias",
+            "rank": 1
+          },
+          {
+            "case": 9,
+            "type": "work/paraphrase",
+            "rank": 1
+          },
+          {
+            "case": 10,
+            "type": "home/reorder",
+            "rank": 1
+          },
+          {
+            "case": 11,
+            "type": "home/alias",
+            "rank": 1
+          }
+        ]
+      }
+    ],
+    "holdout": {
+      "days": 365,
+      "base_history": 73000,
+      "test_evidence_events": 10,
+      "manifest": "zh_holdout.json",
+      "queries": 12,
+      "positive": 10,
+      "no_evidence": 2,
+      "hits_at_10": {
+        "raw": 8,
+        "query_only_aliases": 8
+      },
+      "top1": {
+        "raw": 7,
+        "query_only_aliases": 7
+      },
+      "qa_scored": 0,
+      "cases": [
+        {
+          "id": 0,
+          "kind": "work-same-name",
+          "evidence": true,
+          "raw": {
+            "rank": 1,
+            "candidates": 3,
+            "ms": 11.86
+          },
+          "query_only_aliases": {
+            "rank": 1,
+            "candidates": 3,
+            "ms": 3.78
+          }
+        },
+        {
+          "id": 1,
+          "kind": "home-same-name",
+          "evidence": true,
+          "raw": {
+            "rank": 1,
+            "candidates": 4,
+            "ms": 4.3
+          },
+          "query_only_aliases": {
+            "rank": 1,
+            "candidates": 4,
+            "ms": 4.5
+          }
+        },
+        {
+          "id": 2,
+          "kind": "historical-not-current",
+          "evidence": true,
+          "raw": {
+            "rank": 1,
+            "candidates": 10,
+            "ms": 14.43
+          },
+          "query_only_aliases": {
+            "rank": 1,
+            "candidates": 10,
+            "ms": 10.88
+          }
+        },
+        {
+          "id": 3,
+          "kind": "current-not-historical",
+          "evidence": true,
+          "raw": {
+            "rank": 2,
+            "candidates": 3,
+            "ms": 10.04
+          },
+          "query_only_aliases": {
+            "rank": 2,
+            "candidates": 3,
+            "ms": 5.93
+          }
+        },
+        {
+          "id": 4,
+          "kind": "acronym",
+          "evidence": true,
+          "raw": {
+            "rank": 1,
+            "candidates": 2,
+            "ms": 6.41
+          },
+          "query_only_aliases": {
+            "rank": 1,
+            "candidates": 2,
+            "ms": 5.8
+          }
+        },
+        {
+          "id": 5,
+          "kind": "paraphrase",
+          "evidence": true,
+          "raw": {
+            "rank": 1,
+            "candidates": 1,
+            "ms": 4.03
+          },
+          "query_only_aliases": {
+            "rank": 1,
+            "candidates": 1,
+            "ms": 2.73
+          }
+        },
+        {
+          "id": 6,
+          "kind": "work-paraphrase",
+          "evidence": true,
+          "raw": {
+            "rank": 1,
+            "candidates": 1,
+            "ms": 4.18
+          },
+          "query_only_aliases": {
+            "rank": 1,
+            "candidates": 1,
+            "ms": 4.58
+          }
+        },
+        {
+          "id": 7,
+          "kind": "work-detail",
+          "evidence": true,
+          "raw": {
+            "rank": 1,
+            "candidates": 2,
+            "ms": 4.5
+          },
+          "query_only_aliases": {
+            "rank": 1,
+            "candidates": 2,
+            "ms": 3.43
+          }
+        },
+        {
+          "id": 8,
+          "kind": "low-overlap",
+          "evidence": true,
+          "raw": {
+            "rank": null,
+            "candidates": 0,
+            "ms": 2.62
+          },
+          "query_only_aliases": {
+            "rank": null,
+            "candidates": 0,
+            "ms": 1.66
+          }
+        },
+        {
+          "id": 9,
+          "kind": "disjoint-paraphrase",
+          "evidence": true,
+          "raw": {
+            "rank": null,
+            "candidates": 2,
+            "ms": 3.64
+          },
+          "query_only_aliases": {
+            "rank": null,
+            "candidates": 2,
+            "ms": 4.11
+          }
+        },
+        {
+          "id": 10,
+          "kind": "no-evidence",
+          "evidence": false,
+          "raw": {
+            "rank": null,
+            "candidates": 10,
+            "ms": 5.4
+          },
+          "query_only_aliases": {
+            "rank": null,
+            "candidates": 10,
+            "ms": 5.84
+          }
+        },
+        {
+          "id": 11,
+          "kind": "no-evidence",
+          "evidence": false,
+          "raw": {
+            "rank": null,
+            "candidates": 0,
+            "ms": 18.28
+          },
+          "query_only_aliases": {
+            "rank": null,
+            "candidates": 0,
+            "ms": 5.34
+          }
+        }
+      ]
+    },
+    "blind2": {
+      "days": 365,
+      "base_history": 73000,
+      "test_evidence_events": 6,
+      "manifest": "zh_blind_v2.json",
+      "queries": 8,
+      "positive": 6,
+      "no_evidence": 2,
+      "hits_at_10": {
+        "raw": 5,
+        "query_only_aliases": 5
+      },
+      "top1": {
+        "raw": 4,
+        "query_only_aliases": 4
+      },
+      "qa_scored": 0,
+      "cases": [
+        {
+          "id": 0,
+          "kind": "work-same-alias",
+          "evidence": true,
+          "raw": {
+            "rank": 1,
+            "candidates": 2,
+            "ms": 16.38
+          },
+          "query_only_aliases": {
+            "rank": 1,
+            "candidates": 2,
+            "ms": 3.71
+          }
+        },
+        {
+          "id": 1,
+          "kind": "home-same-alias",
+          "evidence": true,
+          "raw": {
+            "rank": 3,
+            "candidates": 6,
+            "ms": 5.09
+          },
+          "query_only_aliases": {
+            "rank": 3,
+            "candidates": 6,
+            "ms": 5.46
+          }
+        },
+        {
+          "id": 2,
+          "kind": "recent-correction",
+          "evidence": true,
+          "raw": {
+            "rank": 1,
+            "candidates": 1,
+            "ms": 8.71
+          },
+          "query_only_aliases": {
+            "rank": 1,
+            "candidates": 1,
+            "ms": 3.05
+          }
+        },
+        {
+          "id": 3,
+          "kind": "low-overlap",
+          "evidence": true,
+          "raw": {
+            "rank": null,
+            "candidates": 0,
+            "ms": 2.83
+          },
+          "query_only_aliases": {
+            "rank": null,
+            "candidates": 0,
+            "ms": 2.43
+          }
+        },
+        {
+          "id": 4,
+          "kind": "technical-symbol",
+          "evidence": true,
+          "raw": {
+            "rank": 1,
+            "candidates": 1,
+            "ms": 2.97
+          },
+          "query_only_aliases": {
+            "rank": 1,
+            "candidates": 1,
+            "ms": 2.87
+          }
+        },
+        {
+          "id": 5,
+          "kind": "old-number",
+          "evidence": true,
+          "raw": {
+            "rank": 1,
+            "candidates": 1,
+            "ms": 3.3
+          },
+          "query_only_aliases": {
+            "rank": 1,
+            "candidates": 1,
+            "ms": 3.63
+          }
+        },
+        {
+          "id": 6,
+          "kind": "close-name-missing-attribute",
+          "evidence": false,
+          "raw": {
+            "rank": null,
+            "candidates": 2,
+            "ms": 4.35
+          },
+          "query_only_aliases": {
+            "rank": null,
+            "candidates": 2,
+            "ms": 4.03
+          }
+        },
+        {
+          "id": 7,
+          "kind": "no-overlap",
+          "evidence": false,
+          "raw": {
+            "rank": null,
+            "candidates": 10,
+            "ms": 4.79
+          },
+          "query_only_aliases": {
+            "rank": null,
+            "candidates": 10,
+            "ms": 6.1
+          }
+        }
+      ]
+    }
+  }
+}

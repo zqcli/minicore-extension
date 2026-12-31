@@ -1,0 +1,50 @@
+{"id":"V401","semantic_ok":true,"reason":"Correct box and distinguishing features."}
+{"id":"V402","semantic_ok":true,"reason":"Correct claim ticket and collection location."}
+{"id":"V403","semantic_ok":true,"reason":"Identifies quarantine bay Q6."}
+{"id":"V404","semantic_ok":true,"reason":"Correct companion limit and ID counter."}
+{"id":"V405","semantic_ok":true,"reason":"Correct cutting direction and sample count."}
+{"id":"V406","semantic_ok":true,"reason":"Supplies the requested traceability identifier."}
+{"id":"V407","semantic_ok":true,"reason":"Gives both cleaning materials and rejects ethanol."}
+{"id":"V408","semantic_ok":true,"reason":"Correctly distinguishes the fired-work shelf."}
+{"id":"V409","semantic_ok":true,"reason":"Names the west-wall drain and excludes rainwater."}
+{"id":"V410","semantic_ok":true,"reason":"Correct landmark and side of pond."}
+{"id":"V411","semantic_ok":true,"reason":"Specifies Kelvin clips and limits the ordinary meter to continuity."}
+{"id":"V412","semantic_ok":true,"reason":"Correctly distinguishes terminus from starting booth."}
+{"id":"V413","semantic_ok":true,"reason":"Names the correct recipient."}
+{"id":"V414","semantic_ok":true,"reason":"Specifies the case's outer compartment."}
+{"id":"V415","semantic_ok":true,"reason":"Names valve S-08."}
+{"id":"V416","semantic_ok":true,"reason":"Names the covered arcade by the post office."}
+{"id":"V417","semantic_ok":true,"reason":"Requires both purchasing and quality sign-off."}
+{"id":"V418","semantic_ok":true,"reason":"Correctly limits earlier sign-off to purchasing."}
+{"id":"V419","semantic_ok":true,"reason":"Gives Tuesday evenings and the greenhouse."}
+{"id":"V420","semantic_ok":true,"reason":"Identifies the original Saturday morning and north-gate proposal."}
+{"id":"V421","semantic_ok":true,"reason":"Specifies electronic submission in the lab system, not paper."}
+{"id":"V422","semantic_ok":true,"reason":"Identifies paper forms as the former medium."}
+{"id":"V423","semantic_ok":true,"reason":"Distinguishes organizer provision at dock from optional personal supplies."}
+{"id":"V424","semantic_ok":true,"reason":"Correctly describes the original family-supplied plan."}
+{"id":"V425","semantic_ok":true,"reason":"Gives one metre inside the north fence."}
+{"id":"V426","semantic_ok":true,"reason":"Names the red vaccination booklet."}
+{"id":"V427","semantic_ok":true,"reason":"Gives both matte finish and beige colour."}
+{"id":"V428","semantic_ok":true,"reason":"Locates the number on the stern plate rather than the paddle."}
+{"id":"V429","semantic_ok":true,"reason":"Names the recipient and final gold seal."}
+{"id":"V430","semantic_ok":true,"reason":"Names the scanner, TIFF format and no sharpening."}
+{"id":"V431","semantic_ok":false,"reason":"Correct shelf but omits 35 minutes after the control probe first reaches setpoint."}
+{"id":"V432","semantic_ok":true,"reason":"Gives cooling, wrapping and the correct registry contact."}
+{"id":"V433","semantic_ok":true,"reason":"Names both northeast seam and internal QC work order."}
+{"id":"V434","semantic_ok":true,"reason":"Matches orange-yellow to pots and white to tool returns."}
+{"id":"V435","semantic_ok":true,"reason":"Two departments correctly identified."}
+{"id":"V436","semantic_ok":true,"reason":"Provides both the nickname and sheet-music location."}
+{"id":"V437","semantic_ok":true,"reason":"Correct metallic-grey label and cabinet P4."}
+{"id":"V438","semantic_ok":true,"reason":"Identifies the blue travel bag."}
+{"id":"V439","semantic_ok":true,"reason":"Identifies the north loading lobby."}
+{"id":"V440","semantic_ok":true,"reason":"Names the old stone fountain."}
+{"id":"V441","semantic_ok":true,"reason":"Distinguishes the unknown final cost from a prospective quote."}
+{"id":"V442","semantic_ok":true,"reason":"Explicitly notes the final print run is unknown."}
+{"id":"V443","semantic_ok":true,"reason":"Correctly distinguishes observed colour from unsigned diagnosis."}
+{"id":"V444","semantic_ok":true,"reason":"Explicitly notes unavailable score."}
+{"id":"V445","semantic_ok":true,"reason":"Declines to infer the chess location from work records."}
+{"id":"V446","semantic_ok":true,"reason":"Declines to infer project photo specifications from family records."}
+{"id":"V447","semantic_ok":true,"reason":"Declines to identify a veterinary document from work records."}
+{"id":"V448","semantic_ok":true,"reason":"Declines to infer a factory entrance from family records."}
+{"id":"V449","semantic_ok":true,"reason":"Does not conflate notification and phone verification."}
+{"id":"V450","semantic_ok":true,"reason":"Distinguishes booking confirmation from unknown rent paid."}

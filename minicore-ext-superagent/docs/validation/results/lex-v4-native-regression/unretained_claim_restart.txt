@@ -1,0 +1,1 @@
+{"previous_claim": "unresolved, not replayed", "new_input": "handled once", "native_host": true, "historical_claim": "offline seed", "inference": "scripted"}

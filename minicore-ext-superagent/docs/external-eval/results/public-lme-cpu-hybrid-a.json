@@ -1,0 +1,81 @@
+{
+  "protocol": "LongMemEval-S frozen public prefix; actual Host + extension owner search/get; CPU reader only",
+  "model": {
+    "id": "minicore-qa-local",
+    "weights": "Qwen2.5-0.5B-Instruct-Q4_K_M.gguf",
+    "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "server_sha256": "06d6df38e280f2738011c1e1a59dfae3064fcad57cfb5b4151944f5725a85cd0",
+    "threads": 2,
+    "runtime": "llama.cpp CPU; no paid calls"
+  },
+  "generation": {
+    "temperature": 0,
+    "seed": 731,
+    "max_tokens": 120
+  },
+  "extension_sha256": "983e6d96285f99bd8362f5807a8ab420f99ccfbe9bb6641a8c2b9d01dd7562e2",
+  "frozen": 3,
+  "model_inference_produced": 1,
+  "adapter_errors": 2,
+  "official_grades": 0,
+  "semantic_correct_over_frozen": 0,
+  "grounded_over_frozen": 0,
+  "rows": [
+    {
+      "id": "e47becba",
+      "answer": "",
+      "refs": [],
+      "abstain": null,
+      "seconds": 0,
+      "stage": "product_index_or_retrieval",
+      "error": "RuntimeError: semantic encoder failed: {'error': 'local encoder did not return a bounded response', 'state': 'error'}"
+    },
+    {
+      "id": "118b2229",
+      "answer": "",
+      "refs": [],
+      "abstain": null,
+      "seconds": 0,
+      "stage": "product_index_or_retrieval",
+      "error": "RuntimeError: semantic encoder failed: {'error': 'local encoder did not return a bounded response', 'state': 'error'}"
+    },
+    {
+      "id": "51a45a95",
+      "index": {
+        "indexed": 529,
+        "model_id": "intfloat/multilingual-e5-small@614241f622f53c4eeff9890bdc4f31cfecc418b3/onnx/model_qint8_avx512_vnni.onnx",
+        "note": "source_rows includes ineligible/forgotten or grounded duplicate sources; scan completion is not proof for every query",
+        "source_rows": 529,
+        "state": "scan_complete"
+      },
+      "input_sha256": "6bc9d3fd292ba7312f15686b40c9eeb5a609099139beac526dc7033343a3e4dc",
+      "shown": [
+        "history-session-0042:4",
+        "history-session-0042:5",
+        "history-session-0042:1",
+        "history-session-0042:0",
+        "history-session-0042:7",
+        "history-session-0042:3",
+        "history-session-0018:2",
+        "history-session-0015:11",
+        "history-session-0036:5",
+        "history-session-0018:1"
+      ],
+      "answer": "I actually redeemed a $5 coupon on coffee creamer last Sunday, which was a nice surprise since I didn't know I had it in my email inbox.",
+      "refs": [
+        "..."
+      ],
+      "abstain": false,
+      "usage": {
+        "completion_tokens": 47,
+        "prompt_tokens": 2195,
+        "total_tokens": 2242,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "finish_reason": "stop",
+      "seconds": 49.871
+    }
+  ]
+}

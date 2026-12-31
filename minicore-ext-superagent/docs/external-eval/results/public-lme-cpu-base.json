@@ -1,0 +1,117 @@
+{
+  "track": "LongMemEval-S frozen public prefix; actual Host + extension owner search/get; CPU reader only",
+  "model": {
+    "id": "minicore-qa-local",
+    "weights": "Qwen2.5-0.5B-Instruct-Q4_K_M.gguf",
+    "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "server_sha256": "06d6df38e280f2738011c1e1a59dfae3064fcad57cfb5b4151944f5725a85cd0",
+    "threads": 2,
+    "runtime": "llama.cpp CPU; no paid calls"
+  },
+  "generation": {
+    "temperature": 0,
+    "seed": 731,
+    "max_tokens": 120
+  },
+  "frozen": 3,
+  "attempted": 3,
+  "model_response_errors": 0,
+  "official_grades": 0,
+  "semantic_correct": 1,
+  "grounded": 0,
+  "evaluation": "Manual reference and citation comparison after generation; no official grader. The degree and commute are explicit user statements, each at rank 1. For the store the string Target at rank 2 appears only in an assistant example, not an explicit link to this redemption.",
+  "rows": [
+    {
+      "id": "e47becba",
+      "input_sha256": "03cbeeead2c6f16b82c04028082bbd3d349bf9ee236b1cff99c3440513e2ba70",
+      "shown": [
+        "history-session-0051:4",
+        "history-session-0051:5",
+        "history-session-0048:1"
+      ],
+      "answer": "Business Administration",
+      "refs": [
+        "..."
+      ],
+      "abstain": false,
+      "usage": {
+        "completion_tokens": 18,
+        "prompt_tokens": 731,
+        "total_tokens": 749,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "finish_reason": "stop",
+      "seconds": 10.246,
+      "error": null
+    },
+    {
+      "id": "118b2229",
+      "input_sha256": "603e52c3ded063775c1c4dcb4cb686f14ab60a84e8b4ca5b16ccbd10cf5e2d9e",
+      "shown": [
+        "history-session-0007:8",
+        "history-session-0007:0",
+        "history-session-0007:9",
+        "history-session-0000:0",
+        "history-session-0013:7",
+        "history-session-0024:6",
+        "history-session-0011:14",
+        "history-session-0015:1",
+        "history-session-0024:7",
+        "history-session-0013:6"
+      ],
+      "answer": "I'm looking for some new fiction audiobook recommendations. I've been enjoying audiobooks a lot lately, especially during my daily commute.",
+      "refs": [
+        "history-session-0007:0",
+        "history-session-0013:7",
+        "history-session-0015:1",
+        "history-session-0024:7"
+      ],
+      "abstain": false,
+      "usage": {
+        "completion_tokens": 82,
+        "prompt_tokens": 1594,
+        "total_tokens": 1676,
+        "prompt_tokens_details": {
+          "cached_tokens": 127
+        }
+      },
+      "finish_reason": "stop",
+      "seconds": 24.506,
+      "error": null
+    },
+    {
+      "id": "51a45a95",
+      "input_sha256": "8400511af5b323e834b17acdf1506e980810972bfbed36f31b3039c40837890c",
+      "shown": [
+        "history-session-0042:4",
+        "history-session-0042:5",
+        "history-session-0042:1",
+        "history-session-0036:5",
+        "history-session-0042:0",
+        "history-session-0042:3",
+        "history-session-0010:7",
+        "history-session-0018:2",
+        "history-session-0015:11",
+        "history-session-0018:1"
+      ],
+      "answer": "I actually redeemed a $5 coupon on coffee creamer last Sunday, which was a nice surprise since I didn't know I had it in my email inbox.",
+      "refs": [
+        "..."
+      ],
+      "abstain": false,
+      "usage": {
+        "completion_tokens": 47,
+        "prompt_tokens": 2206,
+        "total_tokens": 2253,
+        "prompt_tokens_details": {
+          "cached_tokens": 127
+        }
+      },
+      "finish_reason": "stop",
+      "seconds": 33.012,
+      "error": null
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+{'hybrid_variants': {'positive': 24, 'negative': 6, 'all_required_top10': 23, 'any_required_top10': 23, 'positive_top1_any': 22, 'negative_nonempty_candidates': 6, 'search_ms_p50': 196.19, 'search_ms_p95': 380.76, 'reread_hits': 300, 'scope_crossings': 0, 'request_errors': 0, 'qa_graded': 0, 'abstentions_graded': 0}}

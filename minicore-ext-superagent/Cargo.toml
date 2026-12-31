@@ -1,28 +1,26 @@
 [package]
 name = "minicore-ext-superagent"
-version.workspace = true
-edition.workspace = true
-license.workspace = true
-rust-version.workspace = true
+version = "0.28.0"
+edition = "2024"
+rust-version = "1.90"
+license = "MIT OR Apache-2.0"
+description = "Super-agent workspace extension for MiniCore Host 0.28"
 
 [dependencies]
-base64.workspace = true
-crossterm.workspace = true
-getrandom.workspace = true
-jiff.workspace = true
-minicore-ui-kit.workspace = true
-ratatui.workspace = true
-rusqlite = { workspace = true, features = ["hooks"] }
+anyhow = "1"
 serde = { workspace = true, features = ["derive"] }
 serde_json.workspace = true
+rusqlite.workspace = true
+getrandom.workspace = true
 subtle.workspace = true
-unicode-normalization.workspace = true
-unicode-segmentation.workspace = true
+jiff.workspace = true
+crossterm.workspace = true
+ratatui.workspace = true
 unicode-width.workspace = true
-
-[dev-dependencies]
+unicode-segmentation.workspace = true
+unicode-normalization.workspace = true
+minicore-ui-kit.workspace = true
 tempfile.workspace = true
-vt100.workspace = true
 
 [lints.rust]
 unsafe_code = "forbid"

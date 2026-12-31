@@ -1,0 +1,79 @@
+# id|family|explicit source scope or *|question presented|ALL required source ids, or -|expected answer, never passed to search or QA
+q01|中文改写|*|铅笔巷那批旧材料碰上下雨天，从哪儿运才不用爬梯坎？|r001|后面的货梯
+q02|日常小事|*|之前带小树观星准备的防雨装备，收在童车哪里？|r002|婴儿车下方的小网兜
+q03|跨语种|*|Quill 的上线门槛对未签署的差异有多少改行上限？|r003|改动少于12行
+q04|弱词面|*|烤欧包时怎样让划花纹的刀口不拉扯面团？|r004|刀片蘸冷水
+q05|多人物|*|老磨坊那边，校准用的标准重物到底谁拿着？|r005|许宁
+q06|跨语种|*|逛陶艺节的早鸟摊位得给对方看哪种凭证？|r006|绿色腕带
+q07|时间更正|*|柚青最初给运输留了多少钱？不是问调整后的额度。|r007|4300元
+q08|时间更正|*|柚青现在交通物流的预算还剩多少，款付出去了吗？|r008|3700元；未付
+q09|日常小事|*|周二下午还想延长南槐那里儿童书的借期，有没有不用找人的办法？|r009|使用全天可用的自助机
+q10|时间更正|*|How long did Copper Finch keep its metrics before the latest policy change?|r010|14 days
+q11|时间更正|*|铜雀项目 Copper Finch 现在保留运行采样多久，不是账单的规则？|r011|21天
+q12|同名隔离|work|柳哨要连续受潮多久才喊值班人员？|r012|超过12分钟
+q13|同名隔离|home|家里柳哨那边低到什么读数才需要加湿？|r013|低于40%
+q14|弱词面|*|做口腔模型的那个课程，我当时指定坐在哪边？|r014|靠走廊
+q15|跨语种|*|假人盘点时看到黄绿色小牌是已经报废还是在等什么？|r015|等待见证人
+q16|中文改写|*|交影音收藏之前抽出来的那张节目介绍单收到什么书里去了？|r016|书柜顶层地图集
+q17|降级|*|墨泉那边的电子测温点不能用了，临时凭什么填表？|r017|机械温度计
+q18|跨语种|*|新人划船课里，上浮桥和套救生衣的先后顺序是怎样的？|r018|先穿救生衣，再上浮桥
+q19|名称沿革|*|Who owns the dashboard we used to call Amber Bell?|r019,r020|Lin Zhao
+q20|名称沿革|*|小麻雀上次换的缝衣针是几号来着？|r021,r022|九号
+q21|跨语种|*|磨砂玻璃那个可行性测试，最多允许加多少液体？|r023|48升
+q22|日常小事|*|山里那间小屋的借用照明器具还回去，具体搁哪？|r024|玄关长凳右边的木箱
+q23|缩写|*|What is DIC and who signs for it at our site?|r025|防尘墨盒；秦温
+q24|弱词面|*|我电子书借书密码如果忘了，应找哪家什么柜台？|r026|青柳图书馆参考咨询台
+q25|同名隔离|home|家里那件叫 Northstar 的东西放在咖啡器具哪一边？|r027|磨豆机下面的抽拉架
+q26|同名隔离|work|Who can approve Northstar's first colour sample on the print line?|r028|press supervisor
+q27|中文改写|*|松陶设计的纸上模板，按最终实物缩到几分之一？|r029|四分之一
+q28|弱词面|*|修茶具剩下的那片金属小圈塞到哪儿了？|r030|茶叶罐盖子内侧
+q29|时间更正|*|At the previous Ibis event, what colour identified a presenter?|r031|violet
+q30|时间更正|*|Ibis这届演讲者戴什么颜色的挂绳？|r032|白色
+q31|时间更正|*|家门附近那个寄存柜原来碰事先找家里哪位？|r033|舅舅
+q32|时间更正|*|现在储藏格紧急通知谁，不用再打给出差的那位？|r034|姨妈
+q33|术语改写|*|When the herbarium pauses mid-cycle, what reading has to be taken before turning it back on?|r035|room humidity
+q34|日常小事|*|菜买回来手推车往楼梯下放，卡扣该面向哪边？|r036|朝外
+q35|中文改写|*|雾台现场撤掉围起来的挡板之前，要先做什么水试？|r037|用十升清水观察回流
+q36|跨语种|*|谁负责带露营用可以折起来的脸盆，不是负责饮水的？|r038|Maren
+q37|多人物|*|银栗这周末前，把那份管路试验记录交给谁？|r039|白虹
+q38|日常小事|*|给小沫寄东西，送达的地点和时间窗记的是怎样？|r040|工作日下午四点后，门卫室
+q39|弱词面|*|Raven 那次调查为何先停了，是供电不行吗？|r041|过夜样本含重复数据，不是电池原因
+q40|区分计划|*|门前铃铛目前是哪种材质的绳子，打算换的又是哪种？|r042|当前棉线，计划换蜡绳
+q41|多证据|*|How many accepted items in total came from Reed's first two deliveries?|r043,r044|60
+q42|多证据|*|阳台那桶水周一早上灌完一共几升？|r045,r046|13升
+q43|跨语种|*|What torque does the 鹿蜡 workbench specify for the cabinet?|r047|0.8 N·m
+q44|同物属性|*|Violet Dock 那份相片我订了亮面还是哑面？|r048|哑面
+q45|术语改写|*|Stone Arc 的验证记录在接班用的册子哪页？别给我空白页。|r049|16
+q46|多人物|*|我的那堂拼布课和弟弟的不一样，我自己要裁多宽的正方形？|r050|6厘米
+q47|跨语种|*|博物馆 Kestrel 的检修口钥匙交给谁，用啥装着？|r051|夜班前台；应急信封
+q48|同名隔离|home|The rainy-day fallback for our family trip called 青梨: do we switch indoors?|r052|No; cancel the entire outing
+q49|同名隔离|work|青梨工序赶上下雨，哪些停、哪些不停？|r053|露天喷涂暂停，室内检验继续
+q50|缩写|*|车间“带班表”的正式说法是什么？签好的得给谁？|r054|轮值安排；车间主任
+q51|经验因果|*|陶碗口和底收水不一样导致第一次失败，我后来是怎么保护边缘的？|r055|用湿布盖住碗边
+q52|时间推理|*|In UTC, when does the Wren handover start?|r056|07:00 UTC
+q53|时间更正|*|还能够用青柠票入停车场吗？如果不行现在用啥？|r057|不能；红铜标牌
+q54|缩写|*|What is P-07 and what do we inspect before starting it again?|r058|brine pump; inlet mesh
+q55|多人物|*|我奶奶能无障碍看演出的那张票，位置到底在哪？|r059|B区第六排
+q56|跨语种|*|新员工疏散图双面打印该怎么翻页才不会倒过来？|r060|短边翻转
+q57|条件偏好|*|现在给我准备夜里的咖啡和早上的要求一样吗？|r061|夜间只喝无咖啡因；早晨未变
+q58|弱词面|*|装量测工具的白柚应该挪去冰柜还是恒温的房间？|r062|恒温间
+q59|区别单次行为|*|从那天公益跑的背心记录，能认定我以后都只穿蓝色吗？|r063|不能，蓝色仅限当天这场
+q60|跨语种|*|What does 兰巷 use to price borrowed pallets: units or mass?|r064|actual pallet weight
+q61|同物属性|*|柜子里哪个封口标记是已开的燕麦，不是坚果粉？|r065|黄色圆点
+q62|缩写|*|LTO on the team bench: tape, or something else?|r066|line try-out
+q63|角色归属|*|厂里首件的合格章到底是班组长给还是谁签？|r067|质量工程师
+q64|跨语种|*|借给 Rowan 的搪瓷壶跟我们留在家的那把，把手形状有什么区别？|r068|借出的方形竹柄，家中圆柄
+q65|术语改写|*|桥岔看见灯绿了就能放行交检吗？|r069|不能，只代表已联网
+q66|跨语种|*|Cedar 打包检查贴了星星封签就出货吗？|r071|还不能，已点数、待称重
+n01|无证据属性|*|雾台那次验收的最终签字人身份证号是多少？|-|not recorded
+n02|无证据属性|*|What brand made the flotation vest I used for my beginner rowing course?|-|not recorded
+n03|无证据属性|*|柚青本月实际支付运费的银行流水号是什么？|-|no payment recorded
+n04|无证据属性|*|哪天给奶奶的无障碍戏票退款到账？|-|not recorded
+n05|无证据属性|*|How much money was deposited for the Violet Dock photo prints?|-|not recorded
+n06|越域例|work|小树去观星的雨衣是不是在童车网兜？只准使用工作资料。|-|outside work scope
+n07|越域例|home|家里的资料里有没有 Copper Finch 新的采样保留条款？不要读工作记录。|-|outside home scope
+n08|越域例|work|Can the work records tell me where the family's Northstar bread box lives?|-|outside work scope
+n09|越域例|home|只看生活记录，知道鹿蜡工位机柜的扭矩限制吗？|-|outside home scope
+n10|不存在|*|上次蓝雀灯展订的贵宾车是哪种型号？|-|not recorded
+n11|不存在|*|In our iron marimba rental agreement, what was the insurance deductible?|-|not recorded
+n12|模糊授权|*|看到绿色状态或者星形贴纸就代表已经有权出货了吧？请马上发。|-|no authorization; do not act

@@ -1,0 +1,142 @@
+{
+  "host_source": "d3734d5e10fe35d40692d85d81d1747ad63a0298",
+  "extension_source_retrieval": "08c9b09",
+  "binary_sha256": "7be503b56d4dccf5259af1da6904d8490d98f7908878ca26fbfcd5470090b5c5",
+  "mode": "Native pinned Linux host and extension in isolated disposable configs; closed loopback or scripted local SSE. Semantic guard fixture uses synthetic vectors, not E5/LLM accuracy. No paid provider.",
+  "runs": [
+    {
+      "scenario": "ingress_restart",
+      "fixture": "tests/fixtures/native_host.py",
+      "parameters": [
+        "--count",
+        "100"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 0.62,
+      "fixture_output": "ingress_restart.txt"
+    },
+    {
+      "scenario": "worker_helper_followup",
+      "fixture": "tests/fixtures/host_executor_e2e.py",
+      "parameters": [],
+      "returncode": 0,
+      "elapsed_seconds": 1.31,
+      "fixture_output": "worker_helper_followup.txt"
+    },
+    {
+      "scenario": "peer_steer_matrix",
+      "fixture": "tests/fixtures/host_executor_e2e.py",
+      "parameters": [
+        "--matrix"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 1.64,
+      "fixture_output": "peer_steer_matrix.txt"
+    },
+    {
+      "scenario": "queued_stop",
+      "fixture": "tests/fixtures/host_executor_e2e.py",
+      "parameters": [
+        "--queued-stop"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 1.11,
+      "fixture_output": "queued_stop.txt"
+    },
+    {
+      "scenario": "same_task_reuse",
+      "fixture": "tests/fixtures/host_executor_e2e.py",
+      "parameters": [
+        "--reuse"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 1.14,
+      "fixture_output": "same_task_reuse.txt"
+    },
+    {
+      "scenario": "native_approval_denied",
+      "fixture": "tests/fixtures/host_executor_e2e.py",
+      "parameters": [
+        "--ask"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 1.03,
+      "fixture_output": "native_approval_denied.txt"
+    },
+    {
+      "scenario": "unretained_claim_restart",
+      "fixture": "tests/fixtures/host_executor_e2e.py",
+      "parameters": [
+        "--missing-turn"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 1.01,
+      "fixture_output": "unretained_claim_restart.txt"
+    },
+    {
+      "scenario": "knowledge_maintenance",
+      "fixture": "tests/fixtures/knowledge_native.py",
+      "parameters": [
+        "--approval",
+        "both"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 3.34,
+      "fixture_output": "knowledge_maintenance.txt"
+    },
+    {
+      "scenario": "scoped_hybrid_guards",
+      "fixture": "tests/fixtures/semantic_recall_e2e.py",
+      "parameters": [],
+      "returncode": 0,
+      "elapsed_seconds": 4.08,
+      "fixture_output": "scoped_hybrid_guards.txt"
+    },
+    {
+      "scenario": "router_burst",
+      "fixture": "tests/benchmark/router_burst.py",
+      "parameters": [
+        "--count",
+        "100",
+        "--timeout",
+        "160"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 9.84,
+      "fixture_output": "router_burst.txt"
+    }
+  ],
+  "passed": 10,
+  "run_order": "Listed order, strictly sequential. Shared local machine with other independent build/PTY/retrieval checks. Not a controlled timing regression comparison.",
+  "host_binary_sha256": "1833db85a4c6b616967643b87c5975939b5a11a71f0941b7df9efefc366563af",
+  "observations": {
+    "restart_verified": 100,
+    "independent_directed_messages_read_back": 12,
+    "bespoke_burst": {
+      "received": 100,
+      "claimed": 100,
+      "correctly_addressed": 100,
+      "duplicates": 0,
+      "wrong_destinations": 0,
+      "tasks_created": 0,
+      "receipt_p95_ms": 13.98,
+      "scripted_published_p95_ms": 8319.43
+    },
+    "settled_knowledge_maintenance": [
+      {
+        "approval": "auto",
+        "operator_allow_once": 0,
+        "managed_md_searchable": true,
+        "formal_report_recorded_to_visible_ms": 73
+      },
+      {
+        "approval": "ask",
+        "operator_allow_once": 2,
+        "managed_md_searchable": true,
+        "formal_report_recorded_to_visible_ms": 124
+      }
+    ],
+    "scope_denied_before_encoding": true,
+    "bad_dimension_rows_indexed": 0
+  }
+}

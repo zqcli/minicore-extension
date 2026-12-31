@@ -1,0 +1,57 @@
+{
+  "kind": "non-scoring live public-case adapter probe",
+  "inference": "scripted",
+  "exposure": "only current user input and simulation clock, no full app state or oracle",
+  "official_judge_calls": 0,
+  "official_model_cases_graded": 0,
+  "scoring_failures": 0,
+  "note": "scoring not attempted; no judge configured, not a pass or a failed solve",
+  "cases": [
+    {
+      "case": "scenario_universe_25_vetd7u",
+      "language": "en",
+      "official_live_user_input": 1,
+      "origin_correlated_ui_output": 1,
+      "actual_native_worker_calls": [
+        "gaia_simulated_clock",
+        "superagent_report"
+      ],
+      "operator_allow_once": [
+        "gaia_simulated_clock",
+        "superagent_report"
+      ],
+      "user_message_characters": 822,
+      "first_event_at": 1728975600.0029101,
+      "worker_read_simulated_time": 1728975600.1709716,
+      "world_reply_at": 1728975600.2637177,
+      "official_duration": 1000,
+      "official_default_validator_result": null,
+      "official_scenario_solved": null,
+      "graded": 0,
+      "judge_called": false
+    },
+    {
+      "case": "scenario_universe_21_2m6akl",
+      "language": "zh",
+      "official_live_user_input": 1,
+      "origin_correlated_ui_output": 1,
+      "actual_native_worker_calls": [
+        "gaia_simulated_clock",
+        "superagent_report"
+      ],
+      "operator_allow_once": [
+        "gaia_simulated_clock",
+        "superagent_report"
+      ],
+      "user_message_characters": 301,
+      "first_event_at": 1728975600.0034401,
+      "worker_read_simulated_time": 1728975600.259394,
+      "world_reply_at": 1728975600.359494,
+      "official_duration": 1000.0,
+      "official_default_validator_result": null,
+      "official_scenario_solved": null,
+      "graded": 0,
+      "judge_called": false
+    }
+  ]
+}

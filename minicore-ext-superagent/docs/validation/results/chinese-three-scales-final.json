@@ -1,0 +1,242 @@
+[
+  {
+    "days": 30,
+    "public_history": 6000,
+    "queries": 10,
+    "literal_top10_hits": 10,
+    "direct_refs": 10,
+    "retrieval_ms_p95": 7.938,
+    "ack": {
+      "ingress_count": 100,
+      "parallelism": 8,
+      "ack_ms_p50": 14.5,
+      "ack_ms_p95": 31.28,
+      "ack_ms_max": 56.22
+    },
+    "real_model": false,
+    "qa": null,
+    "zh_question_top10_hits": 10,
+    "zh_probes": [
+      {
+        "case": 0,
+        "type": "supplier/name",
+        "rank": 1
+      },
+      {
+        "case": 1,
+        "type": "household/paraphrase",
+        "rank": 1
+      },
+      {
+        "case": 2,
+        "type": "household/disjoint",
+        "rank": null
+      },
+      {
+        "case": 3,
+        "type": "family/paraphrase",
+        "rank": 1
+      },
+      {
+        "case": 4,
+        "type": "work/same-name",
+        "rank": 2
+      },
+      {
+        "case": 5,
+        "type": "home/same-name",
+        "rank": 1
+      },
+      {
+        "case": 6,
+        "type": "work/correction",
+        "rank": 1
+      },
+      {
+        "case": 7,
+        "type": "home/update",
+        "rank": null
+      },
+      {
+        "case": 8,
+        "type": "work/alias",
+        "rank": 1
+      },
+      {
+        "case": 9,
+        "type": "work/paraphrase",
+        "rank": 1
+      },
+      {
+        "case": 10,
+        "type": "home/reorder",
+        "rank": 1
+      },
+      {
+        "case": 11,
+        "type": "home/alias",
+        "rank": 1
+      }
+    ]
+  },
+  {
+    "days": 180,
+    "public_history": 36000,
+    "queries": 10,
+    "literal_top10_hits": 10,
+    "direct_refs": 10,
+    "retrieval_ms_p95": 3.282,
+    "ack": {
+      "ingress_count": 100,
+      "parallelism": 8,
+      "ack_ms_p50": 16.12,
+      "ack_ms_p95": 53.15,
+      "ack_ms_max": 142.6
+    },
+    "real_model": false,
+    "qa": null,
+    "zh_question_top10_hits": 10,
+    "zh_probes": [
+      {
+        "case": 0,
+        "type": "supplier/name",
+        "rank": 1
+      },
+      {
+        "case": 1,
+        "type": "household/paraphrase",
+        "rank": 1
+      },
+      {
+        "case": 2,
+        "type": "household/disjoint",
+        "rank": null
+      },
+      {
+        "case": 3,
+        "type": "family/paraphrase",
+        "rank": 1
+      },
+      {
+        "case": 4,
+        "type": "work/same-name",
+        "rank": 2
+      },
+      {
+        "case": 5,
+        "type": "home/same-name",
+        "rank": 1
+      },
+      {
+        "case": 6,
+        "type": "work/correction",
+        "rank": 1
+      },
+      {
+        "case": 7,
+        "type": "home/update",
+        "rank": null
+      },
+      {
+        "case": 8,
+        "type": "work/alias",
+        "rank": 1
+      },
+      {
+        "case": 9,
+        "type": "work/paraphrase",
+        "rank": 1
+      },
+      {
+        "case": 10,
+        "type": "home/reorder",
+        "rank": 1
+      },
+      {
+        "case": 11,
+        "type": "home/alias",
+        "rank": 1
+      }
+    ]
+  },
+  {
+    "days": 365,
+    "public_history": 73000,
+    "queries": 10,
+    "literal_top10_hits": 10,
+    "direct_refs": 10,
+    "retrieval_ms_p95": 17.98,
+    "ack": {
+      "ingress_count": 100,
+      "parallelism": 8,
+      "ack_ms_p50": 15.69,
+      "ack_ms_p95": 48.82,
+      "ack_ms_max": 69.03
+    },
+    "real_model": false,
+    "qa": null,
+    "zh_question_top10_hits": 10,
+    "zh_probes": [
+      {
+        "case": 0,
+        "type": "supplier/name",
+        "rank": 1
+      },
+      {
+        "case": 1,
+        "type": "household/paraphrase",
+        "rank": 1
+      },
+      {
+        "case": 2,
+        "type": "household/disjoint",
+        "rank": null
+      },
+      {
+        "case": 3,
+        "type": "family/paraphrase",
+        "rank": 1
+      },
+      {
+        "case": 4,
+        "type": "work/same-name",
+        "rank": 2
+      },
+      {
+        "case": 5,
+        "type": "home/same-name",
+        "rank": 1
+      },
+      {
+        "case": 6,
+        "type": "work/correction",
+        "rank": 1
+      },
+      {
+        "case": 7,
+        "type": "home/update",
+        "rank": null
+      },
+      {
+        "case": 8,
+        "type": "work/alias",
+        "rank": 1
+      },
+      {
+        "case": 9,
+        "type": "work/paraphrase",
+        "rank": 1
+      },
+      {
+        "case": 10,
+        "type": "home/reorder",
+        "rank": 1
+      },
+      {
+        "case": 11,
+        "type": "home/alias",
+        "rank": 1
+      }
+    ]
+  }
+]

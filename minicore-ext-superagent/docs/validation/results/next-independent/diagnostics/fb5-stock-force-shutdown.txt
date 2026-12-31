@@ -1,0 +1,22 @@
+Traceback (most recent call last):
+  File "./tests/fixtures/next_version_delivery.py", line 154, in <module>
+    with tempfile.TemporaryDirectory(prefix='sa-next-delivery-') as d: print(json.dumps(run(a,Path(d),m)),flush=True)
+                                                                                        ^^^^^^^^^^^^^^^^
+  File "./tests/fixtures/next_version_delivery.py", line 90, in run
+    db=configure(args,b,srv,maintenance=False)
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./tests/fixtures/next_version_maintenance.py", line 117, in configure
+    db=prepare(args.host,args.extension,args.stock,base,provider.server_port,'auto')
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./tests/fixtures/native_host.py", line 121, in prepare
+    with native(host,base) as h:
+         ^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py", line 144, in __exit__
+    next(self.gen)
+  File "./tests/fixtures/native_host.py", line 77, in native
+    manager.close()
+  File "./tests/fixtures/native_host.py", line 62, in close
+    self.call("host.shutdown", operation_id=uid(), strategy="force")
+  File "./tests/fixtures/native_host.py", line 54, in call
+    raise RuntimeError(f"Host terminated during {method}; see private fixture log")
+RuntimeError: Host terminated during host.shutdown; see private fixture log

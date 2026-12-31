@@ -1,12 +1,27 @@
 {
   "key": "sa-helper",
-  "name": "Disposable read-only helper",
+  "name": "Super-agent Helper",
   "role": "sa-helper",
   "session_defaults": {
     "model": "REPLACE_WITH_CONFIGURED_NATIVE_MODEL",
     "tools": [
       {
         "name": "read"
+      },
+      {
+        "name": "agent"
+      },
+      {
+        "name": "superagent_assign"
+      },
+      {
+        "name": "superagent_recall"
+      },
+      {
+        "name": "superagent_memory"
+      },
+      {
+        "name": "superagent_report"
       }
     ],
     "execution": {
@@ -14,6 +29,7 @@
     },
     "workspace": {
       "path": "/absolute/path/to/an/existing/project-workspace"
-    }
+    },
+    "web_search": "off"
   }
 }

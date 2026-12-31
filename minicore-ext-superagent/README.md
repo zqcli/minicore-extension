@@ -1,198 +1,38 @@
-# MiniCore Super-agent
+# MiniCore Super-agent Extension
 
-Super-agent ships as one Rust executable with bundled SQLite FTS5. No Python,
-separately installed third-party packages or extra model service are required.
-MiniCore Host runs the models and owns native sessions, delegation and usage.
-Super-agent keeps public messages, tasks, reports and explicit memory in one
-local SQLite ledger. Requires Host 0.28.0 (process protocol v4).
+One local assistant for independent ongoing work, chat and memory. Package and binary `minicore-ext-superagent`; configuration ID `superagent`. This is the new schema v3 implementation of [SPEC 2.1](SPEC.md), not an in-place patch to the original v2 plugin. See [validation](docs/validation/) for measured results and limitations, [approved next-version refinement](docs/next-version-backlog.md) for later scope decisions, and [role/dispatch contracts](docs/prompt-contract.md) for prompts. An unchecked item is not a supported feature claim.
 
-**Breaking ledger change: schema v2.** Back up the stopped database and its WAL.
-Choose a new `--db` path for all three processes or rebuild the old ledger from
-scratch. There is no in-place upgrade. Keep the original data for rollback.
+## Build / installation
 
-## Native collaboration
+Requires stable Rust, MiniCore Host and TUI **0.28.0** process protocol v4 at the matched commits in SPEC §2. Host/TUI themselves are unchanged. Build using `cargo build --release --locked -p minicore-ext-superagent`. Install the executable in a trusted local directory, retain executable permission, and check `--version` (Windows `.exe`). The repository uses the workspace Cargo.lock; the extension package has bundled SQLite; the default configuration requires no additional model service or Python runtime. Optional local multilingual embeddings and benchmark drivers are opt-in.
 
-Host owns delivery, cancellation and delegation results. Super-agent binds tasks
-and reports to the actual Worker Session, task revision and delegation.
+1. Stop the old backend and keep the old config, binary and database (including any WAL). Do not overwrite the original. To import the pinned old schema, see [migration](#offline-migration).
+2. Read the pinned [Host guide](https://github.com/zqcli/minicore-host/blob/d3734d5e10fe35d40692d85d81d1747ad63a0298/docs/guide.md) and [TUI guide](https://github.com/zqcli/minicore-tui/blob/cad7a856d4c73fe98940963abd41f96a6470278e/docs/guide.md). Adapt `example/roles` and `example/agents` into their matching config folders. Use real configured **native** model aliases and actual existing workspace paths. Start a fresh isolated config/data root; temporarily omit not-yet-registered extension tool selections. Bootstrap dedicated Agent declarations and obtain actual Agent IDs and a persistent root Router SessionID from Host/TUI; declaration keys are not those IDs. A task scope alone does not change OS workspace privileges; use dedicated profiles for different workspaces.
+3. Merge the seven tool declarations from `example/host.tools.fragment.json`, do not replace unrelated tools. Restore role-specific selections and verify actual Session effective configurations. Existing Session settings may differ from Agent defaults. A changed Agent declaration does not update an already-created persistent root; use the Host-native operator session update or create a new root, then read the actual effective Session config **including the role instructions** before binding its real ID. Merely editing a role file after an existing persistent session was bound does not prove that session is using the new role. Make sure Router does not have general file/shell tools, and `web_search` is off.
+4. Merge only the `superagent` entry from `example/extensions.json`. Replace all IDs and executable/DB/notes paths with exact actual values. All authorized agents in `backend.settings` must also be in `backend.grants.automation.agents`. Enable tools, scoped before-toolcall hooks, and permitted message events. The separate maintenance Agent ID belongs in knowledge_maintenance.helper_agent and Automation grants, not as a freely dispatchable business profile. The new template intentionally selects managed private notes and idle maintenance. It uses a dedicated auto-approved maintenance profile with only memory/recall; choose this explicitly, or change that profile to ask for attended use. Other profiles retain their own actual approval mode. Do not add agent-scoped hook IDs to the Host global `backend.required.hooks_before_toolcall` list: v4 rejects a narrowed scope there. The Extension declares its individual required scoped hooks. Choose a distinct user-private writable ledger directory (Unix `0700`; on Windows an ACL allowing only owner/system/administrators is required). Do not use public/share directories, symlinked notes roots or separate remote machines. Both process commands must point to the same installed binary and DB.
+5. Restart/reload MiniCore with the new config and open `/superagent:ui:chat` or use the native workspace panel picker. Verify the Host-ready status and first simple question. Default `ask` **requires real native approvals** for unknown tools, including extension calls; F6 returns to native MiniCore to handle them. No client approval substitute. Explicitly enabled restricted `auto` is only appropriate for verified safe profiles; no arbitrary shell/writes or secret-bearing helpers can silently inherit it. See SPEC §6.1 and the actual platform validation results. One-shot Helper inherits Router workspace/execution as implemented by Host. Configure profiles carefully.
 
-- Router calls `superagent_inbox(action="claim")` to synchronize all native
-  `<delegation-result>` inputs bound to this Turn. Handle each separately.
-  A batch containing only `progress` or `paused(waiting_for="dependency")`
-  needs no public reply. Publish user-facing replies with `superagent_reply`.
-- For one-off work, use the claimed input's Turn-scoped `helper_alias` in
-  `agent(action="create", agent=<helper_agent_id>, mode="memory", alias=<helper_alias>, allow_delegation=false, text=...)`.
-  Send plain instructions. Memory Helpers disappear on restart.
-- **Path Y: fixed Worker roster.** Look up `superagent_assign(action="workers")`.
-  Within a project, reuse stable `worker_key` values across tasks. `create`
-  finds or creates a persistent Session without overrides and binds a task;
-  `prepare` continues a binding and `clarify` answers an eligible paused report.
-  Each prepares one delegation for this Router Turn. Dispatch using
-  `agent(action="delegate", target=<host_session_id>, text=...)`. To stop an
-  active delegation, use `agent(action="control", command="cancel", target=<host_session_id>, task_message_id=...)`.
-- Workers discover same-project peers with `superagent_message(action="list")`
-  and coordinate with `agent(action="send", target=<peer_host_session_id>, mode="follow_up", text=...)`.
-  Only a delegated Turn with `task_message_id` can submit a formal report.
-  Peer and Direct Turns cannot.
-- For explicit user pre-authorization, record `authorize_review` for each
-  target. An independent Reviewer in a different Worker Session must submit a
-  subsequent `ready` report listing the verified target `report_id` values in
-  `reviewed_report_ids`. Check current revisions and coverage before calling
-  `superagent_task(action="update", changes={"status":"done"}, report_id=..., reviewer_report_id=...)`.
-  Use `revoke_review` to withdraw a grant.
+## Workspaces
 
-## Install
+Chat holds the durable ongoing conversation; distinct inputs and results retain original anchors. Work shows independent needs-user, active task, schedule and historical records. Native Session execution/approval state is different from acceptance of a business report. Active Executors is a read-only observation of Router/Worker/Helper/Maintenance identities, current associated work and last observation, not a new execution authority. Press Ctrl+E (or `/executors` in Chat) for the Active Executors observation page; open a real task, source message or latest report from an available row. F6 returns to the parent TUI, not to a secretly switched recipient. A queued/unknown input is not a claim of execution. Chat entry is local, not a remote WSS client. If the actual Host is stopped, background work/monitoring stops; reconcile actual state and check evidence before any high-impact retry. Existing progress/paused Reports are durable stage checkpoints; the Worker prompt encourages reporting at actual milestones. There is no new progress timer, automatic progress chat delivery, or execution-resume service. After interruption the user/Router and executing model determine how to continue the same entrusted Task from actual history and artifacts; an unknown old execution is not a completed one.
 
-Download `minicore-ext-superagent-<version>-<target>` from a trusted CI run.
-Extract the files together and check `SHA256SUMS` before installing:
+## Knowledge
 
-| Target | Verification |
-| --- | --- |
-| `x86_64-unknown-linux-gnu` | `sha256sum -c SHA256SUMS` |
-| `x86_64-apple-darwin` | `shasum -a 256 -c SHA256SUMS` |
-| `x86_64-pc-windows-msvc` | Compare `Get-FileHash .\minicore-ext-superagent.exe, .\README.md -Algorithm SHA256` with `Get-Content .\SHA256SUMS`. |
+Current facts/preferences and workflow state live in SQLite. The default search is bounded lexical candidate retrieval, not proof of an answer: scope, project/time, short CJK terms and user/Router-derived aliases narrow candidates; the Router must inspect original evidence, try a small number of query reformulations if needed, and decline to guess. Cross-month semantic QA remains separately qualified by actual model evaluation. Prose notes are Markdown in the configured private `notes_dir`; FTS is just an index. New installation example uses `managed` in its explicitly chosen private notes directory; Markdown is created only on the first valid section write. Existing omitted mode remains `suggest`, returning a diff and never automatically taking over ordinary externally edited notes. Explicit managed writer mode requires cooperative editing: request pause, wait for the backend's **safe to edit** acknowledgement, edit/save/close, and then resume. Arbitrary external edits racing a managed writer are not guaranteed safe. The plugin can suppress exact incorrect or forgotten current material immediately and report whether the file change remains pending. Forget is not a promise to erase copies in Host history, backups or independent external sources.
 
-Alternatively, build from the repository root with stable Rust:
 
-```sh
-cargo build --release --locked -p minicore-ext-superagent
-```
+**Optional hybrid retrieval.** See [the local multilingual encoder example](example/local-embedding/README.md). Set `semantic_recall` only after explicitly choosing an absolute trusted executable, model identity and approved source scopes. The extension runs the encoder on its own low-priority local thread, without holding the ledger while waiting for CPU inference. The derived vectors live in the same private SQLite DB, not a separate knowledge authority or network service. Reload with a different model ID or disabled config to clear incompatible derivatives. New sources are indexed during idle time; background work, a cold index, and model failures are visible and never silently treated as complete. A scan may skip current-ineligible records or duplicate grounded summaries. Privacy controls invalidate their corresponding known derivatives, not physical database/WAL blocks or independent old backups.
 
-Install the extracted executable or the one in `target/release/` in a private
-location. On Unix, restore execute permission with `chmod +x` if necessary.
-Run `minicore-ext-superagent --version` using the installed path. Use the `.exe`
-suffix on Windows. Get the `example/` templates from the matching source tree.
+`superagent_recall(action="search", search_mode="lexical", query=..., query_variants=[...], limit=10)` can search the original and up to two complete natural-language/translated variants with FTS5 alone. The caller infers these variants from the question, **not guesses about the answer**. Lexical variants share the existing single FTS5 MATCH/BM25 plan (as do aliases); they do not run several ranked database queries or add an encoder. The same field works with optional `search_mode="hybrid"`, which ranks lexical and semantic candidates independently and merges them by best rank per modality. Multi-variant and hybrid searches return one bounded top page; ordinary single-query lexical search retains its paging. Explicit scopes not authorized for the configured encoder are refused before encoding; when no scope is specified hybrid uses the authorized scopes, not the whole private ledger. Search candidates still require `get` on the actual source. The regular lexical search remains available with no model or index. Long source text is bounded/truncated for local encoding; lexical search still covers its full text. See actual scope, timing, retrieval and QA benchmarks separately.
 
-## Configure Host and TUI
+For a sourced answer, the Router may provide `evidence_refs` on `superagent_reply`. A direct typed Helper text result also uses current authorized versioned references on `superagent_report`; the fixed result-card path remains an independently verified reference and does not publish raw worker text. These are exact source references and the returned revision for mutable records; explicitly cited corrected history must carry the history flag. The publish gate verifies existence, current revision and visibility on first publication. An accepted reference does not prove that the answer is actually entailed by it, nor does an old reply authorize action. Previously published prose stays in Chat, but known derived citations with a removed or stale source cannot serve as new memory evidence. Ordinary conversation and honest no-answer responses retain the existing reply shape.
 
-Back up your configuration. Start with isolated config and data roots.
+The new example selects `knowledge_maintenance.mode=idle`; omitted settings remain off. Configure an actual dedicated maintenance Agent ID and Automation grant. A fixed restricted maintenance Worker processes finite eligible batches when needed and checks pending work daily, reusing a verified persistent Session only within the same authorized context. No candidates means no model run. Corrections/forgetting and authorization changes fence old context; a previous Session history is neither permission nor a second knowledge authority. With native ask the automatic path defers; an explicit attended request still uses native approvals. A shared model slot can delay user inference even after immediate chat receipt. The Worker only proposes, and the Extension writer validates exact scope/project, evidence and revisions. No new periodic Worker-progress reminder or notification mechanism.
 
-1. Adapt [roles](example/roles/) and [Agent profiles](example/agents/) for a
-   dedicated Router, persistent Worker and temporary memory Helper. Replace the
-   model aliases and set `session_defaults.workspace.path` to an existing
-   absolute project directory. Keep the ledger outside that workspace. The
-   example Helper starts read-only. Router and Worker need the native
-   `agent` tool. Keep approval set to `ask`. Configure each Worker profile's
-   default workspace for its intended project before creating Sessions. A task
-   scope does not change the workspace. Use separate profiles for distinct roots.
-2. On a fresh Host, bootstrap the profiles without extension tools first.
-   Obtain the **actual Agent IDs** and the persistent **root Router Session ID**
-   from Host. Declaration keys such as `sa-router` are not those IDs.
-3. Merge [the tool entries](example/host.tools.fragment.json) into `host.json`
-   under `tools`. Restore the role-specific tool selections. Check effective
-   Session settings too: existing sessions may retain older defaults. Keep
-   Router `web_search` explicitly off and leave execution to Workers and Helpers.
-4. Merge `extensions.superagent` from [extensions.json](example/extensions.json).
-   Replace all ID placeholders in `backend.settings` and `backend.grants`.
-   List the Router, all Worker profiles and the Helper in
-   `backend.grants.automation.agents`: Host checks both message endpoints.
-   Set `backend.grants.automation.allow_message_events` to `true`. Keep
-   `chat_enabled`, `grants.tools` and `grants.hooks_before_toolcall` enabled.
-   Use dedicated Agent IDs because Automation access is Agent-scoped.
-5. Replace all three `command` values with the **same absolute executable path**
-   and all three `--db` values with the **same absolute ledger path**. Use an
-   existing private, writable parent directory (Unix: mode `0700`). Avoid `~`.
-   Host and the local TUI must be able to access this file.
+## Offline migration
 
-| Entry | Arguments | Purpose |
-| --- | --- | --- |
-| `backend.process` | `serve --db /ABSOLUTE/PATH/TO/superagent.sqlite3` | Host starts the stdio backend. |
-| `ui.tui.panels` → `chat` | `chat --db /ABSOLUTE/PATH/TO/superagent.sqlite3` | Workspace requiring the running backend. |
-| `ui.tui.panels` → `board` | `board --db /ABSOLUTE/PATH/TO/superagent.sqlite3` | Independent read-only modal. |
+`minicore-ext-superagent migrate --from /ABS/OLD/ledger.sqlite3 --to /PRIVATE/NEW/ledger.sqlite3` captures a consistent v2 snapshot without overwriting the original source, produces a new v3 ledger and distinct `<new>.notes/`, plus `<new>.migration.json`. First stop old backend and UI. The command retains exact old message/Task/report identities and historical origins where verifiable; unknown old executions stay unknown, old grants/schedules are not auto-activated and potentially unresolved questions are marked for review. Old unclassified memory remains historical; do not infer a current rule. Read the migration report and validate the new data and notes; configure both Host and TUI to the new DB and `notes_dir` explicitly only after review. Keep the original config/binary/database and `<new>.v2.backup.sqlite3` for rollback. No data in the migration output is transmitted externally. Backups may still contain old private data after a later forget.
 
-Start or `/reload` MiniCore and continue the bound Router root. Verify the
-actual session tools and try an ordinary question before dispatching work.
+## Verification
 
-## Workspace
-
-Open `/superagent:ui:chat`. The workspace uses the native `minicore-ui-kit`
-editor and Markdown rendering, `boxmaid` for Mermaid diagrams and adaptive
-**Obsidian Slate** and **Daylight Paper** themes.
-
-- **Threads** is the default master-detail workspace. The left sidebar keeps
-  **`◎ Chat · All Messages`** permanently pinned above the searchable
-  `All │ Attn │ Proj │ Ad-hoc` inbox, grouped cleanly into **`Projects`**
-  (**1 Project = 1 persistent Thread**, canonical ID `project:<scope>`, showing
-  per-project task status counts) and **`Ad-hoc (7d)`** (temporary threads with
-  TTL countdown or `pinned` status):
-  - Select **`Chat · All Messages`** (or press `0`) for the continuous `#U<n>`
-    public conversation with the Router, reply-quote jumps (`╭ #U<n>`), and `/`
-    history search.
-  - Select any **Project** or **Ad-hoc** Thread to use the **dual-viewport
-    layout** (`RESULTS` + `PROCESS`):
-    - **Compact header** with on-demand drawers (`▸ Tasks`, `▸ Memory`, and
-      `▸ Triggers` when scheduled triggers exist), plus `[📌 Pin]`/`[✓ Pinned]`,
-      `[Dismiss]` (when an `unknown` Helper alert is present), and `[Chat ↗]`.
-      Expanding a task in `▸ Tasks` shows that task's own `Goal`, `Acceptance`,
-      and latest report summary.
-    - **Upper `RESULTS` viewport** (always visible, retaining at least 25% / 4
-      rows even when `PROCESS` is expanded): shows each Run's user message, live
-      progress with unified `▸`/`▾` foldable `┃ ▸ Router · Ack` and
-      `┃ ▾ ? Router · Decision` callouts, deduplicated per-Run collapsible
-      Executor groups with inline `  │   ▎ ` report/alert cards (embedding the
-      `Acceptance` checklist and `[✓ Approve]` / `[↺ Rework]` / `[✕ Cancel]`
-      actions directly on `review` tasks), `[/]` item navigation + `Ctrl+O`
-      three-state fold cycling, and the final Markdown/Mermaid answer with
-      `Trace ↗` links into `PROCESS`.
-    - **Middle `PROCESS` divider bar** (`[▾ Hide]`/`[▸ Show]`, `[⤢ Expand]`/`[⊟ Split]`)
-      and **lower `PROCESS` viewport**: chronological `Run #1` → `Run #N` tree
-      (`1. Trigger` → `2. Route` with full Ack details → `3. Execute` with
-      native `▸ Worked` tool cards and per-turn `turn:<sid>:<tid>` slicing →
-      `4. Report`), optional `[Full ↗]` Inspector (`f`), and `[Direct]` routing
-      to live Workers or authorized memory Helpers.
-  - **Docked Composer & Slash commands**: always displays its exact target and
-    preserves per-target drafts independently. Typing `/` opens a real-time
-    autocomplete palette (`↑`/`↓` select, `Tab` complete, `Enter` run or
-    complete required arguments, `Esc` dismiss, mouse click/wheel supported)
-    covering `/approve`, `/rework`, `/cancel`, `/dismiss`, `/rename`, `/pin`,
-    `/unpin`, `/promote`, `/archive`, `/unarchive`, `/archived`, `/memory`,
-    `/tasks`, `/process`, `/board`, `/chat`, `/clear`, `/help`, and `/quit`
-    (`/exit`). Prefix literal messages starting with `/` as `//`.
-- **Board** groups project tasks across 5 Kanban columns (`Backlog`, `Todo`,
-  `Doing`, `Review`, `Done`) with a searchable Projects sidebar and split
-  `Goal & Acceptance │ Reports` detail pane (`[Open Thread ↗]` jumps straight
-  to the owning `project:<scope>` Thread). Open `/superagent:ui:board` for the
-  separate read-only modal, or run
-  `minicore-ext-superagent board --db /absolute/path/superagent.sqlite3` against
-  an existing ledger.
-- **Navigation & mouse**: `Tab` / `Shift+Tab` cycles panes (`List` → `Results`
-  → `Process` → `Composer`, skipping `Process` when collapsed or in Chat /
-  Inspector), `i` jumps straight to the Composer for typing or `/` commands,
-  `Ctrl+←/→` toggles `Threads ↔ Board` (outside text inputs), `/` filters the
-  inbox or Chat history, `?` displays help, `Esc` clears selections or backs out
-  one level, and `Ctrl+Q` exits. Destructive/mutating actions use explicit
-  inline buttons or `/` commands rather than single-letter shortcuts. Mouse
-  wheel scrolls the exact viewport under the pointer (left inbox list, `RESULTS`,
-  `PROCESS`, slash palette, search dropdown, or Board columns/details) without
-  switching the selected Thread; drag across text to copy cleanly without rails
-  or chrome.
-
-## Routing and recovery
-
-- The Router handles conversation, state queries and recall. It delegates
-  one-off investigation to a Helper. A project name in a question alone does
-  not authorize a project task. Explicitly deferred work can stay in backlog.
-- For an authorized project deliverable, reuse the relevant task or create a
-  named project task with a goal and acceptance criteria. The Worker reports
-  evidence. Keep work in review until user acceptance or authorized independent approval. A report,
-  historical approval or Helper result cannot authorize new work.
-- Query current tasks and memory for business state. Use `superagent_recall`
-  for earlier conversations. FTS5 is lexical; supply aliases where useful.
-  Verify current external facts separately. Forgetting a memory does not remove
-  the original messages from history.
-- If a dispatch outcome is unknown, check the actual Host session and receipts
-  before any retry. A missing match does not prove that work never ran.
-  Retiring an assignment does not cancel an active Host turn. Application tool
-  policy cannot isolate untrusted processes running as the same OS user.
-
-## Upgrade or remove
-
-Close both panels and stop the backend before changing databases. Preserve the
-matching executable, configuration, Host Session files and ledger backup for
-rollback. A fresh ledger does not restore earlier tasks, grants or assignments.
-Check Host history before reissuing work.
-
-Before uninstalling, resolve active assignments and remove extension tools from
-Agent, Session and Host selections. Keep a ledger backup to retain board and
-memory data.
-
-See [Rust tests](tests/README.md) and the [interactive acceptance checklist](VALIDATION_CHAT.md).
+`cargo fmt --all -- --check`, `cargo test --locked --all-targets`, `cargo clippy --locked --all-targets -- -D warnings`, and `RUSTDOCFLAGS="-D warnings" cargo doc --locked --no-deps`. Tests distinguish real native Host + scripted model fixture, real online model, official data/evaluator adapter, local load, and physical terminal tests. See SPEC §14; benchmark scores cannot replace authorization/ownership/duplicate-effect and recovery invariants. Do not upload real user data to evaluation runners.

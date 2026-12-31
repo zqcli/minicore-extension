@@ -1,0 +1,174 @@
+{
+  "extension_sha256": "70f91eea9631611125d276dc20c881bebf63522d7cdcd7b1b7e54407655b1491",
+  "host_sha256": "1833db85a4c6b616967643b87c5975939b5a11a71f0941b7df9efefc366563af",
+  "data": "Synthetic frozen original cohorts, no answer model or oracle, actual native Host and extension.",
+  "phase": "native",
+  "runs": [
+    {
+      "case": "ingress_restart",
+      "command": [
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/fixtures/native_host.py",
+        "--host",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-build/debug/minicore-host",
+        "--extension",
+        "/tmp/minicore-ext-superagent-next-candidate",
+        "--stock",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-baselines/host/example-config",
+        "--count",
+        "100"
+      ],
+      "log": "ingress_restart.log",
+      "returncode": 0,
+      "elapsed_seconds": 0.83
+    },
+    {
+      "case": "worker_helper_followup",
+      "command": [
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/fixtures/host_executor_e2e.py",
+        "--host",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-build/debug/minicore-host",
+        "--extension",
+        "/tmp/minicore-ext-superagent-next-candidate",
+        "--stock",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-baselines/host/example-config"
+      ],
+      "log": "worker_helper_followup.log",
+      "returncode": 0,
+      "elapsed_seconds": 1.48
+    },
+    {
+      "case": "peer_steer_matrix",
+      "command": [
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/fixtures/host_executor_e2e.py",
+        "--host",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-build/debug/minicore-host",
+        "--extension",
+        "/tmp/minicore-ext-superagent-next-candidate",
+        "--stock",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-baselines/host/example-config",
+        "--matrix"
+      ],
+      "log": "peer_steer_matrix.log",
+      "returncode": 0,
+      "elapsed_seconds": 1.94
+    },
+    {
+      "case": "queued_stop",
+      "command": [
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/fixtures/host_executor_e2e.py",
+        "--host",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-build/debug/minicore-host",
+        "--extension",
+        "/tmp/minicore-ext-superagent-next-candidate",
+        "--stock",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-baselines/host/example-config",
+        "--queued-stop"
+      ],
+      "log": "queued_stop.log",
+      "returncode": 0,
+      "elapsed_seconds": 1.34
+    },
+    {
+      "case": "same_task_reuse",
+      "command": [
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/fixtures/host_executor_e2e.py",
+        "--host",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-build/debug/minicore-host",
+        "--extension",
+        "/tmp/minicore-ext-superagent-next-candidate",
+        "--stock",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-baselines/host/example-config",
+        "--reuse"
+      ],
+      "log": "same_task_reuse.log",
+      "returncode": 0,
+      "elapsed_seconds": 1.34
+    },
+    {
+      "case": "native_approval_denied",
+      "command": [
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/fixtures/host_executor_e2e.py",
+        "--host",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-build/debug/minicore-host",
+        "--extension",
+        "/tmp/minicore-ext-superagent-next-candidate",
+        "--stock",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-baselines/host/example-config",
+        "--ask"
+      ],
+      "log": "native_approval_denied.log",
+      "returncode": 0,
+      "elapsed_seconds": 1.07
+    },
+    {
+      "case": "unretained_claim_restart",
+      "command": [
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/fixtures/host_executor_e2e.py",
+        "--host",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-build/debug/minicore-host",
+        "--extension",
+        "/tmp/minicore-ext-superagent-next-candidate",
+        "--stock",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-baselines/host/example-config",
+        "--missing-turn"
+      ],
+      "log": "unretained_claim_restart.log",
+      "returncode": 0,
+      "elapsed_seconds": 1.12
+    },
+    {
+      "case": "knowledge_maintenance",
+      "command": [
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/fixtures/knowledge_native.py",
+        "--host",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-build/debug/minicore-host",
+        "--extension",
+        "/tmp/minicore-ext-superagent-next-candidate",
+        "--stock",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-baselines/host/example-config",
+        "--approval",
+        "both"
+      ],
+      "log": "knowledge_maintenance.log",
+      "returncode": 0,
+      "elapsed_seconds": 4.83
+    },
+    {
+      "case": "scoped_hybrid_guards",
+      "command": [
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/fixtures/semantic_recall_e2e.py",
+        "--host",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-build/debug/minicore-host",
+        "--extension",
+        "/tmp/minicore-ext-superagent-next-candidate",
+        "--stock",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-baselines/host/example-config"
+      ],
+      "log": "scoped_hybrid_guards.log",
+      "returncode": 0,
+      "elapsed_seconds": 4.6
+    },
+    {
+      "case": "router_burst",
+      "command": [
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-dev/tests/benchmark/router_burst.py",
+        "--host",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-build/debug/minicore-host",
+        "--extension",
+        "/tmp/minicore-ext-superagent-next-candidate",
+        "--stock",
+        "/PATH/TO/LOCAL/WORKSPACE/superagent-v21-baselines/host/example-config",
+        "--count",
+        "100",
+        "--timeout",
+        "160"
+      ],
+      "log": "router_burst.log",
+      "returncode": 0,
+      "elapsed_seconds": 16.79
+    }
+  ],
+  "total": 10,
+  "passed": 10,
+  "qa_graded": 0
+}

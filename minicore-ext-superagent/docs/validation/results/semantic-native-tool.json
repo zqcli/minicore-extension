@@ -1,0 +1,36 @@
+{
+  "native_schema_verified": true,
+  "actual_native_tool_calls": [
+    {
+      "tool": "superagent_inbox",
+      "action": "claim"
+    },
+    {
+      "tool": "superagent_recall",
+      "action": "search"
+    },
+    {
+      "tool": "superagent_recall",
+      "action": "get"
+    },
+    {
+      "tool": "superagent_reply",
+      "action": "answer"
+    }
+  ],
+  "queries_used": 3,
+  "initial_indexed_sources": 2,
+  "claimed_actual_input": true,
+  "response_from_authoritative_get": true,
+  "exact_source_cited_and_persisted": true,
+  "one_public_reply": true,
+  "request_handled": true,
+  "source_deleted_and_derived_get_rejected": true,
+  "derivative_excluded_in_both_retrieval_modes": true,
+  "prior_chat_preserved": true,
+  "task_count": 0,
+  "ingress_to_reply_ms": 129.14,
+  "inference": "scripted native provider; actual local E5 embeddings; not a generative QA measurement",
+  "host_sha256": "1833db85a4c6b616967643b87c5975939b5a11a71f0941b7df9efefc366563af",
+  "extension_sha256": "d1cd2e32ba74a7e289d6fd0d26cbc6a812477b8677de2e75679e99c8ef8139e7"
+}

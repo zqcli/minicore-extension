@@ -1,0 +1,1 @@
+{"case": "direct", "actual_native_execution": "completed/accepted", "final_count": 1, "stale_answer_published": null, "router_wakes": 0, "boundary": "scripted decisions; real Host/Extension/publication"}

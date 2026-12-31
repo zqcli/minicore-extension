@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "./tests/fixtures/next_version_delivery.py", line 154, in <module>
+    with tempfile.TemporaryDirectory(prefix='sa-next-delivery-') as d: print(json.dumps(run(a,Path(d),m)),flush=True)
+                                                                                        ^^^^^^^^^^^^^^^^
+  File "./tests/fixtures/next_version_delivery.py", line 129, in run
+    check(lambda:rows(db,"SELECT id FROM executions WHERE origin_event_id=? AND execution_status='completed' AND delivery_status='accepted'",origin))
+  File "./tests/fixtures/next_version_delivery.py", line 98, in check
+    return wait_for(p,15)
+           ^^^^^^^^^^^^^^
+  File "./tests/fixtures/native_host.py", line 106, in wait_for
+    result = probe()
+             ^^^^^^^
+  File "./tests/fixtures/next_version_delivery.py", line 96, in p
+    if srv.errors:raise AssertionError(srv.errors)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ['RuntimeError("{\'code\': \'REQUEST_FAILED\', \'message\': \'Host Router binding not verified\'}")']

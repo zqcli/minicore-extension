@@ -1,0 +1,42 @@
+{
+  "boundary": "real Host native agent tool + Extension; scripted inference",
+  "actions": {
+    "delegate": true,
+    "create": true,
+    "inspect": true,
+    "send": true,
+    "wait": true,
+    "control": true,
+    "unowned_target_refused": true
+  },
+  "unrelated_session_unchanged": true,
+  "model_bound_role_checks": {
+    "router": {
+      "native_tags": [
+        "host_instructions",
+        "role_instructions",
+        "session_context",
+        "subagent_protocol"
+      ],
+      "complete_shipped_role_in_system": true
+    },
+    "worker": {
+      "native_tags": [
+        "host_instructions",
+        "role_instructions",
+        "session_context",
+        "subagent_protocol"
+      ],
+      "complete_shipped_role_in_system": true
+    },
+    "helper": {
+      "native_tags": [
+        "host_instructions",
+        "role_instructions",
+        "session_context",
+        "subagent_protocol"
+      ],
+      "complete_shipped_role_in_system": true
+    }
+  }
+}

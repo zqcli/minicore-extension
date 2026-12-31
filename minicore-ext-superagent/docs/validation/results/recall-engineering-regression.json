@@ -1,0 +1,23 @@
+{
+  "extension_sha256": "f14d92bb28c0bb8e6b460ba505d67f77721c99d9432c64d9f820dd5417555bc4",
+  "host_revision": "d3734d5e10fe35d40692d85d81d1747ad63a0298",
+  "tui_revision": "cad7a856d4c73fe98940963abd41f96a6470278e",
+  "source_commit": "b1dff11",
+  "rust_tests": {"regular_passed": 62, "regular_failed": 0, "opt_in_pty_passed": 1},
+  "format": "passed", "strict_clippy": "passed", "locked_release": "passed",
+  "doctest": "passed; zero doc examples", "strict_rustdoc": "passed",
+  "migration_cli": "passed", "standalone_pty": "passed; 2.62s",
+  "native_embedded_tui": {"dark_120x35": "passed", "light_60x20": "passed", "native_f6": "passed"},
+  "first_test_environment_failure": "Both PTY invocations initially failed due to ModuleNotFoundError pyte in the default Python path; used the existing test-only pyte directory and reran both successfully on the identical binary.",
+  "native_ingress": {"inputs":100,"concurrency":8,"p95_ms":19.96,"reopened":100},
+  "native_executor": {"native_delegate":true,"native_create":true,"peer_follow_up":true,"two_independent_reports":true,"private_mixed_raw_input_absent":true,"inspect_readonly":true},
+  "peer_matrix":{"workers":2,"helpers":2,"sends":12,"read_back":12},
+  "worker_reuse":"passed","queued_stop":"passed","operator_denial":"passed","missing_historical_turn":"passed",
+  "maintenance": {
+    "auto": {"real_native_path":true,"approvals":0,"receipt_ms":[5.7,3.5,6.2],"first_useful_ms":[576.8,670.6,778.4],"report_to_visible_ms":407},
+    "ask": {"real_native_path":true,"approvals":2,"receipt_ms":[4.5,4.3,4.3],"first_useful_ms":[570.0,616.0,701.3],"report_to_visible_ms":302}
+  },
+  "router_burst":{"inputs":100,"concurrency":8,"acknowledged":100,"claimed":100,"visible_correctly_bound":100,"duplicates":0,"wrong_destinations":0,"spurious_tasks":0,"receipt_p95_ms":30.42,"scripted_publication_p95_ms":13744.85},
+  "work_volume":{"projects":200,"tasks":30000,"quiet_events":365000,"queries":100,"concurrency":8,"p50_ms":26.56,"p95_ms":174.0,"max_ms":234.97,"public_messages":1,"open_tasks":100,"concurrent_machine_load":"Real E5 indexing and isolated local LLM evaluation also ran on the same computer; comparison to the previous unloaded measurement is not a controlled speedup/regression attribution."},
+  "model_scope":"Native Host/Extension actual paths; disabled or scripted local providers for these engineering tests, separate actual model evaluation elsewhere. No semantic QA score claimed."
+}

@@ -1,4 +1,4 @@
-# minicore-extension 0.26.13
+# minicore-extension
 
 This repository ships independent process extensions for MiniCore. Install only
 the extensions you need; neither Host nor TUI compiles in these standalone
@@ -11,7 +11,7 @@ Antigravity CLI (`agy`). Super-agent ships as a single Rust executable with SQLi
 | `minicore-tui` ≥ 0.26.12 | Uses the process backend through Host. Independently launches `minicore-ext-agy quota` as an interactive terminal panel. |
 | [minicore-ext-agy](minicore-ext-agy/README.md) | Adapts `agy acp` to Host and queries `agy usage --json` for the panel. |
 | [minicore-ext-acp](minicore-ext-acp/README.md) | Reusable ACP driver library for extension authors; no separate executable to install. |
-| [minicore-ext-superagent](minicore-ext-superagent/README.md) | Rust process extension for Router, Workers, memory Helpers, tasks, recall and the Flow, Chat and Board views (Host/TUI ≥ 0.28.0, process protocol v4). |
+| [minicore-ext-superagent](minicore-ext-superagent/README.md) | Rust process extension for Router, Workers, memory Helpers, tasks, recall, Chat, Work and Active Executors (superagent 0.28.0, Host/TUI 0.28.0, process protocol v4). |
 
 **AGY upgrade order:** stop old clients, upgrade the TUI (and any standalone Host),
 then enable the process entry below. An older TUI with a static `agy` package
@@ -21,9 +21,12 @@ conflicts with a process package of the same ID. Keep the existing data root.
 
 Download `minicore-ext-superagent-<version>-<target>` from a successful CI run
 for Linux x86-64, Intel macOS or Windows x86-64. The same executable runs the
-`serve` backend, `chat` workspace and read-only `board` panel. Follow the
-[Super-agent guide](minicore-ext-superagent/README.md) to configure the native
-Agents, bind a Router session and connect all three commands to one ledger.
+`serve` backend and `chat` workspace, including Work and Active Executors.
+Follow the [Super-agent guide](minicore-ext-superagent/README.md) to configure
+the native Agents (Chinese role instructions; use `example/` from the same
+branch or commit), bind a Router session and
+connect both commands to one ledger. Superagent 0.28.0 uses the matched
+Host/TUI 0.28.0 process API; AGY/ACP retain their independent 0.26.13 versions.
 
 ## AGY adapter setup
 

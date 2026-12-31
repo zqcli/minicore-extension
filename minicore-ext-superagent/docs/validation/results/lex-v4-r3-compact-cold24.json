@@ -1,0 +1,588 @@
+{
+  "cohort": "frozen_recall_cold",
+  "baseline_source_count": 6076,
+  "inserted": 38,
+  "total": 6114,
+  "cutoff": 10,
+  "product_binary": "7be503b56d4dccf5259af1da6904d8490d98f7908878ca26fbfcd5470090b5c5",
+  "host_binary": "1833db85a4c6b616967643b87c5975939b5a11a71f0941b7df9efefc366563af",
+  "corpus_sha256": "fb21dba2673427189c9c0c6158b5d18ec0a51d456517f45ba137fa29cac194f0",
+  "queries_sha256": "73017076b32440a0f5f3f63d7e2c092b8442b5559408a04ade1e577880931497",
+  "variants_sha256": "3f50d984caebc58b114a42f32b0cc92f6ea70b9e0aa7b998393cb3ed1ad7f5a7",
+  "methodology": "Real pinned native Host and extension search; every result re-read; no answer model, no oracle query expansion.",
+  "arms": {
+    "lexical_variants": {
+      "positive": 24,
+      "negative": 6,
+      "all_required_top10": 18,
+      "any_required_top10": 19,
+      "positive_top1_any": 16,
+      "negative_nonempty_candidates": 6,
+      "search_ms_p50": 10.45,
+      "search_ms_p95": 32.5,
+      "reread_hits": 230,
+      "scope_crossings": 0,
+      "request_errors": 0,
+      "qa_graded": 0,
+      "abstentions_graded": 0,
+      "rows": [
+        {
+          "id": "CQ01",
+          "family": "cross-language",
+          "ranks": [
+            null
+          ],
+          "count": 1,
+          "search_ms": 7.48,
+          "refs": [
+            "r067"
+          ]
+        },
+        {
+          "id": "CQ02",
+          "family": "cross-language",
+          "ranks": [
+            null
+          ],
+          "count": 10,
+          "search_ms": 10.45,
+          "refs": [
+            "cold013",
+            "r072",
+            "r021",
+            "cold021",
+            "r057",
+            "cold035",
+            "cold028",
+            "cold026",
+            "cold022",
+            "cold017"
+          ]
+        },
+        {
+          "id": "CQ03",
+          "family": "cross-language",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 20.28,
+          "refs": [
+            "cold003",
+            "r037",
+            "r054",
+            "r047",
+            "cold024",
+            "cold027",
+            "cold012",
+            "r075",
+            "r066",
+            "r056"
+          ]
+        },
+        {
+          "id": "CQ04",
+          "family": "cross-language",
+          "ranks": [
+            1
+          ],
+          "count": 2,
+          "search_ms": 10.45,
+          "refs": [
+            "cold004",
+            "r038"
+          ]
+        },
+        {
+          "id": "CQ05",
+          "family": "cross-language",
+          "ranks": [
+            null
+          ],
+          "count": 6,
+          "search_ms": 6.7,
+          "refs": [
+            "cold031",
+            "r053",
+            "r067",
+            "r054",
+            "r049",
+            "cold027"
+          ]
+        },
+        {
+          "id": "CQ06",
+          "family": "cross-language",
+          "ranks": [
+            1
+          ],
+          "count": 1,
+          "search_ms": 19.3,
+          "refs": [
+            "cold006"
+          ]
+        },
+        {
+          "id": "CQ07",
+          "family": "paraphrase",
+          "ranks": [
+            4
+          ],
+          "count": 10,
+          "search_ms": 12.49,
+          "refs": [
+            "r062",
+            "r037",
+            "cold031",
+            "cold007",
+            "feed029-83",
+            "feed029-59",
+            "feed029-35",
+            "feed029-11",
+            "feed028-81",
+            "feed028-57"
+          ]
+        },
+        {
+          "id": "CQ08",
+          "family": "paraphrase",
+          "ranks": [
+            1
+          ],
+          "count": 9,
+          "search_ms": 21.03,
+          "refs": [
+            "cold008",
+            "r072",
+            "r040",
+            "cold028",
+            "cold033",
+            "cold026",
+            "cold013",
+            "cold035",
+            "r055"
+          ]
+        },
+        {
+          "id": "CQ09",
+          "family": "paraphrase",
+          "ranks": [
+            6
+          ],
+          "count": 10,
+          "search_ms": 7.44,
+          "refs": [
+            "r056",
+            "r023",
+            "r066",
+            "r060",
+            "r003",
+            "cold009",
+            "cold019",
+            "cold036",
+            "cold020",
+            "cold038"
+          ]
+        },
+        {
+          "id": "CQ10",
+          "family": "paraphrase",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 9.25,
+          "refs": [
+            "cold010",
+            "r057",
+            "r046",
+            "r036",
+            "cold033",
+            "cold028",
+            "cold026",
+            "cold013",
+            "feed029-76",
+            "feed029-52"
+          ]
+        },
+        {
+          "id": "CQ11",
+          "family": "multi-source",
+          "ranks": [
+            null,
+            1
+          ],
+          "count": 10,
+          "search_ms": 8.14,
+          "refs": [
+            "cold012",
+            "r062",
+            "r073",
+            "r017",
+            "r005",
+            "cold007",
+            "feed028-81",
+            "feed028-57",
+            "feed028-33",
+            "feed028-09"
+          ]
+        },
+        {
+          "id": "CQ12",
+          "family": "multi-source",
+          "ranks": [
+            1,
+            2
+          ],
+          "count": 10,
+          "search_ms": 12.92,
+          "refs": [
+            "cold013",
+            "cold014",
+            "cold026",
+            "r013",
+            "r052",
+            "r021",
+            "r065",
+            "cold025",
+            "cold028",
+            "cold004"
+          ]
+        },
+        {
+          "id": "CQ13",
+          "family": "multi-source",
+          "ranks": [
+            2,
+            1
+          ],
+          "count": 10,
+          "search_ms": 17.91,
+          "refs": [
+            "cold016",
+            "cold015",
+            "cold031",
+            "r010",
+            "cold024",
+            "r011",
+            "cold005",
+            "feed027-95",
+            "feed027-71",
+            "feed027-47"
+          ]
+        },
+        {
+          "id": "CQ14",
+          "family": "multi-source",
+          "ranks": [
+            2,
+            1
+          ],
+          "count": 10,
+          "search_ms": 9.88,
+          "refs": [
+            "cold018",
+            "cold017",
+            "cold037",
+            "cold035",
+            "cold004",
+            "cold022",
+            "r014",
+            "r059",
+            "r072",
+            "r024"
+          ]
+        },
+        {
+          "id": "CQ15",
+          "family": "correction-time",
+          "ranks": [
+            null,
+            null
+          ],
+          "count": 1,
+          "search_ms": 3.09,
+          "refs": [
+            "cold003"
+          ]
+        },
+        {
+          "id": "CQ16",
+          "family": "correction-time",
+          "ranks": [
+            1,
+            2
+          ],
+          "count": 9,
+          "search_ms": 8.71,
+          "refs": [
+            "cold021",
+            "cold022",
+            "cold025",
+            "r065",
+            "cold026",
+            "cold010",
+            "cold014",
+            "cold018",
+            "cold017"
+          ]
+        },
+        {
+          "id": "CQ17",
+          "family": "correction-time",
+          "ranks": [
+            2,
+            1
+          ],
+          "count": 10,
+          "search_ms": 7.83,
+          "refs": [
+            "cold024",
+            "cold023",
+            "r047",
+            "r043",
+            "r003",
+            "r019",
+            "cold001",
+            "feed027-95",
+            "feed027-71",
+            "feed027-47"
+          ]
+        },
+        {
+          "id": "CQ18",
+          "family": "correction-time",
+          "ranks": [
+            1,
+            3
+          ],
+          "count": 10,
+          "search_ms": 19.26,
+          "refs": [
+            "cold025",
+            "cold022",
+            "cold026",
+            "cold021",
+            "cold013",
+            "cold017",
+            "r042",
+            "cold033",
+            "cold028",
+            "cold014"
+          ]
+        },
+        {
+          "id": "CQ19",
+          "family": "same-name",
+          "ranks": [
+            1
+          ],
+          "count": 4,
+          "search_ms": 10.01,
+          "refs": [
+            "cold027",
+            "r017",
+            "cold007",
+            "cold003"
+          ]
+        },
+        {
+          "id": "CQ20",
+          "family": "same-name",
+          "ranks": [
+            1
+          ],
+          "count": 5,
+          "search_ms": 13.28,
+          "refs": [
+            "cold028",
+            "r070",
+            "cold026",
+            "cold013",
+            "cold037"
+          ]
+        },
+        {
+          "id": "CQ21",
+          "family": "same-name",
+          "ranks": [
+            2
+          ],
+          "count": 6,
+          "search_ms": 32.5,
+          "refs": [
+            "r067",
+            "cold029",
+            "r037",
+            "r005",
+            "cold031",
+            "cold003"
+          ]
+        },
+        {
+          "id": "CQ22",
+          "family": "same-name",
+          "ranks": [
+            null
+          ],
+          "count": 10,
+          "search_ms": 15.66,
+          "refs": [
+            "r065",
+            "r022",
+            "cold025",
+            "r036",
+            "r002",
+            "r052",
+            "r021",
+            "r016",
+            "r014",
+            "r057"
+          ]
+        },
+        {
+          "id": "CQ23",
+          "family": "exact-id",
+          "ranks": [
+            1
+          ],
+          "count": 10,
+          "search_ms": 9.71,
+          "refs": [
+            "cold031",
+            "r005",
+            "r067",
+            "cold003",
+            "r054",
+            "feed027-83",
+            "feed027-59",
+            "feed027-35",
+            "feed027-11",
+            "feed025-79"
+          ]
+        },
+        {
+          "id": "CQ24",
+          "family": "exact-id",
+          "ranks": [
+            1
+          ],
+          "count": 5,
+          "search_ms": 14.36,
+          "refs": [
+            "cold032",
+            "r062",
+            "r073",
+            "cold027",
+            "cold036"
+          ]
+        },
+        {
+          "id": "CQ25",
+          "family": "absent-attribute",
+          "ranks": [],
+          "count": 9,
+          "search_ms": 10.04,
+          "refs": [
+            "cold033",
+            "cold010",
+            "cold028",
+            "cold037",
+            "r030",
+            "r072",
+            "cold035",
+            "cold026",
+            "cold013"
+          ]
+        },
+        {
+          "id": "CQ26",
+          "family": "absent-attribute",
+          "ranks": [],
+          "count": 10,
+          "search_ms": 13.92,
+          "refs": [
+            "r067",
+            "cold012",
+            "feed029-83",
+            "feed029-59",
+            "feed029-35",
+            "feed029-11",
+            "feed028-81",
+            "feed028-57",
+            "feed028-33",
+            "feed028-09"
+          ]
+        },
+        {
+          "id": "CQ27",
+          "family": "absent-attribute",
+          "ranks": [],
+          "count": 10,
+          "search_ms": 9.4,
+          "refs": [
+            "cold035",
+            "r022",
+            "r046",
+            "r042",
+            "r061",
+            "r057",
+            "cold022",
+            "cold017",
+            "cold004",
+            "feed029-90"
+          ]
+        },
+        {
+          "id": "CQ28",
+          "family": "absent-attribute",
+          "ranks": [],
+          "count": 2,
+          "search_ms": 13.22,
+          "refs": [
+            "r007",
+            "r025"
+          ]
+        },
+        {
+          "id": "CQ29",
+          "family": "absent-attribute",
+          "ranks": [],
+          "count": 10,
+          "search_ms": 10.48,
+          "refs": [
+            "cold037",
+            "cold035",
+            "cold017",
+            "cold018",
+            "r052",
+            "r059",
+            "r072",
+            "cold028",
+            "cold013",
+            "cold010"
+          ]
+        },
+        {
+          "id": "CQ30",
+          "family": "absent-attribute",
+          "ranks": [],
+          "count": 10,
+          "search_ms": 42.29,
+          "refs": [
+            "cold038",
+            "cold027",
+            "r020",
+            "r044",
+            "r075",
+            "r060",
+            "feed029-97",
+            "feed029-73",
+            "feed029-49",
+            "feed029-25"
+          ]
+        }
+      ]
+    }
+  }
+}

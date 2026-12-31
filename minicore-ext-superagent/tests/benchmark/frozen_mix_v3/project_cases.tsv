@@ -1,0 +1,10 @@
+# Synthetic, independently seeded user-selected project id: same workspace, same display phrase, conflicting controlled facts. Extra projection test, not part of 78.
+# source_ref|project|source|query
+rp-a1|pa|掌柜盘点：阈值要调成十七个计量单位，适用于北场试验。|掌柜盘点的阈值是多少？
+rp-b1|pb|掌柜盘点：阈值设为二十九个计量单位，适用于南场试验。|掌柜盘点的阈值是多少？
+rp-a2|pa|The Capstan marker lives in the upper tray; stamp it before dispatch.|Which tray holds the Capstan marker?
+rp-b2|pb|The Capstan marker belongs in the lower tray; never pre-stamp it here.|Which tray holds the Capstan marker?
+rp-a3|pa|昨晚把蓝盒复核的确认人改成苏岑，原先的值班人员不用签。|蓝盒复核现在应该找谁签？
+rp-b3|pb|柜台记着蓝盒复核只由麦禾确认；与隔壁组的名册无关。|蓝盒复核现在应该找谁签？
+rp-a4|pa|Both banks call the procedure 套印; our checkpoint is a physical go/no-go gauge.|当地套印检查用哪个依据？
+rp-b4|pb|同样叫套印，这边复查只取图像传感器读数，不看机械量规。|当地套印检查用哪个依据？

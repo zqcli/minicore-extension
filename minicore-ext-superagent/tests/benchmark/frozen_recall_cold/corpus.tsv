@@ -1,0 +1,39 @@
+# id|UTC date|scope|text
+cold001|2025-12-04|work|Departure checklist for the varnishing conveyor: before the first production batch, record the drive temperature in the maintenance registry. Khaki envelope holds the original signature sheet.
+cold002|2025-12-04|home|The music school lends a stand-height adjustable stool; on recital day the child must collect it from the janitor's office before 16:20.
+cold003|2025-12-06|work|星河产线周末恢复后，光学检测站的上线验收负责人是段瑶。第一次合格样品需封存，交付并不包含附近码头的摄像机。
+cold004|2025-12-06|home|家里这台壁挂式饮水机用的滤芯是HXF-723，代购师傅说别把奶奶那台立式机器的配件买错。
+cold005|2025-12-07|work|For the ceramic coating pilot, retain the signed deviation form in the quality office for ninety calendar days, regardless of whether the batch is sold.
+cold006|2025-12-07|home|安置院子里的雨水收集桶，物业准许位置是自行车棚南面，不得接到楼道公用地漏。
+cold007|2025-12-08|work|夜班交接笔记：电缆隧道临时抽水泵上的断路器一跳闸就不要再次合闸，先让值班工单请求持证电工到现场检查。
+cold008|2025-12-08|home|英语小组展示，哥哥负责把彩色的图例固定在展板上，他不需要背开场白；开场由王老师安排另一同学。
+cold009|2025-12-09|work|Warehouse receiving trial: place the first five recovered parcels on a red trolley for a manual audit. Do not relabel or repackage those items before inspection.
+cold010|2025-12-09|home|游泳馆规定新报名的儿童课可以免费补课一次，不过必须在原课程开始前一整天用柜台小程序请假。
+cold011|2025-12-10|work|The glass cutter's new workstation needs a fixed IP address ending in .57. The maintenance contractor will confirm subnet masking after the topology drawing arrives.
+cold012|2025-12-17|work|玻璃切割工位网络施工纪要：机柜接入交换机的P18口，实际打进了成品间的VLAN 58。固定地址仍按上一份记录办理。
+cold013|2025-12-10|home|孩子参加植物观察研学，学校要求自备带拉链的零钱袋；家长会告知返程路线，先不要订接站。
+cold014|2025-12-26|home|学校最终发了返程安排：植物观察研学的队伍会在下午4:05抵达老图书馆停车坪，无需进教学楼门口。
+cold015|2025-12-11|work|Inventory reconciliation report: Ombria sample cabinet's spare sensor adapters were stored in drawer M4. It is a physical inventory record, not a procurement request.
+cold016|2025-12-23|work|The Ombria sample cabinet is now assigned to Patrice Colin for workday access and handling. The original position of its spare sensor adapters was not changed.
+cold017|2025-12-12|home|乡镇老人活动中心送餐计划，奶奶选择晚餐米饭套餐，确认不加甜汤；配餐时间尚未最终确定。
+cold018|2025-12-28|home|家属拿到老人活动中心最终送达表，奶奶的晚餐安排为每晚18:10到门口。周末照常，口味按原申请表。
+cold019|2025-12-02|work|Initial packing workshop design: forklift turning radius should be 2.8 metres. This was a planning quotation, awaiting the safety review.
+cold020|2025-12-22|work|Safety accepted the revised packing workshop drawing. Final minimum forklift turning radius is 3.4 metres; supersedes the first layout estimate.
+cold021|2025-12-05|home|之前考虑明信片社团每周六下午上课，家长未签字，辅导员说仅供讨论。
+cold022|2025-12-27|home|明信片社团时间最终确认每周三17:30。家长已在校务通确认，原来的周六方案不会执行。
+cold023|2025-12-08|work|The draft service-level arrangement for amber sealing machines suggested a thirty-day parts window. Procurement did not accept it at that point.
+cold024|2025-12-20|work|The signed SLA for amber sealing machines establishes fourteen calendar days for spare-part delivery. It replaces the previous draft.
+cold025|2025-12-09|home|家委会最初建议冬令营照片统一在班级群共享，尚未征求同意。
+cold026|2025-12-29|home|冬令营照片决定只给孩子各自的监护人单发，取消此前提议的班级群共享，班主任已接受。
+cold027|2025-12-13|work|白鸽是年度税务归档系统迁移项目，不是幼儿园小组。这个项目批准的演练申请编号是DR-4721，正式上线另走审批。
+cold028|2025-12-13|home|白鸽是孩子练合唱的组名，这次排练家长通行券编号G-3162，与旅游报名无关。
+cold029|2025-12-14|work|For the Tulip engineering project, the prototype pressure switch is calibrated against an ±0.6 kPa tolerance. We use the green calibration file for reference.
+cold030|2025-12-14|home|Tulip is the nickname of our grey rescue rabbit. At the pet clinic the staff recorded its next nail trim for 2026-01-09.
+cold031|2025-12-15|work|厂务F-19主备压力表点检：本月红色备用表由许简负责签字。记录即使有相邻仪表代号也不能串行归档。
+cold032|2025-12-16|work|PL-8316: the authorised renewal quote for the material tracing middleware totals 127,400 yuan including tax. The separate barcode hardware is excluded.
+cold033|2025-12-16|home|镇游泳池服务热线只确认暑期班会招新，学费下月公告，工作人员没报价格。
+cold034|2025-12-18|work|The new packaging press fault was escalated to the service desk. The technician has not established the cause or sent a diagnosis.
+cold035|2025-12-18|home|亲子机器人活动教室在少年宫三楼，工作人员没发集合时间，报名只收到了课室指引。
+cold036|2025-12-19|work|The customised high-vis jacket order has been approved for supplier review, but nobody has placed the order or established a shipment date.
+cold037|2025-12-21|home|奶奶的春季戏曲活动报名已经交表，成人座位尚未编号；目前只收到报名确认，不代表任何付款。
+cold038|2025-12-25|work|The West Pier training request was sent to the compliance coordinator, who said the budget still needs finance review. No final approval has been received.

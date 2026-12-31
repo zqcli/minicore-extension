@@ -157,6 +157,8 @@ def configure(args, base, provider, maintenance=True):
         s=h.call('session.get',target={'session_id':router})
         h.call('session.update',target={'session_id':router},operation_id=uid(),binding=dict(mode='revision',binding_revision=s['binding_revision']),
                expected_config_revision=s['config_revision'],changes={'config':dict(role=h.call('agent.get',target={'agent_id':opt['router_agent'],'host_id':h.call('agent.list')['items'][0]['host_id']})['config']['role'],tools=rt,web_search='off',execution={'approval':'auto'})})
+        # Wait for real ledger initialization before stopping this fixture Host and seeding projects.
+        wait_for(lambda: call(db,"status",{}).get("host_ready"))
     write_json(xp,ext)
     # Only synthetic project directory records are seeded, not candidate rows or native histories.
     with sqlite3.connect(db) as c:

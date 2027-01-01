@@ -49,7 +49,7 @@ def run(binary: Path):
         assert report['memory']['structured']==1 and report['memory']['historical_unclassified']==1
         assert report['memory']['forgotten_tombstones']==1 and report['memory']['markdown_sections']==1
         with sqlite3.connect(new) as migrated:
-            assert migrated.execute('PRAGMA user_version').fetchone()[0]==6
+            assert migrated.execute('PRAGMA user_version').fetchone()[0]==7
             assert migrated.execute('SELECT count(*) FROM task_tags').fetchone()[0]==0
             assert migrated.execute('PRAGMA foreign_key_check').fetchall()==[]
             assert migrated.execute("SELECT id,seq FROM events WHERE id IN('U1','U2','O1','Q1') ORDER BY seq").fetchall()==[('U1',1),('U2',2),('O1',3),('Q1',4)]
@@ -72,7 +72,7 @@ def run(binary: Path):
         again = subprocess.run(args, capture_output=True, text=True, check=False)
         assert again.returncode != 0
         db.close()
-        print(json.dumps({'case':'legacy-v2-wal-to-v6','status':'pass','counts':report['after'],'unknown_executions':report['unknown_executions'],'source_untouched':True,'existing_destination_rejected':True},ensure_ascii=False))
+        print(json.dumps({'case':'legacy-v2-wal-to-v7','status':'pass','counts':report['after'],'unknown_executions':report['unknown_executions'],'source_untouched':True,'existing_destination_rejected':True},ensure_ascii=False))
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--binary',type=Path,required=True);run(parser.parse_args().binary.resolve())

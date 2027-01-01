@@ -164,7 +164,7 @@ pub(super) fn report(c: Db<'_>, ctx: &CallContext, p: &Value) -> Result<Value> {
         );
         one(
             c,
-            "SELECT 1 FROM events e JOIN tasks t ON e.task_id=t.id WHERE e.id=? AND e.kind IN('scheduled','schedule_execute') AND t.kind='ongoing'",
+            "SELECT 1 FROM events e JOIN tasks t ON e.task_id=t.id WHERE e.id=? AND e.kind IN('scheduled','schedule_execute','external_execute') AND t.kind='ongoing'",
             [eid],
         )?;
     }
@@ -302,6 +302,7 @@ pub(super) fn maybe_deliver(c: Db<'_>, x: &Value) -> Result<()> {
     let tid = opt(x, "task_id");
     if matches!(opt(x, "dispatch_origin"), Some("root" | "command")) {
         c.execute("UPDATE schedules SET last_checked_at=?,last_outcome=? WHERE (id,epoch)=(SELECT json_extract(payload,'$.schedule_id'),json_extract(payload,'$.epoch') FROM events WHERE id=? AND kind='schedule_execute')",params![now_ms(),s(x,"execution_status")?,origin])?;
+        triggers::outcome(c, origin, s(x, "execution_status")?)?;
     }
     let Some(report) = usable_report(c, x)? else {
         return enqueue_result(c, x);
@@ -314,6 +315,7 @@ pub(super) fn maybe_deliver(c: Db<'_>, x: &Value) -> Result<()> {
             || x["dispatch_origin"] == "root" && x["delivery_status"] == "not_applicable")
     {
         c.execute("UPDATE schedules SET last_checked_at=?,last_outcome=? WHERE task_id=? AND (id,epoch)=(SELECT json_extract(payload,'$.schedule_id'),json_extract(payload,'$.epoch') FROM events WHERE id=? AND kind IN('scheduled','schedule_execute'))",params![now_ms(),outcome,tid,origin])?;
+        triggers::outcome(c, origin, outcome)?;
         if outcome == "unchanged" {
             return settle_result_event(c, xid);
         }

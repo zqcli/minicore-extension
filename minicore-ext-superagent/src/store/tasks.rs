@@ -141,6 +141,7 @@ pub(super) fn tool(c: Db<'_>, ctx: &CallContext, p: &Value) -> Result<Value> {
             }
         }
         "schedule" => schedule::tool(c, ctx, p),
+        "triggers" => triggers::tool(c, ctx, p),
         "create" => {
             fields(
                 p,
@@ -360,7 +361,7 @@ fn accept(c: Db<'_>, tid: &str, rev: i64, report: &str, except: Option<&str>) ->
     Ok(json!({"task_id":tid,"revision":rev,"status":"done","report_id":report}))
 }
 pub(super) fn settle_monitoring(c: Db<'_>, task: Option<&str>) -> Result<()> {
-    c.execute("UPDATE tasks SET status='done',updated_at=?2 WHERE id=?1 AND kind='ongoing' AND status NOT IN('cancelled','done') AND EXISTS(SELECT 1 FROM schedules s WHERE s.task_id=?1 AND s.end_requested=1) AND NOT EXISTS(SELECT 1 FROM schedules s WHERE s.task_id=?1 AND s.end_requested=0) AND NOT EXISTS(SELECT 1 FROM questions q WHERE q.task_id=?1 AND q.state='open' AND q.revision=tasks.revision) AND NOT EXISTS(SELECT 1 FROM executions x JOIN assignments a ON a.id=x.assignment_id WHERE x.task_id=?1 AND a.state!='retired' AND x.dispatch_status!='rejected' AND (x.execution_status IN('queued','running','unknown') OR x.delivery_status IN('pending','unknown')))",params![task,now_ms()])?;
+    c.execute("UPDATE tasks SET status='done',updated_at=?2 WHERE id=?1 AND kind='ongoing' AND status NOT IN('cancelled','done') AND EXISTS(SELECT 1 FROM schedules s WHERE s.task_id=?1 AND s.end_requested=1) AND NOT EXISTS(SELECT 1 FROM schedules s WHERE s.task_id=?1 AND s.end_requested=0) AND NOT EXISTS(SELECT 1 FROM triggers g WHERE g.task_id=?1 AND g.revoked=0) AND NOT EXISTS(SELECT 1 FROM questions q WHERE q.task_id=?1 AND q.state='open' AND q.revision=tasks.revision) AND NOT EXISTS(SELECT 1 FROM executions x JOIN assignments a ON a.id=x.assignment_id WHERE x.task_id=?1 AND a.state!='retired' AND x.dispatch_status!='rejected' AND (x.execution_status IN('queued','running','unknown') OR x.delivery_status IN('pending','unknown')))",params![task,now_ms()])?;
     Ok(())
 }
 pub(super) fn control(c: Db<'_>, p: &Value) -> Result<Value> {

@@ -34,7 +34,7 @@ pub(super) fn inbox(c: Db<'_>, ctx: &CallContext, p: &Value) -> Result<Value> {
             ensure!((1..=4).contains(&limit), "claim limit 1..4");
             let existing = jsonrows(
                 c,
-                "SELECT * FROM events WHERE state='claimed' AND claim_host=?1 AND claim_session=?2 AND claim_turn=?3 ORDER BY seq LIMIT ?4",
+                "SELECT * FROM events WHERE state='claimed' AND consumer='router' AND deleted=0 AND claim_host=?1 AND claim_session=?2 AND claim_turn=?3 ORDER BY seq LIMIT ?4",
                 params![ctx.host_incarnation, ctx.session_id, ctx.turn_id, limit],
             )?;
             let mut picked = Vec::new();
@@ -47,8 +47,8 @@ pub(super) fn inbox(c: Db<'_>, ctx: &CallContext, p: &Value) -> Result<Value> {
                 // Related P1 must precede an unpresented P2 result. Preserve the
                 // existing same-task ordering for all other work and P1/P2 fairness.
                 let link = dispatch::LINKED_FOLLOWUP;
-                let sql=format!("SELECT * FROM events e WHERE state='pending' AND priority IN(1,2) AND e.kind!='schedule_execute' AND NOT(e.kind='schedule_notify' AND json_extract(e.payload,'$.action.target.kind')='worker')
-                    AND (task_id IS NULL OR NOT EXISTS(SELECT 1 FROM events earlier WHERE earlier.task_id=e.task_id AND earlier.seq<e.seq AND earlier.state IN('pending','claimed') AND earlier.priority IN(1,2) AND earlier.kind!='schedule_execute' AND NOT(earlier.kind='schedule_notify' AND json_extract(earlier.payload,'$.action.target.kind')='worker') AND NOT (e.direction='user' AND earlier.kind='trigger_result')))
+                let sql=format!("SELECT * FROM events e WHERE state='pending' AND priority IN(1,2) AND e.consumer='router' AND e.deleted=0
+                    AND (task_id IS NULL OR NOT EXISTS(SELECT 1 FROM events earlier WHERE earlier.task_id=e.task_id AND earlier.seq<e.seq AND earlier.state IN('pending','claimed') AND earlier.priority IN(1,2) AND earlier.consumer='router' AND earlier.deleted=0 AND NOT (e.direction='user' AND earlier.kind='trigger_result')))
                     AND NOT (e.kind='trigger_result' AND EXISTS(SELECT 1 FROM executions x JOIN events o ON o.id=x.origin_event_id JOIN events u INDEXED BY events_pending ON u.state IN('pending','claimed') LEFT JOIN events anchor ON anchor.id=u.reply_to WHERE x.id=e.execution_id AND u.deleted=0 AND {link}))
                     ORDER BY CASE WHEN (SELECT p1_count FROM queue_state)>=3 THEN -priority ELSE priority END,seq LIMIT 1");
                 // Sweep a bounded number of obsolete rows without returning
@@ -157,7 +157,7 @@ fn requeue_result(c: Db<'_>, eid: &str) -> Result<()> {
 }
 fn refresh_trigger(c: Db<'_>, e: &mut Value) -> Result<bool> {
     let eid = s(e, "id")?.to_owned();
-    if !schedule::current(c, e)? {
+    if !automation_current(c, e)? {
         handle_obsolete(c, &eid)?;
         return Ok(false);
     }
@@ -193,6 +193,9 @@ fn finish(c: Db<'_>, eid: &str) -> Result<Value> {
     ensure!(durable, "no persisted response or routing action");
     if e["kind"] == "schedule_notify" && schedule::current(c, &e)? {
         c.execute("UPDATE schedules SET last_checked_at=?,last_outcome='notified' WHERE (id,epoch)=(SELECT json_extract(payload,'$.schedule_id'),json_extract(payload,'$.epoch') FROM events WHERE id=?)",params![now_ms(),eid])?;
+    }
+    if e["kind"] == "external_notify" {
+        triggers::outcome(c, eid, "notified")?;
     }
     c.execute("UPDATE events SET state='handled' WHERE id=?", [eid])?;
     Ok(json!({"event_id":eid,"state":"handled"}))
@@ -332,7 +335,11 @@ pub(super) fn publish(c: Db<'_>, msg: Publication<'_>) -> Result<Value> {
         } else {
             json!({})
         };
-        ensure!(schedule::current(c, &source)?, "obsolete source schedule");
+        ensure!(
+            (exec.is_some() && source["kind"] == "external_execute")
+                || automation_current(c, &source)?,
+            "obsolete automation source"
+        );
         let eid = id();
         let rev = if let Some(t) = task {
             let current = one(

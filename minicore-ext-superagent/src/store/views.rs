@@ -346,6 +346,11 @@ pub(super) fn detail(c: Db<'_>, tid: &str) -> Result<Value> {
         }
     }
     v["schedules"] = json!(schedules);
+    v["trigger_count"] = json!(c.query_row(
+        "SELECT count(*) FROM triggers WHERE task_id=?",
+        [tid],
+        |r| r.get::<_, i64>(0)
+    )?);
     v["actions"] = json!(actions);
     Ok(v)
 }

@@ -157,7 +157,7 @@ fn v5_tasks_upgrade_with_empty_tags_and_identical_business_data() {
     )
     .unwrap();
     db.conn
-        .execute_batch("DROP TABLE task_tags; PRAGMA user_version=5;")
+        .execute_batch("DROP INDEX events_external_router_claim; DROP INDEX events_worker_context; ALTER TABLE events DROP COLUMN consumer; DROP TABLE triggers; DROP TABLE task_tags; PRAGMA user_version=5;")
         .unwrap();
     drop(db);
     for _ in 0..2 {
@@ -167,7 +167,7 @@ fn v5_tasks_upgrade_with_empty_tags_and_identical_business_data() {
                 .conn
                 .pragma_query_value(None, "user_version", |r| r.get::<_, i64>(0))
                 .unwrap(),
-            6
+            7
         );
         assert_eq!(
             one(

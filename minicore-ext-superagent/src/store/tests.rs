@@ -479,7 +479,7 @@ fn existing_v3_ledger_gains_indexes_without_changing_business_records() {
             db.conn
                 .pragma_query_value(None, "user_version", |r| r.get::<_, i64>(0))
                 .unwrap(),
-            6
+            7
         );
         assert_eq!(db.conn.query_row("SELECT count(*) FROM sqlite_schema WHERE type='index' AND name IN('exec_active_session','exec_native_origin')",[],|r|r.get::<_,i64>(0)).unwrap(),2);
         let columns = jsonrows(
@@ -1699,4 +1699,5 @@ fn command_report_uses_the_existing_ledger_without_native_agent_or_turn() {
     );
 }
 
+mod external;
 mod tags;

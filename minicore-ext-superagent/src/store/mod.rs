@@ -12,9 +12,10 @@ mod tags;
 mod tasks;
 #[cfg(test)]
 mod tests;
+mod triggers;
 mod views;
-pub(crate) use schedule::current as schedule_current;
 pub(crate) use tasks::normalize_executor;
+pub(crate) use triggers::{current as automation_current, outcome as trigger_outcome};
 
 pub struct Store {
     pub(crate) conn: Connection,
@@ -185,7 +186,7 @@ impl Store {
         let mut conn = Connection::open(path)?;
         conn.busy_timeout(std::time::Duration::from_secs(2))?;
         let version: i64 = conn.pragma_query_value(None, "user_version", |r| r.get(0))?;
-        ensure!(matches!(version, 3..=6) || version==0 && conn.query_row("SELECT count(*) FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%'",[],|r|r.get::<_,i64>(0))?==0,"unsupported database schema; original not modified");
+        ensure!(matches!(version, 3..=7) || version==0 && conn.query_row("SELECT count(*) FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%'",[],|r|r.get::<_,i64>(0))?==0,"unsupported database schema; original not modified");
         conn.execute_batch("PRAGMA journal_mode=WAL;")?;
         // Rebuild referenced tables only during an offline, atomic upgrade.
         let upgrading = matches!(version, 3 | 4);
@@ -210,6 +211,9 @@ impl Store {
         if matches!(version, 3..=5) {
             tx.execute_batch(include_str!("migration_v5.sql"))?;
         }
+        if version < 7 {
+            tx.execute_batch(include_str!("migration_v6.sql"))?;
+        }
         // Additive indexes apply to upgraded ledgers as well as new ones.
         tx.execute_batch(
             "CREATE INDEX IF NOT EXISTS exec_active_session ON executions(host_id,host_incarnation,target_session_id)
@@ -233,7 +237,7 @@ impl Store {
     }
     pub fn pending_count(&self) -> Result<i64> {
         Ok(self.conn.query_row(
-            "SELECT count(*) FROM events WHERE state='pending' AND priority IN(1,2) AND kind!='schedule_execute' AND NOT (kind='schedule_notify' AND json_extract(payload,'$.action.target.kind')='worker')",
+            "SELECT count(*) FROM events WHERE state='pending' AND priority IN(1,2) AND consumer='router' AND deleted=0",
             [],
             |r| r.get(0),
         )?)
@@ -247,6 +251,8 @@ impl Store {
             "chat_send" => chat::send(&tx, &p)?,
             "decide" => chat::decide(&tx, &p)?,
             "task_action" => tasks::control(&tx, &p)?,
+            "triggers" => triggers::list(&tx, &p)?,
+            "trigger_action" => triggers::control(&tx, &p)?,
             "event_delete_preview" | "event_delete" => chat::delete(&tx, action, &p)?,
             _ => views::query(&tx, action, &p)?,
         };

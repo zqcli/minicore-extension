@@ -235,7 +235,7 @@ impl Store {
         let c = self.conn.transaction()?;
         let event = one(
             &c,
-            "SELECT * FROM events WHERE id=? AND kind='schedule_execute' AND state='pending' AND deleted=0",
+            "SELECT * FROM events WHERE id=? AND kind IN('schedule_execute','external_execute') AND consumer='direct' AND state='pending' AND deleted=0",
             [eid],
         )?;
         let tid = s(&event, "task_id")?;
@@ -244,24 +244,44 @@ impl Store {
         let approved = payload["action"]["approved_revision"].as_i64();
         let prior = opt(&event, "execution_id");
         let busy:bool=c.query_row("SELECT EXISTS(SELECT 1 FROM executions x JOIN assignments a ON a.id=x.assignment_id WHERE x.task_id=?1 AND (?2 IS NULL OR x.id!=?2) AND a.state IN('pending','active') AND x.dispatch_status!='rejected' AND x.execution_status IN('queued','running','unknown'))",params![tid,prior],|r|r.get(0))?;
-        if !schedule::current(&c, &event)?
-            || approved != task["revision"].as_i64()
-            || !matches!(
+        let external = event["kind"] == "external_execute";
+        let valid = automation_current(&c, &event)?
+            && approved == task["revision"].as_i64()
+            && matches!(
                 opt(&task, "status"),
                 Some("todo" | "in_progress" | "review")
-            )
-            || busy
-        {
-            let reason = if busy {
+            );
+        if valid && external {
+            // A later external occurrence cannot overtake an earlier one or
+            // replace the current Task execution while its final Report awaits delivery.
+            let waiting:bool=c.query_row("SELECT EXISTS(
+                SELECT 1 FROM events e WHERE e.task_id=?1 AND e.state='pending' AND e.deleted=0 AND e.kind='external_execute' AND e.seq<?2
+                UNION ALL SELECT 1 FROM executions x WHERE x.id=?3 AND x.task_revision=?4 AND x.dispatch_status='accepted'
+                AND (x.delivery_status='pending' OR EXISTS(SELECT 1 FROM events r WHERE r.execution_id=x.id AND r.kind='trigger_result' AND r.state IN('pending','claimed') AND r.deleted=0)))",
+                params![tid,n(&event,"seq")?,opt(&task,"current_execution_id"),approved], |r|r.get(0))?;
+            if busy || waiting {
+                c.execute(
+                    "UPDATE events SET payload=json_set(payload,'$.deferred_at',?2) WHERE id=?1",
+                    params![eid, now_ms()],
+                )?;
+                c.commit()?;
+                return Ok(None);
+            }
+        }
+        if !valid || busy {
+            let reason = if valid {
                 "busy"
             } else {
-                "approval_or_schedule_changed"
+                "approval_or_automation_changed"
             };
             c.execute("UPDATE events SET state='handled',payload=json_set(payload,'$.reason',?) WHERE id=?",params![reason,eid])?;
             if let Some(x) = prior {
                 c.execute("UPDATE executions SET dispatch_status='rejected',diagnostic=?2 WHERE id=?1 AND dispatch_status='prepared' AND native_operation_id IS NULL",params![x,reason])?;
             }
             c.execute("UPDATE schedules SET last_checked_at=?,last_outcome=? WHERE (id,epoch)=(SELECT json_extract(payload,'$.schedule_id'),json_extract(payload,'$.epoch') FROM events WHERE id=?)",params![now_ms(),reason,eid])?;
+            if external {
+                triggers::outcome(&c, eid, reason)?;
+            }
             c.commit()?;
             return Ok(None);
         }
@@ -271,7 +291,27 @@ impl Store {
         } else {
             "worker"
         };
-        let contract = json!({"origin_event_id":eid,"task_id":tid,"task_revision":task["revision"],"scope":task["scope"],"mode":"router","brief":task["goal"],"allowed_refs":[],"evidence_snapshot":[],"profile_id":profile,"model":executor["model"],"reasoning":executor["reasoning"],"task_executor":executor});
+        let mut contract = json!({"origin_event_id":eid,"task_id":tid,"task_revision":task["revision"],"scope":task["scope"],"mode":"router","brief":task["goal"],"allowed_refs":[],"evidence_snapshot":[],"profile_id":profile,"model":executor["model"],"reasoning":executor["reasoning"],"task_executor":executor});
+        if external && kind == "worker" {
+            let mut evidence = serde_json::Map::new();
+            for field in [
+                "source_id",
+                "external_event_id",
+                "raw_event_id",
+                "type",
+                "subject",
+                "summary",
+            ] {
+                if !payload[field].is_null() {
+                    evidence.insert(field.into(), payload[field].clone());
+                }
+            }
+            contract["external_context"] = Value::Object(evidence);
+            let refs = json!([s(&payload, "raw_event_id")?]);
+            contract["evidence_snapshot"] =
+                crate::knowledge::capture_evidence(&c, s(&task, "scope")?, &refs)?;
+            contract["allowed_refs"] = refs;
+        }
         let out = if let Some(x) = prior {
             one(
                 &c,
@@ -294,7 +334,7 @@ impl Store {
     pub(crate) fn defer_due(&mut self, xid: &str, why: &str) -> Result<()> {
         let c = self.conn.transaction()?;
         ensure!(c.execute("UPDATE executions SET native_operation_id=NULL,contract=json_remove(contract,'$.dispatch_message_id'),diagnostic=?2 WHERE id=?1 AND dispatch_status='prepared' AND task_message_id IS NULL AND router_turn_id IS NULL",params![xid,why])?==1,"dispatch is no longer unaccepted");
-        c.execute("UPDATE events SET state='pending',payload=json_set(payload,'$.deferred_at',?2) WHERE execution_id=?1 AND kind='schedule_execute' AND state='handled'",params![xid,now_ms()])?;
+        c.execute("UPDATE events SET state='pending',payload=json_set(payload,'$.deferred_at',?2) WHERE execution_id=?1 AND kind IN('schedule_execute','external_execute') AND state='handled'",params![xid,now_ms()])?;
         c.commit()?;
         Ok(())
     }
@@ -302,8 +342,9 @@ impl Store {
         let c = self.conn.transaction()?;
         c.execute("UPDATE events SET state='handled',payload=json_set(payload,'$.dispatch_outcome',?2) WHERE id=?1",params![eid,outcome])?;
         c.execute("UPDATE schedules SET last_checked_at=?,last_outcome=? WHERE (id,epoch)=(SELECT json_extract(payload,'$.schedule_id'),json_extract(payload,'$.epoch') FROM events WHERE id=?)",params![now_ms(),outcome,eid])?;
+        triggers::outcome(&c, eid, outcome)?;
         if notify {
-            c.execute("INSERT INTO events(id,thread_id,direction,kind,text,payload,visibility_scope,source_key,external_event_id,received_at,reply_to,task_id,priority,state) SELECT ?1,thread_id,'internal','schedule_status',?2,json_object('outcome',?2,'schedule_id',json_extract(payload,'$.schedule_id')),'owner','schedule_status',id,?3,id,task_id,2,'pending' FROM events WHERE id=?4 ON CONFLICT(source_key,external_event_id) WHERE external_event_id IS NOT NULL DO NOTHING",params![id(),outcome,now_ms(),eid])?;
+            c.execute("INSERT INTO events(id,thread_id,direction,kind,text,payload,visibility_scope,source_key,external_event_id,received_at,reply_to,task_id,priority,state) SELECT ?1,thread_id,'internal',CASE WHEN kind LIKE 'external_%' THEN 'external_status' ELSE 'schedule_status' END,?2,json_object('outcome',?2,'schedule_id',json_extract(payload,'$.schedule_id'),'trigger_id',json_extract(payload,'$.trigger_id')),visibility_scope,'automation_status',id,?3,id,task_id,2,'pending' FROM events WHERE id=?4 ON CONFLICT(source_key,external_event_id) WHERE external_event_id IS NOT NULL DO NOTHING",params![id(),outcome,now_ms(),eid])?;
         }
         c.commit()?;
         Ok(())
@@ -392,7 +433,13 @@ pub(super) fn applicable(c: Db<'_>, x: &Value) -> Result<bool> {
     .pop() else {
         return Ok(false);
     };
-    schedule::current(c, &event)
+    if event["kind"] == "external_execute" && x["dispatch_status"] == "accepted" {
+        // Disabling a Trigger prevents future admissions; it cannot undo
+        // an accepted effect or hide its still-current Task's real Report.
+        Ok(true)
+    } else {
+        automation_current(c, &event)
+    }
 }
 // Owner acknowledgement may release only an explicitly identified old
 // unknown native execution. Its actual execution/dispatch outcome stays
@@ -447,7 +494,7 @@ impl Store {
         )?;
         let origin = s(&x, "origin_event_id")?;
         let ev = one(c, "SELECT * FROM events WHERE id=? AND deleted=0", [origin])?;
-        ensure!(schedule::current(c, &ev)?, "schedule obsolete");
+        ensure!(automation_current(c, &ev)?, "automation obsolete");
         if let Some(t) = opt(&x, "task_id") {
             one(
                 c,

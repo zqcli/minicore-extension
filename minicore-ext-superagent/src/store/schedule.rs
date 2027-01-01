@@ -390,7 +390,7 @@ impl Store {
             let busy = if action["kind"] == "notify" || stale {
                 false
             } else {
-                tx.query_row("SELECT EXISTS(SELECT 1 FROM executions x JOIN assignments a ON a.id=x.assignment_id WHERE x.task_id=?1 AND a.state!='retired' AND x.dispatch_status!='rejected' AND x.execution_status IN('queued','running','unknown') UNION ALL SELECT 1 FROM events e JOIN schedules p ON p.id=json_extract(e.payload,'$.schedule_id') AND p.epoch=json_extract(e.payload,'$.epoch') AND p.task_id=e.task_id WHERE e.task_id=?1 AND e.kind IN('scheduled','schedule_execute') AND e.state IN('pending','claimed'))",[t],|r|r.get::<_,bool>(0))?
+                tx.query_row("SELECT EXISTS(SELECT 1 FROM executions x JOIN assignments a ON a.id=x.assignment_id WHERE x.task_id=?1 AND a.state!='retired' AND x.dispatch_status!='rejected' AND x.execution_status IN('queued','running','unknown') UNION ALL SELECT 1 FROM events e JOIN schedules p ON p.id=json_extract(e.payload,'$.schedule_id') AND p.epoch=json_extract(e.payload,'$.epoch') AND p.task_id=e.task_id WHERE e.task_id=?1 AND e.kind IN('scheduled','schedule_execute') AND e.state IN('pending','claimed') UNION ALL SELECT 1 FROM events e JOIN triggers g ON g.id=json_extract(e.payload,'$.trigger_id') AND g.epoch=json_extract(e.payload,'$.epoch') AND g.enabled=1 WHERE e.task_id=?1 AND e.kind='external_execute' AND e.state='pending' AND e.deleted=0 AND json_extract(g.action,'$.approved_revision')=?2)",params![t,row["task_revision"].as_i64()],|r|r.get::<_,bool>(0))?
             };
             let (kind, outcome, state, text) = if stale {
                 next_due = None;

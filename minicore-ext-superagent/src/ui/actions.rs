@@ -39,7 +39,9 @@ impl App {
         };
         match self.p.view {
             View::Work => {
-                if field(&v, "type") == "schedule" {
+                if self.p.filter == Filter::Triggers {
+                    self.command("Trigger details");
+                } else if field(&v, "type") == "schedule" {
                     self.action(Act::Actions);
                 } else if field(&v, "type") == "question" {
                     self.overlay = Some(Overlay::Menu(
@@ -134,6 +136,9 @@ impl App {
             }
             View::Detail(_) => {
                 let mut o = vec!["Message", "Open source", "Trace", "Report history"];
+                if self.p.detail["trigger_count"].as_u64().unwrap_or(0) > 0 {
+                    o.push("Linked triggers");
+                }
                 if let Some(a) = self.p.detail["actions"].as_array() {
                     o.extend(a.iter().filter_map(Value::as_str).filter(|s| {
                         matches!(
@@ -156,6 +161,11 @@ impl App {
                 }
                 o
             }
+            View::Work if self.p.filter == Filter::Triggers => self
+                .p
+                .selection()
+                .map(crate::ui::triggers::options)
+                .unwrap_or_default(),
             View::Work if self.p.filter == Filter::Scheduled => {
                 if let Some(v) = self.p.selection() {
                     let mut o = vec!["Schedule details"];
@@ -291,6 +301,22 @@ impl App {
             return;
         }
         match cmd {
+            "Linked triggers" => {
+                if let View::Detail(t) = &self.p.view {
+                    let query = format!("task:{t}");
+                    self.enter(View::Work);
+                    self.p = Page::new(View::Work);
+                    self.p.filter = Filter::Triggers;
+                    self.p.query = query;
+                    self.refresh();
+                }
+            }
+            "Open task" | "Trigger details" | "Pause trigger" | "Resume trigger"
+            | "Revoke trigger"
+                if self.p.view == View::Work && self.p.filter == Filter::Triggers =>
+            {
+                self.trigger_command(cmd);
+            }
             "Open task" | "Schedule details"
                 if self.p.view == View::Work && self.p.filter == Filter::Scheduled =>
             {
@@ -607,7 +633,7 @@ Only this candidate is affected. {}",
             _ => {}
         }
     }
-    pub(super) fn confirm(&mut self, title: String, method: &'static str, p: Value) {
+    pub(in crate::ui) fn confirm(&mut self, title: String, method: &'static str, p: Value) {
         self.overlay = Some(Overlay::Confirm(
             title,
             Call {

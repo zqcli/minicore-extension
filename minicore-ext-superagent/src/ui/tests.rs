@@ -190,6 +190,7 @@ fn real_cli_pty() {
         Arc::new(move |m, p| {
             crate::tools::ipc_dispatch(&mut backend.lock().unwrap(), &knowledge, m, p)
         }),
+        None,
     )
     .unwrap();
     let result = std::process::Command::new("python")
@@ -613,4 +614,67 @@ fn work_tags_compose_with_existing_filters_and_appear_in_task_views() {
     a.complete(Route::Page(a.version), Ok(task));
     let detail = shot(&mut a, 72, 24, Styles::of(Palette::dark()));
     assert!(detail.contains("Tags · #windows #rendering"));
+}
+
+#[test]
+fn automation_tabs_pin_trigger_edits_to_the_observed_id_and_epoch() {
+    let mut a = app();
+    a.action(Act::Work(Filter::Scheduled));
+    assert_eq!(a.p.params().unwrap().1["mode"], "schedules");
+    a.key(key(K::Tab, M::NONE));
+    assert_eq!(a.p.params().unwrap().0, "triggers");
+    let row = json!({"id":"opaque-123","source_id":"builds","name":"Windows failures","enabled":1,"revoked":0,"epoch":3,"task_id":null,"action":r#"{"kind":"notify","target":{"kind":"router"},"message":"Review CI"}"#});
+    a.complete(
+        Route::Page(a.version),
+        Ok(json!({"triggers":[row.clone()]})),
+    );
+    let styles = Styles::of(Palette::dark());
+    assert!(shot(&mut a, 120, 30, styles).contains("Trigger ID: opaque-123"));
+    a.key(key(K::Enter, M::NONE));
+    assert!(shot(&mut a, 70, 20, styles).contains("State: enabled"));
+    a.key(key(K::Esc, M::NONE));
+    a.refresh();
+    let stale_version = a.version;
+    a.action(Act::Actions);
+    a.complete(
+        Route::Page(stale_version),
+        Ok(json!({"triggers":[{"id":"changed","epoch":5}]})),
+    );
+    assert_eq!(a.p.selected, "opaque-123");
+    a.key(key(K::Down, M::NONE)); // no associated task; second item is Pause
+    a.key(key(K::Enter, M::NONE));
+    assert!(matches!(a.overlay, Some(Overlay::Confirm(..))));
+    assert!(!a.calls.iter().any(|c| c.method == "trigger_action"));
+    a.key(key(K::Enter, M::NONE));
+    let c = a.calls.last().unwrap();
+    assert_eq!(c.method, "trigger_action");
+    assert_eq!(
+        (&c.params["trigger_id"], &c.params["expected_epoch"]),
+        (&json!("opaque-123"), &json!(3))
+    );
+    assert_eq!(c.params["action"], "pause");
+    assert!(c.params["operation_id"].is_string());
+    let mut revoked = row;
+    revoked["revoked"] = json!(1);
+    assert_eq!(super::triggers::options(&revoked), vec!["Trigger details"]);
+    a.key(key(K::Tab, M::NONE));
+    assert_eq!(a.p.params().unwrap().1["mode"], "schedules");
+    assert!(a.p.selection().is_none());
+}
+
+#[test]
+fn linked_triggers_are_a_filtered_page_and_the_task_survives_navigation() {
+    let mut a = app();
+    a.enter(View::Detail("task-9".into()));
+    a.p.detail = json!({"trigger_count":2});
+    assert!(a.options().contains(&"Linked triggers".into()));
+    a.action(Act::Command("Linked triggers".into()));
+    assert_eq!(a.p.params().unwrap().1["task_id"], "task-9");
+    a.p.query = "source:factory task:task-9 alarms".into();
+    assert_eq!(
+        a.p.params().unwrap().1,
+        json!({"source_id":"factory","task_id":"task-9","limit":LIMIT,"query":"alarms"})
+    );
+    a.back();
+    assert_eq!(a.p.view, View::Detail("task-9".into()));
 }

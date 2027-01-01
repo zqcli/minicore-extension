@@ -20,6 +20,7 @@ pub(super) fn rows(v: &Value) -> Vec<Value> {
     v["rows"]
         .as_array()
         .or_else(|| v["items"].as_array())
+        .or_else(|| v["triggers"].as_array())
         .cloned()
         .unwrap_or_default()
 }
@@ -83,14 +84,18 @@ pub(super) enum Filter {
     Attention,
     Open,
     Scheduled,
+    Triggers,
     All,
 }
 impl Filter {
+    pub fn automation(self) -> bool {
+        matches!(self, Self::Scheduled | Self::Triggers)
+    }
     pub fn title(self) -> &'static str {
         match self {
             Self::Attention => "Needs you",
             Self::Open => "Open",
-            Self::Scheduled => "Scheduled",
+            Self::Scheduled | Self::Triggers => "Automations",
             Self::All => "All",
         }
     }
@@ -200,6 +205,22 @@ impl Page {
             p["cursor"] = self.cursor.clone()
         }
         let method = match &self.view {
+            View::Work if self.filter == Filter::Triggers => {
+                let mut words = vec![];
+                for word in self.query.split_whitespace() {
+                    if let Some(id) = word.strip_prefix("task:") {
+                        p["task_id"] = json!(id);
+                    } else if let Some(id) = word.strip_prefix("source:") {
+                        p["source_id"] = json!(id);
+                    } else {
+                        words.push(word);
+                    }
+                }
+                if !words.is_empty() {
+                    p["query"] = json!(words.join(" "));
+                }
+                "triggers"
+            }
             View::Work => {
                 p["mode"] = json!(match self.filter {
                     Filter::Attention => "attention",

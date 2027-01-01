@@ -25,6 +25,7 @@
           "helper_agents": [
             "<HELPER_AGENT_ID>"
           ],
+          "trigger_sources": {},
           "notes_dir": "/PRIVATE/SUPERAGENT/notes",
           "notes_write_mode": "managed",
           "knowledge_maintenance": {

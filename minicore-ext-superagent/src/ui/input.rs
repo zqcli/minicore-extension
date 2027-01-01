@@ -43,7 +43,15 @@ impl App {
                 if self.p.view != View::Work {
                     self.enter(View::Work)
                 }
+                if (self.p.filter == Filter::Triggers) != (f == Filter::Triggers) {
+                    self.p.query.clear();
+                }
                 self.p.filter = f;
+                self.p.rows.clear();
+                self.p.next = Value::Null;
+                self.p.detail = Value::Null;
+                self.p.top = 0;
+                self.p.fault = None;
                 self.p.prev.clear();
                 self.p.cursor = Value::Null;
                 self.p.selected.clear();
@@ -111,7 +119,10 @@ impl App {
             Act::Actions => {
                 // Keep read-only executor menu actions anchored to that row, not to a
                 // different first row if an in-flight refresh drops the selected executor.
-                if self.p.view == View::Executors && self.p.loading {
+                if (self.p.view == View::Executors
+                    || (self.p.view == View::Work && self.p.filter == Filter::Triggers))
+                    && self.p.loading
+                {
                     self.version += 1;
                     self.p.loading = false;
                 }
@@ -292,6 +303,13 @@ impl App {
             (K::F(8), _) => self.enter(View::Outbox),
             (K::Esc, _) => self.back(),
             (K::Char('q'), true) => self.exit = true,
+            (K::Tab | K::BackTab, _) if self.p.view == View::Work && self.p.filter.automation() => {
+                self.action(Act::Work(if self.p.filter == Filter::Scheduled {
+                    Filter::Triggers
+                } else {
+                    Filter::Scheduled
+                }));
+            }
             (K::Tab | K::BackTab, _) if self.p.view == View::Chat => {
                 self.chat_focus = !self.chat_focus
             }

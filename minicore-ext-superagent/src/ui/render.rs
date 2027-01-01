@@ -9,7 +9,7 @@ use minicore_ui_kit::{chrome, composer, markdown, rails, scrollbar, theme::Style
 use ratatui::{Frame, layout::Rect, style::Style, text::Line};
 use serde_json::Value;
 
-const HELP: &str = "One conversation with Super-agent. Inspecting a worker never changes where you send.\n\nF2  Switch Chat / Work\nCtrl+K  Search sources\nCtrl+E  Active Executors\nTab  Chat editor / transcript\nEnter  Send message / open selected item\nCtrl+J  New line · paste preserves line breaks\nPage Up / Down  Scroll; End jumps to latest\nCtrl+O  Trace this message or task\na / Enter  Selected message actions\na  Selected task or memory actions\n/  Filter the current list; submit empty to clear\n   Work syntax: project:id status:todo scope:owner tag:windows tag:ui\n1–4  Needs you / Open / Scheduled / All\n[ / ]  Previous / next list page\nm  Open Memory   F8  Pending drafts\nEsc  Back   Ctrl+Q  Close panel   F6  Native MiniCore\n\nComposer: /chat /work /executors /search /memory /outbox /help.\nObserved execution is read-only. Native approvals and /usage remain in MiniCore.";
+const HELP: &str = "One conversation with Super-agent. Inspecting a worker never changes where you send.\n\nF2  Switch Chat / Work\nCtrl+K  Search sources\nCtrl+E  Active Executors\nTab  Chat editor / transcript\nEnter  Send message / open selected item\nCtrl+J  New line · paste preserves line breaks\nPage Up / Down  Scroll; End jumps to latest\nCtrl+O  Trace this message or task\na / Enter  Selected message actions\na  Selected task or memory actions\n/  Filter the current list; submit empty to clear\n   Work syntax: project:id status:todo scope:owner tag:windows tag:ui\n1–4  Needs you / Open / Automations / All\nTab  Automations: Schedules / Triggers\n[ / ]  Previous / next list page\nm  Open Memory   F8  Pending drafts\nEsc  Back   Ctrl+Q  Close panel   F6  Native MiniCore\n\nComposer: /chat /work /executors /search /memory /outbox /help.\nObserved execution is read-only. Native approvals and /usage remain in MiniCore.";
 #[derive(Clone)]
 pub(super) enum Hit {
     A(Act),
@@ -283,7 +283,8 @@ impl Paint {
                     rect,
                     (&mut x, y),
                     &format!(" {} {} ", i + 1, t.title()),
-                    if a.p.filter == t {
+                    if a.p.filter == t || (t == Filter::Scheduled && a.p.filter == Filter::Triggers)
+                    {
                         s.selection()
                     } else {
                         s.dim()
@@ -291,7 +292,35 @@ impl Paint {
                     Hit::A(Act::Work(t)),
                 )
             }
-            y += 1
+            y += 1;
+            if a.p.filter.automation() {
+                let mut x = rect.x;
+                for (tab, name) in [
+                    (Filter::Scheduled, " Schedules "),
+                    (Filter::Triggers, " Triggers "),
+                ] {
+                    self.btn(
+                        f,
+                        rect,
+                        (&mut x, y),
+                        name,
+                        if tab == a.p.filter {
+                            s.selection()
+                        } else {
+                            s.dim()
+                        },
+                        Hit::A(Act::Work(tab)),
+                    );
+                }
+                text(
+                    f,
+                    r(x, y, rect.right().saturating_sub(x), 1),
+                    y,
+                    "Tab switch",
+                    s.dim(),
+                );
+                y += 1;
+            }
         }
         if !a.p.query.is_empty() {
             text(
@@ -368,6 +397,9 @@ impl Paint {
                     parts.push(format!("\nSCHEDULES ({}) · a to manage", rows.len()));
                     parts.extend(rows.iter().map(super::schedules::summary));
                 }
+                if let Some(n) = v["trigger_count"].as_u64().filter(|&n| n > 0) {
+                    parts.push(format!("\nEXTERNAL TRIGGERS ({n}) · a → Linked triggers"));
+                }
                 self.paragraph(f, body, &parts.join("\n"), &mut a.p.top, s);
                 let mut x = rect.x;
                 self.btn(
@@ -428,6 +460,11 @@ impl Paint {
                                 }
                             }
                             View::Work if a.p.filter == Filter::Attention => " No action needed.",
+                            View::Work
+                                if a.p.filter == Filter::Triggers && a.p.query.is_empty() =>
+                            {
+                                " No external triggers. Ask the Router to create one."
+                            }
                             _ => " No matches.",
                         },
                         s.dim(),
@@ -473,7 +510,9 @@ impl Paint {
                             if picked { s.selection() } else { s.text() },
                         );
                         let tags = tag_text(row);
-                        let status = if field(row, "type") == "schedule" {
+                        let status = if a.p.view == View::Work && a.p.filter == Filter::Triggers {
+                            super::triggers::caption(row)
+                        } else if field(row, "type") == "schedule" {
                             format!("{}  {tags}", super::schedules::summary(row))
                         } else if executor {
                             format!(
@@ -520,6 +559,8 @@ impl Paint {
                         let tags = tag_text(v);
                         let mut txt = if executor {
                             executor_detail(a, v)
+                        } else if a.p.view == View::Work && a.p.filter == Filter::Triggers {
+                            super::triggers::details(v)
                         } else if field(v, "type") == "schedule" {
                             format!(
                                 "{}\n\n{}\n\nEnter for details and available actions.",

@@ -1,6 +1,6 @@
 # MiniCore Super-agent Extension
 
-One local assistant for independent ongoing work, chat and memory. Package and binary `minicore-ext-superagent`; configuration ID `superagent`. This is the multi-schedule schema v4 implementation of [SPEC 2.1](SPEC.md), not an in-place patch to the original v2 plugin. See [validation](docs/validation/) for measured results and limitations, [approved next-version refinement](docs/next-version-backlog.md) for later scope decisions, and [role/dispatch contracts](docs/prompt-contract.md) for prompts. An unchecked item is not a supported feature claim.
+One local assistant for independent ongoing work, chat and memory. Package and binary `minicore-ext-superagent`; configuration ID `superagent`. This is the schema v7 implementation of [SPEC 2.1](SPEC.md), not an in-place patch to the original v2 plugin. See [validation](docs/validation/) for measured results and limitations, [approved next-version refinement](docs/next-version-backlog.md) for later scope decisions, and [role/dispatch contracts](docs/prompt-contract.md) for prompts. An unchecked item is not a supported feature claim.
 
 ## Build / installation
 
@@ -43,7 +43,7 @@ The new example selects `knowledge_maintenance.mode=idle`; omitted settings rema
 
 ## Offline migration
 
-`minicore-ext-superagent migrate --from /ABS/OLD/ledger.sqlite3 --to /PRIVATE/NEW/ledger.sqlite3` captures a consistent v2 snapshot without overwriting the original source, produces a new v4 ledger and distinct `<new>.notes/`, plus `<new>.migration.json`. First stop old backend and UI. The command retains exact old message/Task/report identities and historical origins where verifiable; unknown old executions stay unknown, old grants/schedules are not auto-activated and potentially unresolved questions are marked for review. Old unclassified memory remains historical; do not infer a current rule. Read the migration report and validate the new data and notes; configure both Host and TUI to the new DB and `notes_dir` explicitly only after review. Keep the original config/binary/database and `<new>.v2.backup.sqlite3` for rollback. No data in the migration output is transmitted externally. Backups may still contain old private data after a later forget.
+`minicore-ext-superagent migrate --from /ABS/OLD/ledger.sqlite3 --to /PRIVATE/NEW/ledger.sqlite3` captures a consistent v2 snapshot without overwriting the original source, produces a new ledger and distinct `<new>.notes/`, plus `<new>.migration.json`. First stop old backend and UI. The command retains exact old message/Task/report identities and historical origins where verifiable; unknown old executions stay unknown, old grants/schedules are not auto-activated and potentially unresolved questions are marked for review. Old unclassified memory remains historical; do not infer a current rule. Read the migration report and validate the new data and notes; configure both Host and TUI to the new DB and `notes_dir` explicitly only after review. Keep the original config/binary/database and `<new>.v2.backup.sqlite3` for rollback. No data in the migration output is transmitted externally. Backups may still contain old private data after a later forget.
 
 ## Verification
 
@@ -85,3 +85,17 @@ scope and the claimed owner event/item). Create may include `tags`.
 Labels do not grant access or become knowledge provenance. The stable Task,
 Project and Report IDs remain the source links. The additive schema v6 upgrade
 preserves existing rows; older tasks have no labels.
+
+### External triggers
+
+In Chat, ask to create a named Trigger for a configured source. It can notify
+the Router without a Task, notify an authorized Worker, or execute a specific
+approved Task revision. Give the returned opaque **Trigger ID** to the adapter.
+It is an address, not a credential. In **Work → 3 Automations**, press **Tab**
+to switch between Schedules and Triggers. **Enter** shows identity, source,
+effect, linked Task and last outcome. **a** opens confirmed pause/resume/revoke
+actions; linked triggers are also available from Task details. Find a trigger
+by name, ID, `source:<id>` or `task:<id>` with **/**.
+See the [adapter protocol and setup example](docs/external-triggers.md). No
+external source is enabled by default. Neither a cloud connector nor a public
+webhook listener is installed.

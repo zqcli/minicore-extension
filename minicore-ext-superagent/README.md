@@ -76,7 +76,7 @@ Task labels are optional topic names independent of Project, state and revision.
 In Work's existing filter, combine `tag:windows tag:终端` with
 `project:<id>` / `status:todo` and title/goal search. Multiple labels use AND.
 Labels are canonical lowercase NFKC strings, at most 64 characters and without
-internal spaces. Prefer an existing label; no new category tree is required.
+internal spaces (up to 32 labels per Task). Prefer an existing label; no new category tree is required.
 Ask the Router to add/remove/rename labels on selected tasks. Renaming a label
 means adding the desired name and removing the old one in one batch; it does
 not reopen Tasks or invalidate Reports. The existing `superagent_task` tool has

@@ -2,16 +2,18 @@ use super::*;
 use rusqlite::params_from_iter;
 use rusqlite::types::Value as Sql;
 
-fn encode(p: &Value, anchor: &str) -> String {
+fn encode(p: &Value, anchor: &str) -> Result<String> {
     let q = without(p, &["cursor", "limit"]);
-    crate::common::hex(json!([q, anchor]).to_string().as_bytes())
+    let cursor = crate::common::hex(json!([q, anchor]).to_string().as_bytes());
+    text_size(&cursor)?;
+    Ok(cursor)
 }
 fn after(p: &Value) -> Result<Option<String>> {
     let Some(cursor) = opt(p, "cursor") else {
         return Ok(None);
     };
     ensure!(
-        cursor.len() <= 8192 && cursor.is_ascii() && cursor.len() % 2 == 0,
+        cursor.len() <= crate::common::MAX_TEXT && cursor.is_ascii() && cursor.len() % 2 == 0,
         "invalid page cursor"
     );
     let bytes = (0..cursor.len())
@@ -50,7 +52,9 @@ fn pages(c: Db<'_>, p: &Value, sql: &str, query_params: Vec<Sql>) -> Result<Valu
     )?;
     let more = rows.len() > lim as usize;
     rows.truncate(lim as usize);
-    let cursor = more.then(|| encode(p, rows.last().unwrap()["page_anchor"].as_str().unwrap()));
+    let cursor = more
+        .then(|| encode(p, rows.last().unwrap()["page_anchor"].as_str().unwrap()))
+        .transpose()?;
     for row in &mut rows {
         row.as_object_mut().unwrap().remove("page_anchor");
     }
@@ -154,13 +158,15 @@ pub(super) fn tasks_page(c: Db<'_>, p: &Value) -> Result<Value> {
     let mut rows = jsonrows(c, &sql, params_from_iter(args.iter()))?;
     let more = rows.len() > lim as usize;
     rows.truncate(lim as usize);
-    let cursor = more.then(|| {
-        let last = &rows[rows.len() - 1];
-        encode(
-            p,
-            &format!("{}:{}", last["updated_at"], last["id"].as_str().unwrap()),
-        )
-    });
+    let cursor = more
+        .then(|| {
+            let last = &rows[rows.len() - 1];
+            encode(
+                p,
+                &format!("{}:{}", last["updated_at"], last["id"].as_str().unwrap()),
+            )
+        })
+        .transpose()?;
     label_rows(c, &mut rows)?;
     Ok(json!({"rows":rows,"total":total,"next_cursor":cursor}))
 }

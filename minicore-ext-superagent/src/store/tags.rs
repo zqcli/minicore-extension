@@ -37,12 +37,23 @@ pub(super) fn read(c: Db<'_>, task: &str) -> Result<Value> {
 }
 
 pub(super) fn add(c: Db<'_>, task: &str, tags: &BTreeSet<String>) -> Result<()> {
+    if tags.is_empty() {
+        return Ok(());
+    }
     for tag in tags {
         c.execute(
             "INSERT INTO task_tags VALUES(?,?) ON CONFLICT DO NOTHING",
             params![task, tag],
         )?;
     }
+    ensure!(
+        c.query_row(
+            "SELECT count(*) FROM task_tags WHERE task_id=?",
+            [task],
+            |r| r.get::<_, i64>(0)
+        )? <= 32,
+        "at most 32 tags per task"
+    );
     Ok(())
 }
 
@@ -54,6 +65,7 @@ pub(super) fn change(c: Db<'_>, ctx: &CallContext, p: &Value) -> Result<Value> {
     let (evt, iid) = tasks::authorize(c, ctx, p)?;
     tasks::owner_input(c, &evt)?;
     let scope = opt(p, "scope").unwrap_or(&ctx.scope);
+    let mut project = None;
     if let Some(iid) = iid.as_deref() {
         let item = one(
             c,
@@ -64,13 +76,7 @@ pub(super) fn change(c: Db<'_>, ctx: &CallContext, p: &Value) -> Result<Value> {
             opt(&item, "scope").is_none_or(|s| s == scope),
             "tag scope differs from source"
         );
-        if let Some(project) = opt(&item, "project_id") {
-            one(
-                c,
-                "SELECT id FROM projects WHERE id=? AND scope=?",
-                params![project, scope],
-            )?;
-        }
+        project = opt(&item, "project_id").map(str::to_owned);
     }
     let ids = p["task_ids"]
         .as_array()
@@ -97,8 +103,8 @@ pub(super) fn change(c: Db<'_>, ctx: &CallContext, p: &Value) -> Result<Value> {
         tasks::valid_target(c, &evt, iid.as_deref(), task)?;
         one(
             c,
-            "SELECT id FROM tasks WHERE id=? AND scope=?",
-            params![task, scope],
+            "SELECT id FROM tasks WHERE id=? AND scope=? AND (?3 IS NULL OR project_id=?3)",
+            params![task, scope, project],
         )?;
     }
     // One idempotent operation per source item + batch of task IDs. Source-bound

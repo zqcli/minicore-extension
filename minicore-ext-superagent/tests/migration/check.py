@@ -72,7 +72,7 @@ def run(binary: Path):
         again = subprocess.run(args, capture_output=True, text=True, check=False)
         assert again.returncode != 0
         db.close()
-        print(json.dumps({'case':'legacy-v2-wal-to-v5','status':'pass','counts':report['after'],'unknown_executions':report['unknown_executions'],'source_untouched':True,'existing_destination_rejected':True},ensure_ascii=False))
+        print(json.dumps({'case':'legacy-v2-wal-to-v6','status':'pass','counts':report['after'],'unknown_executions':report['unknown_executions'],'source_untouched':True,'existing_destination_rejected':True},ensure_ascii=False))
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--binary',type=Path,required=True);run(parser.parse_args().binary.resolve())

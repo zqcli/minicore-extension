@@ -468,3 +468,54 @@ fn removed_external_source_cannot_dispatch_or_reenter_router() {
         0
     );
 }
+
+#[test]
+fn bounded_external_metadata_preserves_receipts_without_large_payload_rows() {
+    let mut db = store();
+    let mut p = request("oversize", &Value::Null);
+    let rows = |db: &Store| {
+        one(&db.conn,"SELECT (SELECT count(*) FROM events) AS events,(SELECT count(*) FROM threads) AS threads",[]).unwrap()
+    };
+    let before = rows(&db);
+    p["data"] = json!({"artifact_text":"x".repeat(2048)});
+    assert!(
+        db.ingest_external("ci", true, &p)
+            .unwrap_err()
+            .to_string()
+            .contains("data exceeds 2 KiB")
+    );
+    assert_eq!(rows(&db), before);
+    // Encoded JSON can exceed its UTF-8 field byte count (escaping controls).
+    p["data"] = json!({"status":"ok"});
+    p["summary"] = json!(format!("s{}", "\u{1}".repeat(2047)));
+    assert!(
+        db.ingest_external("ci", true, &p)
+            .unwrap_err()
+            .to_string()
+            .contains("event exceeds 8 KiB")
+    );
+    assert_eq!(rows(&db), before);
+    p["summary"] = json!("Analysis complete; artifact output/log kept by adapter");
+    p["data"] = json!({"status":"ok","artifact_ref":"build:135"});
+    let receipt = db.ingest_external("ci", true, &p).unwrap();
+    let after = rows(&db);
+    assert_eq!(
+        after["events"].as_i64().unwrap(),
+        before["events"].as_i64().unwrap() + 2
+    );
+    let raw = one(
+        &db.conn,
+        "SELECT payload FROM events WHERE id=?",
+        [receipt["raw_event_id"].as_str().unwrap()],
+    )
+    .unwrap();
+    let raw: Value = serde_json::from_str(raw["payload"].as_str().unwrap()).unwrap();
+    assert_eq!(raw["data"], p["data"]);
+    let derived = get_event(&db, &receipt);
+    let derived: Value = serde_json::from_str(derived["payload"].as_str().unwrap()).unwrap();
+    assert!(derived.get("data").is_none());
+    let replay = db.ingest_external("ci", true, &p).unwrap();
+    assert_eq!(replay["event_id"], receipt["event_id"]);
+    assert_eq!(replay["duplicate"], true);
+    assert_eq!(rows(&db), after);
+}

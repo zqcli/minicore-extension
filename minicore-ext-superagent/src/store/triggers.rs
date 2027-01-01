@@ -282,12 +282,12 @@ impl Store {
             p.get("source_at").is_none_or(Value::is_i64),
             "source_at must be integer milliseconds"
         );
-        ensure!(
-            p.get("data").is_none_or(Value::is_object),
-            "data must be an object"
-        );
+        if let Some(data) = p.get("data") {
+            ensure!(data.is_object(), "data must be an object");
+            ensure!(data.to_string().len() <= 2048, "data exceeds 2 KiB");
+        }
         let body = p.to_string();
-        ensure!(body.len() <= 16384, "event exceeds 16 KiB");
+        ensure!(body.len() <= 8192, "event exceeds 8 KiB");
         let source = key(&["external", source_id]);
         let tx = self.conn.transaction()?;
         let existing:Option<(String,String,String,String)>=tx.query_row("SELECT raw.id,raw.payload,e.id,coalesce(json_extract(e.payload,'$.admission'),'queued') FROM events raw JOIN events e ON e.reply_to=raw.id AND e.source_key='external_ingress' WHERE raw.source_key=? AND raw.external_event_id=?",params![source,external],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?))).optional()?;

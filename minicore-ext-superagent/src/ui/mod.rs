@@ -7,9 +7,9 @@ mod navigation;
 mod render;
 mod response;
 mod schedules;
-mod triggers;
 #[cfg(test)]
 mod tests;
+mod triggers;
 use crate::ipc::Client;
 use anyhow::{Context, Result};
 use crossterm::{

@@ -132,13 +132,24 @@ fn initialize_runtime(
             Err(std::fs::TryLockError::Error(e)) => return Err(e.into()),
         }
     }
-    let store = Store::open(db)?;
+    let mut store = Store::open(db)?;
     let host = field(&ready, "host_id")?.to_owned();
     let inc = field(&ready, "host_incarnation")?.to_owned();
     ledger::init(&store.conn, &host, &cfg.router, &cfg.session)?;
     // The exclusive DB lease proves no prior Extension process owns these
     // handles. Its external effects may still have happened: never replay.
     store.conn.execute("UPDATE executions SET dispatch_status='unknown',execution_status='unknown',diagnostic='command process ownership lost; not replayed' WHERE dispatch_origin='command' AND native_operation_id IS NOT NULL AND execution_status IN('unknown','queued','running') AND dispatch_status!='rejected'",[])?;
+    // Recover the visible outcome as well as the execution receipt. A lost
+    // process is not a failed/successful command Report; notify once using
+    // the existing occurrence status path, including after another restart.
+    let lost_commands = {
+        let mut q = store.conn.prepare("SELECT x.id FROM executions x JOIN events e ON e.id=x.origin_event_id WHERE x.dispatch_origin='command' AND x.dispatch_status='unknown' AND e.kind='external_execute' AND coalesce(json_extract(e.payload,'$.dispatch_outcome'),'')!='command receipt unknown'")?;
+        q.query_map([], |r| r.get::<_, String>(0))?
+            .collect::<rusqlite::Result<Vec<_>>>()?
+    };
+    for xid in lost_commands {
+        ledger::project_external_unknown(&mut store, &xid, "command receipt unknown")?;
+    }
     store.conn.execute_batch("BEGIN IMMEDIATE;
         UPDATE events SET state='pending',execution_id=NULL WHERE consumer='direct' AND kind IN('schedule_execute','external_execute') AND execution_id IN (SELECT id FROM executions WHERE dispatch_origin IN('root','command') AND dispatch_status='prepared' AND native_operation_id IS NULL AND router_turn_id IS NULL);
         UPDATE executions SET dispatch_status='rejected',diagnostic='previous extension stopped before formal dispatch reservation' WHERE dispatch_origin IN('root','command') AND dispatch_status='prepared' AND native_operation_id IS NULL;

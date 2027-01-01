@@ -81,9 +81,15 @@ receipt = reply["data"]  # durable intake receipt, not a task-completion receipt
 **event_id**, **type** and **summary** are required, nonempty UTF-8 strings (up
 to 256, 128 and 2,048 bytes respectively). Optional **subject** (up to 512
 bytes) groups the source conversation but grants no authority; **source_at**
-is UTC epoch milliseconds; **data** is a JSON object. Keep the normalized
-event within 16 KiB. Include only enough nonsecret information to interpret
-the event; do not send secrets or entire chat histories.
+is UTC epoch milliseconds; **data** is a JSON object of at most 2 KiB when
+serialized. The normalized event is limited to 8 KiB; store status, counts,
+short descriptions and source references only. Do not embed attachments, large
+logs, generated artifacts, secrets or entire chat histories. Full bounded data
+is stored only in the original external event; derived inbox/dispatch records
+contain the small summary and reference, not another copy of data. The raw
+envelope is not automatically indexed, copied into Chat, or promoted to memory.
+The ledger still grows with accepted events; this is not automatic expiry or
+a total database size limit.
 
 | Submitted event | What happens |
 |---|---|

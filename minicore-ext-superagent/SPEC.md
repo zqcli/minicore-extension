@@ -346,7 +346,7 @@ DeepSeek 官方原型 Intake 先按来源过滤与确定 ID 去重，再 fan-out
 
 ### 7.2 外部 Trigger（v7）
 
-- 连接器通过自己的凭证提交稳定 `event_id`、`type`、有界 `summary`、可选 `subject`、`source_at`、`data`、`trigger_id`。Trigger ID 是随机稳定地址；无需 intent、匹配字符串、路由规则引擎或反向同步。Source 所属由凭证判定，不信输入中声称的身份或目标。完整 wire format 与接入例子见 [外部 Trigger](docs/external-triggers.md)。
+- 连接器通过自己的凭证提交稳定 `event_id`、`type`、有界 `summary`（≤2KiB）、可选 `subject`、`source_at`、`data`（序列化≤2KiB）、`trigger_id`（整个 JSON ≤8KiB）。保存状态、短描述、来源引用与必要元数据；不接收完整日志、聊天全文或文件产物。完整有界 data 仅保存原始 Event，不复制到派生业务记录、报告或检索索引。Trigger ID 是随机稳定地址；无需 intent、匹配字符串、路由规则引擎或反向同步。Source 所属由凭证判定，不信输入中声称的身份或目标。完整 wire format 与接入例子见 [外部 Trigger](docs/external-triggers.md)。
 - Trigger 可由真实 owner 输入创建/修改/启用/停用/撤销；必须同时校验当前 epoch、关联 Task（若有）和明确批准的 revision。已登记的执行方式不可由外部 payload 变更。无 trigger_id 时，仅许可候选的来源进入 Router。候选/通知不是 owner 指令，不能绕过正式业务写入/派发权限；若需新增授权，向用户明确询问，再用此真实 owner 输入创建定义并向适配器提供返回 ID。
 - 原始外部 Event 与 main_chat 的派生业务 Event 在同一 SQLite 事务持久化，由既有 source+event_id 唯一约束阻止重复；同 ID 不同参数拒绝。ACK 仅表示入库，不等于执行成功。原始输入保持 external 来源，经精确 source_ref 可查有界的非授权资料；不默认注入全部数据、记忆检索索引或知识维护。正式外部 Agent 执行只提供该次事件摘要与授权原文引用。
 - notify Router 走既有 Inbox，不代表授予任务执行；notify Worker 限已明确授权的当前运行主 Worker/实际 Execution/Turn，在其正常 report 回包提供有界上下文。Host 0.28.3 的 message.send 没有原子当前 Turn 守卫，不能保证 steer 不进入下一轮，因此不主动唤醒 Worker；未提供或失联须显式留存，不当作已阅读。execute 复用同一直接调度、Task/Assignment/Execution/Report 与受控 command registry。脚本只使用既有固定批准参数，外源资料不能拼接成命令。

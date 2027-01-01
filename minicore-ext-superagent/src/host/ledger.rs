@@ -205,6 +205,17 @@ pub(super) fn note_recovery_problem(
     )?;
     Ok(())
 }
+/// Keep the Trigger outcome and its one public status event consistent with
+/// a known lost native receipt, not with an invented terminal Report.
+pub(super) fn project_external_unknown(store: &mut Store, xid: &str, detail: &str) -> Result<()> {
+    let origin: Option<String> = store.conn.query_row(
+        "SELECT e.id FROM executions x JOIN events e ON e.id=x.origin_event_id WHERE x.id=?1 AND x.dispatch_status='unknown' AND e.kind='external_execute' AND coalesce(json_extract(e.payload,'$.dispatch_outcome'),'')!=?2",
+        params![xid,detail],|r|r.get(0)).optional()?;
+    if let Some(origin) = origin {
+        store.direct_outcome(&origin, detail, true)?;
+    }
+    Ok(())
+}
 pub(super) fn merge(
     store: &mut Store,
     host: &str,

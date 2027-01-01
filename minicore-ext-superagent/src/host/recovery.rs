@@ -99,7 +99,8 @@ impl Running {
                         &eid,
                         true,
                         "old native root incarnation; not replayed",
-                    )
+                    )?;
+                    ledger::project_external_unknown(s, &eid, "native receipt unknown")
                 })?;
                 continue;
             }
@@ -118,7 +119,8 @@ impl Running {
                             &eid,
                             true,
                             "root delegation receipt unknown; not replayed",
-                        )
+                        )?;
+                        ledger::project_external_unknown(s, &eid, "native receipt unknown")
                     })?;
                     return Ok(());
                 }

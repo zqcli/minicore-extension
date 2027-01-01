@@ -413,3 +413,58 @@ fn no_change_terminal_report_releases_next_external_request_without_router_deliv
     assert_eq!(db.pending_count().unwrap(), 0);
     assert_ne!(prep(&mut db, &b).unwrap()["execution_id"], x);
 }
+
+#[test]
+fn removed_external_source_cannot_dispatch_or_reenter_router() {
+    let mut db = store();
+    let r = who(Role::Router, "r");
+    let t = setup(&mut db, &r);
+    let x = register(
+        &mut db,
+        &r,
+        "Execute",
+        &t,
+        json!({"kind":"execute","approved_revision":1}),
+    );
+    let n = register(
+        &mut db,
+        &r,
+        "Notify",
+        &Value::Null,
+        json!({"kind":"notify","target":{"kind":"router"},"message":"Review"}),
+    );
+    db.tool(&r, "inbox", json!({"action":"finish","event_id":"owner"}))
+        .unwrap();
+    let mut receipts = Vec::new();
+    for (delivery, target) in [("candidate", &Value::Null), ("notify", &n), ("execute", &x)] {
+        let p = request(delivery, target);
+        let ack = db.ingest_external("ci", true, &p).unwrap();
+        let ev = get_event(&db, &ack);
+        let projected = json!({"id":ev["id"],"kind":ev["kind"],"task_id":ev["task_id"],"payload":ev["payload"]});
+        assert!(automation_current(&db.conn, &projected).unwrap());
+        db.conn
+            .execute(
+                "UPDATE events SET deleted=1,text='',payload='{}' WHERE id=?",
+                [ack["raw_event_id"].as_str().unwrap()],
+            )
+            .unwrap();
+        assert!(!automation_current(&db.conn, &projected).unwrap());
+        // Even a retry after redaction may not recreate the removed history.
+        assert!(db.ingest_external("ci", true, &p).is_err());
+        receipts.push(ack);
+    }
+    assert!(prep(&mut db, &receipts[2]).is_none());
+    let result = db
+        .tool(
+            &who(Role::Router, "next"),
+            "inbox",
+            json!({"action":"claim","limit":4}),
+        )
+        .unwrap();
+    assert_eq!(result["items"], json!([]));
+    assert_eq!(db.pending_count().unwrap(), 0);
+    assert_eq!(
+        one(&db.conn, "SELECT count(*) AS n FROM executions", []).unwrap()["n"],
+        0
+    );
+}

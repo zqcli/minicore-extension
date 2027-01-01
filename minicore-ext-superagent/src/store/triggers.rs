@@ -9,10 +9,32 @@ fn bounded<'a>(p: &'a Value, name: &str, max: usize) -> Result<&'a str> {
 }
 
 pub(crate) fn current(c: Db<'_>, e: &Value) -> Result<bool> {
-    if !matches!(opt(e, "kind"), Some("external_execute" | "external_notify")) {
+    if !matches!(
+        opt(e, "kind"),
+        Some("external_candidate" | "external_execute" | "external_notify")
+    ) {
         return schedule::current(c, e);
     }
     let p: Value = serde_json::from_str(s(e, "payload")?)?;
+    // A derived occurrence must not outlive a logically deleted source. The
+    // dispatcher also passes a projected row, so verify its link in the ledger.
+    let raw_live: bool = c.query_row(
+        "SELECT EXISTS(SELECT 1 FROM events d JOIN events raw ON raw.id=d.reply_to
+         WHERE d.id=?1 AND d.deleted=0 AND d.source_key='external_ingress'
+         AND d.external_event_id=raw.id AND raw.id=?2 AND raw.source_key=?3
+         AND raw.external_event_id=?4 AND raw.direction='external'
+         AND raw.kind='external_event' AND raw.deleted=0)",
+        params![
+            s(e, "id")?,
+            s(&p, "raw_event_id")?,
+            key(&["external", s(&p, "source_id")?]),
+            s(&p, "external_event_id")?
+        ],
+        |r| r.get(0),
+    )?;
+    if !raw_live || e["kind"] == "external_candidate" {
+        return Ok(raw_live);
+    }
     Ok(c.query_row(
         "SELECT EXISTS(SELECT 1 FROM triggers g LEFT JOIN tasks t ON t.id=g.task_id
          WHERE g.id=?1 AND g.source_id=?2 AND g.epoch=?3 AND g.enabled=1 AND g.revoked=0 AND g.task_id IS ?4

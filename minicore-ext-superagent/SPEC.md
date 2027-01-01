@@ -359,11 +359,12 @@ DeepSeek 官方原型 Intake 先按来源过滤与确定 ID 去重，再 fan-out
 | inbox.finish | event_id | 所有已确认 item 已有相应写入关联/明确登记/回复/合法 ignore 的持久记录，无遗漏待路由事项；只结束输入处理，不结束 Task，未结业务/待决仍保留 |
 | inbox.resolve_question | question_event_id, response_event_id, expected_task_revision? | 只有具体当前 open question + 可验证关联人的回答才解决；resolution 与 Host 批准/Task 验收分离；旧 revision/不明关联失败并澄清 |
 | superagent_reply | event_id,item_id?, kind=answer/question/ack,text,task_id?,report_id?,question/target?,operation_id?,finish_input? | Router 当前认领及原真实公开对象；backend 统一可信身份/作用域/版本/slot 发布 gate（§5.5），与程序直达用同一 operations logical_key。已有 reply/slot 不另发，返回原合法 receipt 或冲突；一独立事项一答，question 各自独立 |
-| superagent_task.search/get | scope?, project_id?, status?, query?, cursor?, limit? / task_id | 有界任务列表/当前任务详情，来源、当前 revision、有效执行及 report 参考；不预装全部 |
-| task.create/update | event_id,item_id, operation_id, title/goal/acceptance/kind/project/scope/status/constraints, task_id+expected_revision（更新） | 目标/授权有用户来源；独立任务持久记录；返回 revision；拒绝不明目标。不得利用通用 update(status=done) 绕过当前 ready report/验收路径；取消按 §5.1 控制专门处理 |
+| superagent_task.search/get | scope?, project_id?, status?, tags?, query?, cursor?, limit? / task_id | 有界任务列表/当前任务详情，来源、当前 revision、有效执行及 report 参考；不预装全部 |
+| task.create/update | event_id,item_id, operation_id, title/goal/acceptance/kind/project/scope/status/constraints, tags?（仅创建）, task_id+expected_revision（更新） | 目标/授权有用户来源；独立任务持久记录；返回 revision；拒绝不明目标。不得利用通用 update(status=done) 绕过当前 ready report/验收路径；取消按 §5.1 控制专门处理 |
 | task.accept | task_id, expected_revision, report_id, event_id 或明确预授权结案依据 | 仅当前 deliverable 的候选 ready report 且同一实际当前 Execution；实际验收，不附带外部操作授权。ongoing 单次报告通过已读或 resolve_question 处理，不因此结案 |
 | task.report_list | task_id, cursor?, limit? | 真实报告与来源/当前版本 |
 | task.projects | action=list/create/rename, id/name/scope/operation_id? | 简单可选组织；不得改变实际 Host workspace/权限 |
+| task.list_tags / task.tags | scope?,query?,cursor?,limit? / event_id,item_id?,task_ids,scope?,add?,remove?,operation_id? | 可选主题分类；同范围任务标签目录与批量增删（重命名添加新标签、移除旧标签）；标签为 NFKC 小写键，无内置分类树；只改变标签关联，不改变任务 revision /状态/报告或知识来源；修改须已领取的用户输入 |
 | task.schedule | action=list/get/set/pause/resume/stop, task_id, schedule_id?（除新建/列表外必填）, expected_revision, schedule_spec?, expected_epoch?（更新已有需提供）, event_id, operation_id | 明确当前 task/授权；返回 enabled/epoch/next_due/last_checked |
 | superagent_assign.dispatch | event_id,item_id,task_id?/expected_revision?,executor_kind,configured_profile_id?,model?,reasoning?,brief,delivery_mode?,expected_result_type?/allowed visible refs?,operation_id | exact current Router Turn；backend 校验原委托并生成冻结的 §5.5 contract/slot、prepared ID、实际 target 或 helper alias，在本次已批准的 Host tools.call 中直接调用 turn.delegate 并返回真实受理回执；不等待任务完成。recipient/scope 从可信原业务身份确定非模型自报；默认 router，无法确认允许直达则退回 router 同一槽 |
 | assign.lookup | task_id 或 execution_id 或 project/scope+cursor+limit；mode=peers 时可选当前任务/实际目标引用 | Router 查询实际 Assignment/Execution、Host authoritative 状态；Worker/Helper 仅获当前实际授权范围内可联系的必要 SessionID、用途及最后核实可见状态，不获全库任务/原始私密上下文 |
@@ -402,7 +403,7 @@ Prompt 只规定判断与行为。程序强制身份、权限、执行生命周�
 | chat_send | operation_id, message_id, text, thread_id?, reply_to?, item/task ref? | 持久 message ID+seq, accepted/pending；不等待 Router，重复 operation 不重复插入 |
 | message_status | message_id/operation_id | 当前 receipt/unknown，解决 IPC 超时；无记录不证明外部执行未发生 |
 | chat_page | before_seq? 或 after_seq?, limit, filter? | 按 seq 真实到达消息、引用、已知事项状态；未读位置为用户本地阅读游标，不是批准 |
-| work_page | mode=tasks/attention, scope/project/status/search/cursor/limit | tasks：Task 行及真实 counts；attention：各独立 question/Review/未知 execution ref（可无 Task），source/item/target/revision/age/允许操作；各自页游标，count 按同一过滤及记录类型，不能只按任务数 |
+| work_page | mode=tasks/attention/schedules, scope/project/status/tags/search/cursor/limit | tasks：Task 行及真实 counts；attention：各独立 question/Review/未知 execution ref（可无 Task），source/item/target/revision/age/允许操作；各自页游标，count 按同一过滤及记录类型，不能只按任务数 |
 | locate | ref(type/id) | 可见对象定位：message 返回 thread_id+seq+item_id；详情 ref 返回相应 task/question/execution 或 tombstone/unavailable；UI 查 before/after 邻域定位，不把整史加载 |
 | task_detail | task_id | 当前 revision, goal, constraints, acceptance, latest matched result, related events, schedule, actions; 报告历史分页 |
 | trace_page | source_event_id 或 task_id/exec_id, cursor/limit | 基于记录的活动步骤，含实际 Host ID；无数据返回明确 unavailable，不构造 trace |

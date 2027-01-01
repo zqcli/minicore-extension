@@ -61,6 +61,43 @@ fn arg(p: &Value, key: &str) -> Sql {
         .map(|s| Sql::Text(s.to_owned()))
         .unwrap_or(Sql::Null)
 }
+// All filters use the same normalized keys and reverse index. No tag scans
+// of historical message text, and only load labels for returned task rows.
+fn tag_filter(p: &Value, task: &str, args: &mut Vec<Sql>) -> Result<String> {
+    let mut sql = String::new();
+    for name in tags::names(p, "tags")? {
+        sql.push_str(&format!(
+            " AND {task} IN (SELECT task_id FROM task_tags WHERE tag=?)"
+        ));
+        args.push(Sql::Text(name));
+    }
+    Ok(sql)
+}
+fn label_rows(c: Db<'_>, rows: &mut [Value]) -> Result<()> {
+    for row in rows {
+        row["tags"] = match opt(row, "task_id") {
+            Some(task) => tags::read(c, task)?,
+            None => json!([]),
+        };
+    }
+    Ok(())
+}
+pub(super) fn tags_page(c: Db<'_>, ctx: &CallContext, p: &Value) -> Result<Value> {
+    fields(p, "action scope query cursor limit")?;
+    pages(
+        c,
+        p,
+        "SELECT tt.tag, count(*) AS task_count, tt.tag AS page_anchor FROM task_tags tt JOIN tasks t ON t.id=tt.task_id WHERE t.scope=?1 AND (?2 IS NULL OR instr(tt.tag,?2)>0) GROUP BY tt.tag",
+        vec![
+            Sql::Text(opt(p, "scope").unwrap_or(&ctx.scope).to_owned()),
+            opt(p, "query")
+                .map(tags::normalize)
+                .transpose()?
+                .map(Sql::Text)
+                .unwrap_or(Sql::Null),
+        ],
+    )
+}
 pub(super) fn tasks_page(c: Db<'_>, p: &Value) -> Result<Value> {
     if let Some(status) = opt(p, "status") {
         tasks::status(status)?;
@@ -94,7 +131,7 @@ pub(super) fn tasks_page(c: Db<'_>, p: &Value) -> Result<Value> {
     if view == "scheduled" {
         filters.push("id IN (SELECT task_id FROM schedules WHERE enabled=1)");
     }
-    let where_clause = filters.join(" AND ");
+    let where_clause = filters.join(" AND ") + &tag_filter(p, "id", &mut args)?;
     let total: i64 = c.query_row(
         &format!("SELECT count(*) FROM tasks WHERE {where_clause}"),
         params_from_iter(args.iter()),
@@ -124,6 +161,7 @@ pub(super) fn tasks_page(c: Db<'_>, p: &Value) -> Result<Value> {
             &format!("{}:{}", last["updated_at"], last["id"].as_str().unwrap()),
         )
     });
+    label_rows(c, &mut rows)?;
     Ok(json!({"rows":rows,"total":total,"next_cursor":cursor}))
 }
 fn attention(c: Db<'_>, p: &Value) -> Result<Value> {
@@ -132,24 +170,25 @@ SELECT q.id,'question' AS type,e.text AS title,q.task_id,q.revision,e.reply_to A
 UNION ALL SELECT t.candidate_report_id,'review',t.title,t.id,t.revision,t.origin_event_id,t.candidate_report_id,t.current_execution_id,t.updated_at,x.item_id,t.scope FROM tasks t JOIN executions x ON x.id=t.current_execution_id WHERE t.status='review' AND x.execution_status='completed'
 UNION ALL SELECT x.id,'unknown','Unconfirmed execution',x.task_id,x.task_revision,x.origin_event_id,NULL,x.id,x.prepared_at,x.item_id,a.scope FROM executions x JOIN assignments a ON a.id=x.assignment_id
 WHERE a.state!='retired' AND (x.dispatch_status='unknown' OR (x.dispatch_status='accepted' AND (x.execution_status='unknown' OR x.delivery_status='unknown')))) att WHERE (?1 IS NULL OR att.scope=?1) AND (?2 IS NULL OR EXISTS(SELECT 1 FROM tasks t WHERE t.id=att.task_id AND t.project_id=?2)) AND (?3 IS NULL OR EXISTS(SELECT 1 FROM tasks t WHERE t.id=att.task_id AND t.status=?3)) AND (?4 IS NULL OR instr(lower(att.title),lower(?4))>0)";
-    pages(
-        c,
-        p,
-        sql,
-        vec![
-            arg(p, "scope"),
-            arg(p, "project_id"),
-            arg(p, "status"),
-            arg(
-                p,
-                if p.get("search").is_some() {
-                    "search"
-                } else {
-                    "query"
-                },
-            ),
-        ],
-    )
+    let mut args = vec![
+        arg(p, "scope"),
+        arg(p, "project_id"),
+        arg(p, "status"),
+        arg(
+            p,
+            if p.get("search").is_some() {
+                "search"
+            } else {
+                "query"
+            },
+        ),
+    ];
+    let sql = sql.to_owned() + &tag_filter(p, "att.task_id", &mut args)?;
+    let mut page = pages(c, p, &sql, args)?;
+    if let Some(rows) = page["rows"].as_array_mut() {
+        label_rows(c, rows)?;
+    }
+    Ok(page)
 }
 pub(super) fn projects(c: Db<'_>, p: &Value) -> Result<Value> {
     pages(c, p, "SELECT *,id AS page_anchor FROM projects", vec![])
@@ -187,8 +226,10 @@ fn schedules_page(c: Db<'_>, p: &Value) -> Result<Value> {
         sql.push_str(" AND instr(lower(coalesce(t.title,'') || ' ' || coalesce(json_extract(s.action,'$.message'),'')),lower(?))>0");
         args.push(Sql::Text(q.into()));
     }
+    sql.push_str(&tag_filter(p, "s.task_id", &mut args)?);
     let mut page = pages(c, p, &sql, args)?;
     if let Some(rows) = page["rows"].as_array_mut() {
+        label_rows(c, rows)?;
         for row in rows {
             let effect: Value = serde_json::from_str(s(row, "action")?)?;
             let stale =
@@ -210,6 +251,7 @@ fn schedules_page(c: Db<'_>, p: &Value) -> Result<Value> {
 }
 pub(super) fn detail(c: Db<'_>, tid: &str) -> Result<Value> {
     let mut v = one(c, "SELECT *,id AS task_id FROM tasks WHERE id=?", [tid])?;
+    v["tags"] = tags::read(c, tid)?;
     let mut actions = vec![];
     if v["status"] != "cancelled" && v["status"] != "done" {
         actions.push("cancel");

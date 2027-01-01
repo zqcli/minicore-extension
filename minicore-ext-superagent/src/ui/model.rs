@@ -211,6 +211,7 @@ impl Page {
                 };
                 if !self.query.is_empty() {
                     let mut terms = vec![];
+                    let mut tags = vec![];
                     for word in self.query.split_whitespace() {
                         if let Some(id) = word.strip_prefix("project:") {
                             if id == "none" {
@@ -222,9 +223,14 @@ impl Page {
                             p["status"] = json!(v)
                         } else if let Some(v) = word.strip_prefix("scope:") {
                             p["scope"] = json!(v)
+                        } else if let Some(v) = word.strip_prefix("tag:") {
+                            tags.push(v);
                         } else {
                             terms.push(word)
                         }
+                    }
+                    if !tags.is_empty() {
+                        p["tags"] = json!(tags);
                     }
                     if !terms.is_empty() {
                         p["search"] = json!(terms.join(" "))

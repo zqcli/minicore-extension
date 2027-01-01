@@ -579,3 +579,38 @@ fn long_schedule_picker_scrolls_and_mouse_hit_matches_visible_row() {
     };
     assert_eq!(call.params["schedule_id"], "timer25");
 }
+
+#[test]
+fn work_tags_compose_with_existing_filters_and_appear_in_task_views() {
+    let mut a = app();
+    a.enter(View::Work);
+    a.p.filter = Filter::Open;
+    a.p.query = "project:p1 scope:owner status:todo tag:Windows tag:渲染 UI fix".into();
+    let (method, params) = a.p.params().unwrap();
+    assert_eq!(method, "work_page");
+    assert_eq!(
+        params,
+        json!({
+            "mode":"tasks","view":"open","limit":LIMIT,"project_id":"p1",
+            "scope":"owner","status":"todo","tags":["Windows","渲染"],"search":"UI fix"
+        })
+    );
+    a.p.filter = Filter::Scheduled;
+    assert_eq!(a.p.params().unwrap().1["tags"], params["tags"]);
+    a.p.filter = Filter::Attention;
+    assert_eq!(a.p.params().unwrap().1["tags"], params["tags"]);
+    a.p.filter = Filter::All;
+    a.p.query.clear();
+    assert!(a.p.params().unwrap().1.get("tags").is_none());
+    let task = json!({
+        "id":"task-tagged","title":"Fix UI","status":"todo","project_id":"p1",
+        "tags":["windows","rendering"],"revision":1
+    });
+    a.complete(Route::Page(a.version), Ok(json!({"rows":[task.clone()]})));
+    let frame = shot(&mut a, 72, 24, Styles::of(Palette::dark()));
+    assert!(frame.contains("#windows #rendering"));
+    a.enter(View::Detail("task-tagged".into()));
+    a.complete(Route::Page(a.version), Ok(task));
+    let detail = shot(&mut a, 72, 24, Styles::of(Palette::dark()));
+    assert!(detail.contains("Tags · #windows #rendering"));
+}

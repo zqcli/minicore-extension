@@ -25,6 +25,8 @@ CREATE TABLE questions(id TEXT PRIMARY KEY REFERENCES events(id),item_id TEXT RE
 CREATE TABLE operations(operation_id TEXT PRIMARY KEY,logical_key TEXT NOT NULL UNIQUE,args TEXT NOT NULL,result TEXT NOT NULL,updated_at INTEGER NOT NULL);
 CREATE TABLE queue_state(id INTEGER PRIMARY KEY CHECK(id=1),p1_count INTEGER NOT NULL DEFAULT 0);INSERT INTO queue_state VALUES(1,0);
 CREATE INDEX events_task_pending ON events(task_id,state,seq);
-PRAGMA user_version=5;
+CREATE TABLE task_tags(task_id TEXT NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,tag TEXT NOT NULL,PRIMARY KEY(task_id,tag));
+CREATE INDEX task_tags_by_tag ON task_tags(tag,task_id);
+PRAGMA user_version=6;
 
 CREATE TABLE deletion_previews(token TEXT PRIMARY KEY,event_id TEXT NOT NULL REFERENCES events(id),expires INTEGER NOT NULL,affected TEXT NOT NULL);

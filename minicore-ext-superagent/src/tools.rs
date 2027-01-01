@@ -48,7 +48,7 @@ const TOOLS: &[Tool] = &[
     },
     Tool {
         name: "superagent_task",
-        description: "搜索、读取、创建、更新、取消或验收已委托的任务（Task）。普通提问无需创建任务。report_list 列出实际报告；projects 使用 project_action，schedule 使用 schedule_action=list/get/set/pause/resume/stop；同一 Task 可有多个计划，创建不传 schedule_id，修改/停止必须指定独立计划 ID 和 epoch。计划通过 schedule_effect 区分 notify 与 execute，notify 可无 Task，execute 必须匹配已批准 revision；task executor 可为 agent 或事先授权的 command，不能临时拼接命令。写入必须明确校验修订版本及来源输入。",
+        description: "搜索、读取、创建、更新、取消或验收已委托的任务（Task）。普通提问无需创建任务。report_list 列出实际报告；projects 使用 project_action，schedule 使用 schedule_action=list/get/set/pause/resume/stop；同一 Task 可有多个计划，创建不传 schedule_id，修改/停止必须指定独立计划 ID 和 epoch。计划通过 schedule_effect 区分 notify 与 execute，notify 可无 Task，execute 必须匹配已批准 revision；task executor 可为 agent 或事先授权的 command，不能临时拼接命令。创建可选 tags；search 多标签同时匹配。list_tags 按 scope 列出已有标签及任务数，优先复用；tags 对 task_ids 批量 add/remove，修改分类不改变任务 revision 或执行状态，须领取用户输入。其他写入必须明确校验修订版本及来源输入。",
         actions: &[
             "search",
             "get",
@@ -59,6 +59,8 @@ const TOOLS: &[Tool] = &[
             "report_list",
             "projects",
             "schedule",
+            "list_tags",
+            "tags",
         ],
         fields: &[
             "scope",
@@ -91,6 +93,10 @@ const TOOLS: &[Tool] = &[
             "deadline",
             "priority",
             "preauthorized_basis",
+            "tags",
+            "task_ids",
+            "add",
+            "remove",
         ],
     },
     Tool {
@@ -249,6 +255,10 @@ fn field_schema(field: &str, tool: &str) -> Value {
         | "allowed_visible_refs"
         | "allowed_refs"
         | "candidate_refs" => json!({"type":"array","maxItems":20}),
+        "tags" | "add" | "remove" => {
+            json!({"type":"array","maxItems":32,"items":{"type":"string","maxLength":64}})
+        }
+        "task_ids" => json!({"type":"array","minItems":1,"maxItems":100,"items":{"type":"string"}}),
         "aliases" => json!({"type":"array","maxItems":4,"items":{"type":"string"}}),
         "scopes" => json!({"type":"array","maxItems":20,"items":{"type":"string"}}),
         "acceptance" | "constraints" | "question" | "target" | "value" | "result_ref"

@@ -68,3 +68,20 @@ one-schedule-per-Task constraint, preserves IDs/epochs and prior creation
 receipts, and upgrades the schema to v4. Keep a backup of the ledger before
 upgrading; old binaries intentionally cannot open v4. The Host/TUI protocol is
 unchanged.
+
+
+### Task labels
+
+Task labels are optional topic names independent of Project, state and revision.
+In Work's existing filter, combine `tag:windows tag:终端` with
+`project:<id>` / `status:todo` and title/goal search. Multiple labels use AND.
+Labels are canonical lowercase NFKC strings, at most 64 characters and without
+internal spaces. Prefer an existing label; no new category tree is required.
+Ask the Router to add/remove/rename labels on selected tasks. Renaming a label
+means adding the desired name and removing the old one in one batch; it does
+not reopen Tasks or invalidate Reports. The existing `superagent_task` tool has
+`list_tags` (scope, optional query, cursor/limit) and `tags` (task_ids, add/remove,
+scope and the claimed owner event/item). Create may include `tags`.
+Labels do not grant access or become knowledge provenance. The stable Task,
+Project and Report IDs remain the source links. The additive schema v6 upgrade
+preserves existing rows; older tasks have no labels.

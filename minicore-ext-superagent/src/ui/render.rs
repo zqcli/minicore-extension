@@ -9,7 +9,7 @@ use minicore_ui_kit::{chrome, composer, markdown, rails, scrollbar, theme::Style
 use ratatui::{Frame, layout::Rect, style::Style, text::Line};
 use serde_json::Value;
 
-const HELP: &str = "One conversation with Super-agent. Inspecting a worker never changes where you send.\n\nF2  Switch Chat / Work\nCtrl+K  Search sources\nCtrl+E  Active Executors\nTab  Chat editor / transcript\nEnter  Send message / open selected item\nCtrl+J  New line · paste preserves line breaks\nPage Up / Down  Scroll; End jumps to latest\nCtrl+O  Trace this message or task\na / Enter  Selected message actions\na  Selected task or memory actions\n/  Filter the current list; submit empty to clear\n1–4  Needs you / Open / Scheduled / All\n[ / ]  Previous / next list page\nm  Open Memory   F8  Pending drafts\nEsc  Back   Ctrl+Q  Close panel   F6  Native MiniCore\n\nComposer: /chat /work /executors /search /memory /outbox /help.\nObserved execution is read-only. Native approvals and /usage remain in MiniCore.";
+const HELP: &str = "One conversation with Super-agent. Inspecting a worker never changes where you send.\n\nF2  Switch Chat / Work\nCtrl+K  Search sources\nCtrl+E  Active Executors\nTab  Chat editor / transcript\nEnter  Send message / open selected item\nCtrl+J  New line · paste preserves line breaks\nPage Up / Down  Scroll; End jumps to latest\nCtrl+O  Trace this message or task\na / Enter  Selected message actions\na  Selected task or memory actions\n/  Filter the current list; submit empty to clear\n   Work syntax: project:id status:todo scope:owner tag:windows tag:ui\n1–4  Needs you / Open / Scheduled / All\n[ / ]  Previous / next list page\nm  Open Memory   F8  Pending drafts\nEsc  Back   Ctrl+Q  Close panel   F6  Native MiniCore\n\nComposer: /chat /work /executors /search /memory /outbox /help.\nObserved execution is read-only. Native approvals and /usage remain in MiniCore.";
 #[derive(Clone)]
 pub(super) enum Hit {
     A(Act),
@@ -54,6 +54,16 @@ pub(super) fn clock(v: &Value) -> String {
                 .to_string()
         })
         .unwrap_or_default()
+}
+fn tag_text(v: &Value) -> String {
+    v["tags"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .map(|tag| format!("#{tag}"))
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 fn detail_text(v: &Value, k: &str) -> String {
     match &v[k] {
@@ -322,6 +332,10 @@ impl Paint {
                         field(v, "project_id")
                     ),
                 ];
+                let tags = tag_text(v);
+                if !tags.is_empty() {
+                    parts.push(format!("Tags · {tags}"));
+                }
                 let executor = &v["executor"];
                 if executor["kind"] == "command" {
                     parts.push(format!(
@@ -458,8 +472,9 @@ impl Paint {
                             ),
                             if picked { s.selection() } else { s.text() },
                         );
+                        let tags = tag_text(row);
                         let status = if field(row, "type") == "schedule" {
-                            super::schedules::summary(row)
+                            format!("{}  {tags}", super::schedules::summary(row))
                         } else if executor {
                             format!(
                                 "  {} · Last seen {}",
@@ -468,7 +483,12 @@ impl Paint {
                             )
                         } else {
                             format!(
-                                "  {flag}  {}  {}",
+                                "  {flag}  {}{}  {}",
+                                if tags.is_empty() {
+                                    String::new()
+                                } else {
+                                    format!("{tags}  ")
+                                },
                                 field(row, "project_id"),
                                 clock(&row["updated_at"])
                             )
@@ -497,7 +517,8 @@ impl Paint {
                             body.height,
                         );
                         let v = &items[sel];
-                        let txt = if executor {
+                        let tags = tag_text(v);
+                        let mut txt = if executor {
                             executor_detail(a, v)
                         } else if field(v, "type") == "schedule" {
                             format!(
@@ -513,6 +534,9 @@ impl Paint {
                                 field(v, "goal")
                             )
                         };
+                        if !tags.is_empty() {
+                            txt.push_str(&format!("\n\nTags · {tags}"));
+                        }
                         self.paragraph(f, right, &txt, &mut 0, s)
                     }
                 }

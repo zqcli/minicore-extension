@@ -49,7 +49,8 @@ def run(binary: Path):
         assert report['memory']['structured']==1 and report['memory']['historical_unclassified']==1
         assert report['memory']['forgotten_tombstones']==1 and report['memory']['markdown_sections']==1
         with sqlite3.connect(new) as migrated:
-            assert migrated.execute('PRAGMA user_version').fetchone()[0]==5
+            assert migrated.execute('PRAGMA user_version').fetchone()[0]==6
+            assert migrated.execute('SELECT count(*) FROM task_tags').fetchone()[0]==0
             assert migrated.execute('PRAGMA foreign_key_check').fetchall()==[]
             assert migrated.execute("SELECT id,seq FROM events WHERE id IN('U1','U2','O1','Q1') ORDER BY seq").fetchall()==[('U1',1),('U2',2),('O1',3),('Q1',4)]
             assert migrated.execute("SELECT status,accepted_report_id FROM tasks WHERE id='T1'").fetchone()==('done','R1')

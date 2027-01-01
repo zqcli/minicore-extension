@@ -103,6 +103,8 @@ pub(super) fn tool(c: Db<'_>, ctx: &CallContext, p: &Value) -> Result<Value> {
             views::detail(c, s(p, "task_id")?)
         }
         "search" => views::tasks_page(c, p),
+        "list_tags" => views::tags_page(c, ctx, p),
+        "tags" => tags::change(c, ctx, p),
         "report_list" => views::reports(c, p),
         "projects" => {
             let action = opt(p, "project_action")
@@ -142,9 +144,10 @@ pub(super) fn tool(c: Db<'_>, ctx: &CallContext, p: &Value) -> Result<Value> {
         "create" => {
             fields(
                 p,
-                "action event_id item_id operation_id title goal acceptance kind project_id scope status constraints executor",
+                "action event_id item_id operation_id title goal acceptance kind project_id scope status constraints executor tags",
             )?;
             let (evt, iid) = authorize(c, ctx, p)?;
+            let tags = tags::names(p, "tags")?;
             let status = opt(p, "status").unwrap_or("todo");
             enum_in(status, "todo backlog")?;
             let kind = opt(p, "kind").unwrap_or("deliverable");
@@ -169,8 +172,9 @@ pub(super) fn tool(c: Db<'_>, ctx: &CallContext, p: &Value) -> Result<Value> {
                         )?;
                     }
                     c.execute("INSERT INTO tasks(id,project_id,scope,title,goal,acceptance,constraints,kind,status,revision,origin_event_id,created_at,updated_at,executor) VALUES(?,?,?,?,?,?,?,?,?,1,?,?,?,?)",params![tid,opt(p,"project_id"),scope,s(p,"title")?,s(p,"goal")?,serde_json::to_string(&p.get("acceptance").cloned().unwrap_or(json!([])))?,serde_json::to_string(&p.get("constraints").cloned().unwrap_or(json!([])))?,kind,status,evt,ts,ts,executor.to_string()])?;
+                    tags::add(c, &tid, &tags)?;
                     task_input(c, &tid, &evt, iid.as_deref(), 1, "create")?;
-                    Ok(json!({"task_id":tid,"revision":1,"status":status}))
+                    Ok(json!({"task_id":tid,"revision":1,"status":status,"tags":tags}))
                 },
             )
         }

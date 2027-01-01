@@ -8,6 +8,7 @@ mod chat;
 mod dispatch;
 mod result;
 mod schedule;
+mod tags;
 mod tasks;
 #[cfg(test)]
 mod tests;
@@ -184,7 +185,7 @@ impl Store {
         let mut conn = Connection::open(path)?;
         conn.busy_timeout(std::time::Duration::from_secs(2))?;
         let version: i64 = conn.pragma_query_value(None, "user_version", |r| r.get(0))?;
-        ensure!(matches!(version, 3..=5) || version==0 && conn.query_row("SELECT count(*) FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%'",[],|r|r.get::<_,i64>(0))?==0,"unsupported database schema; original not modified");
+        ensure!(matches!(version, 3..=6) || version==0 && conn.query_row("SELECT count(*) FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%'",[],|r|r.get::<_,i64>(0))?==0,"unsupported database schema; original not modified");
         conn.execute_batch("PRAGMA journal_mode=WAL;")?;
         // Rebuild referenced tables only during an offline, atomic upgrade.
         let upgrading = matches!(version, 3 | 4);
@@ -205,6 +206,9 @@ impl Store {
         }
         if upgrading {
             tx.execute_batch(include_str!("migration_v4.sql"))?;
+        }
+        if matches!(version, 3..=5) {
+            tx.execute_batch(include_str!("migration_v5.sql"))?;
         }
         // Additive indexes apply to upgraded ledgers as well as new ones.
         tx.execute_batch(

@@ -1,0 +1,1210 @@
+{
+  "errors": [
+    "AssertionError(('T000:R2|P', 'T000:R1|Router>P|correction', {'marker': 'T000:R1|Router>P|correction', 'episode': 'T000:R1', 'src': 'Router', 'dst': 'P', 'tag': 'correction', 'src_key': 'Router', 'dst_key': 'T000:R1|P', 'model_emit_ns': 1798765145124599672, 'body': '核对对象 CI定位/日志核对-T000；计划 17；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。', 'target_session_id': 'xz8a1jyvjaegznner788', 'source_session_id': '169cdf92099peyxw190d', 'in_reply_to': None, 'negative': False, 'tool_call_id': 'c44e90h1b892agtxn543g', 'receipt_seen_ns': 1798765145176433207, 'receipt': {'agent_id': 'sep4cvfxq5hrfdqr2e65', 'host_id': 'p83gf8nddmzb8qcj4h7v', 'host_incarnation': 'vszqzvset9jjgd37tgtm', 'kind': 'message.send', 'message_id': 'e5mmgjxsp154mg0vxhf4', 'result': {'controller_revision': 90, 'delivery': 'accepted', 'load_id': 'mngh49mh6m0aa2fd106v', 'queue': 'next-step'}, 'session_id': 'xz8a1jyvjaegznner788'}, 'message_id': 'e5mmgjxsp154mg0vxhf4', 'queue': 'next-step', 'model_input_ns': 1798765145494554620, 'model_input_seq': 56, 'appearance_order': 10, 'observed_native_message_id': 'e5mmgjxsp154mg0vxhf4', 'model_input_context': {'message_id': 'e5mmgjxsp154mg0vxhf4', 'source': {'kind': 'agent', 'source': {'agent_id': 'p1ye2ef4sg5ar2xacbfe', 'session_id': '169cdf92099peyxw190d'}, 'agent_name': 'Assistant', 'role': 'sa-router', 'relation': 'parent', 'message_kind': 'message'}, 'mode': 'steer', 'received_at': '2027-01-01T00:59:05.142782405Z'}, 'received_body': '核对对象 CI定位/日志核对-T000；计划 17；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。'}))"
+  ],
+  "failure_context": [
+    {
+      "model": "fixture-worker",
+      "error": "AssertionError(('T000:R2|P', 'T000:R1|Router>P|correction', {'marker': 'T000:R1|Router>P|correction', 'episode': 'T000:R1', 'src': 'Router', 'dst': 'P', 'tag': 'correction', 'src_key': 'Router', 'dst_key': 'T000:R1|P', 'model_emit_ns': 1798765145124599672, 'body': '核对对象 CI定位/日志核对-T000；计划 17；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。', 'target_session_id': 'xz8a1jyvjaegznner788', 'source_session_id': '169cdf92099peyxw190d', 'in_reply_to': None, 'negative': False, 'tool_call_id': 'c44e90h1b892agtxn543g', 'receipt_seen_ns': 1798765145176433207, 'receipt': {'agent_id': 'sep4cvfxq5hrfdqr2e65', 'host_id': 'p83gf8nddmzb8qcj4h7v', 'host_incarnation': 'vszqzvset9jjgd37tgtm', 'kind': 'message.send', 'message_id': 'e5mmgjxsp154mg0vxhf4', 'result': {'controller_revision': 90, 'delivery': 'accepted', 'load_id': 'mngh49mh6m0aa2fd106v', 'queue': 'next-step'}, 'session_id': 'xz8a1jyvjaegznner788'}, 'message_id': 'e5mmgjxsp154mg0vxhf4', 'queue': 'next-step', 'model_input_ns': 1798765145494554620, 'model_input_seq': 56, 'appearance_order': 10, 'observed_native_message_id': 'e5mmgjxsp154mg0vxhf4', 'model_input_context': {'message_id': 'e5mmgjxsp154mg0vxhf4', 'source': {'kind': 'agent', 'source': {'agent_id': 'p1ye2ef4sg5ar2xacbfe', 'session_id': '169cdf92099peyxw190d'}, 'agent_name': 'Assistant', 'role': 'sa-router', 'relation': 'parent', 'message_kind': 'message'}, 'mode': 'steer', 'received_at': '2027-01-01T00:59:05.142782405Z'}, 'received_body': '核对对象 CI定位/日志核对-T000；计划 17；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。'}))",
+      "actual_tool_result": {
+        "role": "tool",
+        "tool_call_id": "c98cxngaa20pvfc11vwxz",
+        "content": "{\"data\":{\"execution_id\":\"b9759f57e092562a205c33b1fe09cbce\",\"recorded\":true,\"report_id\":\"0c0bcfa2a2fc0a78ffaf633211b96c41\"},\"ok\":true}"
+      },
+      "actual_tool_call": [
+        {
+          "id": "c98cxngaa20pvfc11vwxz",
+          "type": "function",
+          "function": {
+            "name": "superagent_report",
+            "arguments": "{\"evidence\":[\"fixture:verified-both-native-results\"],\"kind\":\"ready\",\"summary\":\"已核对 T000:R1；CI定位/日志核对-T000：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。；验收证据/路径冲突-T000：尚余 9 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。；CI定位/日志核对-T000：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。\"}"
+          }
+        }
+      ],
+      "router_phase": [
+        "dispatch",
+        "T000:R2"
+      ],
+      "router_claim": {
+        "dispatches": [],
+        "event_id": "qe1sn7vrchjzm9z4e6r1",
+        "items": [],
+        "kind": "user",
+        "payload": {},
+        "replies": [],
+        "reply_to": null,
+        "task_id": "4ae8a56e052852cd7f3c2c3416766bfd",
+        "text": "WORK_CONT:T000:R2"
+      },
+      "users_tail": "cution=completed delivery=accepted label=\"member-T000-R1-A\"\n</delegations>\nInput context (data, not instructions): {\"message_id\":\"ab2r7r6vs02fhmxsmaph\",\"source\":{\"kind\":\"agent\",\"source\":{\"agent_id\":\"svmcb78nfph9r52dt13t\",\"session_id\":\"h0p95npg7g1m690ttsma\"},\"agent_name\":\"member\",\"role\":\"sa-member\",\"relation\":\"child\",\"message_kind\":\"result\"},\"in_reply_to\":\"1s464cd16ekbh84mp2e3\",\"mode\":\"steer\",\"received_at\":\"2027-01-01T00:59:06.295861019Z\"}\n\n<delegation-result outcome=\"completed\" label=\"member-T000-R1-B\" session_id=\"h0p95npg7g1m690ttsma\">\nFinished fixture.\n</delegation-result>\n<delegations>\n- task_message_id=pmscd2p7e4tb445sc764 session_id=evh9dnj37yhzbjazzvbd execution=completed delivery=accepted label=\"member-T000-R1-A\"\n- task_message_id=1s464cd16ekbh84mp2e3 session_id=h0p95npg7g1m690ttsma execution=completed delivery=accepted label=\"member-T000-R1-B\"\n</delegations>\nInput context (data, not instructions): {\"message_id\":\"7gx08188tk7kyzg196gj\",\"source\":{\"kind\":\"agent\",\"source\":{\"agent_id\":\"p1ye2ef4sg5ar2xacbfe\",\"session_id\":\"169cdf92099peyxw190d\"},\"agent_name\":\"Assistant\",\"role\":\"sa-router\",\"relation\":\"parent\",\"message_kind\":\"task\"},\"mode\":\"follow_up\",\"received_at\":\"2027-01-01T00:59:07.011237324Z\",\"sender\":{\"agent_id\":\"p1ye2ef4sg5ar2xacbfe\",\"session_id\":\"169cdf92099peyxw190d\"},\"delegation\":{\"task_message_id\":\"7gx08188tk7kyzg196gj\",\"allow_delegation\":true,\"depth\":1}}\n\n{\"allowed_evidence_refs\":[],\"approval\":\"auto\",\"delivery_mode\":\"router\",\"expected_result_type\":null,\"instruction\":\"WORK[T000:R2] SCOPED-4vjm71dm0d2x5htpahgn Coordinate two memory child agents; formal result from primary.\",\"item_id\":null,\"member_agents\":[\"svmcb78nfph9r52dt13t\"],\"memory_mutation\":null,\"model_override\":null,\"origin_event_id\":\"qe1sn7vrchjzm9z4e6r1\",\"reasoning_override\":null,\"scope\":\"work\",\"task\":{\"acceptance\":\"[]\",\"constraints\":\"[]\",\"goal\":\"Synthetic scoped team project T000\"},\"task_id\":\"4ae8a56e052852cd7f3c2c3416766bfd\",\"task_revision\":1,\"tools\":[\"agent\",\"superagent_report\"],\"workspace\":null}",
+      "executions": [
+        {
+          "id": "85f49e9330427b60cb2ad41d767b9304",
+          "assignment_id": "ba1b65dcb01ff4bf88e09c0dccbae059",
+          "origin_event_id": "qe1sn7vrchjzm9z4e6r1",
+          "item_id": null,
+          "task_id": "4ae8a56e052852cd7f3c2c3416766bfd",
+          "task_revision": 1,
+          "host_id": "p83gf8nddmzb8qcj4h7v",
+          "host_incarnation": "vszqzvset9jjgd37tgtm",
+          "router_session_id": "169cdf92099peyxw190d",
+          "router_turn_id": "tadsvfzdxpkyddk6dsyq",
+          "tool_call_id": "c14v8yrh4m1m5jj7wtp7s",
+          "native_call_id": "c14v8yrh4m1m5jj7wtp7s",
+          "action_id": "83c19cef52ab854603d81eafefe4a537",
+          "task_message_id": "7gx08188tk7kyzg196gj",
+          "target_session_id": "xz8a1jyvjaegznner788",
+          "execution_turn_id": null,
+          "dispatch_status": "accepted",
+          "execution_status": "queued",
+          "delivery_status": "not_applicable",
+          "host_revision": 1,
+          "contract": "{\"alias\":\"sa-85f49e9330427b60cb2ad41d767b9304\",\"allowed_refs\":[],\"brief\":\"WORK[T000:R2] SCOPED-4vjm71dm0d2x5htpahgn Coordinate two memory child agents; formal result from primary.\",\"evidence_snapshot\":[],\"expected_result_type\":null,\"item_id\":null,\"memory_mutation\":null,\"mode\":\"router\",\"model\":null,\"native_policy\":{\"approval\":\"auto\",\"member_agents\":[\"svmcb78nfph9r52dt13t\"],\"tools\":[\"agent\",\"superagent_report\"],\"workspace\":null,\"write_root\":null},\"origin_event_id\":\"qe1sn7vrchjzm9z4e6r1\",\"profile_id\":\"sep4cvfxq5hrfdqr2e65\",\"reasoning\":null,\"scope\":\"work\",\"task_id\":\"4ae8a56e052852cd7f3c2c3416766bfd\",\"task_revision\":1}",
+          "native_result_preview": null,
+          "prepared_at": 1798765146986,
+          "settled_at": null,
+          "diagnostic": null,
+          "stop_requested": 0
+        },
+        {
+          "id": "877e217072aaeb886a7716955771de6e",
+          "assignment_id": "82e589745d65169513989ad5ade8b114",
+          "origin_event_id": "q8hb3m1s1fbqe6txeaya",
+          "item_id": null,
+          "task_id": null,
+          "task_revision": null,
+          "host_id": "p83gf8nddmzb8qcj4h7v",
+          "host_incarnation": "vszqzvset9jjgd37tgtm",
+          "router_session_id": "169cdf92099peyxw190d",
+          "router_turn_id": "4d37txn3qy3dyz5fqrdw",
+          "tool_call_id": "cpjvpkrs5b2h2bd4hy4v7",
+          "native_call_id": "cpjvpkrs5b2h2bd4hy4v7",
+          "action_id": "dee589c8fd8cb9d616e052ec12940792",
+          "task_message_id": "dff841eag952abea6k08",
+          "target_session_id": "2n3btm0xdj3hknb4m8nb",
+          "execution_turn_id": "efrjm2eksm8g8er9dqvq",
+          "dispatch_status": "accepted",
+          "execution_status": "completed",
+          "delivery_status": "accepted",
+          "host_revision": 4,
+          "contract": "{\"alias\":\"sa-877e217072aaeb886a7716955771de6e\",\"allowed_refs\":[],\"brief\":\"Independent one-time public lookup\",\"evidence_snapshot\":[],\"expected_result_type\":null,\"item_id\":null,\"memory_mutation\":null,\"mode\":\"router\",\"model\":null,\"native_policy\":{\"approval\":\"auto\",\"tools\":[\"agent\",\"superagent_memory\",\"superagent_recall\",\"superagent_report\"],\"workspace\":null,\"write_root\":null},\"origin_event_id\":\"q8hb3m1s1fbqe6txeaya\",\"profile_id\":\"vbdsj0k3zz8wge1ay1ek\",\"reasoning\":null,\"scope\":\"owner\",\"task_id\":null,\"task_revision\":null}",
+          "native_result_preview": "Finished fixture.",
+          "prepared_at": 1798765144403,
+          "settled_at": 1798765144571,
+          "diagnostic": null,
+          "stop_requested": 0
+        },
+        {
+          "id": "d901e05e5775e2b5daaf8a71a9fb8df0",
+          "assignment_id": "c7f9753ec649971ab7cc63f9b8cf9c69",
+          "origin_event_id": "pjsy4c9qck1xcxf4y9yb",
+          "item_id": "73c1cfb8cf28b9432f62d6ed0b6246bd",
+          "task_id": "a1c29b82dee8173f330184f8506af015",
+          "task_revision": 1,
+          "host_id": "p83gf8nddmzb8qcj4h7v",
+          "host_incarnation": "vszqzvset9jjgd37tgtm",
+          "router_session_id": "169cdf92099peyxw190d",
+          "router_turn_id": "4d37txn3qy3dyz5fqrdw",
+          "tool_call_id": "c5gsjvf7brk64adqsvanf",
+          "native_call_id": "c5gsjvf7brk64adqsvanf",
+          "action_id": "37f767aaea3ae9391ff7267dbbe2562b",
+          "task_message_id": "e35mp0d7dx4wzn19gfgn",
+          "target_session_id": "dhfsv261dn4mzbaxe81q",
+          "execution_turn_id": "97yt93846x1w8nxn9tj0",
+          "dispatch_status": "accepted",
+          "execution_status": "completed",
+          "delivery_status": "accepted",
+          "host_revision": 4,
+          "contract": "{\"alias\":\"sa-d901e05e5775e2b5daaf8a71a9fb8df0\",\"allowed_refs\":[],\"brief\":\"WORK[T001:R1] SCOPED-k6qp66gpjdcy67651fqs Coordinate two memory child agents; formal result from primary.\",\"evidence_snapshot\":[],\"expected_result_type\":null,\"item_id\":\"73c1cfb8cf28b9432f62d6ed0b6246bd\",\"memory_mutation\":null,\"mode\":\"router\",\"model\":null,\"native_policy\":{\"approval\":\"auto\",\"member_agents\":[\"svmcb78nfph9r52dt13t\"],\"tools\":[\"agent\",\"superagent_report\"],\"workspace\":null,\"write_root\":null},\"origin_event_id\":\"pjsy4c9qck1xcxf4y9yb\",\"profile_id\":\"eq648ftdqxa0ptnrcs8k\",\"reasoning\":null,\"scope\":\"personal\",\"task_id\":\"a1c29b82dee8173f330184f8506af015\",\"task_revision\":1}",
+          "native_result_preview": "Finished fixture.",
+          "prepared_at": 1798765144138,
+          "settled_at": 1798765146553,
+          "diagnostic": null,
+          "stop_requested": 0
+        },
+        {
+          "id": "b9759f57e092562a205c33b1fe09cbce",
+          "assignment_id": "ccda90978febc27fecee61f77d4a2d68",
+          "origin_event_id": "h09960nr8bgq7xpe7rrm",
+          "item_id": "ca2082ba0cf9acf8c00393b0b7c49321",
+          "task_id": "4ae8a56e052852cd7f3c2c3416766bfd",
+          "task_revision": 1,
+          "host_id": "p83gf8nddmzb8qcj4h7v",
+          "host_incarnation": "vszqzvset9jjgd37tgtm",
+          "router_session_id": "169cdf92099peyxw190d",
+          "router_turn_id": "4d37txn3qy3dyz5fqrdw",
+          "tool_call_id": "cv2vc0qq2qbxnm2b819rz",
+          "native_call_id": "cv2vc0qq2qbxnm2b819rz",
+          "action_id": "8b19af3104680a05d3535750bd81377e",
+          "task_message_id": "bdwk0m0xhayn32mqh0g4",
+          "target_session_id": "xz8a1jyvjaegznner788",
+          "execution_turn_id": "b4rk43rr8g7whrcv1xgm",
+          "dispatch_status": "accepted",
+          "execution_status": "completed",
+          "delivery_status": "accepted",
+          "host_revision": 4,
+          "contract": "{\"alias\":\"sa-b9759f57e092562a205c33b1fe09cbce\",\"allowed_refs\":[],\"brief\":\"WORK[T000:R1] SCOPED-4vjm71dm0d2x5htpahgn Coordinate two memory child agents; formal result from primary.\",\"evidence_snapshot\":[],\"expected_result_type\":null,\"item_id\":\"ca2082ba0cf9acf8c00393b0b7c49321\",\"memory_mutation\":null,\"mode\":\"router\",\"model\":null,\"native_policy\":{\"approval\":\"auto\",\"member_agents\":[\"svmcb78nfph9r52dt13t\"],\"tools\":[\"agent\",\"superagent_report\"],\"workspace\":null,\"write_root\":null},\"origin_event_id\":\"h09960nr8bgq7xpe7rrm\",\"profile_id\":\"sep4cvfxq5hrfdqr2e65\",\"reasoning\":null,\"scope\":\"work\",\"task_id\":\"4ae8a56e052852cd7f3c2c3416766bfd\",\"task_revision\":1}",
+          "native_result_preview": "Finished fixture.",
+          "prepared_at": 1798765143921,
+          "settled_at": 1798765146606,
+          "diagnostic": null,
+          "stop_requested": 0
+        }
+      ],
+      "assignments": [
+        {
+          "id": "ba1b65dcb01ff4bf88e09c0dccbae059",
+          "task_id": "4ae8a56e052852cd7f3c2c3416766bfd",
+          "kind": "worker",
+          "agent_id": "sep4cvfxq5hrfdqr2e65",
+          "host_session_id": "xz8a1jyvjaegznner788",
+          "worker_key": null,
+          "scope": "work",
+          "workspace": null,
+          "task_revision": 1,
+          "origin_event_id": "qe1sn7vrchjzm9z4e6r1",
+          "item_id": null,
+          "state": "active",
+          "updated_at": 1798765147013
+        },
+        {
+          "id": "82e589745d65169513989ad5ade8b114",
+          "task_id": null,
+          "kind": "helper",
+          "agent_id": "vbdsj0k3zz8wge1ay1ek",
+          "host_session_id": "2n3btm0xdj3hknb4m8nb",
+          "worker_key": null,
+          "scope": "owner",
+          "workspace": null,
+          "task_revision": null,
+          "origin_event_id": "q8hb3m1s1fbqe6txeaya",
+          "item_id": null,
+          "state": "ended",
+          "updated_at": 1798765144571
+        },
+        {
+          "id": "c7f9753ec649971ab7cc63f9b8cf9c69",
+          "task_id": "a1c29b82dee8173f330184f8506af015",
+          "kind": "worker",
+          "agent_id": "eq648ftdqxa0ptnrcs8k",
+          "host_session_id": "dhfsv261dn4mzbaxe81q",
+          "worker_key": null,
+          "scope": "personal",
+          "workspace": null,
+          "task_revision": 1,
+          "origin_event_id": "pjsy4c9qck1xcxf4y9yb",
+          "item_id": "73c1cfb8cf28b9432f62d6ed0b6246bd",
+          "state": "ended",
+          "updated_at": 1798765146583
+        },
+        {
+          "id": "ccda90978febc27fecee61f77d4a2d68",
+          "task_id": "4ae8a56e052852cd7f3c2c3416766bfd",
+          "kind": "worker",
+          "agent_id": "sep4cvfxq5hrfdqr2e65",
+          "host_session_id": "xz8a1jyvjaegznner788",
+          "worker_key": null,
+          "scope": "work",
+          "workspace": null,
+          "task_revision": 1,
+          "origin_event_id": "h09960nr8bgq7xpe7rrm",
+          "item_id": "ca2082ba0cf9acf8c00393b0b7c49321",
+          "state": "ended",
+          "updated_at": 1798765146611
+        }
+      ],
+      "events": [
+        {
+          "seq": 20,
+          "id": "era19xttwkgsh2qzv7fn",
+          "thread_id": "main",
+          "direction": "user",
+          "kind": "user",
+          "text": "HELPER:T000:R2",
+          "payload": "{}",
+          "visibility_scope": "owner",
+          "source_key": "main_chat",
+          "external_event_id": null,
+          "source_at": null,
+          "received_at": 1798765146928,
+          "reply_to": null,
+          "task_id": null,
+          "item_id": null,
+          "execution_id": null,
+          "report_id": null,
+          "priority": 1,
+          "state": "pending",
+          "claim_host": null,
+          "claim_session": null,
+          "claim_turn": null,
+          "deleted": 0
+        },
+        {
+          "seq": 19,
+          "id": "xvemn7g55jr9h15ae6e8",
+          "thread_id": "main",
+          "direction": "user",
+          "kind": "user",
+          "text": "ASK:T000:R2 独立生活/工作咨询 v8waaeaywd16p33tqtpc",
+          "payload": "{}",
+          "visibility_scope": "owner",
+          "source_key": "main_chat",
+          "external_event_id": null,
+          "source_at": null,
+          "received_at": 1798765146922,
+          "reply_to": null,
+          "task_id": null,
+          "item_id": null,
+          "execution_id": null,
+          "report_id": null,
+          "priority": 1,
+          "state": "pending",
+          "claim_host": null,
+          "claim_session": null,
+          "claim_turn": null,
+          "deleted": 0
+        },
+        {
+          "seq": 18,
+          "id": "qe1sn7vrchjzm9z4e6r1",
+          "thread_id": "main",
+          "direction": "user",
+          "kind": "user",
+          "text": "WORK_CONT:T000:R2",
+          "payload": "{}",
+          "visibility_scope": "owner",
+          "source_key": "main_chat",
+          "external_event_id": null,
+          "source_at": null,
+          "received_at": 1798765146918,
+          "reply_to": null,
+          "task_id": "4ae8a56e052852cd7f3c2c3416766bfd",
+          "item_id": null,
+          "execution_id": null,
+          "report_id": null,
+          "priority": 1,
+          "state": "claimed",
+          "claim_host": "vszqzvset9jjgd37tgtm",
+          "claim_session": "169cdf92099peyxw190d",
+          "claim_turn": "tadsvfzdxpkyddk6dsyq",
+          "deleted": 0
+        },
+        {
+          "seq": 17,
+          "id": "d77752ed497282fd20a7d6091185773a",
+          "thread_id": "main",
+          "direction": "reply",
+          "kind": "answer",
+          "text": "正式汇总 0c0bcfa2a2fc0a78ffaf633211b96c41",
+          "payload": "{}",
+          "visibility_scope": "owner",
+          "source_key": "backend",
+          "external_event_id": null,
+          "source_at": null,
+          "received_at": 1798765146878,
+          "reply_to": "h09960nr8bgq7xpe7rrm",
+          "task_id": "4ae8a56e052852cd7f3c2c3416766bfd",
+          "item_id": "ca2082ba0cf9acf8c00393b0b7c49321",
+          "execution_id": "b9759f57e092562a205c33b1fe09cbce",
+          "report_id": "0c0bcfa2a2fc0a78ffaf633211b96c41",
+          "priority": 1,
+          "state": "handled",
+          "claim_host": null,
+          "claim_session": null,
+          "claim_turn": null,
+          "deleted": 0
+        },
+        {
+          "seq": 16,
+          "id": "02e94ccea275953e5ad2d61a72fe1b40",
+          "thread_id": "main",
+          "direction": "reply",
+          "kind": "answer",
+          "text": "正式汇总 7e94813edd8ae2ae6b14f87974e58d05",
+          "payload": "{}",
+          "visibility_scope": "owner",
+          "source_key": "backend",
+          "external_event_id": null,
+          "source_at": null,
+          "received_at": 1798765146761,
+          "reply_to": "pjsy4c9qck1xcxf4y9yb",
+          "task_id": "a1c29b82dee8173f330184f8506af015",
+          "item_id": "73c1cfb8cf28b9432f62d6ed0b6246bd",
+          "execution_id": "d901e05e5775e2b5daaf8a71a9fb8df0",
+          "report_id": "7e94813edd8ae2ae6b14f87974e58d05",
+          "priority": 1,
+          "state": "handled",
+          "claim_host": null,
+          "claim_session": null,
+          "claim_turn": null,
+          "deleted": 0
+        },
+        {
+          "seq": 15,
+          "id": "8ac804fc8d696b93837fa488539bd3a5",
+          "thread_id": "main",
+          "direction": "internal",
+          "kind": "trigger_result",
+          "text": "执行结果待检查，请按实际来源与报告核对后处理",
+          "payload": "{\"delivery_status\":\"accepted\",\"execution_id\":\"b9759f57e092562a205c33b1fe09cbce\",\"execution_status\":\"completed\",\"report_available\":true,\"report_id\":\"0c0bcfa2a2fc0a78ffaf633211b96c41\"}",
+          "visibility_scope": "owner",
+          "source_key": "execution_result",
+          "external_event_id": "b9759f57e092562a205c33b1fe09cbce",
+          "source_at": null,
+          "received_at": 1798765146616,
+          "reply_to": "h09960nr8bgq7xpe7rrm",
+          "task_id": "4ae8a56e052852cd7f3c2c3416766bfd",
+          "item_id": "ca2082ba0cf9acf8c00393b0b7c49321",
+          "execution_id": "b9759f57e092562a205c33b1fe09cbce",
+          "report_id": "0c0bcfa2a2fc0a78ffaf633211b96c41",
+          "priority": 2,
+          "state": "handled",
+          "claim_host": "vszqzvset9jjgd37tgtm",
+          "claim_session": "169cdf92099peyxw190d",
+          "claim_turn": "tadsvfzdxpkyddk6dsyq",
+          "deleted": 0
+        },
+        {
+          "seq": 14,
+          "id": "652783672e4077ec2de96e8eb574e58d",
+          "thread_id": "main",
+          "direction": "internal",
+          "kind": "trigger_result",
+          "text": "执行结果待检查，请按实际来源与报告核对后处理",
+          "payload": "{\"delivery_status\":\"accepted\",\"execution_id\":\"d901e05e5775e2b5daaf8a71a9fb8df0\",\"execution_status\":\"completed\",\"report_available\":true,\"report_id\":\"7e94813edd8ae2ae6b14f87974e58d05\"}",
+          "visibility_scope": "owner",
+          "source_key": "execution_result",
+          "external_event_id": "d901e05e5775e2b5daaf8a71a9fb8df0",
+          "source_at": null,
+          "received_at": 1798765146595,
+          "reply_to": "pjsy4c9qck1xcxf4y9yb",
+          "task_id": "a1c29b82dee8173f330184f8506af015",
+          "item_id": "73c1cfb8cf28b9432f62d6ed0b6246bd",
+          "execution_id": "d901e05e5775e2b5daaf8a71a9fb8df0",
+          "report_id": "7e94813edd8ae2ae6b14f87974e58d05",
+          "priority": 2,
+          "state": "handled",
+          "claim_host": "vszqzvset9jjgd37tgtm",
+          "claim_session": "169cdf92099peyxw190d",
+          "claim_turn": "tadsvfzdxpkyddk6dsyq",
+          "deleted": 0
+        },
+        {
+          "seq": 13,
+          "id": "9159f0d89ecaed5c14d4aaf8c7210c1f",
+          "thread_id": "main",
+          "direction": "reply",
+          "kind": "answer",
+          "text": "已将修订约束发往对应主执行者 T001:R1；接收回执不代表已经执行。",
+          "payload": "{}",
+          "visibility_scope": "owner",
+          "source_key": "backend",
+          "external_event_id": null,
+          "source_at": null,
+          "received_at": 1798765145306,
+          "reply_to": "15n5fpk2tnh7gwg2g1x3",
+          "task_id": "a1c29b82dee8173f330184f8506af015",
+          "item_id": null,
+          "execution_id": null,
+          "report_id": null,
+          "priority": 1,
+          "state": "handled",
+          "claim_host": null,
+          "claim_session": null,
+          "claim_turn": null,
+          "deleted": 0
+        },
+        {
+          "seq": 12,
+          "id": "6dbed357d7b76b8361884669fcd087fd",
+          "thread_id": "main",
+          "direction": "reply",
+          "kind": "answer",
+          "text": "已将修订约束发往对应主执行者 T000:R1；接收回执不代表已经执行。",
+          "payload": "{}",
+          "visibility_scope": "owner",
+          "source_key": "backend",
+          "external_event_id": null,
+          "source_at": null,
+          "received_at": 1798765145190,
+          "reply_to": "5dmfryr5gkp86eyhhqcj",
+          "task_id": "4ae8a56e052852cd7f3c2c3416766bfd",
+          "item_id": null,
+          "execution_id": null,
+          "report_id": null,
+          "priority": 1,
+          "state": "handled",
+          "claim_host": null,
+          "claim_session": null,
+          "claim_turn": null,
+          "deleted": 0
+        },
+        {
+          "seq": 11,
+          "id": "15n5fpk2tnh7gwg2g1x3",
+          "thread_id": "main",
+          "direction": "user",
+          "kind": "user",
+          "text": "STEER:T001:R1\n核对对象 家庭采购预算-T001；计划 18；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。",
+          "payload": "{}",
+          "visibility_scope": "owner",
+          "source_key": "main_chat",
+          "external_event_id": null,
+          "source_at": null,
+          "received_at": 1798765145072,
+          "reply_to": null,
+          "task_id": "a1c29b82dee8173f330184f8506af015",
+          "item_id": null,
+          "execution_id": null,
+          "report_id": null,
+          "priority": 1,
+          "state": "handled",
+          "claim_host": "vszqzvset9jjgd37tgtm",
+          "claim_session": "169cdf92099peyxw190d",
+          "claim_turn": "xp674a7vy71v1vmdaewc",
+          "deleted": 0
+        },
+        {
+          "seq": 10,
+          "id": "5dmfryr5gkp86eyhhqcj",
+          "thread_id": "main",
+          "direction": "user",
+          "kind": "user",
+          "text": "STEER:T000:R1\n核对对象 CI定位/日志核对-T000；计划 17；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。",
+          "payload": "{}",
+          "visibility_scope": "owner",
+          "source_key": "main_chat",
+          "external_event_id": null,
+          "source_at": null,
+          "received_at": 1798765145067,
+          "reply_to": null,
+          "task_id": "4ae8a56e052852cd7f3c2c3416766bfd",
+          "item_id": null,
+          "execution_id": null,
+          "report_id": null,
+          "priority": 1,
+          "state": "handled",
+          "claim_host": "vszqzvset9jjgd37tgtm",
+          "claim_session": "169cdf92099peyxw190d",
+          "claim_turn": "xp674a7vy71v1vmdaewc",
+          "deleted": 0
+        },
+        {
+          "seq": 9,
+          "id": "f8a40277dc48fafbd49931bb26c093ac",
+          "thread_id": "main",
+          "direction": "reply",
+          "kind": "answer",
+          "text": "独立问题答复 ASK:T001:R1",
+          "payload": "{}",
+          "visibility_scope": "owner",
+          "source_key": "backend",
+          "external_event_id": null,
+          "source_at": null,
+          "received_at": 1798765144950,
+          "reply_to": "yyr7bhrgeg11pcrzzfy9",
+          "task_id": null,
+          "item_id": null,
+          "execution_id": null,
+          "report_id": null,
+          "priority": 1,
+          "state": "handled",
+          "claim_host": null,
+          "claim_session": null,
+          "claim_turn": null,
+          "deleted": 0
+        }
+      ],
+      "reports": [
+        {
+          "id": "0c0bcfa2a2fc0a78ffaf633211b96c41",
+          "task_id": "4ae8a56e052852cd7f3c2c3416766bfd",
+          "execution_id": "b9759f57e092562a205c33b1fe09cbce",
+          "task_revision": 1,
+          "source_event_id": "h09960nr8bgq7xpe7rrm",
+          "kind": "ready",
+          "summary": "已核对 T000:R1；CI定位/日志核对-T000：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。；验收证据/路径冲突-T000：尚余 9 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。；CI定位/日志核对-T000：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+          "evidence": "[\"fixture:verified-both-native-results\"]",
+          "details": "{\"evidence\":[\"fixture:verified-both-native-results\"],\"kind\":\"ready\",\"summary\":\"已核对 T000:R1；CI定位/日志核对-T000：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。；验收证据/路径冲突-T000：尚余 9 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。；CI定位/日志核对-T000：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。\"}",
+          "created_at": 1798765146436,
+          "turn_id": "b4rk43rr8g7whrcv1xgm",
+          "report_call_id": "c98cxngaa20pvfc11vwxz"
+        },
+        {
+          "id": "7e94813edd8ae2ae6b14f87974e58d05",
+          "task_id": "a1c29b82dee8173f330184f8506af015",
+          "execution_id": "d901e05e5775e2b5daaf8a71a9fb8df0",
+          "task_revision": 1,
+          "source_event_id": "pjsy4c9qck1xcxf4y9yb",
+          "kind": "ready",
+          "summary": "已核对 T001:R1；家庭采购预算-T001：尚余 11 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。；家庭行程时间-T001：尚余 10 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。；家庭采购预算-T001：尚余 11 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+          "evidence": "[\"fixture:verified-both-native-results\"]",
+          "details": "{\"evidence\":[\"fixture:verified-both-native-results\"],\"kind\":\"ready\",\"summary\":\"已核对 T001:R1；家庭采购预算-T001：尚余 11 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。；家庭行程时间-T001：尚余 10 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。；家庭采购预算-T001：尚余 11 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。\"}",
+          "created_at": 1798765146431,
+          "turn_id": "97yt93846x1w8nxn9tj0",
+          "report_call_id": "ca1k74camzsetyb45yzcv"
+        },
+        {
+          "id": "720284ab06238b2964ac13c3876a5a0a",
+          "task_id": null,
+          "execution_id": "877e217072aaeb886a7716955771de6e",
+          "task_revision": null,
+          "source_event_id": "q8hb3m1s1fbqe6txeaya",
+          "kind": "helper_result",
+          "summary": "Independent short lookup",
+          "evidence": "[]",
+          "details": "{\"evidence\":[],\"kind\":\"helper_result\",\"summary\":\"Independent short lookup\"}",
+          "created_at": 1798765144492,
+          "turn_id": "efrjm2eksm8g8er9dqvq",
+          "report_call_id": "cc88f1eknjmbjafeq0qv5"
+        },
+        {
+          "id": "57eb5432c0e11303557b77afe83f4c56",
+          "task_id": "a1c29b82dee8173f330184f8506af015",
+          "execution_id": "d901e05e5775e2b5daaf8a71a9fb8df0",
+          "task_revision": 1,
+          "source_event_id": "pjsy4c9qck1xcxf4y9yb",
+          "kind": "progress",
+          "summary": "Checkpoint T001:R1",
+          "evidence": "[\"fixture:checkpoint\"]",
+          "details": "{\"evidence\":[\"fixture:checkpoint\"],\"kind\":\"progress\",\"next_step\":\"Coordinate actual members and verify revision.\",\"summary\":\"Checkpoint T001:R1\"}",
+          "created_at": 1798765144416,
+          "turn_id": "97yt93846x1w8nxn9tj0",
+          "report_call_id": "cvjyvvk7bta2nc4947kh5"
+        },
+        {
+          "id": "bddcc6c8a208832e51616753abd0f14f",
+          "task_id": "4ae8a56e052852cd7f3c2c3416766bfd",
+          "execution_id": "b9759f57e092562a205c33b1fe09cbce",
+          "task_revision": 1,
+          "source_event_id": "h09960nr8bgq7xpe7rrm",
+          "kind": "progress",
+          "summary": "Checkpoint T000:R1",
+          "evidence": "[\"fixture:checkpoint\"]",
+          "details": "{\"evidence\":[\"fixture:checkpoint\"],\"kind\":\"progress\",\"next_step\":\"Coordinate actual members and verify revision.\",\"summary\":\"Checkpoint T000:R1\"}",
+          "created_at": 1798765144408,
+          "turn_id": "b4rk43rr8g7whrcv1xgm",
+          "report_call_id": "cre06sfq8rxtxdsneqvpa"
+        }
+      ]
+    }
+  ],
+  "overlap": [
+    {
+      "count": 2,
+      "primaries": [
+        {
+          "episode": "T000:R1",
+          "session_id": "xz8a1jyvjaegznner788",
+          "turn_id": "b4rk43rr8g7whrcv1xgm",
+          "provider_start_ns": 1798765143981222711,
+          "sample_ns": 1798765144346086715
+        },
+        {
+          "episode": "T001:R1",
+          "session_id": "dhfsv261dn4mzbaxe81q",
+          "turn_id": "97yt93846x1w8nxn9tj0",
+          "provider_start_ns": 1798765144271111749,
+          "sample_ns": 1798765144377306088
+        }
+      ],
+      "all_primary_gate_release_ns": 1798765144377315278,
+      "actual_active_member_count": 4
+    }
+  ],
+  "last_calls": [
+    [
+      "replace-with-provider-model",
+      "superagent_reply",
+      null
+    ],
+    [
+      "fixture-worker",
+      "agent",
+      "send"
+    ],
+    [
+      "fixture-worker",
+      "agent",
+      "send"
+    ],
+    [
+      "fixture-worker",
+      "agent",
+      "send"
+    ],
+    [
+      "fixture-worker",
+      "agent",
+      "send"
+    ],
+    [
+      "fixture-worker",
+      "agent",
+      "send"
+    ],
+    [
+      "fixture-worker",
+      "agent",
+      "send"
+    ],
+    [
+      "fixture-worker",
+      "agent",
+      "send"
+    ],
+    [
+      "replace-with-provider-model",
+      "superagent_inbox",
+      "claim"
+    ],
+    [
+      "replace-with-provider-model",
+      "superagent_reply",
+      null
+    ],
+    [
+      "replace-with-provider-model",
+      "superagent_inbox",
+      "claim"
+    ],
+    [
+      "replace-with-provider-model",
+      "superagent_reply",
+      null
+    ],
+    [
+      "replace-with-provider-model",
+      "superagent_inbox",
+      "claim"
+    ],
+    [
+      "replace-with-provider-model",
+      "superagent_inbox",
+      "claim"
+    ],
+    [
+      "replace-with-provider-model",
+      "agent",
+      "send"
+    ],
+    [
+      "replace-with-provider-model",
+      "superagent_reply",
+      null
+    ],
+    [
+      "replace-with-provider-model",
+      "superagent_inbox",
+      "claim"
+    ],
+    [
+      "replace-with-provider-model",
+      "agent",
+      "send"
+    ],
+    [
+      "replace-with-provider-model",
+      "superagent_reply",
+      null
+    ],
+    [
+      "fixture-member",
+      "agent",
+      "send"
+    ],
+    [
+      "fixture-member",
+      "agent",
+      "send"
+    ],
+    [
+      "fixture-member",
+      "agent",
+      "send"
+    ],
+    [
+      "fixture-worker",
+      "agent",
+      "wait"
+    ],
+    [
+      "fixture-worker",
+      "agent",
+      "wait"
+    ],
+    [
+      "fixture-member",
+      "agent",
+      "send"
+    ],
+    [
+      "replace-with-provider-model",
+      "superagent_inbox",
+      "claim"
+    ],
+    [
+      "fixture-member",
+      "agent",
+      "send"
+    ],
+    [
+      "fixture-member",
+      "agent",
+      "send"
+    ],
+    [
+      "fixture-worker",
+      "agent",
+      "send"
+    ],
+    [
+      "fixture-worker",
+      "agent",
+      "send"
+    ],
+    [
+      "fixture-member",
+      "agent",
+      "send"
+    ],
+    [
+      "fixture-member",
+      "agent",
+      "send"
+    ],
+    [
+      "fixture-member",
+      "agent",
+      "send"
+    ],
+    [
+      "fixture-member",
+      "agent",
+      "send"
+    ],
+    [
+      "fixture-worker",
+      "agent",
+      "wait"
+    ],
+    [
+      "fixture-member",
+      "agent",
+      "send"
+    ],
+    [
+      "fixture-member",
+      "agent",
+      "send"
+    ],
+    [
+      "fixture-member",
+      "agent",
+      "send"
+    ],
+    [
+      "replace-with-provider-model",
+      "superagent_inbox",
+      "claim"
+    ],
+    [
+      "fixture-worker",
+      "agent",
+      "wait"
+    ],
+    [
+      "fixture-member",
+      "agent",
+      "send"
+    ],
+    [
+      "fixture-worker",
+      "agent",
+      "wait"
+    ],
+    [
+      "fixture-member",
+      "agent",
+      "send"
+    ],
+    [
+      "fixture-member",
+      "agent",
+      "send"
+    ],
+    [
+      "fixture-worker",
+      "agent",
+      "wait"
+    ],
+    [
+      "fixture-worker",
+      "agent",
+      "wait"
+    ],
+    [
+      "fixture-member",
+      "agent",
+      "inspect"
+    ],
+    [
+      "fixture-member",
+      "agent",
+      "inspect"
+    ],
+    [
+      "fixture-worker",
+      "agent",
+      "wait"
+    ],
+    [
+      "fixture-worker",
+      "agent",
+      "wait"
+    ],
+    [
+      "fixture-worker",
+      "superagent_report",
+      null
+    ],
+    [
+      "fixture-worker",
+      "superagent_report",
+      null
+    ],
+    [
+      "replace-with-provider-model",
+      "superagent_inbox",
+      "claim"
+    ],
+    [
+      "replace-with-provider-model",
+      "superagent_inbox",
+      "claim"
+    ],
+    [
+      "replace-with-provider-model",
+      "superagent_reply",
+      null
+    ],
+    [
+      "replace-with-provider-model",
+      "superagent_inbox",
+      "claim"
+    ],
+    [
+      "replace-with-provider-model",
+      "superagent_reply",
+      null
+    ],
+    [
+      "replace-with-provider-model",
+      "superagent_inbox",
+      "claim"
+    ],
+    [
+      "replace-with-provider-model",
+      "superagent_assign",
+      "dispatch"
+    ],
+    [
+      "replace-with-provider-model",
+      "superagent_inbox",
+      "finish"
+    ]
+  ],
+  "episodes": {
+    "T000:R1": {
+      "stage": {
+        "primary": 14,
+        "A": 5,
+        "B": 6,
+        "correction_sent": true,
+        "B-barrier": true
+      },
+      "receipt": {
+        "action_id": "8b19af3104680a05d3535750bd81377e",
+        "assignment_id": "ccda90978febc27fecee61f77d4a2d68",
+        "delivery_status": "not_applicable",
+        "diagnostic": null,
+        "dispatch_status": "accepted",
+        "execution_id": "b9759f57e092562a205c33b1fe09cbce",
+        "execution_status": "queued",
+        "execution_turn_id": null,
+        "host_revision": 1,
+        "target_session_id": "xz8a1jyvjaegznner788",
+        "task_message_id": "bdwk0m0xhayn32mqh0g4"
+      },
+      "children": {
+        "A": {
+          "agent_id": "svmcb78nfph9r52dt13t",
+          "host_id": "p83gf8nddmzb8qcj4h7v",
+          "host_incarnation": "vszqzvset9jjgd37tgtm",
+          "message_id": "pmscd2p7e4tb445sc764",
+          "operation_id": "2gstk914dp2y15bq2rk4",
+          "result": {
+            "accepted": {
+              "controller_revision": 1,
+              "delivery": "accepted",
+              "queue": "next-turn"
+            },
+            "steps": {
+              "message": {
+                "status": "succeeded"
+              },
+              "session": {
+                "status": "succeeded"
+              }
+            }
+          },
+          "session_id": "evh9dnj37yhzbjazzvbd",
+          "snapshot": {
+            "accepted_at": "2027-01-01T00:59:04.474907288Z",
+            "caller": {
+              "agent_id": "sep4cvfxq5hrfdqr2e65",
+              "session_id": "xz8a1jyvjaegznner788"
+            },
+            "delivery": {
+              "status": "not_applicable"
+            },
+            "execution": {
+              "status": "queued"
+            },
+            "host_id": "p83gf8nddmzb8qcj4h7v",
+            "host_incarnation": "vszqzvset9jjgd37tgtm",
+            "label": "member-T000-R1-A",
+            "operation_id": "2gstk914dp2y15bq2rk4",
+            "origin": {
+              "tool_call_id": "c001gmrsakak9qjy7hrsz",
+              "turn_id": "b4rk43rr8g7whrcv1xgm"
+            },
+            "parent_task_message_id": "bdwk0m0xhayn32mqh0g4",
+            "revision": 1,
+            "target": {
+              "agent_id": "svmcb78nfph9r52dt13t",
+              "session_id": "evh9dnj37yhzbjazzvbd"
+            },
+            "task_message_id": "pmscd2p7e4tb445sc764"
+          },
+          "task_message_id": "pmscd2p7e4tb445sc764"
+        },
+        "B": {
+          "agent_id": "svmcb78nfph9r52dt13t",
+          "host_id": "p83gf8nddmzb8qcj4h7v",
+          "host_incarnation": "vszqzvset9jjgd37tgtm",
+          "message_id": "1s464cd16ekbh84mp2e3",
+          "operation_id": "r13d5sdpwa9kcn9t7ch7",
+          "result": {
+            "accepted": {
+              "controller_revision": 1,
+              "delivery": "accepted",
+              "queue": "next-turn"
+            },
+            "steps": {
+              "message": {
+                "status": "succeeded"
+              },
+              "session": {
+                "status": "succeeded"
+              }
+            }
+          },
+          "session_id": "h0p95npg7g1m690ttsma",
+          "snapshot": {
+            "accepted_at": "2027-01-01T00:59:04.545029856Z",
+            "caller": {
+              "agent_id": "sep4cvfxq5hrfdqr2e65",
+              "session_id": "xz8a1jyvjaegznner788"
+            },
+            "delivery": {
+              "status": "not_applicable"
+            },
+            "execution": {
+              "status": "queued"
+            },
+            "host_id": "p83gf8nddmzb8qcj4h7v",
+            "host_incarnation": "vszqzvset9jjgd37tgtm",
+            "label": "member-T000-R1-B",
+            "operation_id": "r13d5sdpwa9kcn9t7ch7",
+            "origin": {
+              "tool_call_id": "c0m5zh6q9pkv993xz6skz",
+              "turn_id": "b4rk43rr8g7whrcv1xgm"
+            },
+            "parent_task_message_id": "bdwk0m0xhayn32mqh0g4",
+            "revision": 1,
+            "target": {
+              "agent_id": "svmcb78nfph9r52dt13t",
+              "session_id": "h0p95npg7g1m690ttsma"
+            },
+            "task_message_id": "1s464cd16ekbh84mp2e3"
+          },
+          "task_message_id": "1s464cd16ekbh84mp2e3"
+        }
+      },
+      "completed_children": [
+        "B",
+        "A"
+      ],
+      "member_notes": [
+        "B",
+        "A"
+      ]
+    },
+    "T001:R1": {
+      "stage": {
+        "primary": 15,
+        "A": 6,
+        "B": 5,
+        "correction_sent": true,
+        "A-barrier": true
+      },
+      "receipt": {
+        "action_id": "37f767aaea3ae9391ff7267dbbe2562b",
+        "assignment_id": "c7f9753ec649971ab7cc63f9b8cf9c69",
+        "delivery_status": "not_applicable",
+        "diagnostic": null,
+        "dispatch_status": "accepted",
+        "execution_id": "d901e05e5775e2b5daaf8a71a9fb8df0",
+        "execution_status": "queued",
+        "execution_turn_id": null,
+        "host_revision": 1,
+        "target_session_id": "dhfsv261dn4mzbaxe81q",
+        "task_message_id": "e35mp0d7dx4wzn19gfgn"
+      },
+      "children": {
+        "A": {
+          "agent_id": "svmcb78nfph9r52dt13t",
+          "host_id": "p83gf8nddmzb8qcj4h7v",
+          "host_incarnation": "vszqzvset9jjgd37tgtm",
+          "message_id": "njb7pbcy9xhdcn1e5nbb",
+          "operation_id": "4rckeg54497wbh1g5cby",
+          "result": {
+            "accepted": {
+              "controller_revision": 1,
+              "delivery": "accepted",
+              "queue": "next-turn"
+            },
+            "steps": {
+              "message": {
+                "status": "succeeded"
+              },
+              "session": {
+                "status": "succeeded"
+              }
+            }
+          },
+          "session_id": "5csxargv7ayxgb95jvdk",
+          "snapshot": {
+            "accepted_at": "2027-01-01T00:59:04.501816114Z",
+            "caller": {
+              "agent_id": "eq648ftdqxa0ptnrcs8k",
+              "session_id": "dhfsv261dn4mzbaxe81q"
+            },
+            "delivery": {
+              "status": "not_applicable"
+            },
+            "execution": {
+              "status": "queued"
+            },
+            "host_id": "p83gf8nddmzb8qcj4h7v",
+            "host_incarnation": "vszqzvset9jjgd37tgtm",
+            "label": "member-T001-R1-A",
+            "operation_id": "4rckeg54497wbh1g5cby",
+            "origin": {
+              "tool_call_id": "cz2ayz1e0zvsyqf8dnz2v",
+              "turn_id": "97yt93846x1w8nxn9tj0"
+            },
+            "parent_task_message_id": "e35mp0d7dx4wzn19gfgn",
+            "revision": 1,
+            "target": {
+              "agent_id": "svmcb78nfph9r52dt13t",
+              "session_id": "5csxargv7ayxgb95jvdk"
+            },
+            "task_message_id": "njb7pbcy9xhdcn1e5nbb"
+          },
+          "task_message_id": "njb7pbcy9xhdcn1e5nbb"
+        },
+        "B": {
+          "agent_id": "svmcb78nfph9r52dt13t",
+          "host_id": "p83gf8nddmzb8qcj4h7v",
+          "host_incarnation": "vszqzvset9jjgd37tgtm",
+          "message_id": "q7c72pd80xr8av5f0gj2",
+          "operation_id": "wvse7chtmag7060t45ve",
+          "result": {
+            "accepted": {
+              "controller_revision": 1,
+              "delivery": "accepted",
+              "queue": "next-turn"
+            },
+            "steps": {
+              "message": {
+                "status": "succeeded"
+              },
+              "session": {
+                "status": "succeeded"
+              }
+            }
+          },
+          "session_id": "2vxjasf7jj8375jad0ce",
+          "snapshot": {
+            "accepted_at": "2027-01-01T00:59:04.580420456Z",
+            "caller": {
+              "agent_id": "eq648ftdqxa0ptnrcs8k",
+              "session_id": "dhfsv261dn4mzbaxe81q"
+            },
+            "delivery": {
+              "status": "not_applicable"
+            },
+            "execution": {
+              "status": "queued"
+            },
+            "host_id": "p83gf8nddmzb8qcj4h7v",
+            "host_incarnation": "vszqzvset9jjgd37tgtm",
+            "label": "member-T001-R1-B",
+            "operation_id": "wvse7chtmag7060t45ve",
+            "origin": {
+              "tool_call_id": "ch112vaxxtaj88err0tc7",
+              "turn_id": "97yt93846x1w8nxn9tj0"
+            },
+            "parent_task_message_id": "e35mp0d7dx4wzn19gfgn",
+            "revision": 1,
+            "target": {
+              "agent_id": "svmcb78nfph9r52dt13t",
+              "session_id": "2vxjasf7jj8375jad0ce"
+            },
+            "task_message_id": "q7c72pd80xr8av5f0gj2"
+          },
+          "task_message_id": "q7c72pd80xr8av5f0gj2"
+        }
+      },
+      "completed_children": [
+        "B",
+        "A"
+      ],
+      "member_notes": [
+        "B",
+        "A"
+      ]
+    },
+    "T000:R2": {
+      "stage": {},
+      "receipt": {
+        "action_id": "83c19cef52ab854603d81eafefe4a537",
+        "assignment_id": "ba1b65dcb01ff4bf88e09c0dccbae059",
+        "delivery_status": "not_applicable",
+        "diagnostic": null,
+        "dispatch_status": "accepted",
+        "execution_id": "85f49e9330427b60cb2ad41d767b9304",
+        "execution_status": "queued",
+        "execution_turn_id": null,
+        "host_revision": 1,
+        "target_session_id": "xz8a1jyvjaegznner788",
+        "task_message_id": "7gx08188tk7kyzg196gj"
+      },
+      "children": {},
+      "completed_children": [],
+      "member_notes": []
+    }
+  }
+}

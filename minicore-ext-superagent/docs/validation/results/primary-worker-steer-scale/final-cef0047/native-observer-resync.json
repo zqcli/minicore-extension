@@ -1,0 +1,306 @@
+[
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:20:17.657742145Z",
+    "level": "WARN",
+    "scope": "HOST",
+    "service": "minicore-host",
+    "component": "host.observation",
+    "event": "observation.resync_required",
+    "message": "Observation subscription ended and requires resync",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "fault_type": "HOST_OBSERVATION_RESYNC_REQUIRED",
+    "fault_code": 1503,
+    "attributes": {
+      "connection_number": 0,
+      "subscription_id": "jqrsyqbyreaq8h3xxpt8"
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:20:20.863660417Z",
+    "level": "WARN",
+    "scope": "HOST",
+    "service": "minicore-host",
+    "component": "host.observation",
+    "event": "observation.resync_required",
+    "message": "Observation subscription ended and requires resync",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "fault_type": "HOST_OBSERVATION_RESYNC_REQUIRED",
+    "fault_code": 1503,
+    "attributes": {
+      "connection_number": 0,
+      "subscription_id": "ey6p0v380q4hxd6zn53e"
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:20:39.238558534Z",
+    "level": "WARN",
+    "scope": "HOST",
+    "service": "minicore-host",
+    "component": "host.observation",
+    "event": "observation.resync_required",
+    "message": "Observation subscription ended and requires resync",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "fault_type": "HOST_OBSERVATION_RESYNC_REQUIRED",
+    "fault_code": 1503,
+    "attributes": {
+      "connection_number": 0,
+      "subscription_id": "1p1a8pvbnt2rvaztn28n"
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:20:43.489253475Z",
+    "level": "WARN",
+    "scope": "HOST",
+    "service": "minicore-host",
+    "component": "host.observation",
+    "event": "observation.resync_required",
+    "message": "Observation subscription ended and requires resync",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "fault_type": "HOST_OBSERVATION_RESYNC_REQUIRED",
+    "fault_code": 1503,
+    "attributes": {
+      "connection_number": 0,
+      "subscription_id": "cyvajx4nvwgssc44k8jg"
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:03.524259983Z",
+    "level": "WARN",
+    "scope": "HOST",
+    "service": "minicore-host",
+    "component": "host.observation",
+    "event": "observation.resync_required",
+    "message": "Observation subscription ended and requires resync",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "fault_type": "HOST_OBSERVATION_RESYNC_REQUIRED",
+    "fault_code": 1503,
+    "attributes": {
+      "connection_number": 0,
+      "subscription_id": "n5gdkaax5gjebcw9a7cx"
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:03.813028771Z",
+    "level": "WARN",
+    "scope": "HOST",
+    "service": "minicore-host",
+    "component": "host.observation",
+    "event": "observation.resync_required",
+    "message": "Observation subscription ended and requires resync",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "fault_type": "HOST_OBSERVATION_RESYNC_REQUIRED",
+    "fault_code": 1503,
+    "attributes": {
+      "connection_number": 0,
+      "subscription_id": "ydd0vsf4d7bgj2jaq9df"
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:09.077407999Z",
+    "level": "WARN",
+    "scope": "HOST",
+    "service": "minicore-host",
+    "component": "host.observation",
+    "event": "observation.resync_required",
+    "message": "Observation subscription ended and requires resync",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "fault_type": "HOST_OBSERVATION_RESYNC_REQUIRED",
+    "fault_code": 1503,
+    "attributes": {
+      "connection_number": 0,
+      "subscription_id": "zy26833r4919ygzegdpg"
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:20.13333959Z",
+    "level": "WARN",
+    "scope": "HOST",
+    "service": "minicore-host",
+    "component": "host.observation",
+    "event": "observation.resync_required",
+    "message": "Observation subscription ended and requires resync",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "fault_type": "HOST_OBSERVATION_RESYNC_REQUIRED",
+    "fault_code": 1503,
+    "attributes": {
+      "connection_number": 0,
+      "subscription_id": "24y5vy1k16c11hm7jfrc"
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:25.321995685Z",
+    "level": "WARN",
+    "scope": "HOST",
+    "service": "minicore-host",
+    "component": "host.observation",
+    "event": "observation.resync_required",
+    "message": "Observation subscription ended and requires resync",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "fault_type": "HOST_OBSERVATION_RESYNC_REQUIRED",
+    "fault_code": 1503,
+    "attributes": {
+      "connection_number": 0,
+      "subscription_id": "k4b16vd32kc9n513shae"
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:44.462263963Z",
+    "level": "WARN",
+    "scope": "HOST",
+    "service": "minicore-host",
+    "component": "host.observation",
+    "event": "observation.resync_required",
+    "message": "Observation subscription ended and requires resync",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "fault_type": "HOST_OBSERVATION_RESYNC_REQUIRED",
+    "fault_code": 1503,
+    "attributes": {
+      "connection_number": 0,
+      "subscription_id": "y2w5v1y2xgcmqd1qha2y"
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:45.083949489Z",
+    "level": "WARN",
+    "scope": "HOST",
+    "service": "minicore-host",
+    "component": "host.observation",
+    "event": "observation.resync_required",
+    "message": "Observation subscription ended and requires resync",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "fault_type": "HOST_OBSERVATION_RESYNC_REQUIRED",
+    "fault_code": 1503,
+    "attributes": {
+      "connection_number": 0,
+      "subscription_id": "x9es2z0swzn09vmx5mcb"
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:49.485008578Z",
+    "level": "WARN",
+    "scope": "HOST",
+    "service": "minicore-host",
+    "component": "host.observation",
+    "event": "observation.resync_required",
+    "message": "Observation subscription ended and requires resync",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "fault_type": "HOST_OBSERVATION_RESYNC_REQUIRED",
+    "fault_code": 1503,
+    "attributes": {
+      "connection_number": 0,
+      "subscription_id": "480399rmj0j893jbwqpa"
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:05.394125037Z",
+    "level": "WARN",
+    "scope": "HOST",
+    "service": "minicore-host",
+    "component": "host.observation",
+    "event": "observation.resync_required",
+    "message": "Observation subscription ended and requires resync",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "fault_type": "HOST_OBSERVATION_RESYNC_REQUIRED",
+    "fault_code": 1503,
+    "attributes": {
+      "connection_number": 0,
+      "subscription_id": "xdm8g304a3drqej0bnm2"
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:05.874291575Z",
+    "level": "WARN",
+    "scope": "HOST",
+    "service": "minicore-host",
+    "component": "host.observation",
+    "event": "observation.resync_required",
+    "message": "Observation subscription ended and requires resync",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "fault_type": "HOST_OBSERVATION_RESYNC_REQUIRED",
+    "fault_code": 1503,
+    "attributes": {
+      "connection_number": 0,
+      "subscription_id": "1vwgnrhwh5ewwydmq0s7"
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:32.281194761Z",
+    "level": "WARN",
+    "scope": "HOST",
+    "service": "minicore-host",
+    "component": "host.observation",
+    "event": "observation.resync_required",
+    "message": "Observation subscription ended and requires resync",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "fault_type": "HOST_OBSERVATION_RESYNC_REQUIRED",
+    "fault_code": 1503,
+    "attributes": {
+      "connection_number": 0,
+      "subscription_id": "tfrvbz1s0ex1d5sk8gez"
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:23:32.260952953Z",
+    "level": "WARN",
+    "scope": "HOST",
+    "service": "minicore-host",
+    "component": "host.observation",
+    "event": "observation.resync_required",
+    "message": "Observation subscription ended and requires resync",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "hje6scwz7egtgy26m959",
+    "fault_type": "HOST_OBSERVATION_RESYNC_REQUIRED",
+    "fault_code": 1503,
+    "attributes": {
+      "connection_number": 0,
+      "subscription_id": "wyxgpqj5rzbaw0cd6vyc"
+    }
+  }
+]

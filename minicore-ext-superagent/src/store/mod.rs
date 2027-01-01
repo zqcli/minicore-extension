@@ -12,6 +12,8 @@ mod tasks;
 #[cfg(test)]
 mod tests;
 mod views;
+pub(crate) use schedule::current as schedule_current;
+pub(crate) use tasks::normalize_executor;
 
 pub struct Store {
     pub(crate) conn: Connection,
@@ -182,8 +184,15 @@ impl Store {
         let mut conn = Connection::open(path)?;
         conn.busy_timeout(std::time::Duration::from_secs(2))?;
         let version: i64 = conn.pragma_query_value(None, "user_version", |r| r.get(0))?;
-        ensure!(version==3 || version==0 && conn.query_row("SELECT count(*) FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%'",[],|r|r.get::<_,i64>(0))?==0,"unsupported database schema; original not modified");
-        conn.execute_batch("PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL;")?;
+        ensure!(matches!(version, 3..=5) || version==0 && conn.query_row("SELECT count(*) FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%'",[],|r|r.get::<_,i64>(0))?==0,"unsupported database schema; original not modified");
+        conn.execute_batch("PRAGMA journal_mode=WAL;")?;
+        // Rebuild referenced tables only during an offline, atomic upgrade.
+        let upgrading = matches!(version, 3 | 4);
+        conn.pragma_update(None, "foreign_keys", !upgrading)?;
+        // While rebuilding a table, a retained knowledge trigger may temporarily
+        // refer to its old name. Do not rewrite/validate unrelated SQL objects
+        // on RENAME. knowledge::init recreates triggers on the rebuilt tables.
+        conn.pragma_update(None, "legacy_alter_table", upgrading)?;
         let tx = conn.transaction()?;
         if version == 0 {
             tx.execute_batch(include_str!("schema.sql"))?;
@@ -191,14 +200,36 @@ impl Store {
                 "INSERT INTO threads VALUES(?1,'main_chat','Chat',?2)",
                 params![MAIN_THREAD, now_ms()],
             )?;
+        } else if version == 3 {
+            tx.execute_batch(include_str!("migration_v3.sql"))?;
         }
+        if upgrading {
+            tx.execute_batch(include_str!("migration_v4.sql"))?;
+        }
+        // Additive indexes apply to upgraded ledgers as well as new ones.
+        tx.execute_batch(
+            "CREATE INDEX IF NOT EXISTS exec_active_session ON executions(host_id,host_incarnation,target_session_id)
+             WHERE execution_status IN('queued','running') AND task_message_id IS NOT NULL;
+             CREATE INDEX IF NOT EXISTS exec_native_origin ON executions(host_id,host_incarnation,router_session_id,router_turn_id,native_call_id);",
+        )?;
         crate::knowledge::init(&tx)?;
+        if upgrading {
+            ensure!(
+                tx.query_row("SELECT count(*) FROM pragma_foreign_key_check", [], |r| r
+                    .get::<_, i64>(
+                    0
+                ))? == 0,
+                "invalid migrated foreign keys"
+            );
+        }
         tx.commit()?;
+        conn.pragma_update(None, "legacy_alter_table", false)?;
+        conn.pragma_update(None, "foreign_keys", true)?;
         Ok(Self { conn })
     }
     pub fn pending_count(&self) -> Result<i64> {
         Ok(self.conn.query_row(
-            "SELECT count(*) FROM events WHERE state='pending' AND priority IN(1,2)",
+            "SELECT count(*) FROM events WHERE state='pending' AND priority IN(1,2) AND kind!='schedule_execute' AND NOT (kind='schedule_notify' AND json_extract(payload,'$.action.target.kind')='worker')",
             [],
             |r| r.get(0),
         )?)

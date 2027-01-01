@@ -1,0 +1,23 @@
+{
+  "process_interruption": "SIGKILL of isolated Host during live worker model request",
+  "inference": "loopback scripted provider",
+  "persisted_before_crash": [
+    "report_id",
+    "task_id",
+    "execution_id",
+    "summary",
+    "evidence",
+    "next_step",
+    "native_turn_id"
+  ],
+  "exact_progress_survived": true,
+  "post_restart_execution_state": [
+    "running",
+    "not_applicable",
+    "unknown"
+  ],
+  "second_execution_rows": 0,
+  "false_final_answers": 0,
+  "unrelated_new_question_handled": true,
+  "not_tested": "No autonomous recovery or model resume decision is expected or claimed."
+}

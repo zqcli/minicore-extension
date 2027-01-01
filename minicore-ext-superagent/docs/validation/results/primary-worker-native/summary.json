@@ -1,0 +1,188 @@
+{
+  "classification": "Actual Linux Host and Extension with a local scripted inference provider. This is a protocol/permission/ledger integration test, not a score of autonomous reasoning.",
+  "host_release_pin": "56b51eb547e5c84314366f63ee76149053c3d924",
+  "host_local_source": "f156b48",
+  "extension_production_source": "91db424",
+  "extension_role_source": "578faf3",
+  "repetitions": [
+    {
+      "binary_sha256": {
+        "host": "d1c14599591fc8eb9f90d7031afbb7515b34b62cf892b3d29b848a546e78d1fa",
+        "extension": "b8fb2bc5a6c7ac374c205a6efcf62faf6693506580b48fe328aa37ee14ff2de7"
+      },
+      "unchanged_binaries": true,
+      "primary_model_override": [
+        "fixture-primary-override",
+        "high"
+      ],
+      "member_models": {
+        "A": [
+          "fixture-member-alt",
+          "high"
+        ],
+        "B": [
+          "fixture-member",
+          null
+        ],
+        "A-round2": [
+          "fixture-member",
+          null
+        ],
+        "C": [
+          "fixture-member",
+          null
+        ]
+      },
+      "baseline_session_after": "provider/worker",
+      "baseline_reasoning_after": "auto",
+      "actual_child_delegations": 4,
+      "actual_member_sessions": 3,
+      "all_primary_native_agent_actions": [
+        "control",
+        "create",
+        "delegate",
+        "inspect",
+        "send",
+        "wait"
+      ],
+      "same_live_memory_member_redelegated": true,
+      "cancelled_only_C": true,
+      "native_ownership_and_child_results_verified": true,
+      "sibling_sends_delivered": 2,
+      "primary_member_bidirectional_messages": 4,
+      "primary_router_bidirectional_messages": 2,
+      "member_inspection_of_parent_denied": true,
+      "member_superagent_tools_absent": true,
+      "member_grandchild_refused": true,
+      "member_direct_router_refused": true,
+      "primary_disabling_leaf_boundary_refused": true,
+      "business_tasks": 1,
+      "business_assignments": 1,
+      "business_executions": 1,
+      "business_ready_reports": 1,
+      "unrelated_raw_input_absent": true,
+      "actual_native_host": "0.28.1",
+      "inference": "scripted local provider"
+    },
+    {
+      "binary_sha256": {
+        "host": "d1c14599591fc8eb9f90d7031afbb7515b34b62cf892b3d29b848a546e78d1fa",
+        "extension": "b8fb2bc5a6c7ac374c205a6efcf62faf6693506580b48fe328aa37ee14ff2de7"
+      },
+      "unchanged_binaries": true,
+      "primary_model_override": [
+        "fixture-primary-override",
+        "high"
+      ],
+      "member_models": {
+        "A": [
+          "fixture-member-alt",
+          "high"
+        ],
+        "B": [
+          "fixture-member",
+          null
+        ],
+        "A-round2": [
+          "fixture-member",
+          null
+        ],
+        "C": [
+          "fixture-member",
+          null
+        ]
+      },
+      "baseline_session_after": "provider/worker",
+      "baseline_reasoning_after": "auto",
+      "actual_child_delegations": 4,
+      "actual_member_sessions": 3,
+      "all_primary_native_agent_actions": [
+        "control",
+        "create",
+        "delegate",
+        "inspect",
+        "send",
+        "wait"
+      ],
+      "same_live_memory_member_redelegated": true,
+      "cancelled_only_C": true,
+      "native_ownership_and_child_results_verified": true,
+      "sibling_sends_delivered": 2,
+      "primary_member_bidirectional_messages": 4,
+      "primary_router_bidirectional_messages": 2,
+      "member_inspection_of_parent_denied": true,
+      "member_superagent_tools_absent": true,
+      "member_grandchild_refused": true,
+      "member_direct_router_refused": true,
+      "primary_disabling_leaf_boundary_refused": true,
+      "business_tasks": 1,
+      "business_assignments": 1,
+      "business_executions": 1,
+      "business_ready_reports": 1,
+      "unrelated_raw_input_absent": true,
+      "actual_native_host": "0.28.1",
+      "inference": "scripted local provider"
+    },
+    {
+      "binary_sha256": {
+        "host": "d1c14599591fc8eb9f90d7031afbb7515b34b62cf892b3d29b848a546e78d1fa",
+        "extension": "b8fb2bc5a6c7ac374c205a6efcf62faf6693506580b48fe328aa37ee14ff2de7"
+      },
+      "unchanged_binaries": true,
+      "primary_model_override": [
+        "fixture-primary-override",
+        "high"
+      ],
+      "member_models": {
+        "A": [
+          "fixture-member-alt",
+          "high"
+        ],
+        "B": [
+          "fixture-member",
+          null
+        ],
+        "A-round2": [
+          "fixture-member",
+          null
+        ],
+        "C": [
+          "fixture-member",
+          null
+        ]
+      },
+      "baseline_session_after": "provider/worker",
+      "baseline_reasoning_after": "auto",
+      "actual_child_delegations": 4,
+      "actual_member_sessions": 3,
+      "all_primary_native_agent_actions": [
+        "control",
+        "create",
+        "delegate",
+        "inspect",
+        "send",
+        "wait"
+      ],
+      "same_live_memory_member_redelegated": true,
+      "cancelled_only_C": true,
+      "native_ownership_and_child_results_verified": true,
+      "sibling_sends_delivered": 2,
+      "primary_member_bidirectional_messages": 4,
+      "primary_router_bidirectional_messages": 2,
+      "member_inspection_of_parent_denied": true,
+      "member_superagent_tools_absent": true,
+      "member_grandchild_refused": true,
+      "member_direct_router_refused": true,
+      "primary_disabling_leaf_boundary_refused": true,
+      "business_tasks": 1,
+      "business_assignments": 1,
+      "business_executions": 1,
+      "business_ready_reports": 1,
+      "unrelated_raw_input_absent": true,
+      "actual_native_host": "0.28.1",
+      "inference": "scripted local provider"
+    }
+  ],
+  "result": "3/3 passes",
+  "previous_diagnostic": "The first positive path passed. Before the final repeat, three enhanced negative-test runs rejected member recursion as expected, but the fixture initially did not recognize the exact denial text. Corrected the assertion to check the actual denial (without changing production)."
+}

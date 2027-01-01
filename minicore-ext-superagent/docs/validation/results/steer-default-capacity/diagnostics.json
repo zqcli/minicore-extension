@@ -1,0 +1,106 @@
+[
+  {
+    "attempt": "stock-capacity-initial",
+    "pass_result": false,
+    "first_model_error": "KeyError('sender')",
+    "model_request_counts": {
+      "R": 53,
+      "W00": 2,
+      "W01": 2,
+      "W02": 2,
+      "W03": 2,
+      "W04": 2,
+      "W05": 2,
+      "W06": 2,
+      "W07": 3,
+      "W08": 2,
+      "W09": 2
+    },
+    "observed_message_count": 7,
+    "actual_native_admissions": 10,
+    "actual_compaction_events": 0,
+    "actual_observation_resync_events": 1,
+    "native_capacity_faults": [],
+    "affected_test_boundary": "Ordinary historical agent InputContext has authoritative source.source; optional top-level sender was not always present. Fixture corrected."
+  },
+  {
+    "attempt": "stock-capacity-r2",
+    "pass_result": false,
+    "first_model_error": "AssertionError(('W04', ('W04', 'R', 1, 'request'), 'wrong destination or unexpected marker'))",
+    "model_request_counts": {
+      "R": 113,
+      "W00": 34,
+      "W01": 35,
+      "W02": 2,
+      "W03": 33,
+      "W04": 32,
+      "W05": 34,
+      "W06": 33,
+      "W07": 35,
+      "W08": 35,
+      "W09": 35,
+      "B": 105,
+      "A": 42
+    },
+    "observed_message_count": 62,
+    "actual_native_admissions": 12,
+    "actual_compaction_events": 10,
+    "actual_observation_resync_events": 16,
+    "native_capacity_faults": [],
+    "affected_test_boundary": "Test repeatedly issued inspect while waiting for operator snapshots, causing artificial tool/context load; actual compaction/resync observed and one target not active at snapshot. Not a successful stock capacity check. Replaced the test busy-loop with controlled in-flight inference and actual message/phase waits, no product modification."
+  },
+  {
+    "attempt": "stock-capacity-r3",
+    "pass_result": false,
+    "first_model_error": "AssertionError({'raw': 'no unique active execution for session'})",
+    "model_request_counts": {
+      "R": 53,
+      "W00": 5,
+      "W01": 5,
+      "W02": 3,
+      "W03": 3,
+      "W04": 3,
+      "W05": 3,
+      "W06": 3,
+      "W07": 3,
+      "W08": 3,
+      "W09": 3,
+      "B": 2,
+      "A": 2
+    },
+    "observed_message_count": 14,
+    "actual_native_admissions": 12,
+    "actual_compaction_events": 0,
+    "actual_observation_resync_events": 2,
+    "native_capacity_faults": [
+      {
+        "schema_version": 1,
+        "timestamp": "2027-01-01T00:59:38.836259351Z",
+        "level": "WARN",
+        "scope": "SESSION",
+        "service": "minicore-host",
+        "component": "agent.delegation",
+        "event": "delegation.capacity_rejected",
+        "message": "Delegation rejected because active delegation capacity limit was reached",
+        "service_version": "0.28.1",
+        "host_id": "8h1mhn6cy4qyny16xyry",
+        "host_incarnation": "1vk00k9mpvkzbgdf0pg8",
+        "agent_id": "ytszpgctscgcrsvyddkq",
+        "session_id": "rabwwkr9a63q76a18hx4",
+        "turn_id": "swk31xevc66em5pywqb9",
+        "tool_call_id": "c2rtf4wxkc7g6zcastdgx",
+        "fault_type": "SESSION_BUSY",
+        "fault_code": 3103,
+        "diagnostic_id": "d_wsyb5am4",
+        "attributes": {
+          "active_delegations": 12,
+          "delegated_by": "rabwwkr9a63q76a18hx4",
+          "delegated_by_agent": "ytszpgctscgcrsvyddkq",
+          "delegation_name": "capacity-member-C",
+          "max_active_delegations": 12
+        }
+      }
+    ],
+    "affected_test_boundary": "Real 3103 at stock capacity was observed. Foreign child send was fail-closed with plain denial text \"no unique active execution for session\"; old negative assertion expected a JSON error envelope. Fixture recognizes exact plain denial now."
+  }
+]

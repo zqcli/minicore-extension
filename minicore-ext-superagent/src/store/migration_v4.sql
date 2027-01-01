@@ -1,0 +1,21 @@
+-- Foreign keys are disabled and legacy_alter_table is enabled for this transaction. Store::open reinitializes knowledge triggers and checks foreign keys before commit.
+ALTER TABLE tasks ADD COLUMN executor TEXT NOT NULL DEFAULT '{"kind":"agent"}';
+CREATE TABLE schedules_v5(id TEXT PRIMARY KEY,task_id TEXT REFERENCES tasks(id),spec TEXT NOT NULL,enabled INTEGER NOT NULL,epoch INTEGER NOT NULL CHECK(epoch>0),next_due_at INTEGER,last_checked_at INTEGER,last_outcome TEXT,end_at INTEGER,end_requested INTEGER NOT NULL DEFAULT 0,action TEXT NOT NULL DEFAULT '{"kind":"legacy"}',CHECK(task_id IS NOT NULL OR json_extract(action,'$.kind')='notify'));
+INSERT INTO schedules_v5(rowid,id,task_id,spec,enabled,epoch,next_due_at,last_checked_at,last_outcome,end_at,end_requested,action) SELECT rowid,id,task_id,spec,enabled,epoch,next_due_at,last_checked_at,last_outcome,end_at,end_requested,'{"kind":"legacy"}' FROM schedules;
+DROP TABLE schedules;
+ALTER TABLE schedules_v5 RENAME TO schedules;
+CREATE TABLE executions_v5(id TEXT PRIMARY KEY,assignment_id TEXT NOT NULL REFERENCES assignments(id),origin_event_id TEXT NOT NULL REFERENCES events(id),item_id TEXT REFERENCES event_items(id),task_id TEXT REFERENCES tasks(id),task_revision INTEGER,host_id TEXT NOT NULL,host_incarnation TEXT NOT NULL,router_session_id TEXT NOT NULL,router_turn_id TEXT,tool_call_id TEXT,native_call_id TEXT,action_id TEXT NOT NULL UNIQUE,task_message_id TEXT,target_session_id TEXT,execution_turn_id TEXT,dispatch_status TEXT NOT NULL,execution_status TEXT NOT NULL,delivery_status TEXT NOT NULL,host_revision INTEGER,contract TEXT NOT NULL,native_result_preview TEXT,prepared_at INTEGER NOT NULL,settled_at INTEGER,diagnostic TEXT,stop_requested INTEGER NOT NULL DEFAULT 0,dispatch_origin TEXT NOT NULL DEFAULT 'live',native_operation_id TEXT,CHECK((dispatch_origin='live' AND router_turn_id IS NOT NULL AND tool_call_id IS NOT NULL) OR (dispatch_origin IN('root','command') AND ((router_turn_id IS NULL)=(tool_call_id IS NULL)) AND native_call_id IS NULL)));
+INSERT INTO executions_v5(rowid,id,assignment_id,origin_event_id,item_id,task_id,task_revision,host_id,host_incarnation,router_session_id,router_turn_id,tool_call_id,native_call_id,action_id,task_message_id,target_session_id,execution_turn_id,dispatch_status,execution_status,delivery_status,host_revision,contract,native_result_preview,prepared_at,settled_at,diagnostic,stop_requested,dispatch_origin,native_operation_id) SELECT rowid,id,assignment_id,origin_event_id,item_id,task_id,task_revision,host_id,host_incarnation,router_session_id,router_turn_id,tool_call_id,native_call_id,action_id,task_message_id,target_session_id,execution_turn_id,dispatch_status,execution_status,delivery_status,host_revision,contract,native_result_preview,prepared_at,settled_at,diagnostic,stop_requested,'live',NULL FROM executions;
+DROP TABLE executions;
+ALTER TABLE executions_v5 RENAME TO executions;
+CREATE TABLE reports_v5(id TEXT PRIMARY KEY,task_id TEXT REFERENCES tasks(id),execution_id TEXT NOT NULL REFERENCES executions(id),task_revision INTEGER,source_event_id TEXT NOT NULL REFERENCES events(id),kind TEXT NOT NULL,summary TEXT NOT NULL,evidence TEXT NOT NULL,details TEXT NOT NULL,created_at INTEGER NOT NULL,turn_id TEXT,report_call_id TEXT,CHECK((turn_id IS NULL)=(report_call_id IS NULL)),UNIQUE(execution_id,turn_id,report_call_id));
+INSERT INTO reports_v5(rowid,id,task_id,execution_id,task_revision,source_event_id,kind,summary,evidence,details,created_at,turn_id,report_call_id) SELECT rowid,id,task_id,execution_id,task_revision,source_event_id,kind,summary,evidence,details,created_at,turn_id,report_call_id FROM reports;
+DROP TABLE reports;
+ALTER TABLE reports_v5 RENAME TO reports;
+CREATE INDEX schedules_due ON schedules(enabled,next_due_at);
+CREATE INDEX schedules_task ON schedules(task_id,id);
+CREATE UNIQUE INDEX executions_native ON executions(host_id,host_incarnation,task_message_id) WHERE task_message_id IS NOT NULL;
+CREATE INDEX executions_origin ON executions(origin_event_id,item_id); CREATE INDEX exec_task ON executions(task_id,task_revision);
+CREATE UNIQUE INDEX reports_command_terminal ON reports(execution_id) WHERE turn_id IS NULL AND report_call_id IS NULL;
+CREATE INDEX reports_task ON reports(task_id,created_at,id);
+PRAGMA user_version=5;

@@ -1,0 +1,51 @@
+{
+  "sample_wall_ns": 1798765621858932975,
+  "native_peak_event": {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:04:48.920110735Z",
+    "level": "INFO",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.started",
+    "message": "Delegated task accepted",
+    "service_version": "0.28.1",
+    "host_id": "bjqd1mn7nxpyhn1geytd",
+    "host_incarnation": "z8xhwwr9fh75z09cndps",
+    "agent_id": "agsgz7w5zv4dzgv8kndh",
+    "session_id": "jrjyana3c6eshwq720mv",
+    "message_id": "ekmgywx27jn1v3ey82b6",
+    "attributes": {
+      "active_delegations": 31,
+      "allow_delegation": false,
+      "delegated_by": "6sspy8xb3k8a9tckj97h",
+      "delegated_by_agent": "mw35jd8kjqc097gyda35",
+      "delegation_name": "sa-78af845788c56770e670fa840b3392db",
+      "depth": 1,
+      "origin_tool_call_id": "c7n0nsyefvkr6tm9ncd5c",
+      "origin_turn_id": "a2hbgz6j1c3q5wr9fxtz"
+    }
+  },
+  "evictions_observed": 63,
+  "evictions_closed_ok": 63,
+  "native_compaction_outcomes": [
+    "compacted",
+    "compacted",
+    "compacted"
+  ],
+  "observed_task_count": 70,
+  "report_counts": [
+    [
+      "helper_result",
+      7
+    ],
+    [
+      "progress",
+      70
+    ],
+    [
+      "ready",
+      60
+    ]
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "commands": {
+    "ci-summary": {
+      "revision": "v1",
+      "program": "/usr/bin/python3",
+      "args": ["-I", "/opt/minicore/approved/ci_summary.py"],
+      "cwd": "/var/lib/minicore/ci-summary",
+      "timeout_secs": 120
+    }
+  }
+}

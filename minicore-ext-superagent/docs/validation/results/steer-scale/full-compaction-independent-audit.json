@@ -1,0 +1,216 @@
+{
+  "core_correlated": 840,
+  "requests": 420,
+  "replies": 420,
+  "unmatched": [],
+  "scripted_text_checks": 420,
+  "scripted_text_errors": [],
+  "queue_counts": {
+    "next-step": 840
+  },
+  "relations": {
+    "parent": 300,
+    "peer": 240,
+    "child": 300
+  },
+  "same_recipient_queue_groups": 181,
+  "order_inversions": [],
+  "issued_to_accepted_ms": {
+    "n": 840,
+    "min": 9.901,
+    "p50": 442.674,
+    "p95": 745.845,
+    "p99": 987.381,
+    "max": 1060.041
+  },
+  "issued_to_ack_observed_ms": {
+    "n": 840,
+    "min": 30.97,
+    "p50": 455.264,
+    "p95": 780.395,
+    "p99": 1057.202,
+    "max": 1726.865
+  },
+  "issued_to_recipient_model_ms": {
+    "n": 840,
+    "min": 141.066,
+    "p50": 1162.207,
+    "p95": 4876.515,
+    "p99": 5314.656,
+    "max": 5866.913
+  },
+  "request_to_reply_model_ms": {
+    "n": 420,
+    "min": 1450.613,
+    "p50": 4762.647,
+    "p95": 6438.714,
+    "p99": 7522.69,
+    "max": 7800.366
+  },
+  "recipient_input_before_sender_observed_ack": 9,
+  "observer_missing": [],
+  "denied_attempts": [],
+  "incomplete_attempts": [
+    {
+      "marker": "T068:R1|P>A|check1",
+      "native_accepted": true
+    },
+    {
+      "marker": "T061:R1|P>A|check1",
+      "native_accepted": true
+    },
+    {
+      "marker": "T066:R1|P>A|check1",
+      "native_accepted": true
+    },
+    {
+      "marker": "T060:R1|P>A|check1",
+      "native_accepted": true
+    },
+    {
+      "marker": "T069:R1|P>A|check1",
+      "native_accepted": true
+    },
+    {
+      "marker": "T064:R1|P>A|check1",
+      "native_accepted": true
+    },
+    {
+      "marker": "T062:R1|P>A|check1",
+      "native_accepted": true
+    },
+    {
+      "marker": "T063:R1|P>A|check1",
+      "native_accepted": true
+    },
+    {
+      "marker": "T065:R1|P>A|check1",
+      "native_accepted": true
+    },
+    {
+      "marker": "T068:R1|P>B|check1",
+      "native_accepted": true
+    },
+    {
+      "marker": "T067:R1|P>A|check1",
+      "native_accepted": true
+    },
+    {
+      "marker": "T061:R1|P>B|check1",
+      "native_accepted": true
+    },
+    {
+      "marker": "T064:R1|P>B|check1",
+      "native_accepted": true
+    },
+    {
+      "marker": "T066:R1|P>B|check1",
+      "native_accepted": true
+    },
+    {
+      "marker": "T069:R1|P>B|check1",
+      "native_accepted": true
+    },
+    {
+      "marker": "T060:R1|P>B|check1",
+      "native_accepted": true
+    },
+    {
+      "marker": "T068:R1|P>A|check2",
+      "native_accepted": true
+    },
+    {
+      "marker": "T065:R1|P>B|check1",
+      "native_accepted": true
+    },
+    {
+      "marker": "T063:R1|P>B|check1",
+      "native_accepted": true
+    },
+    {
+      "marker": "T062:R1|P>B|check1",
+      "native_accepted": true
+    },
+    {
+      "marker": "T067:R1|P>B|check1",
+      "native_accepted": true
+    },
+    {
+      "marker": "T061:R1|P>A|check2",
+      "native_accepted": true
+    },
+    {
+      "marker": "T064:R1|P>A|check2",
+      "native_accepted": true
+    },
+    {
+      "marker": "T066:R1|P>A|check2",
+      "native_accepted": true
+    },
+    {
+      "marker": "T060:R1|P>A|check2",
+      "native_accepted": true
+    },
+    {
+      "marker": "T069:R1|P>A|check2",
+      "native_accepted": true
+    },
+    {
+      "marker": "T067:R1|P>A|check2",
+      "native_accepted": true
+    },
+    {
+      "marker": "T063:R1|P>A|check2",
+      "native_accepted": true
+    },
+    {
+      "marker": "T068:R1|P>B|check2",
+      "native_accepted": true
+    },
+    {
+      "marker": "T062:R1|P>A|check2",
+      "native_accepted": true
+    },
+    {
+      "marker": "T065:R1|P>A|check2",
+      "native_accepted": true
+    },
+    {
+      "marker": "T061:R1|P>B|check2",
+      "native_accepted": true
+    },
+    {
+      "marker": "T066:R1|P>B|check2",
+      "native_accepted": true
+    },
+    {
+      "marker": "T064:R1|P>B|check2",
+      "native_accepted": true
+    },
+    {
+      "marker": "T060:R1|P>B|check2",
+      "native_accepted": true
+    },
+    {
+      "marker": "T067:R1|P>B|check2",
+      "native_accepted": true
+    },
+    {
+      "marker": "T069:R1|P>B|check2",
+      "native_accepted": true
+    },
+    {
+      "marker": "T063:R1|P>B|check2",
+      "native_accepted": true
+    },
+    {
+      "marker": "T062:R1|P>B|check2",
+      "native_accepted": true
+    },
+    {
+      "marker": "T065:R1|P>B|check2",
+      "native_accepted": true
+    }
+  ],
+  "all_attempts": 880
+}

@@ -1,0 +1,244 @@
+{
+  "all_explicit_steer_send": 1022,
+  "actual_accepted_and_model_observed": 1022,
+  "actual_correlated_semantic_replies": 511,
+  "core_message_timing_ms": {
+    "accept_to_bound_diagnostic_emission": {
+      "n": 1022,
+      "p50": 327.05,
+      "p95": 4216.015,
+      "p99": 4795.98,
+      "max": 5098.293,
+      "min": 0.42
+    },
+    "diagnostic_bound_emission_to_first_model": {
+      "n": 1022,
+      "p50": 18.369,
+      "p95": 100.827,
+      "p99": 1042.011,
+      "max": 2061.756,
+      "min": 2.641
+    },
+    "emit_to_first_model_input": {
+      "n": 1022,
+      "p50": 784.909,
+      "p95": 4443.937,
+      "p99": 4943.3,
+      "max": 5298.079,
+      "min": 20.293
+    },
+    "emit_to_host_accept": {
+      "n": 1022,
+      "p50": 133.262,
+      "p95": 411.226,
+      "p99": 620.757,
+      "max": 726.052,
+      "min": 8.936
+    },
+    "emit_to_sender_receipt_observed": {
+      "n": 1022,
+      "p50": 175.587,
+      "p95": 715.663,
+      "p99": 1185.88,
+      "max": 2173.045,
+      "min": 16.543
+    },
+    "receiver_to_correlated_reply_emit": {
+      "n": 511,
+      "p50": 170.879,
+      "p95": 1148.364,
+      "p99": 1266.692,
+      "max": 2299.635,
+      "min": 0.077
+    },
+    "semantic_reply_roundtrip": {
+      "n": 511,
+      "p50": 3306.275,
+      "p95": 5441.876,
+      "p99": 6018.209,
+      "max": 6349.162,
+      "min": 126.232
+    }
+  },
+  "exact_observer_timing_ms": {
+    "accept_event_wire_observer_lag": {
+      "n": 1022,
+      "p50": 185.887,
+      "p95": 944.263,
+      "p99": 1183.487,
+      "max": 1345.608,
+      "min": 0.606
+    },
+    "accept_to_precise_bound": {
+      "n": 1022,
+      "p50": 326.971,
+      "p95": 4208.772,
+      "p99": 4794.846,
+      "max": 5098.137,
+      "min": 0.295
+    },
+    "bound_event_wire_observer_lag": {
+      "n": 1022,
+      "p50": 287.123,
+      "p95": 1009.438,
+      "p99": 1323.632,
+      "max": 1380.249,
+      "min": 4.111
+    },
+    "emit_to_host_tool_finished": {
+      "n": 1022,
+      "p50": 134.976,
+      "p95": 416.303,
+      "p99": 622.617,
+      "max": 730.372,
+      "min": 9.585
+    },
+    "precise_bound_to_first_model_input": {
+      "n": 1022,
+      "p50": 19.02,
+      "p95": 101.117,
+      "p99": 1042.147,
+      "max": 2061.841,
+      "min": 2.701
+    }
+  },
+  "all_native_accept_interarrival_ms": {
+    "n": 1021,
+    "p50": 9.921,
+    "p95": 220.099,
+    "p99": 1029.876,
+    "max": 20192.713,
+    "min": 0.137
+  },
+  "same_pair_accept_spacing_ms": {
+    "n": 438,
+    "p50": 323.69,
+    "p95": 1461.638,
+    "p99": 1851.012,
+    "max": 2744.578,
+    "min": 17.391
+  },
+  "operator_subscription_ids": [
+    "aj18mze2kc829rnr3p9g",
+    "n698gf4c15wbdyg9btfv"
+  ],
+  "host_resync_warning_count": 16,
+  "host_warning_ids_in_operator_stream": 0,
+  "actual_memory_evictions_ok": 89,
+  "read_only_wake_status_observations": [
+    {
+      "wave": "T000:R1",
+      "missing_corrections": 10,
+      "host_ready": true,
+      "observation_ready": false,
+      "root_error": null,
+      "observation_error": null,
+      "actual_router_state": "running",
+      "actual_active_turn_id": "ps4grgj3gj5xbn6y35ph",
+      "native_process_exit": null
+    },
+    {
+      "wave": "T010:R1",
+      "missing_corrections": 10,
+      "host_ready": true,
+      "observation_ready": false,
+      "root_error": null,
+      "observation_error": null,
+      "actual_router_state": "running",
+      "actual_active_turn_id": "2xtykfjh40wjrrzrk56v",
+      "native_process_exit": null
+    },
+    {
+      "wave": "T020:R1",
+      "missing_corrections": 10,
+      "host_ready": true,
+      "observation_ready": false,
+      "root_error": null,
+      "observation_error": "events.resync_required: Host fault 1503",
+      "actual_router_state": "running",
+      "actual_active_turn_id": "415pfps6253y165thamw",
+      "native_process_exit": null
+    },
+    {
+      "wave": "T030:R1",
+      "missing_corrections": 10,
+      "host_ready": true,
+      "observation_ready": false,
+      "root_error": null,
+      "observation_error": "events.subscribe: Host fault 1503",
+      "actual_router_state": "running",
+      "actual_active_turn_id": "55pt4d4qssx37gg7865x",
+      "native_process_exit": null
+    },
+    {
+      "wave": "T040:R1",
+      "missing_corrections": 10,
+      "host_ready": true,
+      "observation_ready": false,
+      "root_error": null,
+      "observation_error": "events.resync_required: Host fault 1503",
+      "actual_router_state": "running",
+      "actual_active_turn_id": "swgjz6pbeaj6f076ecvt",
+      "native_process_exit": null
+    },
+    {
+      "wave": "T050:R1",
+      "missing_corrections": 10,
+      "host_ready": true,
+      "observation_ready": false,
+      "root_error": null,
+      "observation_error": "events.resync_required: Host fault 1503",
+      "actual_router_state": "running",
+      "actual_active_turn_id": "nagakj05v86722ghqkj5",
+      "native_process_exit": null
+    },
+    {
+      "wave": "T060:R1",
+      "missing_corrections": 10,
+      "host_ready": true,
+      "observation_ready": false,
+      "root_error": null,
+      "observation_error": "events.subscribe: Host fault 1501",
+      "actual_router_state": "idle",
+      "actual_active_turn_id": null,
+      "native_process_exit": null
+    },
+    {
+      "wave": "T000:R2",
+      "missing_corrections": 1,
+      "host_ready": true,
+      "observation_ready": false,
+      "root_error": null,
+      "observation_error": "events.subscribe: Host fault 1501",
+      "actual_router_state": "idle",
+      "actual_active_turn_id": null,
+      "native_process_exit": null
+    },
+    {
+      "wave": "T000:R3",
+      "missing_corrections": 1,
+      "host_ready": true,
+      "observation_ready": false,
+      "root_error": null,
+      "observation_error": "events.subscribe: Host fault 1501",
+      "actual_router_state": "idle",
+      "actual_active_turn_id": null,
+      "native_process_exit": null
+    },
+    {
+      "wave": "AFTER_RESTART:R1",
+      "missing_corrections": 1,
+      "host_ready": true,
+      "observation_ready": true,
+      "root_error": null,
+      "observation_error": null,
+      "actual_router_state": "running",
+      "actual_active_turn_id": "hjgy1z89tq2ns0f9bkvf",
+      "native_process_exit": null
+    }
+  ],
+  "actual_1501_observation_error_with_control_ready": 3,
+  "native_bound_turns": 231,
+  "actual_provider_requests_normal": 2972,
+  "actual_provider_requests_compaction": 4
+}

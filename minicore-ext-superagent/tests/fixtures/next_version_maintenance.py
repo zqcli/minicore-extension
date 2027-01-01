@@ -13,7 +13,7 @@ import threading
 import time
 from pathlib import Path
 
-from host_executor_e2e import Script, objects, payload, tools
+from host_executor_e2e import Script, accepted_dispatch, objects, payload, tools
 from native_host import call, native, prepare, uid, wait_for, write_json
 
 
@@ -103,10 +103,11 @@ class Trace(Script):
                 return 'superagent_task',dict(action='create',event_id=ev['event_id'],title=label,goal='Verify '+label,
                                                scope='owner',project_id=self.project[label[0]])
             return 'superagent_reply',dict(kind='answer',event_id=ev['event_id'],text='Independent fixture answer.',finish_input=True)
-        if 'native_call' in v: return 'agent', v['native_call']
-        if 'task_message_id' in v:return 'superagent_inbox',dict(action='finish',event_id=self.shared['event'])
+        if 'task_message_id' in v:
+            accepted_dispatch(v)
+            return 'superagent_inbox',dict(action='finish',event_id=self.shared['event'])
         if 'task_id' in v and 'revision' in v and 'execution_id' not in v:
-            return 'superagent_assign',dict(action='prepare',task_id=v['task_id'],expected_revision=v['revision'],
+            return 'superagent_assign',dict(action='dispatch',task_id=v['task_id'],expected_revision=v['revision'],
                 event_id=self.shared['event'],executor_kind='worker',brief='Verify case:'+self.shared['label'])
         if v.get('state')=='handled' or 'direction' in v or 'reply_event_id' in v:
             return 'superagent_inbox',dict(action='claim',limit=1)

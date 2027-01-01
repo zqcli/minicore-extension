@@ -146,7 +146,15 @@ impl Paint {
             } else if app.status.is_none() {
                 "Connecting…"
             } else if app.status.as_ref().is_some_and(|v| v["host_ready"] == true) {
-                "Host ready"
+                if app
+                    .status
+                    .as_ref()
+                    .is_some_and(|v| v["observation_ready"] == false)
+                {
+                    "Host ready · view stale"
+                } else {
+                    "Host ready"
+                }
             } else {
                 "Host not ready"
             };
@@ -314,6 +322,20 @@ impl Paint {
                         field(v, "project_id")
                     ),
                 ];
+                let executor = &v["executor"];
+                if executor["kind"] == "command" {
+                    parts.push(format!(
+                        "Command · {} @ {}",
+                        field(executor, "command_id"),
+                        field(executor, "approved_version")
+                    ));
+                } else if executor["kind"] == "agent" {
+                    parts.push(format!(
+                        "Agent · {} {}",
+                        field(executor, "profile_id"),
+                        field(executor, "model")
+                    ));
+                }
                 for (k, n) in [
                     ("goal", "GOAL"),
                     ("constraints", "CONSTRAINTS"),
@@ -322,12 +344,15 @@ impl Paint {
                     ("execution", "EXECUTION · LAST RECORDED"),
                     ("needs_you", "NEEDS YOU"),
                     ("related", "RELATED INPUTS"),
-                    ("schedule", "SCHEDULE"),
                 ] {
                     let b = detail_text(v, k);
                     if !b.is_empty() {
                         parts.push(format!("\n{n}\n{b}"))
                     }
+                }
+                if let Some(rows) = v["schedules"].as_array().filter(|rows| !rows.is_empty()) {
+                    parts.push(format!("\nSCHEDULES ({}) · a to manage", rows.len()));
+                    parts.extend(rows.iter().map(super::schedules::summary));
                 }
                 self.paragraph(f, body, &parts.join("\n"), &mut a.p.top, s);
                 let mut x = rect.x;
@@ -433,7 +458,9 @@ impl Paint {
                             ),
                             if picked { s.selection() } else { s.text() },
                         );
-                        let status = if executor {
+                        let status = if field(row, "type") == "schedule" {
+                            super::schedules::summary(row)
+                        } else if executor {
                             format!(
                                 "  {} · Last seen {}",
                                 executor_state(a, row),
@@ -472,6 +499,12 @@ impl Paint {
                         let v = &items[sel];
                         let txt = if executor {
                             executor_detail(a, v)
+                        } else if field(v, "type") == "schedule" {
+                            format!(
+                                "{}\n\n{}\n\nEnter for details and available actions.",
+                                label(v),
+                                super::schedules::summary(v)
+                            )
                         } else {
                             format!(
                                 "{}\n\n{}\n\n{}\n\nEnter for details and available actions.",

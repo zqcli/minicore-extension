@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "/tmp/sa281-ui-qa/observer_business_known_inspect_failure.py", line 315, in <module>
+    result=exercise(a,a.keep)
+           ^^^^^^^^^^^^^^^^^^
+  File "/tmp/sa281-ui-qa/observer_business_known_inspect_failure.py", line 213, in exercise
+    outcome['business_probe']=business_probe(srv,db,h,status,checked,router)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/sa281-ui-qa/observer_business_known_inspect_failure.py", line 277, in business_probe
+    completed=[checked(lambda:ready(b,'B1'),timeout=30)]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/sa281-ui-qa/observer_business_known_inspect_failure.py", line 153, in checked
+    return wait_for(run,timeout)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/c4d50a4b1643/minicore-extension-superagent-v21/minicore-ext-superagent/tests/fixtures/native_host.py", line 111, in wait_for
+    result = probe()
+             ^^^^^^^
+  File "/tmp/sa281-ui-qa/observer_business_known_inspect_failure.py", line 151, in run
+    if srv.errors:raise AssertionError(srv.errors[:1])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ["{'code': 'REQUEST_FAILED', 'message': 'no persisted response or routing action'}"]

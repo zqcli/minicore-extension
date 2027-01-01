@@ -86,9 +86,13 @@ impl Running {
             if idle
                 && pending == 0
                 && (status == "settling"
-                    || sid
-                        .as_deref()
-                        .is_some_and(|x| !self.executor_states.lock().unwrap().contains_key(x)))
+                    || sid.as_deref().is_some_and(|x| {
+                        self.executor_states
+                            .lock()
+                            .unwrap()
+                            .get(x)
+                            .is_none_or(|v| !v.busy)
+                    }))
             {
                 self.recover_maintenance()?;
             }

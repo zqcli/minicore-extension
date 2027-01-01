@@ -1,0 +1,95 @@
+{
+  "boundary": "actual native Host and Extension, scripted provider gates",
+  "paused_push": {
+    "kind": "push",
+    "event": "session.state",
+    "subscription_id": "3sm6vdrm22vyg1ah5jnn",
+    "session_id": "ssav479xc0xmtmktt23v",
+    "status": "paused",
+    "turn_id": null,
+    "controller_revision": 3,
+    "runner_revision": 3,
+    "observed_ns": 73059553374970
+  },
+  "queued_ledger": [
+    "queued",
+    null,
+    1,
+    "not_applicable",
+    "ycwpyh72k7qxvb8d3nap"
+  ],
+  "running_ledger": [
+    "running",
+    "kvyp8n67tj2nc23ctsvr",
+    2,
+    "not_applicable",
+    "ycwpyh72k7qxvb8d3nap"
+  ],
+  "included_session_state": {
+    "kind": "push",
+    "event": "session.state",
+    "subscription_id": "3sm6vdrm22vyg1ah5jnn",
+    "session_id": "ssav479xc0xmtmktt23v",
+    "status": "running",
+    "turn_id": "kvyp8n67tj2nc23ctsvr",
+    "controller_revision": 12,
+    "runner_revision": 12,
+    "observed_ns": 73060087991699
+  },
+  "included_delegation_state": {
+    "kind": "push",
+    "event": "delegation.state",
+    "subscription_id": "3sm6vdrm22vyg1ah5jnn",
+    "session_id": "ssav479xc0xmtmktt23v",
+    "task_message_id": "ycwpyh72k7qxvb8d3nap",
+    "revision": 2,
+    "status": "running",
+    "turn_id": "kvyp8n67tj2nc23ctsvr",
+    "delivery_status": "not_applicable",
+    "observed_ns": 73060086123346
+  },
+  "local_active_executor": {
+    "agent_id": "echy1nmn2w956jx0jtng",
+    "execution_id": "6cf5a8cb9c581243ac48ae8ff7a1743c",
+    "id": "6cf5a8cb9c581243ac48ae8ff7a1743c",
+    "is_live": true,
+    "last_seen_at": 1798772233902,
+    "latest_report_at": null,
+    "latest_report_id": null,
+    "latest_report_summary": null,
+    "native_available": true,
+    "role": "worker",
+    "scope": "owner",
+    "session_id": "ssav479xc0xmtmktt23v",
+    "source_event_id": "gdt97ramzabrm55be54z",
+    "state": "running",
+    "task_id": "270cc2956a5324330910a63708ab8e70",
+    "task_message_id": "ycwpyh72k7qxvb8d3nap",
+    "task_title": "Live observation",
+    "turn_id": "kvyp8n67tj2nc23ctsvr"
+  },
+  "exact_queries_before_live_projection": [],
+  "router_still_in_original_turn": true,
+  "worker_had_no_tool_call_before_running_proof": true,
+  "terminal_ledger_before_router_release": [
+    "completed",
+    "kvyp8n67tj2nc23ctsvr",
+    4,
+    "accepted",
+    "ycwpyh72k7qxvb8d3nap"
+  ],
+  "terminal_push": {
+    "kind": "push",
+    "event": "delegation.state",
+    "subscription_id": "3sm6vdrm22vyg1ah5jnn",
+    "session_id": "ssav479xc0xmtmktt23v",
+    "task_message_id": "ycwpyh72k7qxvb8d3nap",
+    "revision": 4,
+    "status": "completed",
+    "turn_id": "kvyp8n67tj2nc23ctsvr",
+    "delivery_status": "accepted",
+    "observed_ns": 73060163850561
+  },
+  "queries_after_live_proof_before_router_release": [],
+  "one_linked_user_reply": true
+}

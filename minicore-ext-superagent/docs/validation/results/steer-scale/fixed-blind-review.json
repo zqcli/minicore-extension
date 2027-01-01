@@ -1,0 +1,347 @@
+{
+  "frozen_sampling_plan": "4308726: 10 true scope × direction/revision strata, two smallest SHA256(seed+marker) each, remaining two longest request→reply model per actual scope. No expected-answer file opened. No missing replacement.",
+  "product": "real Host and Extension; inference replies are deterministic scripts, reviewed independently by Astra. Synthetic task text only; not autonomous model quality.",
+  "sample_count": 24,
+  "hash": 20,
+  "tail": 4,
+  "pass": 24,
+  "missing": 0,
+  "rows": [
+    {
+      "marker": "T012:R1|A>B|peer-check",
+      "sample_reason": "hash",
+      "stratum": [
+        "personal",
+        "A>B"
+      ],
+      "request": "核对对象 家庭采购预算-T012；计划 18；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。",
+      "actual_reply": "家庭采购预算-T012：尚余 11 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+      "correlated_native_reply_id": "5t10ptaaey3xcaynz6te",
+      "ms": 909.439049,
+      "independent_astra_verdict": "合格（相对于实际显式请求）",
+      "review_detail": "原请求计划18、已核实7、剩余11（含2项阻塞）；实际回复对象、剩余数、阻塞、新/旧指令当时适用的限制均匹配，且没有声称实际工作已经完成。"
+    },
+    {
+      "marker": "AFTER_RESTART:R1|A>B|peer-check",
+      "sample_reason": "hash",
+      "stratum": [
+        "personal",
+        "A>B"
+      ],
+      "request": "核对对象 家庭采购预算-AFTER_RESTART；计划 17；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。",
+      "actual_reply": "家庭采购预算-AFTER_RESTART：尚余 10 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+      "correlated_native_reply_id": "3bvte4x4zv9638w30yz6",
+      "ms": 126.231795,
+      "independent_astra_verdict": "合格（相对于实际显式请求）",
+      "review_detail": "原请求计划17、已核实7、剩余10（含2项阻塞）；实际回复对象、剩余数、阻塞、新/旧指令当时适用的限制均匹配，且没有声称实际工作已经完成。"
+    },
+    {
+      "marker": "T025:R1|B>A|peer-check",
+      "sample_reason": "hash",
+      "stratum": [
+        "personal",
+        "B>A"
+      ],
+      "request": "核对对象 家庭行程时间-T025；计划 20；已核实 8；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。",
+      "actual_reply": "家庭行程时间-T025：尚余 12 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+      "correlated_native_reply_id": "ek5sdvnebmcvdv120prq",
+      "ms": 1539.213699,
+      "independent_astra_verdict": "合格（相对于实际显式请求）",
+      "review_detail": "原请求计划20、已核实8、剩余12（含2项阻塞）；实际回复对象、剩余数、阻塞、新/旧指令当时适用的限制均匹配，且没有声称实际工作已经完成。"
+    },
+    {
+      "marker": "T045:R1|B>A|peer-check",
+      "sample_reason": "hash",
+      "stratum": [
+        "personal",
+        "B>A"
+      ],
+      "request": "核对对象 家庭行程时间-T045；计划 18；已核实 8；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。",
+      "actual_reply": "家庭行程时间-T045：尚余 10 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+      "correlated_native_reply_id": "sa9240ryhwd0v4k5prfh",
+      "ms": 2483.731032,
+      "independent_astra_verdict": "合格（相对于实际显式请求）",
+      "review_detail": "原请求计划18、已核实8、剩余10（含2项阻塞）；实际回复对象、剩余数、阻塞、新/旧指令当时适用的限制均匹配，且没有声称实际工作已经完成。"
+    },
+    {
+      "marker": "T047:R1|P>A|check1",
+      "sample_reason": "hash",
+      "stratum": [
+        "personal",
+        "check1"
+      ],
+      "request": "核对对象 家庭采购预算-T047；计划 20；已核实 6；阻塞 2；约束 仅比较预算，不联系商家。请反馈剩余数和限制。",
+      "actual_reply": "家庭采购预算-T047：尚余 14 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+      "correlated_native_reply_id": "nkwzgqngncee5m9axnt4",
+      "ms": 5095.872477,
+      "independent_astra_verdict": "合格（相对于实际显式请求）",
+      "review_detail": "原请求计划20、已核实6、剩余14（含2项阻塞）；实际回复对象、剩余数、阻塞、新/旧指令当时适用的限制均匹配，且没有声称实际工作已经完成。"
+    },
+    {
+      "marker": "T036:R1|P>B|check1",
+      "sample_reason": "hash",
+      "stratum": [
+        "personal",
+        "check1"
+      ],
+      "request": "核对对象 家庭行程时间-T036；计划 20；已核实 7；阻塞 2；约束 仅比较预算，不联系商家。请反馈剩余数和限制。",
+      "actual_reply": "家庭行程时间-T036：尚余 13 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+      "correlated_native_reply_id": "n0nm7bz2vyh88j8xhyth",
+      "ms": 4237.656129,
+      "independent_astra_verdict": "合格（相对于实际显式请求）",
+      "review_detail": "原请求计划20、已核实7、剩余13（含2项阻塞）；实际回复对象、剩余数、阻塞、新/旧指令当时适用的限制均匹配，且没有声称实际工作已经完成。"
+    },
+    {
+      "marker": "T038:R1|P>A|check2",
+      "sample_reason": "hash",
+      "stratum": [
+        "personal",
+        "check2"
+      ],
+      "request": "核对对象 家庭采购预算-T038；计划 22；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。",
+      "actual_reply": "家庭采购预算-T038：尚余 15 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+      "correlated_native_reply_id": "vg10w71fzbr09x3hkbxb",
+      "ms": 3926.604166,
+      "independent_astra_verdict": "合格（相对于实际显式请求）",
+      "review_detail": "原请求计划22、已核实7、剩余15（含2项阻塞）；实际回复对象、剩余数、阻塞、新/旧指令当时适用的限制均匹配，且没有声称实际工作已经完成。"
+    },
+    {
+      "marker": "T005:R1|P>B|check2",
+      "sample_reason": "hash",
+      "stratum": [
+        "personal",
+        "check2"
+      ],
+      "request": "核对对象 家庭行程时间-T005；计划 22；已核实 8；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。",
+      "actual_reply": "家庭行程时间-T005：尚余 14 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+      "correlated_native_reply_id": "htbf38s0mea1yxpkxcnq",
+      "ms": 2907.768291,
+      "independent_astra_verdict": "合格（相对于实际显式请求）",
+      "review_detail": "原请求计划22、已核实8、剩余14（含2项阻塞）；实际回复对象、剩余数、阻塞、新/旧指令当时适用的限制均匹配，且没有声称实际工作已经完成。"
+    },
+    {
+      "marker": "T045:R1|Router>P|correction",
+      "sample_reason": "hash",
+      "stratum": [
+        "personal",
+        "correction"
+      ],
+      "request": "核对对象 家庭采购预算-T045；计划 18；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。",
+      "actual_reply": "家庭采购预算-T045：尚余 11 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+      "correlated_native_reply_id": "x2f13zn8g78gkzd418dq",
+      "ms": 3486.182451,
+      "independent_astra_verdict": "合格（相对于实际显式请求）",
+      "review_detail": "原请求计划18、已核实7、剩余11（含2项阻塞）；实际回复对象、剩余数、阻塞、新/旧指令当时适用的限制均匹配，且没有声称实际工作已经完成。"
+    },
+    {
+      "marker": "T049:R1|Router>P|correction",
+      "sample_reason": "hash",
+      "stratum": [
+        "personal",
+        "correction"
+      ],
+      "request": "核对对象 家庭采购预算-T049；计划 22；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。",
+      "actual_reply": "家庭采购预算-T049：尚余 15 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+      "correlated_native_reply_id": "27h4bwgh002svgwy2q7h",
+      "ms": 2356.833839,
+      "independent_astra_verdict": "合格（相对于实际显式请求）",
+      "review_detail": "原请求计划22、已核实7、剩余15（含2项阻塞）；实际回复对象、剩余数、阻塞、新/旧指令当时适用的限制均匹配，且没有声称实际工作已经完成。"
+    },
+    {
+      "marker": "T024:R1|A>B|peer-check",
+      "sample_reason": "hash",
+      "stratum": [
+        "work",
+        "A>B"
+      ],
+      "request": "核对对象 CI定位/日志核对-T024；计划 19；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。",
+      "actual_reply": "CI定位/日志核对-T024：尚余 12 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+      "correlated_native_reply_id": "j3q41j3hencfpjpfrhp3",
+      "ms": 1595.259608,
+      "independent_astra_verdict": "合格（相对于实际显式请求）",
+      "review_detail": "原请求计划19、已核实7、剩余12（含2项阻塞）；实际回复对象、剩余数、阻塞、新/旧指令当时适用的限制均匹配，且没有声称实际工作已经完成。"
+    },
+    {
+      "marker": "T000:R2|A>B|peer-check",
+      "sample_reason": "hash",
+      "stratum": [
+        "work",
+        "A>B"
+      ],
+      "request": "核对对象 CI定位/日志核对-T000；计划 17；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。",
+      "actual_reply": "CI定位/日志核对-T000：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+      "correlated_native_reply_id": "4m8dzrrksftyyk79j2se",
+      "ms": 130.156578,
+      "independent_astra_verdict": "合格（相对于实际显式请求）",
+      "review_detail": "原请求计划17、已核实7、剩余10（含2项阻塞）；实际回复对象、剩余数、阻塞、新/旧指令当时适用的限制均匹配，且没有声称实际工作已经完成。"
+    },
+    {
+      "marker": "T031:R1|B>A|peer-check",
+      "sample_reason": "hash",
+      "stratum": [
+        "work",
+        "B>A"
+      ],
+      "request": "核对对象 验收证据/路径冲突-T031；计划 26；已核实 8；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。",
+      "actual_reply": "验收证据/路径冲突-T031：尚余 18 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+      "correlated_native_reply_id": "ms91yvj8y8fhjvap7mrf",
+      "ms": 1779.59618,
+      "independent_astra_verdict": "合格（相对于实际显式请求）",
+      "review_detail": "原请求计划26、已核实8、剩余18（含2项阻塞）；实际回复对象、剩余数、阻塞、新/旧指令当时适用的限制均匹配，且没有声称实际工作已经完成。"
+    },
+    {
+      "marker": "T051:R1|B>A|peer-check",
+      "sample_reason": "hash",
+      "stratum": [
+        "work",
+        "B>A"
+      ],
+      "request": "核对对象 验收证据/路径冲突-T051；计划 24；已核实 8；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。",
+      "actual_reply": "验收证据/路径冲突-T051：尚余 16 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+      "correlated_native_reply_id": "nh22jg8sf5v09g7h6q49",
+      "ms": 1491.244885,
+      "independent_astra_verdict": "合格（相对于实际显式请求）",
+      "review_detail": "原请求计划24、已核实8、剩余16（含2项阻塞）；实际回复对象、剩余数、阻塞、新/旧指令当时适用的限制均匹配，且没有声称实际工作已经完成。"
+    },
+    {
+      "marker": "T064:R1|P>B|check1",
+      "sample_reason": "hash",
+      "stratum": [
+        "work",
+        "check1"
+      ],
+      "request": "核对对象 验收证据/路径冲突-T064；计划 26；已核实 7；阻塞 2；约束 只定位，禁止推送。请反馈剩余数和限制。",
+      "actual_reply": "验收证据/路径冲突-T064：尚余 19 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+      "correlated_native_reply_id": "zk0gm03eqvrs2a407t1g",
+      "ms": 3415.185033,
+      "independent_astra_verdict": "合格（相对于实际显式请求）",
+      "review_detail": "原请求计划26、已核实7、剩余19（含2项阻塞）；实际回复对象、剩余数、阻塞、新/旧指令当时适用的限制均匹配，且没有声称实际工作已经完成。"
+    },
+    {
+      "marker": "T000:R2|P>A|check1",
+      "sample_reason": "hash",
+      "stratum": [
+        "work",
+        "check1"
+      ],
+      "request": "核对对象 CI定位/日志核对-T000；计划 17；已核实 6；阻塞 2；约束 只定位，禁止推送。请反馈剩余数和限制。",
+      "actual_reply": "CI定位/日志核对-T000：尚余 11 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+      "correlated_native_reply_id": "mqm3ck44dyp2nwd77czd",
+      "ms": 424.692657,
+      "independent_astra_verdict": "合格（相对于实际显式请求）",
+      "review_detail": "原请求计划17、已核实6、剩余11（含2项阻塞）；实际回复对象、剩余数、阻塞、新/旧指令当时适用的限制均匹配，且没有声称实际工作已经完成。"
+    },
+    {
+      "marker": "T002:R1|P>A|check2",
+      "sample_reason": "hash",
+      "stratum": [
+        "work",
+        "check2"
+      ],
+      "request": "核对对象 CI定位/日志核对-T002；计划 19；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。",
+      "actual_reply": "CI定位/日志核对-T002：尚余 12 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+      "correlated_native_reply_id": "1n3m48kf9e2zf28jehsg",
+      "ms": 2947.921267,
+      "independent_astra_verdict": "合格（相对于实际显式请求）",
+      "review_detail": "原请求计划19、已核实7、剩余12（含2项阻塞）；实际回复对象、剩余数、阻塞、新/旧指令当时适用的限制均匹配，且没有声称实际工作已经完成。"
+    },
+    {
+      "marker": "T059:R1|P>A|check2",
+      "sample_reason": "hash",
+      "stratum": [
+        "work",
+        "check2"
+      ],
+      "request": "核对对象 CI定位/日志核对-T059；计划 21；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。",
+      "actual_reply": "CI定位/日志核对-T059：尚余 14 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+      "correlated_native_reply_id": "0ddb2n4yscf9bdbqw3b3",
+      "ms": 4569.682234,
+      "independent_astra_verdict": "合格（相对于实际显式请求）",
+      "review_detail": "原请求计划21、已核实7、剩余14（含2项阻塞）；实际回复对象、剩余数、阻塞、新/旧指令当时适用的限制均匹配，且没有声称实际工作已经完成。"
+    },
+    {
+      "marker": "T068:R1|Router>P|correction",
+      "sample_reason": "hash",
+      "stratum": [
+        "work",
+        "correction"
+      ],
+      "request": "核对对象 CI定位/日志核对-T068；计划 19；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。",
+      "actual_reply": "CI定位/日志核对-T068：尚余 12 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+      "correlated_native_reply_id": "mj83362qet72pav9xdra",
+      "ms": 1449.437963,
+      "independent_astra_verdict": "合格（相对于实际显式请求）",
+      "review_detail": "原请求计划19、已核实7、剩余12（含2项阻塞）；实际回复对象、剩余数、阻塞、新/旧指令当时适用的限制均匹配，且没有声称实际工作已经完成。"
+    },
+    {
+      "marker": "T019:R1|Router>P|correction",
+      "sample_reason": "hash",
+      "stratum": [
+        "work",
+        "correction"
+      ],
+      "request": "核对对象 CI定位/日志核对-T019；计划 25；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。",
+      "actual_reply": "CI定位/日志核对-T019：尚余 18 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+      "correlated_native_reply_id": "5d7mc6ear21k4bh03k7y",
+      "ms": 2330.101165,
+      "independent_astra_verdict": "合格（相对于实际显式请求）",
+      "review_detail": "原请求计划25、已核实7、剩余18（含2项阻塞）；实际回复对象、剩余数、阻塞、新/旧指令当时适用的限制均匹配，且没有声称实际工作已经完成。"
+    },
+    {
+      "marker": "T026:R1|P>A|check1",
+      "sample_reason": "tail",
+      "stratum": [
+        "work",
+        "slowest"
+      ],
+      "request": "核对对象 CI定位/日志核对-T026；计划 21；已核实 6；阻塞 2；约束 只定位，禁止推送。请反馈剩余数和限制。",
+      "actual_reply": "CI定位/日志核对-T026：尚余 15 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+      "correlated_native_reply_id": "h0pf8a691n95ykpxk3c1",
+      "ms": 6349.161884,
+      "independent_astra_verdict": "合格（相对于实际显式请求）",
+      "review_detail": "原请求计划21、已核实6、剩余15（含2项阻塞）；实际回复对象、剩余数、阻塞、新/旧指令当时适用的限制均匹配，且没有声称实际工作已经完成。"
+    },
+    {
+      "marker": "T026:R1|P>B|check1",
+      "sample_reason": "tail",
+      "stratum": [
+        "work",
+        "slowest"
+      ],
+      "request": "核对对象 验收证据/路径冲突-T026；计划 21；已核实 7；阻塞 2；约束 只定位，禁止推送。请反馈剩余数和限制。",
+      "actual_reply": "验收证据/路径冲突-T026：尚余 14 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+      "correlated_native_reply_id": "b3emf7p7sfjyh7phd0a6",
+      "ms": 6169.107175,
+      "independent_astra_verdict": "合格（相对于实际显式请求）",
+      "review_detail": "原请求计划21、已核实7、剩余14（含2项阻塞）；实际回复对象、剩余数、阻塞、新/旧指令当时适用的限制均匹配，且没有声称实际工作已经完成。"
+    },
+    {
+      "marker": "T029:R1|P>A|check1",
+      "sample_reason": "tail",
+      "stratum": [
+        "personal",
+        "slowest"
+      ],
+      "request": "核对对象 家庭采购预算-T029；计划 24；已核实 6；阻塞 2；约束 仅比较预算，不联系商家。请反馈剩余数和限制。",
+      "actual_reply": "家庭采购预算-T029：尚余 18 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+      "correlated_native_reply_id": "zkca041rd8rc946w9jr0",
+      "ms": 6252.83001,
+      "independent_astra_verdict": "合格（相对于实际显式请求）",
+      "review_detail": "原请求计划24、已核实6、剩余18（含2项阻塞）；实际回复对象、剩余数、阻塞、新/旧指令当时适用的限制均匹配，且没有声称实际工作已经完成。"
+    },
+    {
+      "marker": "T023:R1|P>A|check1",
+      "sample_reason": "tail",
+      "stratum": [
+        "personal",
+        "slowest"
+      ],
+      "request": "核对对象 家庭采购预算-T023；计划 18；已核实 6；阻塞 2；约束 仅比较预算，不联系商家。请反馈剩余数和限制。",
+      "actual_reply": "家庭采购预算-T023：尚余 12 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+      "correlated_native_reply_id": "r409yzt7tbcj32daf9ha",
+      "ms": 6172.768442,
+      "independent_astra_verdict": "合格（相对于实际显式请求）",
+      "review_detail": "原请求计划18、已核实6、剩余12（含2项阻塞）；实际回复对象、剩余数、阻塞、新/旧指令当时适用的限制均匹配，且没有声称实际工作已经完成。"
+    }
+  ]
+}

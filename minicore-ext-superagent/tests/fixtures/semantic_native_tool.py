@@ -94,6 +94,10 @@ def exercise(args, base):
     thread.start()
     try:
         db = prepare(args.host, args.extension, args.stock, base, script.server_port, "auto")
+        # Profile setup alone does not wait for the asynchronous extension initialization.
+        # Establish the same actual Host-ready boundary as the scoped recall fixture first.
+        with native(args.host, base):
+            wait_for(lambda: call(db, "status", {})["host_ready"])
         # Add tiny, immutable synthetic past history offline, with a random source ref/number.
         source, noise = uid(), uid()
         target = 37 + int(source[-2].encode("utf8")[0]) % 21

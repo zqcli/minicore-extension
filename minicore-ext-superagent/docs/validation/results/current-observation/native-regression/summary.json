@@ -1,0 +1,95 @@
+{
+  "binary_sha256": {
+    "host": "4ee084ab5c02a2f1bfe8f868c92ced32f850b818e3d2b3f9845cfe8d28d9e668",
+    "tui": "aac87d0e8c8b87b3acd7633f35983f3f38c74e2a0cd5b335b88bbf6d2ba46736",
+    "extension": "736b94ff00a8ce231d87855a81f7a7fb9e1a4d76c436364b7fe649a7da3c6f78"
+  },
+  "unchanged_binaries": true,
+  "runs": [
+    {
+      "case": "maintenance",
+      "fixture": "next_version_maintenance.py",
+      "returncode": 0,
+      "seconds": 15.35
+    },
+    {
+      "case": "native-cooperation",
+      "fixture": "next_version_primitives.py",
+      "returncode": 0,
+      "seconds": 5.93
+    },
+    {
+      "case": "single-dispatch-approval",
+      "fixture": "direct_dispatch_approval.py",
+      "returncode": 0,
+      "seconds": 9.07
+    },
+    {
+      "case": "lost-dispatch-receipt",
+      "fixture": "host_executor_e2e.py",
+      "returncode": 0,
+      "seconds": 12.91
+    },
+    {
+      "case": "interrupt",
+      "fixture": "next_version_interrupt.py",
+      "returncode": 0,
+      "seconds": 6.26
+    },
+    {
+      "case": "new-panel",
+      "fixture": "next_version_panel.py",
+      "returncode": 0,
+      "seconds": 8.94
+    },
+    {
+      "case": "baseline-embedded",
+      "fixture": "embedded_tui.py",
+      "returncode": 0,
+      "seconds": 6.52
+    },
+    {
+      "case": "direct",
+      "fixture": "next_version_delivery.py",
+      "returncode": 0,
+      "seconds": 8.19
+    },
+    {
+      "case": "unrelated",
+      "fixture": "next_version_delivery.py",
+      "returncode": 0,
+      "seconds": 13.84
+    },
+    {
+      "case": "router_first",
+      "fixture": "next_version_delivery.py",
+      "returncode": 0,
+      "seconds": 3.37
+    },
+    {
+      "case": "correct",
+      "fixture": "next_version_delivery.py",
+      "returncode": 0,
+      "seconds": 4.23
+    },
+    {
+      "case": "forget",
+      "fixture": "next_version_delivery.py",
+      "returncode": 0,
+      "seconds": 4.65
+    },
+    {
+      "case": "helper_edit",
+      "fixture": "next_version_delivery.py",
+      "returncode": 0,
+      "seconds": 5.5
+    },
+    {
+      "case": "no_grant",
+      "fixture": "next_version_delivery.py",
+      "returncode": 0,
+      "seconds": 5.91
+    }
+  ],
+  "inference": "Scripted local provider for actual tool/context boundaries; not a scored LLM or public benchmark."
+}

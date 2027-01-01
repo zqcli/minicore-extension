@@ -7,7 +7,7 @@ import threading
 import time
 from pathlib import Path
 
-from host_executor_e2e import Script, objects, payload
+from host_executor_e2e import Script, accepted_dispatch, objects, payload
 from native_host import call, native, uid, wait_for
 from next_version_maintenance import configure, rows
 
@@ -62,11 +62,11 @@ class Delivery(Script):
                 return 'superagent_reply',dict(kind='answer',event_id=eid,text='See current report.',report_id=ev['payload']['report_id'],finish_input=True)
             if ev['text']=='Please forget only code in owner memory.' and not ev['dispatches']:
                 self.origin=eid;self.change=dict(action='forget',scope='owner',source_event_id=eid,expected_revision=1,key='code')
-                return 'superagent_assign',dict(action='prepare',event_id=eid,executor_kind='helper',
+                return 'superagent_assign',dict(action='dispatch',event_id=eid,executor_kind='helper',
                       brief='Handle the exact scoped fixture request.',allowed_refs=[self.ref],**({'memory_mutation':self.change} if self.mode=='helper_edit' else {}))
             if ev['text']=='Look up current fixture code.' and not ev['dispatches']:
                 self.origin=eid
-                return 'superagent_assign',dict(action='prepare',event_id=eid,executor_kind='helper',brief='Read the permitted fixture record.',
+                return 'superagent_assign',dict(action='dispatch',event_id=eid,executor_kind='helper',brief='Read the permitted fixture record.',
                         delivery_mode='user_facing_result',expected_result_type='text',allowed_refs=[self.ref])
             if ev['dispatches']:
                 if self.mode=='router_first' and not self.action:
@@ -74,8 +74,8 @@ class Delivery(Script):
                     return 'superagent_reply',dict(kind='answer',event_id=eid,text='Premature routing answer.',finish_input=True)
                 return 'superagent_inbox',dict(action='finish',event_id=eid)
             return 'superagent_reply',dict(kind='answer',event_id=eid,text='Acknowledged fixture input.',finish_input=True)
-        if 'native_call' in v:return 'agent',v['native_call']
         if 'task_message_id' in v:
+            accepted_dispatch(v)
             if self.mode=='router_first':
                 self.action.append('attempted premature final')
                 return 'superagent_reply',dict(kind='answer',event_id=self.origin,text='Router final from explicit context.',finish_input=True)

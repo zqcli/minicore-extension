@@ -1,0 +1,529 @@
+{
+  "explicit_send_attempts": 880,
+  "successful_correlated": 840,
+  "missing_trace_markers": [
+    "T068:R1|P>A|check1",
+    "T061:R1|P>A|check1",
+    "T066:R1|P>A|check1",
+    "T060:R1|P>A|check1",
+    "T069:R1|P>A|check1",
+    "T064:R1|P>A|check1",
+    "T062:R1|P>A|check1",
+    "T063:R1|P>A|check1",
+    "T065:R1|P>A|check1",
+    "T068:R1|P>B|check1",
+    "T067:R1|P>A|check1",
+    "T061:R1|P>B|check1",
+    "T064:R1|P>B|check1",
+    "T066:R1|P>B|check1",
+    "T069:R1|P>B|check1",
+    "T060:R1|P>B|check1",
+    "T068:R1|P>A|check2",
+    "T065:R1|P>B|check1",
+    "T063:R1|P>B|check1",
+    "T062:R1|P>B|check1",
+    "T067:R1|P>B|check1",
+    "T061:R1|P>A|check2",
+    "T064:R1|P>A|check2",
+    "T066:R1|P>A|check2",
+    "T060:R1|P>A|check2",
+    "T069:R1|P>A|check2",
+    "T067:R1|P>A|check2",
+    "T063:R1|P>A|check2",
+    "T068:R1|P>B|check2",
+    "T062:R1|P>A|check2",
+    "T065:R1|P>A|check2",
+    "T061:R1|P>B|check2",
+    "T066:R1|P>B|check2",
+    "T064:R1|P>B|check2",
+    "T060:R1|P>B|check2",
+    "T067:R1|P>B|check2",
+    "T069:R1|P>B|check2",
+    "T063:R1|P>B|check2",
+    "T062:R1|P>B|check2",
+    "T065:R1|P>B|check2"
+  ],
+  "wrong_targets": [],
+  "unmatched_replies": [],
+  "per_pair_order_errors": [],
+  "rejected_negative_sends": 0,
+  "duplicate_native_accept_or_bound": 0,
+  "subscription_relevant_push_count": 4884,
+  "matched_subscription_push_count": 2600,
+  "subscription_resync_count": 0,
+  "subscription_missing_observations": [],
+  "sender_receipt_observed_after_destination_input": 9,
+  "queue_counts": {
+    "next-step": 880
+  },
+  "direction_timing": {
+    "primary_to_member": {
+      "emit_to_host_accept": {
+        "n": 240,
+        "p50": 130.164,
+        "p95": 328.244,
+        "p99": 367.127,
+        "max": 375.802,
+        "min": 32.683
+      },
+      "accept_to_bound_diagnostic_emission": {
+        "n": 240,
+        "p50": 4183.847,
+        "p95": 5034.226,
+        "p99": 5463.266,
+        "max": 5596.935,
+        "min": 2416.27
+      },
+      "diagnostic_bound_emission_to_first_model": {
+        "n": 240,
+        "p50": 11.524,
+        "p95": 25.243,
+        "p99": 34.228,
+        "max": 58.365,
+        "min": 3.482
+      },
+      "emit_to_first_model_input": {
+        "n": 240,
+        "p50": 4349.638,
+        "p95": 5212.345,
+        "p99": 5571.685,
+        "max": 5866.913,
+        "min": 2534.68
+      },
+      "emit_to_sender_receipt_observed": {
+        "n": 240,
+        "p50": 162.834,
+        "p95": 358.311,
+        "p99": 391.309,
+        "max": 394.355,
+        "min": 54.435
+      }
+    },
+    "router_to_primary": {
+      "emit_to_host_accept": {
+        "n": 60,
+        "p50": 17.699,
+        "p95": 43.241,
+        "p99": 145.238,
+        "max": 145.238,
+        "min": 9.346
+      },
+      "accept_to_bound_diagnostic_emission": {
+        "n": 60,
+        "p50": 2098.3,
+        "p95": 3597.827,
+        "p99": 3900.689,
+        "max": 3900.689,
+        "min": 903.214
+      },
+      "diagnostic_bound_emission_to_first_model": {
+        "n": 60,
+        "p50": 16.519,
+        "p95": 40.276,
+        "p99": 47.825,
+        "max": 47.825,
+        "min": 6.565
+      },
+      "emit_to_first_model_input": {
+        "n": 60,
+        "p50": 2129.782,
+        "p95": 3636.125,
+        "p99": 3930.46,
+        "max": 3930.46,
+        "min": 948.898
+      },
+      "emit_to_sender_receipt_observed": {
+        "n": 60,
+        "p50": 72.431,
+        "p95": 108.43,
+        "p99": 202.411,
+        "max": 202.411,
+        "min": 30.97
+      }
+    },
+    "member_to_member": {
+      "emit_to_host_accept": {
+        "n": 240,
+        "p50": 561.029,
+        "p95": 954.679,
+        "p99": 1044.467,
+        "max": 1059.736,
+        "min": 107.248
+      },
+      "accept_to_bound_diagnostic_emission": {
+        "n": 240,
+        "p50": 362.17,
+        "p95": 751.441,
+        "p99": 992.672,
+        "max": 1073.313,
+        "min": 0.889
+      },
+      "diagnostic_bound_emission_to_first_model": {
+        "n": 240,
+        "p50": 14.283,
+        "p95": 49.425,
+        "p99": 123.234,
+        "max": 1038.835,
+        "min": 3.023
+      },
+      "emit_to_first_model_input": {
+        "n": 240,
+        "p50": 940.764,
+        "p95": 1602.079,
+        "p99": 1818.211,
+        "max": 2287.665,
+        "min": 141.066
+      },
+      "emit_to_sender_receipt_observed": {
+        "n": 240,
+        "p50": 576.897,
+        "p95": 972.219,
+        "p99": 1061.214,
+        "max": 1119.239,
+        "min": 124.704
+      }
+    },
+    "primary_to_router": {
+      "emit_to_host_accept": {
+        "n": 60,
+        "p50": 533.146,
+        "p95": 807.517,
+        "p99": 925.847,
+        "max": 925.847,
+        "min": 381.476
+      },
+      "accept_to_bound_diagnostic_emission": {
+        "n": 60,
+        "p50": 603.635,
+        "p95": 1048.599,
+        "p99": 1310.799,
+        "max": 1310.799,
+        "min": 1.313
+      },
+      "diagnostic_bound_emission_to_first_model": {
+        "n": 60,
+        "p50": 85.072,
+        "p95": 209.947,
+        "p99": 309.05,
+        "max": 309.05,
+        "min": 31.488
+      },
+      "emit_to_first_model_input": {
+        "n": 60,
+        "p50": 1224.262,
+        "p95": 1920.341,
+        "p99": 1951.558,
+        "max": 1951.558,
+        "min": 501.543
+      },
+      "emit_to_sender_receipt_observed": {
+        "n": 60,
+        "p50": 560.121,
+        "p95": 932.043,
+        "p99": 1726.865,
+        "max": 1726.865,
+        "min": 409.889
+      }
+    },
+    "member_to_primary": {
+      "emit_to_host_accept": {
+        "n": 240,
+        "p50": 520.579,
+        "p95": 715.815,
+        "p99": 816.71,
+        "max": 843.238,
+        "min": 298.776
+      },
+      "accept_to_bound_diagnostic_emission": {
+        "n": 240,
+        "p50": 382.683,
+        "p95": 707.983,
+        "p99": 1408.183,
+        "max": 1891.601,
+        "min": 0.867
+      },
+      "diagnostic_bound_emission_to_first_model": {
+        "n": 240,
+        "p50": 17.866,
+        "p95": 44.089,
+        "p99": 55.3,
+        "max": 73.929,
+        "min": 4.633
+      },
+      "emit_to_first_model_input": {
+        "n": 240,
+        "p50": 912.408,
+        "p95": 1293.148,
+        "p99": 1884.322,
+        "max": 2527.972,
+        "min": 427.183
+      },
+      "emit_to_sender_receipt_observed": {
+        "n": 240,
+        "p50": 538.146,
+        "p95": 749.143,
+        "p99": 1562.515,
+        "max": 1683.198,
+        "min": 312.71
+      }
+    }
+  },
+  "subscription_direction_timing": {
+    "primary_to_member": {
+      "accept_event_wire_observer_lag": {
+        "n": 240,
+        "p50": 105.716,
+        "p95": 287.88,
+        "p99": 369.939,
+        "max": 377.743,
+        "min": 1.692
+      },
+      "accept_to_precise_bound": {
+        "n": 240,
+        "p50": 4183.63,
+        "p95": 5034.06,
+        "p99": 5463.184,
+        "max": 5596.706,
+        "min": 2415.996
+      },
+      "precise_bound_to_first_model_input": {
+        "n": 240,
+        "p50": 11.675,
+        "p95": 25.63,
+        "p99": 35.277,
+        "max": 58.594,
+        "min": 3.756
+      },
+      "bound_event_wire_observer_lag": {
+        "n": 240,
+        "p50": 45.292,
+        "p95": 171.397,
+        "p99": 298.688,
+        "max": 316.735,
+        "min": 8.076
+      },
+      "emit_to_host_tool_finished": {
+        "n": 240,
+        "p50": 130.8,
+        "p95": 328.727,
+        "p99": 367.613,
+        "max": 376.1,
+        "min": 33.052
+      }
+    },
+    "router_to_primary": {
+      "accept_event_wire_observer_lag": {
+        "n": 60,
+        "p50": 2.909,
+        "p95": 6.02,
+        "p99": 6.254,
+        "max": 6.254,
+        "min": 1.195
+      },
+      "accept_to_precise_bound": {
+        "n": 60,
+        "p50": 2098.046,
+        "p95": 3596.428,
+        "p99": 3900.361,
+        "max": 3900.361,
+        "min": 902.999
+      },
+      "precise_bound_to_first_model_input": {
+        "n": 60,
+        "p50": 16.849,
+        "p95": 40.456,
+        "p99": 48.04,
+        "max": 48.04,
+        "min": 6.673
+      },
+      "bound_event_wire_observer_lag": {
+        "n": 60,
+        "p50": 46.76,
+        "p95": 182.696,
+        "p99": 331.845,
+        "max": 331.845,
+        "min": 5.11
+      },
+      "emit_to_host_tool_finished": {
+        "n": 60,
+        "p50": 19.364,
+        "p95": 43.833,
+        "p99": 146.238,
+        "max": 146.238,
+        "min": 10.184
+      }
+    },
+    "member_to_member": {
+      "accept_event_wire_observer_lag": {
+        "n": 240,
+        "p50": 45.183,
+        "p95": 448.667,
+        "p99": 582.005,
+        "max": 600.218,
+        "min": 1.414
+      },
+      "accept_to_precise_bound": {
+        "n": 240,
+        "p50": 361.937,
+        "p95": 748.597,
+        "p99": 992.562,
+        "max": 1073.178,
+        "min": 0.781
+      },
+      "precise_bound_to_first_model_input": {
+        "n": 240,
+        "p50": 14.795,
+        "p95": 49.537,
+        "p99": 124.564,
+        "max": 1038.956,
+        "min": 3.095
+      },
+      "bound_event_wire_observer_lag": {
+        "n": 240,
+        "p50": 59.694,
+        "p95": 576.584,
+        "p99": 744.493,
+        "max": 790.062,
+        "min": 2.876
+      },
+      "emit_to_host_tool_finished": {
+        "n": 240,
+        "p50": 561.655,
+        "p95": 955.3,
+        "p99": 1044.799,
+        "max": 1060.355,
+        "min": 111.049
+      }
+    },
+    "primary_to_router": {
+      "accept_event_wire_observer_lag": {
+        "n": 60,
+        "p50": 46.065,
+        "p95": 293.496,
+        "p99": 344.175,
+        "max": 344.175,
+        "min": 1.794
+      },
+      "accept_to_precise_bound": {
+        "n": 60,
+        "p50": 599.881,
+        "p95": 1046.162,
+        "p99": 1309.776,
+        "max": 1309.776,
+        "min": 1.135
+      },
+      "precise_bound_to_first_model_input": {
+        "n": 60,
+        "p50": 86.98,
+        "p95": 210.735,
+        "p99": 312.668,
+        "max": 312.668,
+        "min": 32.607
+      },
+      "bound_event_wire_observer_lag": {
+        "n": 60,
+        "p50": 96.123,
+        "p95": 476.237,
+        "p99": 487.251,
+        "max": 487.251,
+        "min": 32.111
+      },
+      "emit_to_host_tool_finished": {
+        "n": 60,
+        "p50": 534.921,
+        "p95": 807.766,
+        "p99": 926.283,
+        "max": 926.283,
+        "min": 384.883
+      }
+    },
+    "member_to_primary": {
+      "accept_event_wire_observer_lag": {
+        "n": 240,
+        "p50": 42.76,
+        "p95": 422.414,
+        "p99": 460.984,
+        "max": 483.577,
+        "min": 2.42
+      },
+      "accept_to_precise_bound": {
+        "n": 240,
+        "p50": 382.364,
+        "p95": 707.376,
+        "p99": 1407.885,
+        "max": 1891.384,
+        "min": 0.681
+      },
+      "precise_bound_to_first_model_input": {
+        "n": 240,
+        "p50": 18.613,
+        "p95": 44.387,
+        "p99": 57.278,
+        "max": 74.829,
+        "min": 4.768
+      },
+      "bound_event_wire_observer_lag": {
+        "n": 240,
+        "p50": 53.819,
+        "p95": 426.809,
+        "p99": 488.482,
+        "max": 542.715,
+        "min": 4.099
+      },
+      "emit_to_host_tool_finished": {
+        "n": 240,
+        "p50": 521.354,
+        "p95": 716.487,
+        "p99": 819.366,
+        "max": 843.742,
+        "min": 299.438
+      }
+    }
+  },
+  "roundtrip_by_request_direction": {
+    "router_to_primary": {
+      "n": 60,
+      "p50": 3478.703,
+      "p95": 5172.322,
+      "p99": 5789.24,
+      "max": 5789.24,
+      "min": 1450.613
+    },
+    "primary_to_member": {
+      "n": 240,
+      "p50": 5634.804,
+      "p95": 6679.532,
+      "p99": 7631.273,
+      "max": 7800.366,
+      "min": 3399.632
+    },
+    "member_to_member": {
+      "n": 120,
+      "p50": 2568.493,
+      "p95": 3629.977,
+      "p99": 4143.508,
+      "max": 4189.116,
+      "min": 1615.933
+    }
+  },
+  "all_roundtrip": {
+    "n": 420,
+    "p50": 4762.647,
+    "p95": 6438.714,
+    "p99": 7522.69,
+    "max": 7800.366,
+    "min": 1450.613
+  },
+  "replies_correlated": 420,
+  "all_collaboration_explicit_sends_mode": "steer",
+  "clock": "same VM UTC wall clock (Host received_at/recorded_at and provider time.time_ns); IPC ingress monotonic",
+  "percentile_definition": "p50 median; p95/p99 nearest rank; signed timings preserved",
+  "intentional_barriers_in_model_delivery_latency": true,
+  "actual_compaction_provider_requests": 4,
+  "native_compaction_outcomes": [
+    "compacted",
+    "compacted",
+    "compacted"
+  ],
+  "context_window": "stock 128000 unchanged; text-only compaction summary scripted from actual visible history"
+}

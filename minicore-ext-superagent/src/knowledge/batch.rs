@@ -184,14 +184,14 @@ pub fn maintenance_reuse_candidate(
     Ok(c.query_row("SELECT b.session_id,b.turn_id,b.incarnation FROM k_batches b JOIN k_maintenance_context x ON x.batch=b.id JOIN k_maintenance_context n ON n.batch=?1 AND n.domain=x.domain AND n.epoch=x.epoch WHERE b.status='settled' AND b.agent_id=?2 AND b.session_id IS NOT NULL AND b.turn_id IS NOT NULL AND b.incarnation IS NOT NULL AND x.epoch=(SELECT epoch FROM k_maintenance_epoch WHERE id=1) AND NOT EXISTS(SELECT 1 FROM k_batches later WHERE later.session_id=b.session_id AND later.rowid>b.rowid) ORDER BY b.rowid DESC LIMIT 1", params![batch,agent], |r| Ok((r.get(0)?,r.get(1)?,r.get(2)?))).optional()?)
 }
 pub fn batch_eligible(c: &Connection) -> Result<bool> {
-    Ok(c.query_row("SELECT NOT EXISTS(SELECT 1 FROM k_batches WHERE status IN ('prepared','active','settling')) AND EXISTS(SELECT 1 FROM k_candidates k JOIN reports r ON r.id=k.report JOIN executions x ON x.id=r.execution_id WHERE k.status='pending' AND x.execution_status='completed' AND x.delivery_status='accepted')", [], |r| r.get(0))?)
+    Ok(c.query_row("SELECT NOT EXISTS(SELECT 1 FROM k_batches WHERE status IN ('prepared','active','settling')) AND EXISTS(SELECT 1 FROM k_candidates k JOIN reports r ON r.id=k.report JOIN executions x ON x.id=r.execution_id WHERE k.status='pending' AND x.execution_status='completed' AND (x.delivery_status='accepted' OR(x.dispatch_origin='root' AND x.delivery_status='not_applicable')))", [], |r| r.get(0))?)
 }
 pub fn next_batch(c: &mut Connection) -> Result<Option<Value>> {
     let tx = c.transaction()?;
     if !batch_eligible(&tx)? {
         return Ok(None);
     }
-    let first: Option<(String,String,String)> = tx.query_row("SELECT k.id,k.scope,k.doc FROM k_candidates k JOIN reports r ON r.id=k.report JOIN executions x ON x.id=r.execution_id WHERE k.status='pending' AND x.execution_status='completed' AND x.delivery_status='accepted' ORDER BY k.rowid LIMIT 1", [], |r| Ok((r.get(0)?,r.get(1)?,r.get(2)?))).optional()?;
+    let first: Option<(String,String,String)> = tx.query_row("SELECT k.id,k.scope,k.doc FROM k_candidates k JOIN reports r ON r.id=k.report JOIN executions x ON x.id=r.execution_id WHERE k.status='pending' AND x.execution_status='completed' AND (x.delivery_status='accepted' OR(x.dispatch_origin='root' AND x.delivery_status='not_applicable')) ORDER BY k.rowid LIMIT 1", [], |r| Ok((r.get(0)?,r.get(1)?,r.get(2)?))).optional()?;
     let Some((first_id, sc, doc)) = first else {
         return Ok(None);
     };
@@ -212,7 +212,7 @@ pub fn next_batch(c: &mut Connection) -> Result<Option<Value>> {
     } else {
         ["MEMORY.md", "LESSONS.md", "WORKFLOWS.md"].map(String::from)
     };
-    let mut q=tx.prepare("SELECT k.id,k.report,k.payload,k.doc,k.heading FROM k_candidates k JOIN reports r ON r.id=k.report JOIN executions x ON x.id=r.execution_id WHERE k.scope=?1 AND k.doc IN (SELECT value FROM json_each(?2)) AND k.status='pending' AND x.execution_status='completed' AND x.delivery_status='accepted' ORDER BY k.rowid LIMIT 8")?;
+    let mut q=tx.prepare("SELECT k.id,k.report,k.payload,k.doc,k.heading FROM k_candidates k JOIN reports r ON r.id=k.report JOIN executions x ON x.id=r.execution_id WHERE k.scope=?1 AND k.doc IN (SELECT value FROM json_each(?2)) AND k.status='pending' AND x.execution_status='completed' AND (x.delivery_status='accepted' OR(x.dispatch_origin='root' AND x.delivery_status='not_applicable')) ORDER BY k.rowid LIMIT 8")?;
     let v = q
         .query_map(params![sc, json!(docs).to_string()], |r| {
             Ok((

@@ -1,0 +1,6134 @@
+[
+  {
+    "request_marker": "T000:R1|P>A|check1",
+    "request_native_id": "wbyr10rwebsgz5be5nv1",
+    "expected_answer": "CI定位/日志核对-T000：尚余 11 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T003:R1|P>A|check1",
+    "request_native_id": "88e854w4dkynytqyp89d",
+    "expected_answer": "家庭采购预算-T003：尚余 14 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T001:R1|P>A|check1",
+    "request_native_id": "4rkv32wn9xyrpgqmr7h3",
+    "expected_answer": "家庭采购预算-T001：尚余 12 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T009:R1|P>A|check1",
+    "request_native_id": "bwjygcgvm5005h9h5q1z",
+    "expected_answer": "家庭采购预算-T009：尚余 20 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T005:R1|P>A|check1",
+    "request_native_id": "nrp6hjm304183xng9dh9",
+    "expected_answer": "家庭采购预算-T005：尚余 16 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T006:R1|P>A|check1",
+    "request_native_id": "62cfxzcr0gah056kenxv",
+    "expected_answer": "CI定位/日志核对-T006：尚余 17 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T002:R1|P>A|check1",
+    "request_native_id": "2htt9qh636prg8bdqgy9",
+    "expected_answer": "CI定位/日志核对-T002：尚余 13 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T004:R1|P>A|check1",
+    "request_native_id": "gabtzy8735rvvsgqh533",
+    "expected_answer": "CI定位/日志核对-T004：尚余 15 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T001:R1|P>B|check1",
+    "request_native_id": "89w6g52p4jabgxqv28pk",
+    "expected_answer": "家庭行程时间-T001：尚余 11 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T008:R1|P>A|check1",
+    "request_native_id": "1dyvagj1be1e6y99qsd5",
+    "expected_answer": "CI定位/日志核对-T008：尚余 19 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T007:R1|P>A|check1",
+    "request_native_id": "9q1ne7nwgz0rqcrr8qgf",
+    "expected_answer": "家庭采购预算-T007：尚余 18 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T003:R1|P>B|check1",
+    "request_native_id": "6wrvb5fqg9xv9shwkr68",
+    "expected_answer": "家庭行程时间-T003：尚余 13 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T000:R1|P>B|check1",
+    "request_native_id": "1bz7ymtpmt3ptvtm056d",
+    "expected_answer": "验收证据/路径冲突-T000：尚余 10 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T009:R1|P>B|check1",
+    "request_native_id": "0fjrk9p2852aex8scfhj",
+    "expected_answer": "家庭行程时间-T009：尚余 19 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T005:R1|P>B|check1",
+    "request_native_id": "kckad6hg36sz38522t1j",
+    "expected_answer": "家庭行程时间-T005：尚余 15 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T006:R1|P>B|check1",
+    "request_native_id": "9w8ftgrrk13y4xq3z9b0",
+    "expected_answer": "验收证据/路径冲突-T006：尚余 16 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T004:R1|P>B|check1",
+    "request_native_id": "fzxknq3eqs6qs0e0x9sk",
+    "expected_answer": "验收证据/路径冲突-T004：尚余 14 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T002:R1|P>B|check1",
+    "request_native_id": "dnx50v0wmey4nqcp2zb5",
+    "expected_answer": "验收证据/路径冲突-T002：尚余 12 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T008:R1|P>B|check1",
+    "request_native_id": "wyj28fwpzakpmwvk9nb6",
+    "expected_answer": "验收证据/路径冲突-T008：尚余 18 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T001:R1|P>A|check2",
+    "request_native_id": "t1rf7wgmtagqp0ce7hkw",
+    "expected_answer": "家庭采购预算-T001：尚余 11 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T003:R1|P>A|check2",
+    "request_native_id": "qb11vcsks3eb7y0zfpbm",
+    "expected_answer": "家庭采购预算-T003：尚余 13 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T007:R1|P>B|check1",
+    "request_native_id": "pgbtc0j9pzx6pkvma3jk",
+    "expected_answer": "家庭行程时间-T007：尚余 17 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T000:R1|P>A|check2",
+    "request_native_id": "4cqqhmc949mchwbex94r",
+    "expected_answer": "CI定位/日志核对-T000：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T004:R1|P>A|check2",
+    "request_native_id": "m87cy2sgk63f6z0nwynd",
+    "expected_answer": "CI定位/日志核对-T004：尚余 14 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T005:R1|P>A|check2",
+    "request_native_id": "dv86ae3xnwgpv5b7qvcb",
+    "expected_answer": "家庭采购预算-T005：尚余 15 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T006:R1|P>A|check2",
+    "request_native_id": "6tbrf633235nrqer9xd6",
+    "expected_answer": "CI定位/日志核对-T006：尚余 16 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T009:R1|P>A|check2",
+    "request_native_id": "nmnxs8dcc2ckm36pnxbq",
+    "expected_answer": "家庭采购预算-T009：尚余 19 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T008:R1|P>A|check2",
+    "request_native_id": "x73khkf8bb7dcmzx9rjn",
+    "expected_answer": "CI定位/日志核对-T008：尚余 18 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T002:R1|P>A|check2",
+    "request_native_id": "40gv1n7c7cqr5gwghkgh",
+    "expected_answer": "CI定位/日志核对-T002：尚余 12 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T003:R1|P>B|check2",
+    "request_native_id": "k3f77z5cy6zkbhkz3h25",
+    "expected_answer": "家庭行程时间-T003：尚余 12 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T001:R1|P>B|check2",
+    "request_native_id": "pdht67kg6a9mqm3xxq5a",
+    "expected_answer": "家庭行程时间-T001：尚余 10 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T000:R1|P>B|check2",
+    "request_native_id": "yy27vcfphk7qzf2x9kww",
+    "expected_answer": "验收证据/路径冲突-T000：尚余 9 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T007:R1|P>A|check2",
+    "request_native_id": "mnbf2h18wdbnr0mfbber",
+    "expected_answer": "家庭采购预算-T007：尚余 17 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T004:R1|P>B|check2",
+    "request_native_id": "30nfkeg59pkcav00qk69",
+    "expected_answer": "验收证据/路径冲突-T004：尚余 13 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T006:R1|P>B|check2",
+    "request_native_id": "xcww68g4cp73ycvznr2q",
+    "expected_answer": "验收证据/路径冲突-T006：尚余 15 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T005:R1|P>B|check2",
+    "request_native_id": "t48deqkj4gznjqjxk94z",
+    "expected_answer": "家庭行程时间-T005：尚余 14 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T002:R1|P>B|check2",
+    "request_native_id": "e4hnza1ptcdwznv1759w",
+    "expected_answer": "验收证据/路径冲突-T002：尚余 11 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T009:R1|P>B|check2",
+    "request_native_id": "58fk77w5tv5eqnk16gey",
+    "expected_answer": "家庭行程时间-T009：尚余 18 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T008:R1|P>B|check2",
+    "request_native_id": "4jd63xvjcd1rqrbwjzc7",
+    "expected_answer": "验收证据/路径冲突-T008：尚余 17 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T007:R1|P>B|check2",
+    "request_native_id": "wkh5767shc7aekmhbwjt",
+    "expected_answer": "家庭行程时间-T007：尚余 16 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T000:R1|Router>P|correction",
+    "request_native_id": "qtzgjmbxt1gz4yrx2r6b",
+    "expected_answer": "CI定位/日志核对-T000：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T002:R1|Router>P|correction",
+    "request_native_id": "esk4w7kkj7ktythd44v8",
+    "expected_answer": "CI定位/日志核对-T002：尚余 12 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T003:R1|Router>P|correction",
+    "request_native_id": "1hqz6w51c54gq1abzhya",
+    "expected_answer": "家庭采购预算-T003：尚余 13 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T001:R1|Router>P|correction",
+    "request_native_id": "nx2hwjggzgs82vv8e1wa",
+    "expected_answer": "家庭采购预算-T001：尚余 11 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T004:R1|Router>P|correction",
+    "request_native_id": "0ah2rcdnnsqpxfetc7z9",
+    "expected_answer": "CI定位/日志核对-T004：尚余 14 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T005:R1|Router>P|correction",
+    "request_native_id": "4v7xm59fnc30x12sjx85",
+    "expected_answer": "家庭采购预算-T005：尚余 15 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T007:R1|Router>P|correction",
+    "request_native_id": "1s20dazgfp1w10bpqxj1",
+    "expected_answer": "家庭采购预算-T007：尚余 17 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T009:R1|Router>P|correction",
+    "request_native_id": "1989k7c7g8th359qxw77",
+    "expected_answer": "家庭采购预算-T009：尚余 19 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T006:R1|Router>P|correction",
+    "request_native_id": "q4es29am9yyrm8x517qt",
+    "expected_answer": "CI定位/日志核对-T006：尚余 16 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T008:R1|Router>P|correction",
+    "request_native_id": "g5zk8d75cn3ctz8c8nks",
+    "expected_answer": "CI定位/日志核对-T008：尚余 18 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T000:R1|A>B|peer-check",
+    "request_native_id": "pthqnkvtr6shgr2nvagd",
+    "expected_answer": "CI定位/日志核对-T000：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T002:R1|A>B|peer-check",
+    "request_native_id": "tvarz0485bvnrpcamzk5",
+    "expected_answer": "CI定位/日志核对-T002：尚余 12 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T008:R1|B>A|peer-check",
+    "request_native_id": "8xf3xqryh6d6mctaveq8",
+    "expected_answer": "验收证据/路径冲突-T008：尚余 17 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T000:R1|B>A|peer-check",
+    "request_native_id": "15y36brb6zjs053sx5nz",
+    "expected_answer": "验收证据/路径冲突-T000：尚余 9 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T003:R1|B>A|peer-check",
+    "request_native_id": "9bqky26dz45br99xmxb6",
+    "expected_answer": "家庭行程时间-T003：尚余 12 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T004:R1|B>A|peer-check",
+    "request_native_id": "06rnedtnpf1n3x1jg9h3",
+    "expected_answer": "验收证据/路径冲突-T004：尚余 13 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T009:R1|A>B|peer-check",
+    "request_native_id": "t03saw7ypt2dcevzygsd",
+    "expected_answer": "家庭采购预算-T009：尚余 19 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T009:R1|B>A|peer-check",
+    "request_native_id": "sw9gxcnncmzqbqpkgq0h",
+    "expected_answer": "家庭行程时间-T009：尚余 18 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T002:R1|B>A|peer-check",
+    "request_native_id": "xwr2gmc647gkkz4b7tk1",
+    "expected_answer": "验收证据/路径冲突-T002：尚余 11 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T004:R1|A>B|peer-check",
+    "request_native_id": "17emynebxhey9tj6d32w",
+    "expected_answer": "CI定位/日志核对-T004：尚余 14 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T005:R1|A>B|peer-check",
+    "request_native_id": "tz1tcs7ta8by9zgey855",
+    "expected_answer": "家庭采购预算-T005：尚余 15 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T006:R1|A>B|peer-check",
+    "request_native_id": "fqn9bke8rarnkem58tvj",
+    "expected_answer": "CI定位/日志核对-T006：尚余 16 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T006:R1|B>A|peer-check",
+    "request_native_id": "1wh974dbyhgf03qkt2qb",
+    "expected_answer": "验收证据/路径冲突-T006：尚余 15 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T007:R1|B>A|peer-check",
+    "request_native_id": "h3qfjttjbac2ymhz9vmw",
+    "expected_answer": "家庭行程时间-T007：尚余 16 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T001:R1|B>A|peer-check",
+    "request_native_id": "615th1qy3pxr6094hehj",
+    "expected_answer": "家庭行程时间-T001：尚余 10 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T007:R1|A>B|peer-check",
+    "request_native_id": "69f7zvtjfxq2p0cwdwr1",
+    "expected_answer": "家庭采购预算-T007：尚余 17 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T003:R1|A>B|peer-check",
+    "request_native_id": "cfbjtxd26sewzbf0a55s",
+    "expected_answer": "家庭采购预算-T003：尚余 13 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T008:R1|A>B|peer-check",
+    "request_native_id": "rghvmgk13hrhqna4h9z9",
+    "expected_answer": "CI定位/日志核对-T008：尚余 18 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T001:R1|A>B|peer-check",
+    "request_native_id": "m3nndtxpwcaykmaesceg",
+    "expected_answer": "家庭采购预算-T001：尚余 11 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T005:R1|B>A|peer-check",
+    "request_native_id": "xb9ewq9bs6n183b966n8",
+    "expected_answer": "家庭行程时间-T005：尚余 14 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T016:R1|P>A|check1",
+    "request_native_id": "ew6f9221bt21333d79qd",
+    "expected_answer": "家庭采购预算-T016：尚余 16 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T013:R1|P>A|check1",
+    "request_native_id": "nf6cyjrtzh4wjyhwvt9v",
+    "expected_answer": "CI定位/日志核对-T013：尚余 13 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T015:R1|P>A|check1",
+    "request_native_id": "4tgfyds6680gxy10p1gx",
+    "expected_answer": "CI定位/日志核对-T015：尚余 15 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T012:R1|P>A|check1",
+    "request_native_id": "f9mbvrzw9dvnkzypwbc3",
+    "expected_answer": "家庭采购预算-T012：尚余 12 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T010:R1|P>A|check1",
+    "request_native_id": "je1zh2nzh2tjjn2mvkvf",
+    "expected_answer": "家庭采购预算-T010：尚余 21 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T014:R1|P>A|check1",
+    "request_native_id": "8t23n9t5n62270ymm745",
+    "expected_answer": "家庭采购预算-T014：尚余 14 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T018:R1|P>A|check1",
+    "request_native_id": "hk4px4qaqqce57t049vm",
+    "expected_answer": "家庭采购预算-T018：尚余 18 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T019:R1|P>A|check1",
+    "request_native_id": "01xg8x3y38bejb3w1ngk",
+    "expected_answer": "CI定位/日志核对-T019：尚余 19 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T017:R1|P>A|check1",
+    "request_native_id": "zzwza6x708gvhtpa6xpf",
+    "expected_answer": "CI定位/日志核对-T017：尚余 17 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T013:R1|P>B|check1",
+    "request_native_id": "m6zesk9m3xvnb0xn1038",
+    "expected_answer": "验收证据/路径冲突-T013：尚余 12 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T016:R1|P>B|check1",
+    "request_native_id": "b6f2dj4cfqarvebg7q64",
+    "expected_answer": "家庭行程时间-T016：尚余 15 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T015:R1|P>B|check1",
+    "request_native_id": "6wxrbw058kgfy3v3pa4q",
+    "expected_answer": "验收证据/路径冲突-T015：尚余 14 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T012:R1|P>B|check1",
+    "request_native_id": "dnx8jay8sadsanhwsnwq",
+    "expected_answer": "家庭行程时间-T012：尚余 11 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T011:R1|P>A|check1",
+    "request_native_id": "58y9v7g03ssbjhv1s4p3",
+    "expected_answer": "CI定位/日志核对-T011：尚余 11 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T014:R1|P>B|check1",
+    "request_native_id": "pvrvyph9vg6snz04cfm1",
+    "expected_answer": "家庭行程时间-T014：尚余 13 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T010:R1|P>B|check1",
+    "request_native_id": "9zazggg2pkehx205g3v6",
+    "expected_answer": "家庭行程时间-T010：尚余 20 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T018:R1|P>B|check1",
+    "request_native_id": "3zwz4pg792m3jv316f4m",
+    "expected_answer": "家庭行程时间-T018：尚余 17 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T016:R1|P>A|check2",
+    "request_native_id": "wnw7hvr3hv4n1pr8eqf3",
+    "expected_answer": "家庭采购预算-T016：尚余 15 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T017:R1|P>B|check1",
+    "request_native_id": "n6vmnwjmjy5sqeyqbh1t",
+    "expected_answer": "验收证据/路径冲突-T017：尚余 16 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T015:R1|P>A|check2",
+    "request_native_id": "4tytb6ftjqvf8q161ms5",
+    "expected_answer": "CI定位/日志核对-T015：尚余 14 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T012:R1|P>A|check2",
+    "request_native_id": "gm0fwsrjpvvgfmn4jyk7",
+    "expected_answer": "家庭采购预算-T012：尚余 11 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T011:R1|P>B|check1",
+    "request_native_id": "mzqfpbb245wgbf5fj9pj",
+    "expected_answer": "验收证据/路径冲突-T011：尚余 10 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T014:R1|P>A|check2",
+    "request_native_id": "tmksbaasn8pq5qv5nkrg",
+    "expected_answer": "家庭采购预算-T014：尚余 13 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T010:R1|P>A|check2",
+    "request_native_id": "9gb51dj3tgarw5ag3349",
+    "expected_answer": "家庭采购预算-T010：尚余 20 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T016:R1|P>B|check2",
+    "request_native_id": "r68my4tm0n4fm9tg2r7a",
+    "expected_answer": "家庭行程时间-T016：尚余 14 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T017:R1|P>A|check2",
+    "request_native_id": "wgm54he1phqhccr04rea",
+    "expected_answer": "CI定位/日志核对-T017：尚余 16 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T018:R1|P>A|check2",
+    "request_native_id": "sngfzhmve353mn3ekncv",
+    "expected_answer": "家庭采购预算-T018：尚余 17 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T012:R1|P>B|check2",
+    "request_native_id": "vc6y4chmy56e24mpdtwq",
+    "expected_answer": "家庭行程时间-T012：尚余 10 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T011:R1|P>A|check2",
+    "request_native_id": "x6f6m3k54ne5tjgqg9n7",
+    "expected_answer": "CI定位/日志核对-T011：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T014:R1|P>B|check2",
+    "request_native_id": "9cvnrfke4zmpan9v45bt",
+    "expected_answer": "家庭行程时间-T014：尚余 12 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T015:R1|P>B|check2",
+    "request_native_id": "k1b7c8nk26jsvy11m1ay",
+    "expected_answer": "验收证据/路径冲突-T015：尚余 13 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T017:R1|P>B|check2",
+    "request_native_id": "z5f3ga48yv61w8sp8dyq",
+    "expected_answer": "验收证据/路径冲突-T017：尚余 15 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T010:R1|P>B|check2",
+    "request_native_id": "s971n765v8srn2yqe1vb",
+    "expected_answer": "家庭行程时间-T010：尚余 19 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T018:R1|P>B|check2",
+    "request_native_id": "x2477b2epbcj0cb3k3af",
+    "expected_answer": "家庭行程时间-T018：尚余 16 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T011:R1|P>B|check2",
+    "request_native_id": "cz2q9pdjtc2qmav55w3j",
+    "expected_answer": "验收证据/路径冲突-T011：尚余 9 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T013:R1|P>A|check2",
+    "request_native_id": "z51n3ewvk6zgrhqc5jdt",
+    "expected_answer": "CI定位/日志核对-T013：尚余 12 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T019:R1|P>B|check1",
+    "request_native_id": "1w1gtnhahe18t0ez2c8y",
+    "expected_answer": "验收证据/路径冲突-T019：尚余 18 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T013:R1|P>B|check2",
+    "request_native_id": "v389enfpy3t23798r1k6",
+    "expected_answer": "验收证据/路径冲突-T013：尚余 11 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T019:R1|P>A|check2",
+    "request_native_id": "7p2arcxhbhj0gr0z814r",
+    "expected_answer": "CI定位/日志核对-T019：尚余 18 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T019:R1|P>B|check2",
+    "request_native_id": "z2m4hzbp0a0cex3138y4",
+    "expected_answer": "验收证据/路径冲突-T019：尚余 17 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T010:R1|Router>P|correction",
+    "request_native_id": "49dzytrg1etr0y27pan3",
+    "expected_answer": "家庭采购预算-T010：尚余 20 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T014:R1|Router>P|correction",
+    "request_native_id": "srdkzj95trzzqkjzdjwe",
+    "expected_answer": "家庭采购预算-T014：尚余 13 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T013:R1|Router>P|correction",
+    "request_native_id": "cv84dppa0n707pe7d3t7",
+    "expected_answer": "CI定位/日志核对-T013：尚余 12 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T015:R1|Router>P|correction",
+    "request_native_id": "w8xmnj4p6ytsn8j8qg01",
+    "expected_answer": "CI定位/日志核对-T015：尚余 14 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T012:R1|Router>P|correction",
+    "request_native_id": "hsn94f78x2vxmfv64xm0",
+    "expected_answer": "家庭采购预算-T012：尚余 11 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T018:R1|Router>P|correction",
+    "request_native_id": "c0gp8d364s1gyw2k70zy",
+    "expected_answer": "家庭采购预算-T018：尚余 17 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T019:R1|Router>P|correction",
+    "request_native_id": "ststsx2ncxa3epss5tam",
+    "expected_answer": "CI定位/日志核对-T019：尚余 18 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T016:R1|Router>P|correction",
+    "request_native_id": "44xn20f8pmdjrv775szd",
+    "expected_answer": "家庭采购预算-T016：尚余 15 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T011:R1|Router>P|correction",
+    "request_native_id": "yfkgehghgxkdvpx5aagb",
+    "expected_answer": "CI定位/日志核对-T011：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T017:R1|Router>P|correction",
+    "request_native_id": "tq8pvrqxsm060rksd27v",
+    "expected_answer": "CI定位/日志核对-T017：尚余 16 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T010:R1|B>A|peer-check",
+    "request_native_id": "hp4ndg4daenxbf6kym38",
+    "expected_answer": "家庭行程时间-T010：尚余 19 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T010:R1|A>B|peer-check",
+    "request_native_id": "45fk4rf0mdgrfesaap8z",
+    "expected_answer": "家庭采购预算-T010：尚余 20 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T015:R1|B>A|peer-check",
+    "request_native_id": "20zrver8hn8q772aax9a",
+    "expected_answer": "验收证据/路径冲突-T015：尚余 13 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T016:R1|A>B|peer-check",
+    "request_native_id": "02zyfk8a6182818a129w",
+    "expected_answer": "家庭采购预算-T016：尚余 15 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T017:R1|A>B|peer-check",
+    "request_native_id": "3jhnmc5p17137wrqm1ta",
+    "expected_answer": "CI定位/日志核对-T017：尚余 16 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T013:R1|A>B|peer-check",
+    "request_native_id": "y928z0xc35g8gbsjghvh",
+    "expected_answer": "CI定位/日志核对-T013：尚余 12 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T016:R1|B>A|peer-check",
+    "request_native_id": "t35dzwh0r2yt5r3a0095",
+    "expected_answer": "家庭行程时间-T016：尚余 14 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T018:R1|A>B|peer-check",
+    "request_native_id": "wnch07btr0981c1m714p",
+    "expected_answer": "家庭采购预算-T018：尚余 17 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T019:R1|B>A|peer-check",
+    "request_native_id": "mfm70jkv3jc91mkfnrre",
+    "expected_answer": "验收证据/路径冲突-T019：尚余 17 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T014:R1|A>B|peer-check",
+    "request_native_id": "tzdg69rsvqdjn02w9d1a",
+    "expected_answer": "家庭采购预算-T014：尚余 13 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T015:R1|A>B|peer-check",
+    "request_native_id": "hr1mtmq74c7wdky7cj04",
+    "expected_answer": "CI定位/日志核对-T015：尚余 14 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T014:R1|B>A|peer-check",
+    "request_native_id": "9mhg8v56qt6kqcr9y30b",
+    "expected_answer": "家庭行程时间-T014：尚余 12 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T011:R1|A>B|peer-check",
+    "request_native_id": "2pgjq2mm7186dng7nfbe",
+    "expected_answer": "CI定位/日志核对-T011：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T012:R1|A>B|peer-check",
+    "request_native_id": "v7bewc0z8cqrk72837bf",
+    "expected_answer": "家庭采购预算-T012：尚余 11 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T019:R1|A>B|peer-check",
+    "request_native_id": "rr44gjnd40z83t9xajg6",
+    "expected_answer": "CI定位/日志核对-T019：尚余 18 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T011:R1|B>A|peer-check",
+    "request_native_id": "4mhp4e3qk3kacry0bkfy",
+    "expected_answer": "验收证据/路径冲突-T011：尚余 9 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T018:R1|B>A|peer-check",
+    "request_native_id": "jy0b5dedg7grfvjeezjn",
+    "expected_answer": "家庭行程时间-T018：尚余 16 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T013:R1|B>A|peer-check",
+    "request_native_id": "ja1pp64ezm4we41gxea8",
+    "expected_answer": "验收证据/路径冲突-T013：尚余 11 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T012:R1|B>A|peer-check",
+    "request_native_id": "rczs7a9spm6p9ywwzzgh",
+    "expected_answer": "家庭行程时间-T012：尚余 10 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T017:R1|B>A|peer-check",
+    "request_native_id": "22454cgzdyntp383efjh",
+    "expected_answer": "验收证据/路径冲突-T017：尚余 15 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T022:R1|P>A|check1",
+    "request_native_id": "6krnrt1nqch39aawymnv",
+    "expected_answer": "CI定位/日志核对-T022：尚余 11 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T024:R1|P>A|check1",
+    "request_native_id": "zxh0qrfxe7pycc1bf9ad",
+    "expected_answer": "CI定位/日志核对-T024：尚余 13 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T026:R1|P>A|check1",
+    "request_native_id": "e13yfargbemtwdc90z13",
+    "expected_answer": "CI定位/日志核对-T026：尚余 15 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T020:R1|P>A|check1",
+    "request_native_id": "1p5ksxscr9k0j1yajg5g",
+    "expected_answer": "CI定位/日志核对-T020：尚余 20 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T028:R1|P>A|check1",
+    "request_native_id": "9z270m1qe1pyeaztx0m8",
+    "expected_answer": "CI定位/日志核对-T028：尚余 17 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T027:R1|P>A|check1",
+    "request_native_id": "f1ge8117wt2d0hqpetbn",
+    "expected_answer": "家庭采购预算-T027：尚余 16 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T029:R1|P>A|check1",
+    "request_native_id": "9gn5zqks74xjwrzfdah2",
+    "expected_answer": "家庭采购预算-T029：尚余 18 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T021:R1|P>A|check1",
+    "request_native_id": "6bqxr90s0r3rn95cyy34",
+    "expected_answer": "家庭采购预算-T021：尚余 21 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T023:R1|P>A|check1",
+    "request_native_id": "5mtaty7d9kac0rx33w2p",
+    "expected_answer": "家庭采购预算-T023：尚余 12 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T025:R1|P>A|check1",
+    "request_native_id": "tfmg0175fqfyy04qfr1x",
+    "expected_answer": "家庭采购预算-T025：尚余 14 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T028:R1|P>B|check1",
+    "request_native_id": "ncn4dpzrvc3qhfx5awc9",
+    "expected_answer": "验收证据/路径冲突-T028：尚余 16 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T022:R1|P>B|check1",
+    "request_native_id": "0h7q3t50rbkvm9zbjhgm",
+    "expected_answer": "验收证据/路径冲突-T022：尚余 10 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T024:R1|P>B|check1",
+    "request_native_id": "ak5vcchhayb12t1gfjfs",
+    "expected_answer": "验收证据/路径冲突-T024：尚余 12 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T026:R1|P>B|check1",
+    "request_native_id": "5m5y36krt27fa8dj1avt",
+    "expected_answer": "验收证据/路径冲突-T026：尚余 14 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T020:R1|P>B|check1",
+    "request_native_id": "40n939fr5q0m5n7v60fc",
+    "expected_answer": "验收证据/路径冲突-T020：尚余 19 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T029:R1|P>B|check1",
+    "request_native_id": "15tkth3cc3bc2c7pjhns",
+    "expected_answer": "家庭行程时间-T029：尚余 17 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T027:R1|P>B|check1",
+    "request_native_id": "c2z6yk5sfw0y3npkasv0",
+    "expected_answer": "家庭行程时间-T027：尚余 15 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T021:R1|P>B|check1",
+    "request_native_id": "hsgjjh37pf9jb0sk22wp",
+    "expected_answer": "家庭行程时间-T021：尚余 20 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T023:R1|P>B|check1",
+    "request_native_id": "736zrbt27dptw53sdy49",
+    "expected_answer": "家庭行程时间-T023：尚余 11 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T022:R1|P>A|check2",
+    "request_native_id": "4bf19mhvgh90r29hvw98",
+    "expected_answer": "CI定位/日志核对-T022：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T025:R1|P>B|check1",
+    "request_native_id": "1ry690yhp2a8kzjenj8g",
+    "expected_answer": "家庭行程时间-T025：尚余 13 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T028:R1|P>A|check2",
+    "request_native_id": "9spncwkewqqwv79a1rms",
+    "expected_answer": "CI定位/日志核对-T028：尚余 16 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T026:R1|P>A|check2",
+    "request_native_id": "wqgg9htp4a6w21gjjjqb",
+    "expected_answer": "CI定位/日志核对-T026：尚余 14 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T024:R1|P>A|check2",
+    "request_native_id": "ff95sv0tvemd83zzapwn",
+    "expected_answer": "CI定位/日志核对-T024：尚余 12 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T020:R1|P>A|check2",
+    "request_native_id": "f1nm3wcy6qw3y6we709y",
+    "expected_answer": "CI定位/日志核对-T020：尚余 19 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T027:R1|P>A|check2",
+    "request_native_id": "ftpzvh9rdtbeej0ngenw",
+    "expected_answer": "家庭采购预算-T027：尚余 15 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T021:R1|P>A|check2",
+    "request_native_id": "3htb56hp8f53f16b6zj6",
+    "expected_answer": "家庭采购预算-T021：尚余 20 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T029:R1|P>A|check2",
+    "request_native_id": "kqy902ywhsdc5g9saggv",
+    "expected_answer": "家庭采购预算-T029：尚余 17 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T023:R1|P>A|check2",
+    "request_native_id": "yj35nt51kx6zne91gnvr",
+    "expected_answer": "家庭采购预算-T023：尚余 11 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T025:R1|P>A|check2",
+    "request_native_id": "r7xr31j9akbhgv66vzne",
+    "expected_answer": "家庭采购预算-T025：尚余 13 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T022:R1|P>B|check2",
+    "request_native_id": "y8wwpx456vw08na76hwp",
+    "expected_answer": "验收证据/路径冲突-T022：尚余 9 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T024:R1|P>B|check2",
+    "request_native_id": "hvytrtpt2zekx1bks7d7",
+    "expected_answer": "验收证据/路径冲突-T024：尚余 11 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T021:R1|P>B|check2",
+    "request_native_id": "y27qaqt9zt8vntefw435",
+    "expected_answer": "家庭行程时间-T021：尚余 19 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T026:R1|P>B|check2",
+    "request_native_id": "mmcnv4rcr558y8cp8sxq",
+    "expected_answer": "验收证据/路径冲突-T026：尚余 13 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T027:R1|P>B|check2",
+    "request_native_id": "ps2bqtb31tts9jrxhmjj",
+    "expected_answer": "家庭行程时间-T027：尚余 14 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T029:R1|P>B|check2",
+    "request_native_id": "htnvsq33neqxfc7yezkt",
+    "expected_answer": "家庭行程时间-T029：尚余 16 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T020:R1|P>B|check2",
+    "request_native_id": "jaa6z669vef394rvkbmf",
+    "expected_answer": "验收证据/路径冲突-T020：尚余 18 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T028:R1|P>B|check2",
+    "request_native_id": "7dgsvrd0b3yfpqmj1wsr",
+    "expected_answer": "验收证据/路径冲突-T028：尚余 15 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T025:R1|P>B|check2",
+    "request_native_id": "r3rt4p0tq4e2mv6dsx9a",
+    "expected_answer": "家庭行程时间-T025：尚余 12 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T023:R1|P>B|check2",
+    "request_native_id": "czpeym5tvnhz7e250hm7",
+    "expected_answer": "家庭行程时间-T023：尚余 10 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T020:R1|Router>P|correction",
+    "request_native_id": "c1zd0jvcegp3sfb71sb6",
+    "expected_answer": "CI定位/日志核对-T020：尚余 19 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T022:R1|Router>P|correction",
+    "request_native_id": "e3690x36jmhd6x27a6mv",
+    "expected_answer": "CI定位/日志核对-T022：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T021:R1|Router>P|correction",
+    "request_native_id": "bxkxnf2n3t0q1pw1t50c",
+    "expected_answer": "家庭采购预算-T021：尚余 20 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T023:R1|Router>P|correction",
+    "request_native_id": "0r0qfcnfqt8g106x53tj",
+    "expected_answer": "家庭采购预算-T023：尚余 11 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T026:R1|Router>P|correction",
+    "request_native_id": "pdmmmq8hq2jf51d3xw66",
+    "expected_answer": "CI定位/日志核对-T026：尚余 14 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T029:R1|Router>P|correction",
+    "request_native_id": "34hwct9xgtr799t4z6pq",
+    "expected_answer": "家庭采购预算-T029：尚余 17 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T028:R1|Router>P|correction",
+    "request_native_id": "rdv4g88f0ve7r17s4geb",
+    "expected_answer": "CI定位/日志核对-T028：尚余 16 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T027:R1|Router>P|correction",
+    "request_native_id": "q26y5f6sdhmv6s2akf47",
+    "expected_answer": "家庭采购预算-T027：尚余 15 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T025:R1|Router>P|correction",
+    "request_native_id": "v9rwf0pepbr7em8rdkh1",
+    "expected_answer": "家庭采购预算-T025：尚余 13 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T024:R1|Router>P|correction",
+    "request_native_id": "vrbcte72azeze7x2xbfh",
+    "expected_answer": "CI定位/日志核对-T024：尚余 12 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T020:R1|B>A|peer-check",
+    "request_native_id": "h61f6kw13h1azzv7cntg",
+    "expected_answer": "验收证据/路径冲突-T020：尚余 18 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T020:R1|A>B|peer-check",
+    "request_native_id": "xq4g42wcwqm3s4cdqe4j",
+    "expected_answer": "CI定位/日志核对-T020：尚余 19 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T024:R1|B>A|peer-check",
+    "request_native_id": "hh5xvjhgn3vbqkk99vht",
+    "expected_answer": "验收证据/路径冲突-T024：尚余 11 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T026:R1|B>A|peer-check",
+    "request_native_id": "p5pe25vgn40chvj72yb9",
+    "expected_answer": "验收证据/路径冲突-T026：尚余 13 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T029:R1|A>B|peer-check",
+    "request_native_id": "tgw18qrsnbd6qpeqg02a",
+    "expected_answer": "家庭采购预算-T029：尚余 17 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T026:R1|A>B|peer-check",
+    "request_native_id": "pqcbarx79b3rv6rw722m",
+    "expected_answer": "CI定位/日志核对-T026：尚余 14 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T029:R1|B>A|peer-check",
+    "request_native_id": "rpavvac4wydengb76a01",
+    "expected_answer": "家庭行程时间-T029：尚余 16 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T023:R1|A>B|peer-check",
+    "request_native_id": "jzew72dhx7x19kq10ch3",
+    "expected_answer": "家庭采购预算-T023：尚余 11 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T028:R1|A>B|peer-check",
+    "request_native_id": "699cmp4dxtbsf5zzvmsc",
+    "expected_answer": "CI定位/日志核对-T028：尚余 16 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T025:R1|B>A|peer-check",
+    "request_native_id": "h8tyxena8k44mf2vgvs4",
+    "expected_answer": "家庭行程时间-T025：尚余 12 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T025:R1|A>B|peer-check",
+    "request_native_id": "95c4zherjzej4xcbyr6q",
+    "expected_answer": "家庭采购预算-T025：尚余 13 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T027:R1|A>B|peer-check",
+    "request_native_id": "61vt1vx9x5z7fnzq0413",
+    "expected_answer": "家庭采购预算-T027：尚余 15 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T023:R1|B>A|peer-check",
+    "request_native_id": "6kzsdnb6m5j3g32199wc",
+    "expected_answer": "家庭行程时间-T023：尚余 10 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T022:R1|B>A|peer-check",
+    "request_native_id": "0f5hfca9wvycbp064xt0",
+    "expected_answer": "验收证据/路径冲突-T022：尚余 9 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T024:R1|A>B|peer-check",
+    "request_native_id": "1erqm2f8bqr04qcbavq7",
+    "expected_answer": "CI定位/日志核对-T024：尚余 12 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T021:R1|A>B|peer-check",
+    "request_native_id": "saggts1nxy083y8vx2tx",
+    "expected_answer": "家庭采购预算-T021：尚余 20 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T028:R1|B>A|peer-check",
+    "request_native_id": "nzxa0zg6kz17790kbqmb",
+    "expected_answer": "验收证据/路径冲突-T028：尚余 15 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T021:R1|B>A|peer-check",
+    "request_native_id": "qymy8bh5xr8kpn86ancn",
+    "expected_answer": "家庭行程时间-T021：尚余 19 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T027:R1|B>A|peer-check",
+    "request_native_id": "y1ns5ggpk0vr7mdf0wxq",
+    "expected_answer": "家庭行程时间-T027：尚余 14 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T022:R1|A>B|peer-check",
+    "request_native_id": "gwqncqxjjdshw8tqj2rv",
+    "expected_answer": "CI定位/日志核对-T022：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T039:R1|P>A|check1",
+    "request_native_id": "ez6zpwx3z1f4nfw6qqce",
+    "expected_answer": "CI定位/日志核对-T039：尚余 17 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T034:R1|P>A|check1",
+    "request_native_id": "3yykp7m0pjecd95ah5yb",
+    "expected_answer": "家庭采购预算-T034：尚余 12 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T033:R1|P>A|check1",
+    "request_native_id": "5t4693hk3wphw5akmkg5",
+    "expected_answer": "CI定位/日志核对-T033：尚余 11 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T031:R1|P>A|check1",
+    "request_native_id": "smbbbh758agk8nhwzmxn",
+    "expected_answer": "CI定位/日志核对-T031：尚余 20 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T036:R1|P>A|check1",
+    "request_native_id": "4wze4m7ascg9qp50npd7",
+    "expected_answer": "家庭采购预算-T036：尚余 14 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T038:R1|P>A|check1",
+    "request_native_id": "8n1cfewx14yd5gkwgsvh",
+    "expected_answer": "家庭采购预算-T038：尚余 16 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T032:R1|P>A|check1",
+    "request_native_id": "ve6c5ty3hbgcsh3jw2kf",
+    "expected_answer": "家庭采购预算-T032：尚余 21 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T035:R1|P>A|check1",
+    "request_native_id": "2arjhehgcmjdcpcwj11g",
+    "expected_answer": "CI定位/日志核对-T035：尚余 13 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T037:R1|P>A|check1",
+    "request_native_id": "xazjapb9mevfgbgp69hg",
+    "expected_answer": "CI定位/日志核对-T037：尚余 15 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T039:R1|P>B|check1",
+    "request_native_id": "jftdj77x5c540js4p7ft",
+    "expected_answer": "验收证据/路径冲突-T039：尚余 16 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T034:R1|P>B|check1",
+    "request_native_id": "xkm5vqwdqbx7wsceyb71",
+    "expected_answer": "家庭行程时间-T034：尚余 11 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T033:R1|P>B|check1",
+    "request_native_id": "smj67eqy6nwqkv855q9r",
+    "expected_answer": "验收证据/路径冲突-T033：尚余 10 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T031:R1|P>B|check1",
+    "request_native_id": "n9nrfj5hwswnsb86csdr",
+    "expected_answer": "验收证据/路径冲突-T031：尚余 19 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T030:R1|P>A|check1",
+    "request_native_id": "313tr243kxhxmm333evn",
+    "expected_answer": "家庭采购预算-T030：尚余 19 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T036:R1|P>B|check1",
+    "request_native_id": "1f8vg60mwtzmf6f55ftf",
+    "expected_answer": "家庭行程时间-T036：尚余 13 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T038:R1|P>B|check1",
+    "request_native_id": "htygptwp062ttyzgpgjs",
+    "expected_answer": "家庭行程时间-T038：尚余 15 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T035:R1|P>B|check1",
+    "request_native_id": "ynqkrr1mc5phs0q2y5rs",
+    "expected_answer": "验收证据/路径冲突-T035：尚余 12 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T032:R1|P>B|check1",
+    "request_native_id": "rhh4yrzcnkxh5j0k3g9d",
+    "expected_answer": "家庭行程时间-T032：尚余 20 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T039:R1|P>A|check2",
+    "request_native_id": "3c12zr8ewcv0wtd6ss9x",
+    "expected_answer": "CI定位/日志核对-T039：尚余 16 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T037:R1|P>B|check1",
+    "request_native_id": "ddhzkg21gvxdh49ec2jz",
+    "expected_answer": "验收证据/路径冲突-T037：尚余 14 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T033:R1|P>A|check2",
+    "request_native_id": "c98zak5pzx1br0bcwf2p",
+    "expected_answer": "CI定位/日志核对-T033：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T034:R1|P>A|check2",
+    "request_native_id": "eqtejrehj57bjba3xhr7",
+    "expected_answer": "家庭采购预算-T034：尚余 11 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T038:R1|P>A|check2",
+    "request_native_id": "tske544k1eyp5t5yfc7m",
+    "expected_answer": "家庭采购预算-T038：尚余 15 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T030:R1|P>B|check1",
+    "request_native_id": "z5xz1k07faahd5n8pp9d",
+    "expected_answer": "家庭行程时间-T030：尚余 18 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T036:R1|P>A|check2",
+    "request_native_id": "t3pc6rdkvk1x6069dw29",
+    "expected_answer": "家庭采购预算-T036：尚余 13 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T032:R1|P>A|check2",
+    "request_native_id": "pma89xrmrwbsfcshwa5x",
+    "expected_answer": "家庭采购预算-T032：尚余 20 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T031:R1|P>A|check2",
+    "request_native_id": "z9xdms6jrpng4vd1f99r",
+    "expected_answer": "CI定位/日志核对-T031：尚余 19 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T037:R1|P>A|check2",
+    "request_native_id": "7db9pzg01fwf1590skvm",
+    "expected_answer": "CI定位/日志核对-T037：尚余 14 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T035:R1|P>A|check2",
+    "request_native_id": "0byav088zv40bmm633zb",
+    "expected_answer": "CI定位/日志核对-T035：尚余 12 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T039:R1|P>B|check2",
+    "request_native_id": "hpzvc0swp519t9rq5gxc",
+    "expected_answer": "验收证据/路径冲突-T039：尚余 15 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T033:R1|P>B|check2",
+    "request_native_id": "a4h102j72f2fqhbghnde",
+    "expected_answer": "验收证据/路径冲突-T033：尚余 9 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T038:R1|P>B|check2",
+    "request_native_id": "szxdv0ba57g99df2mpcx",
+    "expected_answer": "家庭行程时间-T038：尚余 14 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T030:R1|P>A|check2",
+    "request_native_id": "48d2752xknykngw768qr",
+    "expected_answer": "家庭采购预算-T030：尚余 18 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T034:R1|P>B|check2",
+    "request_native_id": "p3s6rsmzg1k8c3pbpe5s",
+    "expected_answer": "家庭行程时间-T034：尚余 10 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T031:R1|P>B|check2",
+    "request_native_id": "04qfw8ejs0wg0njk42x0",
+    "expected_answer": "验收证据/路径冲突-T031：尚余 18 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T036:R1|P>B|check2",
+    "request_native_id": "bbndynbecr5stx8c8jm9",
+    "expected_answer": "家庭行程时间-T036：尚余 12 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T032:R1|P>B|check2",
+    "request_native_id": "bshk67ts19f3y659pxdw",
+    "expected_answer": "家庭行程时间-T032：尚余 19 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T037:R1|P>B|check2",
+    "request_native_id": "2vyx0f1xp3rhf50pw4n3",
+    "expected_answer": "验收证据/路径冲突-T037：尚余 13 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T035:R1|P>B|check2",
+    "request_native_id": "hw3hwg535gv3yd433df5",
+    "expected_answer": "验收证据/路径冲突-T035：尚余 11 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T030:R1|P>B|check2",
+    "request_native_id": "bmdvt6v6j2yw8t0ahb53",
+    "expected_answer": "家庭行程时间-T030：尚余 17 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T031:R1|Router>P|correction",
+    "request_native_id": "bede52sf91gq3pc4esv4",
+    "expected_answer": "CI定位/日志核对-T031：尚余 19 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T032:R1|Router>P|correction",
+    "request_native_id": "dq22rdvyt65xtf1q7v2p",
+    "expected_answer": "家庭采购预算-T032：尚余 20 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T030:R1|Router>P|correction",
+    "request_native_id": "kkkvm09ewqcj5t5d64ds",
+    "expected_answer": "家庭采购预算-T030：尚余 18 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T033:R1|Router>P|correction",
+    "request_native_id": "72vjx809kx9966bp5rra",
+    "expected_answer": "CI定位/日志核对-T033：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T035:R1|Router>P|correction",
+    "request_native_id": "agxrgyjcf5ka6qy7v01e",
+    "expected_answer": "CI定位/日志核对-T035：尚余 12 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T036:R1|Router>P|correction",
+    "request_native_id": "ssgfdhg3cf5n7bpk37a3",
+    "expected_answer": "家庭采购预算-T036：尚余 13 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T034:R1|Router>P|correction",
+    "request_native_id": "bgsz13h1r0j26atevknc",
+    "expected_answer": "家庭采购预算-T034：尚余 11 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T037:R1|Router>P|correction",
+    "request_native_id": "yk6yhgt5xf65bc400w6t",
+    "expected_answer": "CI定位/日志核对-T037：尚余 14 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T038:R1|Router>P|correction",
+    "request_native_id": "2sh2x80nk503gsf012gd",
+    "expected_answer": "家庭采购预算-T038：尚余 15 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T039:R1|Router>P|correction",
+    "request_native_id": "gftgmrnzppx3kar1w789",
+    "expected_answer": "CI定位/日志核对-T039：尚余 16 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T037:R1|B>A|peer-check",
+    "request_native_id": "dcwg8f28hjnsrnrh7kcf",
+    "expected_answer": "验收证据/路径冲突-T037：尚余 13 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T031:R1|B>A|peer-check",
+    "request_native_id": "df541aaxrep01an6v4sg",
+    "expected_answer": "验收证据/路径冲突-T031：尚余 18 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T033:R1|B>A|peer-check",
+    "request_native_id": "pyrffj5q3fshsaf8tmh5",
+    "expected_answer": "验收证据/路径冲突-T033：尚余 9 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T036:R1|A>B|peer-check",
+    "request_native_id": "x6mykmfnrkybk933gkty",
+    "expected_answer": "家庭采购预算-T036：尚余 13 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T032:R1|B>A|peer-check",
+    "request_native_id": "227c5898a3shq7tj5avr",
+    "expected_answer": "家庭行程时间-T032：尚余 19 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T032:R1|A>B|peer-check",
+    "request_native_id": "r6jmc9k6qqmc8s11r0cq",
+    "expected_answer": "家庭采购预算-T032：尚余 20 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T038:R1|B>A|peer-check",
+    "request_native_id": "11zgkrcwy8h07123f5p8",
+    "expected_answer": "家庭行程时间-T038：尚余 14 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T039:R1|A>B|peer-check",
+    "request_native_id": "09b6d657xx5z0j46ma2j",
+    "expected_answer": "CI定位/日志核对-T039：尚余 16 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T031:R1|A>B|peer-check",
+    "request_native_id": "wxspsgndj111sz6qxqzh",
+    "expected_answer": "CI定位/日志核对-T031：尚余 19 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T033:R1|A>B|peer-check",
+    "request_native_id": "x0v992rcge2j1fvk2w2z",
+    "expected_answer": "CI定位/日志核对-T033：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T030:R1|A>B|peer-check",
+    "request_native_id": "63vj7b62qs8k0b7a609v",
+    "expected_answer": "家庭采购预算-T030：尚余 18 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T034:R1|A>B|peer-check",
+    "request_native_id": "62cy9br4prapz125v6sy",
+    "expected_answer": "家庭采购预算-T034：尚余 11 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T035:R1|A>B|peer-check",
+    "request_native_id": "c7bvdp4z2rzpww7v4d3x",
+    "expected_answer": "CI定位/日志核对-T035：尚余 12 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T039:R1|B>A|peer-check",
+    "request_native_id": "jrxxv01238ydctd30ev2",
+    "expected_answer": "验收证据/路径冲突-T039：尚余 15 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T036:R1|B>A|peer-check",
+    "request_native_id": "t8459mp03hjjyfang2n6",
+    "expected_answer": "家庭行程时间-T036：尚余 12 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T038:R1|A>B|peer-check",
+    "request_native_id": "vnqj5bb0yyg1f9hz7476",
+    "expected_answer": "家庭采购预算-T038：尚余 15 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T035:R1|B>A|peer-check",
+    "request_native_id": "png7emqnxz6j79y54acc",
+    "expected_answer": "验收证据/路径冲突-T035：尚余 11 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T030:R1|B>A|peer-check",
+    "request_native_id": "cayt7mh3g6c9ebjvckjn",
+    "expected_answer": "家庭行程时间-T030：尚余 17 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T034:R1|B>A|peer-check",
+    "request_native_id": "3dkx1039am0np6vtegcc",
+    "expected_answer": "家庭行程时间-T034：尚余 10 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T037:R1|A>B|peer-check",
+    "request_native_id": "cg3cwfmnfp6pstpw4dqr",
+    "expected_answer": "CI定位/日志核对-T037：尚余 14 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T041:R1|P>A|check1",
+    "request_native_id": "2p8j3hrcy6h8gt2n6wv4",
+    "expected_answer": "家庭采购预算-T041：尚余 19 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T046:R1|P>A|check1",
+    "request_native_id": "tx0rk0q6z551yg09t6e4",
+    "expected_answer": "CI定位/日志核对-T046：尚余 13 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T040:R1|P>A|check1",
+    "request_native_id": "kq1my91dt5k877e7zt99",
+    "expected_answer": "CI定位/日志核对-T040：尚余 18 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T043:R1|P>A|check1",
+    "request_native_id": "ymgtv7d7hwk65mpxjee1",
+    "expected_answer": "家庭采购预算-T043：尚余 21 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T045:R1|P>A|check1",
+    "request_native_id": "jdvq5kfk17wpsrtvrmxh",
+    "expected_answer": "家庭采购预算-T045：尚余 12 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T048:R1|P>A|check1",
+    "request_native_id": "625f48t1zptz9s7xmhkf",
+    "expected_answer": "CI定位/日志核对-T048：尚余 15 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T044:R1|P>A|check1",
+    "request_native_id": "kaet6qe4cjg8xsng7p6e",
+    "expected_answer": "CI定位/日志核对-T044：尚余 11 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T047:R1|P>A|check1",
+    "request_native_id": "gvnrjnds613zarc39jqk",
+    "expected_answer": "家庭采购预算-T047：尚余 14 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T049:R1|P>A|check1",
+    "request_native_id": "6tj0a6va9s295dxexr25",
+    "expected_answer": "家庭采购预算-T049：尚余 16 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T041:R1|P>B|check1",
+    "request_native_id": "gf6kmvsc43st6yd9a1bb",
+    "expected_answer": "家庭行程时间-T041：尚余 18 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T040:R1|P>B|check1",
+    "request_native_id": "7gbfhsfq0ntj7a4w3cb1",
+    "expected_answer": "验收证据/路径冲突-T040：尚余 17 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T046:R1|P>B|check1",
+    "request_native_id": "s5pxk7dpxjmh37j5g6y5",
+    "expected_answer": "验收证据/路径冲突-T046：尚余 12 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T042:R1|P>A|check1",
+    "request_native_id": "cwwr2ed5vzynqy8m7yqz",
+    "expected_answer": "CI定位/日志核对-T042：尚余 20 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T043:R1|P>B|check1",
+    "request_native_id": "fa2tc4b13f5pfd1ah747",
+    "expected_answer": "家庭行程时间-T043：尚余 20 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T045:R1|P>B|check1",
+    "request_native_id": "98p338n1hz6p64y5pwz5",
+    "expected_answer": "家庭行程时间-T045：尚余 11 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T048:R1|P>B|check1",
+    "request_native_id": "f1wssef8z00met1f289b",
+    "expected_answer": "验收证据/路径冲突-T048：尚余 14 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T047:R1|P>B|check1",
+    "request_native_id": "7j2d9sd0mfakqy7rq6sa",
+    "expected_answer": "家庭行程时间-T047：尚余 13 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T041:R1|P>A|check2",
+    "request_native_id": "mk5sfy0zqwb3dwwj8r78",
+    "expected_answer": "家庭采购预算-T041：尚余 18 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T044:R1|P>B|check1",
+    "request_native_id": "57ra3n13zdkrrx0e3anv",
+    "expected_answer": "验收证据/路径冲突-T044：尚余 10 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T049:R1|P>B|check1",
+    "request_native_id": "y3ebzfaqzfqprceyx9e0",
+    "expected_answer": "家庭行程时间-T049：尚余 15 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T040:R1|P>A|check2",
+    "request_native_id": "9ee9dfd23304xcb3tvab",
+    "expected_answer": "CI定位/日志核对-T040：尚余 17 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T042:R1|P>B|check1",
+    "request_native_id": "rte2gvk87fhqh6s8anyr",
+    "expected_answer": "验收证据/路径冲突-T042：尚余 19 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T046:R1|P>A|check2",
+    "request_native_id": "hbc90r299jb2rn5r9jcj",
+    "expected_answer": "CI定位/日志核对-T046：尚余 12 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T043:R1|P>A|check2",
+    "request_native_id": "26m6ws7547fp178pyyzh",
+    "expected_answer": "家庭采购预算-T043：尚余 20 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T047:R1|P>A|check2",
+    "request_native_id": "8wsh1y8he89qprsypp25",
+    "expected_answer": "家庭采购预算-T047：尚余 13 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T045:R1|P>A|check2",
+    "request_native_id": "q19nq6ec7wwg74fha96b",
+    "expected_answer": "家庭采购预算-T045：尚余 11 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T044:R1|P>A|check2",
+    "request_native_id": "0p9x9rj7dyc1e6st23ty",
+    "expected_answer": "CI定位/日志核对-T044：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T048:R1|P>A|check2",
+    "request_native_id": "zw759grf9yeghf315g3n",
+    "expected_answer": "CI定位/日志核对-T048：尚余 14 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T040:R1|P>B|check2",
+    "request_native_id": "q96qn8vd9e6fbfa029vt",
+    "expected_answer": "验收证据/路径冲突-T040：尚余 16 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T041:R1|P>B|check2",
+    "request_native_id": "kxcerkg00feppjcn0gaj",
+    "expected_answer": "家庭行程时间-T041：尚余 17 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T046:R1|P>B|check2",
+    "request_native_id": "b5vk7xrnn9syc2jxyrgn",
+    "expected_answer": "验收证据/路径冲突-T046：尚余 11 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T042:R1|P>A|check2",
+    "request_native_id": "e3w2phwd8fhszvjzvtkk",
+    "expected_answer": "CI定位/日志核对-T042：尚余 19 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T043:R1|P>B|check2",
+    "request_native_id": "r85wb9twnpk3vfv1bc69",
+    "expected_answer": "家庭行程时间-T043：尚余 19 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T045:R1|P>B|check2",
+    "request_native_id": "w6y6mhfza0h4148z1g9w",
+    "expected_answer": "家庭行程时间-T045：尚余 10 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T049:R1|P>A|check2",
+    "request_native_id": "jp10mx6fmx11evb9xanz",
+    "expected_answer": "家庭采购预算-T049：尚余 15 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T048:R1|P>B|check2",
+    "request_native_id": "a2ns2grrv6shjkbeseda",
+    "expected_answer": "验收证据/路径冲突-T048：尚余 13 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T044:R1|P>B|check2",
+    "request_native_id": "e7y3t4p4r1qk6hkzdpma",
+    "expected_answer": "验收证据/路径冲突-T044：尚余 9 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T047:R1|P>B|check2",
+    "request_native_id": "9z6dvmfwd44x5dtat8zn",
+    "expected_answer": "家庭行程时间-T047：尚余 12 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T049:R1|P>B|check2",
+    "request_native_id": "dwtnw0ptazhnp4cnas55",
+    "expected_answer": "家庭行程时间-T049：尚余 14 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T042:R1|P>B|check2",
+    "request_native_id": "bgw9mh0fe451c42d9t5f",
+    "expected_answer": "验收证据/路径冲突-T042：尚余 18 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T040:R1|Router>P|correction",
+    "request_native_id": "ad15p076r3nzk2ma3bdf",
+    "expected_answer": "CI定位/日志核对-T040：尚余 17 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T041:R1|Router>P|correction",
+    "request_native_id": "s6pegsnz05541jybrsjh",
+    "expected_answer": "家庭采购预算-T041：尚余 18 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T042:R1|Router>P|correction",
+    "request_native_id": "hr5tpk1e4n9n6hk585zf",
+    "expected_answer": "CI定位/日志核对-T042：尚余 19 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T044:R1|Router>P|correction",
+    "request_native_id": "xj2r2k8yxdjagxrfk27j",
+    "expected_answer": "CI定位/日志核对-T044：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T045:R1|Router>P|correction",
+    "request_native_id": "ggbfbz0ecbjgr3fhmthv",
+    "expected_answer": "家庭采购预算-T045：尚余 11 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T043:R1|Router>P|correction",
+    "request_native_id": "4z8877x1ckep8f2mdgr5",
+    "expected_answer": "家庭采购预算-T043：尚余 20 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T047:R1|Router>P|correction",
+    "request_native_id": "ghvvtywzsdzdsxnpw53r",
+    "expected_answer": "家庭采购预算-T047：尚余 13 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T046:R1|Router>P|correction",
+    "request_native_id": "n03jraqdx0459y2v6d7k",
+    "expected_answer": "CI定位/日志核对-T046：尚余 12 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T048:R1|Router>P|correction",
+    "request_native_id": "9we5x51rp15v9e87f08k",
+    "expected_answer": "CI定位/日志核对-T048：尚余 14 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T049:R1|Router>P|correction",
+    "request_native_id": "pd2sfj15v81hx01zb92w",
+    "expected_answer": "家庭采购预算-T049：尚余 15 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T040:R1|A>B|peer-check",
+    "request_native_id": "1w0dkdj5frnpktmwep1y",
+    "expected_answer": "CI定位/日志核对-T040：尚余 17 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T040:R1|B>A|peer-check",
+    "request_native_id": "8c4n89c0ryeqfp9zesjq",
+    "expected_answer": "验收证据/路径冲突-T040：尚余 16 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T042:R1|A>B|peer-check",
+    "request_native_id": "abb03b63v2h02y590gw8",
+    "expected_answer": "CI定位/日志核对-T042：尚余 19 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T046:R1|B>A|peer-check",
+    "request_native_id": "q0xtehvsv0g11ez2zab0",
+    "expected_answer": "验收证据/路径冲突-T046：尚余 11 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T047:R1|B>A|peer-check",
+    "request_native_id": "mnp5p2dx6cyz4yekzjrf",
+    "expected_answer": "家庭行程时间-T047：尚余 12 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T041:R1|A>B|peer-check",
+    "request_native_id": "hx2g48p2477r6pze09w1",
+    "expected_answer": "家庭采购预算-T041：尚余 18 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T042:R1|B>A|peer-check",
+    "request_native_id": "r4y0ttb7vaamjk9njpma",
+    "expected_answer": "验收证据/路径冲突-T042：尚余 18 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T044:R1|B>A|peer-check",
+    "request_native_id": "xk4bv0aak26f7ehgeraa",
+    "expected_answer": "验收证据/路径冲突-T044：尚余 9 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T046:R1|A>B|peer-check",
+    "request_native_id": "c6zbf84mzg0k5tbv50m6",
+    "expected_answer": "CI定位/日志核对-T046：尚余 12 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T048:R1|B>A|peer-check",
+    "request_native_id": "4ver25svxjbwekgq9tzq",
+    "expected_answer": "验收证据/路径冲突-T048：尚余 13 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T043:R1|A>B|peer-check",
+    "request_native_id": "0797sdg4p3208wnr8gn4",
+    "expected_answer": "家庭采购预算-T043：尚余 20 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T041:R1|B>A|peer-check",
+    "request_native_id": "jkqhqv39t7ykmka3wv5w",
+    "expected_answer": "家庭行程时间-T041：尚余 17 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T049:R1|A>B|peer-check",
+    "request_native_id": "563trjsw889499f2t0dh",
+    "expected_answer": "家庭采购预算-T049：尚余 15 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T045:R1|B>A|peer-check",
+    "request_native_id": "hyt19khx6rnm89q4rrfd",
+    "expected_answer": "家庭行程时间-T045：尚余 10 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T044:R1|A>B|peer-check",
+    "request_native_id": "q0pwrydfba7ad1nfn12k",
+    "expected_answer": "CI定位/日志核对-T044：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T048:R1|A>B|peer-check",
+    "request_native_id": "ybkrcn0hnqp5j6k9gnyb",
+    "expected_answer": "CI定位/日志核对-T048：尚余 14 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T043:R1|B>A|peer-check",
+    "request_native_id": "t41272kqj0e2epr8d55s",
+    "expected_answer": "家庭行程时间-T043：尚余 19 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T045:R1|A>B|peer-check",
+    "request_native_id": "e2fhr44vm25z9c8w22e9",
+    "expected_answer": "家庭采购预算-T045：尚余 11 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T049:R1|B>A|peer-check",
+    "request_native_id": "8gcwytc4dhfczj3hk4f8",
+    "expected_answer": "家庭行程时间-T049：尚余 14 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T047:R1|A>B|peer-check",
+    "request_native_id": "bewtk0zn0n9ds4xxsjba",
+    "expected_answer": "家庭采购预算-T047：尚余 13 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T056:R1|P>A|check1",
+    "request_native_id": "pew6xa7x8ffmjwksn92z",
+    "expected_answer": "家庭采购预算-T056：尚余 12 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T051:R1|P>A|check1",
+    "request_native_id": "0an1y6sjck2grr86eqsm",
+    "expected_answer": "CI定位/日志核对-T051：尚余 18 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T054:R1|P>A|check1",
+    "request_native_id": "9kv1c9xpz5c9rkza5ejb",
+    "expected_answer": "家庭采购预算-T054：尚余 21 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T053:R1|P>A|check1",
+    "request_native_id": "g1jyybabxfaptf3rfcsz",
+    "expected_answer": "CI定位/日志核对-T053：尚余 20 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T059:R1|P>A|check1",
+    "request_native_id": "c8b3d5101qahxb3g060s",
+    "expected_answer": "CI定位/日志核对-T059：尚余 15 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T050:R1|P>A|check1",
+    "request_native_id": "8bvj1rcjpa1zhkexb5q8",
+    "expected_answer": "家庭采购预算-T050：尚余 17 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T052:R1|P>A|check1",
+    "request_native_id": "ks34faba9ryt8c011d0j",
+    "expected_answer": "家庭采购预算-T052：尚余 19 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T058:R1|P>A|check1",
+    "request_native_id": "0k32vbgck9gx10fd6mgh",
+    "expected_answer": "家庭采购预算-T058：尚余 14 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T057:R1|P>A|check1",
+    "request_native_id": "hw58fjhs2xjv6fvcx82r",
+    "expected_answer": "CI定位/日志核对-T057：尚余 13 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T056:R1|P>B|check1",
+    "request_native_id": "t5gxbhdtp1fwe0q1w6pg",
+    "expected_answer": "家庭行程时间-T056：尚余 11 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T054:R1|P>B|check1",
+    "request_native_id": "9ym7b0x2n31v1m71bym8",
+    "expected_answer": "家庭行程时间-T054：尚余 20 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T055:R1|P>A|check1",
+    "request_native_id": "vgdkphdmgq9xb714y7cf",
+    "expected_answer": "CI定位/日志核对-T055：尚余 11 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T053:R1|P>B|check1",
+    "request_native_id": "2jc2e48s4tppw3pgfcdp",
+    "expected_answer": "验收证据/路径冲突-T053：尚余 19 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T051:R1|P>B|check1",
+    "request_native_id": "njbttqs7wbdzf03b7b8m",
+    "expected_answer": "验收证据/路径冲突-T051：尚余 17 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T056:R1|P>A|check2",
+    "request_native_id": "snj4rrpbrcy1wswcr2wf",
+    "expected_answer": "家庭采购预算-T056：尚余 11 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T059:R1|P>B|check1",
+    "request_native_id": "58bpzjp6nr6csfjk2nar",
+    "expected_answer": "验收证据/路径冲突-T059：尚余 14 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T057:R1|P>B|check1",
+    "request_native_id": "w4xtazpmxvsyz9k1rq2n",
+    "expected_answer": "验收证据/路径冲突-T057：尚余 12 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T050:R1|P>B|check1",
+    "request_native_id": "71b46arwnn5jndpe3yk3",
+    "expected_answer": "家庭行程时间-T050：尚余 16 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T052:R1|P>B|check1",
+    "request_native_id": "c9v269z7ndkwsbzsgsqt",
+    "expected_answer": "家庭行程时间-T052：尚余 18 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T055:R1|P>B|check1",
+    "request_native_id": "mrnh6myktpt32ajj8ztg",
+    "expected_answer": "验收证据/路径冲突-T055：尚余 10 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T058:R1|P>B|check1",
+    "request_native_id": "ve648415kdr2kb72q6dw",
+    "expected_answer": "家庭行程时间-T058：尚余 13 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T051:R1|P>A|check2",
+    "request_native_id": "9f3k3dmfb20kqfbvx6hm",
+    "expected_answer": "CI定位/日志核对-T051：尚余 17 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T053:R1|P>A|check2",
+    "request_native_id": "0bhyx6bjwf75q3z5jybg",
+    "expected_answer": "CI定位/日志核对-T053：尚余 19 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T054:R1|P>A|check2",
+    "request_native_id": "qhkq5qfdk620wxsbn9bw",
+    "expected_answer": "家庭采购预算-T054：尚余 20 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T059:R1|P>A|check2",
+    "request_native_id": "h9raa0w87s222x02snyn",
+    "expected_answer": "CI定位/日志核对-T059：尚余 14 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T056:R1|P>B|check2",
+    "request_native_id": "4weabzzj30nytrxgrnh4",
+    "expected_answer": "家庭行程时间-T056：尚余 10 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T057:R1|P>A|check2",
+    "request_native_id": "wvrzyz8q9pqb9wa62hs2",
+    "expected_answer": "CI定位/日志核对-T057：尚余 12 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T050:R1|P>A|check2",
+    "request_native_id": "tz76e6nec656389wnz9a",
+    "expected_answer": "家庭采购预算-T050：尚余 16 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T051:R1|P>B|check2",
+    "request_native_id": "y56yt2pffe2rt0z3nvxv",
+    "expected_answer": "验收证据/路径冲突-T051：尚余 16 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T052:R1|P>A|check2",
+    "request_native_id": "39f7ad27qwvan6dr5baj",
+    "expected_answer": "家庭采购预算-T052：尚余 18 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T058:R1|P>A|check2",
+    "request_native_id": "yckrhagdavd7nnjxhxyf",
+    "expected_answer": "家庭采购预算-T058：尚余 13 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T055:R1|P>A|check2",
+    "request_native_id": "cr39dwd40c6hdcsjnyjz",
+    "expected_answer": "CI定位/日志核对-T055：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T059:R1|P>B|check2",
+    "request_native_id": "n47s1ttj70x1t05kgyh7",
+    "expected_answer": "验收证据/路径冲突-T059：尚余 13 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T053:R1|P>B|check2",
+    "request_native_id": "bpf0qrbpz2t5cyj0snh4",
+    "expected_answer": "验收证据/路径冲突-T053：尚余 18 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T054:R1|P>B|check2",
+    "request_native_id": "mt5vj4djcc69n7g7z6nc",
+    "expected_answer": "家庭行程时间-T054：尚余 19 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T057:R1|P>B|check2",
+    "request_native_id": "pw1541j2xqm72ayjqety",
+    "expected_answer": "验收证据/路径冲突-T057：尚余 11 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T052:R1|P>B|check2",
+    "request_native_id": "bawh6pzctgh83n3hx2bf",
+    "expected_answer": "家庭行程时间-T052：尚余 17 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T050:R1|P>B|check2",
+    "request_native_id": "jb238dhv8tyrh959zhf2",
+    "expected_answer": "家庭行程时间-T050：尚余 15 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T055:R1|P>B|check2",
+    "request_native_id": "8ew9hx8q7f25mavndd90",
+    "expected_answer": "验收证据/路径冲突-T055：尚余 9 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T058:R1|P>B|check2",
+    "request_native_id": "m6f3tj0g8hq19d7k7q8q",
+    "expected_answer": "家庭行程时间-T058：尚余 12 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T051:R1|Router>P|correction",
+    "request_native_id": "050dd29sqefqpag5k7hf",
+    "expected_answer": "CI定位/日志核对-T051：尚余 17 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T053:R1|Router>P|correction",
+    "request_native_id": "qxhyf8v8x6efr2sy6ydk",
+    "expected_answer": "CI定位/日志核对-T053：尚余 19 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T058:R1|Router>P|correction",
+    "request_native_id": "m4kzs92cte75q25ffhwk",
+    "expected_answer": "家庭采购预算-T058：尚余 13 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T056:R1|Router>P|correction",
+    "request_native_id": "5dp9nhe4k3pkvm1c9s0a",
+    "expected_answer": "家庭采购预算-T056：尚余 11 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T055:R1|Router>P|correction",
+    "request_native_id": "gyfr3rq1nd96ky1p50sv",
+    "expected_answer": "CI定位/日志核对-T055：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T054:R1|Router>P|correction",
+    "request_native_id": "81d60fxz3xc9rhyeqc84",
+    "expected_answer": "家庭采购预算-T054：尚余 20 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T050:R1|Router>P|correction",
+    "request_native_id": "8nyw09mhffa8485fv0w3",
+    "expected_answer": "家庭采购预算-T050：尚余 16 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T052:R1|Router>P|correction",
+    "request_native_id": "2vk7gx4wfa0sd0kkya3s",
+    "expected_answer": "家庭采购预算-T052：尚余 18 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T057:R1|Router>P|correction",
+    "request_native_id": "3vg3v3tn1jk89922jnn3",
+    "expected_answer": "CI定位/日志核对-T057：尚余 12 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T059:R1|Router>P|correction",
+    "request_native_id": "j5bss1h9v8bwqzh00q6k",
+    "expected_answer": "CI定位/日志核对-T059：尚余 14 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T050:R1|B>A|peer-check",
+    "request_native_id": "1n5zk8p2rz00p2vjh46p",
+    "expected_answer": "家庭行程时间-T050：尚余 15 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T052:R1|A>B|peer-check",
+    "request_native_id": "hzz5dyfv259ya58cz556",
+    "expected_answer": "家庭采购预算-T052：尚余 18 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T051:R1|A>B|peer-check",
+    "request_native_id": "pk5p879h4cv6yzg0en52",
+    "expected_answer": "CI定位/日志核对-T051：尚余 17 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T054:R1|A>B|peer-check",
+    "request_native_id": "664gv1670g65g0s0mdbx",
+    "expected_answer": "家庭采购预算-T054：尚余 20 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T058:R1|B>A|peer-check",
+    "request_native_id": "c6sph0vtstt8r3nrr8v4",
+    "expected_answer": "家庭行程时间-T058：尚余 12 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T053:R1|B>A|peer-check",
+    "request_native_id": "tsk9xn14v7jex3jaxx67",
+    "expected_answer": "验收证据/路径冲突-T053：尚余 18 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T059:R1|B>A|peer-check",
+    "request_native_id": "6qare54dk9p25epx6n39",
+    "expected_answer": "验收证据/路径冲突-T059：尚余 13 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T057:R1|B>A|peer-check",
+    "request_native_id": "8pf17tajrjphnc69adw7",
+    "expected_answer": "验收证据/路径冲突-T057：尚余 11 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T057:R1|A>B|peer-check",
+    "request_native_id": "219f9v8pt2b3r7z51a8x",
+    "expected_answer": "CI定位/日志核对-T057：尚余 12 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T058:R1|A>B|peer-check",
+    "request_native_id": "rxj7ez77x6gm2fkxepg2",
+    "expected_answer": "家庭采购预算-T058：尚余 13 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T055:R1|B>A|peer-check",
+    "request_native_id": "yvr0dsc79t30eb8b6tqm",
+    "expected_answer": "验收证据/路径冲突-T055：尚余 9 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T059:R1|A>B|peer-check",
+    "request_native_id": "659qswq6r4nwyvxpwh9x",
+    "expected_answer": "CI定位/日志核对-T059：尚余 14 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T055:R1|A>B|peer-check",
+    "request_native_id": "qnw22d21pkvqw823dvvv",
+    "expected_answer": "CI定位/日志核对-T055：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T050:R1|A>B|peer-check",
+    "request_native_id": "ehxpeseb26jnh9bjq3hq",
+    "expected_answer": "家庭采购预算-T050：尚余 16 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T052:R1|B>A|peer-check",
+    "request_native_id": "smf0zxa0jp8w3cn8r71q",
+    "expected_answer": "家庭行程时间-T052：尚余 17 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T051:R1|B>A|peer-check",
+    "request_native_id": "58ftgtyfz5fwyxf3aerf",
+    "expected_answer": "验收证据/路径冲突-T051：尚余 16 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T054:R1|B>A|peer-check",
+    "request_native_id": "0m1b2wg7x69xzgr2cbtt",
+    "expected_answer": "家庭行程时间-T054：尚余 19 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T056:R1|A>B|peer-check",
+    "request_native_id": "n5qzt64cdn6jk4ym2vdg",
+    "expected_answer": "家庭采购预算-T056：尚余 11 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T053:R1|A>B|peer-check",
+    "request_native_id": "ce073em50zx88yhy4n7b",
+    "expected_answer": "CI定位/日志核对-T053：尚余 19 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T056:R1|B>A|peer-check",
+    "request_native_id": "ye9mr3q4kwcanyffjsbs",
+    "expected_answer": "家庭行程时间-T056：尚余 10 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T068:R1|P>A|check1",
+    "request_native_id": "dw0mkaqnz0z47j5jrgxt",
+    "expected_answer": "CI定位/日志核对-T068：尚余 13 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T063:R1|P>A|check1",
+    "request_native_id": "jcgmrbg8a6jm65p3rvrw",
+    "expected_answer": "家庭采购预算-T063：尚余 19 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T061:R1|P>A|check1",
+    "request_native_id": "190teyezwjvxs01d1txw",
+    "expected_answer": "家庭采购预算-T061：尚余 17 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T066:R1|P>A|check1",
+    "request_native_id": "tk0y9dnqqg37r8trb91f",
+    "expected_answer": "CI定位/日志核对-T066：尚余 11 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T065:R1|P>A|check1",
+    "request_native_id": "w35r93zdb7acdj9c6a8g",
+    "expected_answer": "家庭采购预算-T065：尚余 21 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T068:R1|P>B|check1",
+    "request_native_id": "qhyygbbrxvm2m9rkqfh1",
+    "expected_answer": "验收证据/路径冲突-T068：尚余 12 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T063:R1|P>B|check1",
+    "request_native_id": "0ghm5p2sqqpewy2mgwaw",
+    "expected_answer": "家庭行程时间-T063：尚余 18 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T060:R1|P>A|check1",
+    "request_native_id": "xcyy05hjkahzxk7wfftj",
+    "expected_answer": "CI定位/日志核对-T060：尚余 16 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T064:R1|P>A|check1",
+    "request_native_id": "8hhan14y2egtp9y6nsg3",
+    "expected_answer": "CI定位/日志核对-T064：尚余 20 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T069:R1|P>A|check1",
+    "request_native_id": "wtzf0rhd39g85vs4r2ng",
+    "expected_answer": "家庭采购预算-T069：尚余 14 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T067:R1|P>A|check1",
+    "request_native_id": "fjk9q4qb60tgmydd8vd4",
+    "expected_answer": "家庭采购预算-T067：尚余 12 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T066:R1|P>B|check1",
+    "request_native_id": "rst3x7adcghvswywwmh5",
+    "expected_answer": "验收证据/路径冲突-T066：尚余 10 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T065:R1|P>B|check1",
+    "request_native_id": "njvxxwdnanq1sx7vptgc",
+    "expected_answer": "家庭行程时间-T065：尚余 20 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T062:R1|P>A|check1",
+    "request_native_id": "g8crgcmhm2ra1rjb8mdz",
+    "expected_answer": "CI定位/日志核对-T062：尚余 18 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T061:R1|P>B|check1",
+    "request_native_id": "jnhr82ftjwfgwna43ejn",
+    "expected_answer": "家庭行程时间-T061：尚余 16 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T060:R1|P>B|check1",
+    "request_native_id": "q5ebsg570gqbaw1mqz6z",
+    "expected_answer": "验收证据/路径冲突-T060：尚余 15 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T068:R1|P>A|check2",
+    "request_native_id": "rzk5bqzsepq3j9wqp0nd",
+    "expected_answer": "CI定位/日志核对-T068：尚余 12 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T063:R1|P>A|check2",
+    "request_native_id": "ye67ebs47ecaa87tpbzv",
+    "expected_answer": "家庭采购预算-T063：尚余 18 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T069:R1|P>B|check1",
+    "request_native_id": "z82w7822j4d0614c5ppd",
+    "expected_answer": "家庭行程时间-T069：尚余 13 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T064:R1|P>B|check1",
+    "request_native_id": "r95bekbtp37pknc6mq6q",
+    "expected_answer": "验收证据/路径冲突-T064：尚余 19 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T066:R1|P>A|check2",
+    "request_native_id": "rw87yy8eb06z1yefhcaq",
+    "expected_answer": "CI定位/日志核对-T066：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T067:R1|P>B|check1",
+    "request_native_id": "kr4qc0grzfgremsmc3yd",
+    "expected_answer": "家庭行程时间-T067：尚余 11 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T061:R1|P>A|check2",
+    "request_native_id": "7cp1102rpwf4ddcyzeg6",
+    "expected_answer": "家庭采购预算-T061：尚余 16 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T065:R1|P>A|check2",
+    "request_native_id": "jvd1h1zv65scvsjs1cgv",
+    "expected_answer": "家庭采购预算-T065：尚余 20 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T063:R1|P>B|check2",
+    "request_native_id": "9dd6nggtmg6s9gmc0v6q",
+    "expected_answer": "家庭行程时间-T063：尚余 17 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T060:R1|P>A|check2",
+    "request_native_id": "t8he0esdx12sd69pe735",
+    "expected_answer": "CI定位/日志核对-T060：尚余 15 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T066:R1|P>B|check2",
+    "request_native_id": "3cw1dw3zjq0y9r5jp4tq",
+    "expected_answer": "验收证据/路径冲突-T066：尚余 9 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T069:R1|P>A|check2",
+    "request_native_id": "2qmap67s9gsyjdp2kx00",
+    "expected_answer": "家庭采购预算-T069：尚余 13 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T062:R1|P>B|check1",
+    "request_native_id": "1jmy1sendpzqbr4qjhaz",
+    "expected_answer": "验收证据/路径冲突-T062：尚余 17 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T064:R1|P>A|check2",
+    "request_native_id": "72110s3a3kbjwrchd67m",
+    "expected_answer": "CI定位/日志核对-T064：尚余 19 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T067:R1|P>A|check2",
+    "request_native_id": "sebr4chhh4p9f13b0x6a",
+    "expected_answer": "家庭采购预算-T067：尚余 11 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T068:R1|P>B|check2",
+    "request_native_id": "h0fp3rkxmr1wkw1j73e0",
+    "expected_answer": "验收证据/路径冲突-T068：尚余 11 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T061:R1|P>B|check2",
+    "request_native_id": "a40r6e9n8eyqjpwcrcae",
+    "expected_answer": "家庭行程时间-T061：尚余 15 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T065:R1|P>B|check2",
+    "request_native_id": "5wr7ajbgtgj2ck6e871a",
+    "expected_answer": "家庭行程时间-T065：尚余 19 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T060:R1|P>B|check2",
+    "request_native_id": "23mkt1ph8k0nx07d4373",
+    "expected_answer": "验收证据/路径冲突-T060：尚余 14 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T062:R1|P>A|check2",
+    "request_native_id": "dmksgk1edbgtpcz5dbhc",
+    "expected_answer": "CI定位/日志核对-T062：尚余 17 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T067:R1|P>B|check2",
+    "request_native_id": "f76aa8mcfehwm0m1339h",
+    "expected_answer": "家庭行程时间-T067：尚余 10 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T069:R1|P>B|check2",
+    "request_native_id": "k21gych6x2vwzsns8z2z",
+    "expected_answer": "家庭行程时间-T069：尚余 12 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T064:R1|P>B|check2",
+    "request_native_id": "qvbjfcf2d9z6b6gz5xq3",
+    "expected_answer": "验收证据/路径冲突-T064：尚余 18 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T062:R1|P>B|check2",
+    "request_native_id": "q3pvjwf083kyd8nmcqgh",
+    "expected_answer": "验收证据/路径冲突-T062：尚余 16 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T060:R1|Router>P|correction",
+    "request_native_id": "x44rdzq0d51nd4p6m9vt",
+    "expected_answer": "CI定位/日志核对-T060：尚余 15 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T061:R1|Router>P|correction",
+    "request_native_id": "2dr2aar5fdw31cv7j236",
+    "expected_answer": "家庭采购预算-T061：尚余 16 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T062:R1|Router>P|correction",
+    "request_native_id": "br01g38g2gna25yvzer9",
+    "expected_answer": "CI定位/日志核对-T062：尚余 17 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T063:R1|Router>P|correction",
+    "request_native_id": "acfhhapdzyzhbpng59kt",
+    "expected_answer": "家庭采购预算-T063：尚余 18 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T064:R1|Router>P|correction",
+    "request_native_id": "nrrn1e5g68pxtsffy87z",
+    "expected_answer": "CI定位/日志核对-T064：尚余 19 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T065:R1|Router>P|correction",
+    "request_native_id": "qez5r3shngb1zy1610gx",
+    "expected_answer": "家庭采购预算-T065：尚余 20 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T067:R1|Router>P|correction",
+    "request_native_id": "z56ffpk0b91er2sxrgj5",
+    "expected_answer": "家庭采购预算-T067：尚余 11 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T068:R1|Router>P|correction",
+    "request_native_id": "2keab8pa54kw8myddp09",
+    "expected_answer": "CI定位/日志核对-T068：尚余 12 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T066:R1|Router>P|correction",
+    "request_native_id": "ws0zyj7crbzm2v6v5fke",
+    "expected_answer": "CI定位/日志核对-T066：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T069:R1|Router>P|correction",
+    "request_native_id": "njzanm2v35mwbp8nwcgr",
+    "expected_answer": "家庭采购预算-T069：尚余 13 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T060:R1|A>B|peer-check",
+    "request_native_id": "k6k3v17jm5zgv0xb6hmd",
+    "expected_answer": "CI定位/日志核对-T060：尚余 15 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T063:R1|B>A|peer-check",
+    "request_native_id": "atdf7yy5zra4h6f4v5ec",
+    "expected_answer": "家庭行程时间-T063：尚余 17 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T066:R1|B>A|peer-check",
+    "request_native_id": "fn382c5848xk6c91za29",
+    "expected_answer": "验收证据/路径冲突-T066：尚余 9 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T069:R1|A>B|peer-check",
+    "request_native_id": "dqz2gsgdzg55zngfbhgz",
+    "expected_answer": "家庭采购预算-T069：尚余 13 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T068:R1|B>A|peer-check",
+    "request_native_id": "bmpzp6bw1qenvhk4pjsy",
+    "expected_answer": "验收证据/路径冲突-T068：尚余 11 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T061:R1|A>B|peer-check",
+    "request_native_id": "gcps515ncpdwm44pymm0",
+    "expected_answer": "家庭采购预算-T061：尚余 16 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T064:R1|B>A|peer-check",
+    "request_native_id": "pwhy1g6jzckeq687ztnc",
+    "expected_answer": "验收证据/路径冲突-T064：尚余 18 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T065:R1|A>B|peer-check",
+    "request_native_id": "p48wsjmjrz64eryqex1y",
+    "expected_answer": "家庭采购预算-T065：尚余 20 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T063:R1|A>B|peer-check",
+    "request_native_id": "y3rhz2e4pkdc0sg6chgk",
+    "expected_answer": "家庭采购预算-T063：尚余 18 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T067:R1|A>B|peer-check",
+    "request_native_id": "wcg9qqhb5gw979e8eq20",
+    "expected_answer": "家庭采购预算-T067：尚余 11 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T065:R1|B>A|peer-check",
+    "request_native_id": "xwsq1ha6yjpv4bj0pwdw",
+    "expected_answer": "家庭行程时间-T065：尚余 19 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T062:R1|A>B|peer-check",
+    "request_native_id": "ndd79k2y2jcp6a0hwkqd",
+    "expected_answer": "CI定位/日志核对-T062：尚余 17 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T069:R1|B>A|peer-check",
+    "request_native_id": "nb92eg7a3h607jtcx8rg",
+    "expected_answer": "家庭行程时间-T069：尚余 12 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T062:R1|B>A|peer-check",
+    "request_native_id": "h72s16r95wp771xe5kxn",
+    "expected_answer": "验收证据/路径冲突-T062：尚余 16 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T067:R1|B>A|peer-check",
+    "request_native_id": "ge20gty5axgbj3nrtt3h",
+    "expected_answer": "家庭行程时间-T067：尚余 10 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T060:R1|B>A|peer-check",
+    "request_native_id": "7mzj8rg5fawsgdhzw5jm",
+    "expected_answer": "验收证据/路径冲突-T060：尚余 14 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T061:R1|B>A|peer-check",
+    "request_native_id": "pw0jbnf5vx4y0jqvmare",
+    "expected_answer": "家庭行程时间-T061：尚余 15 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T064:R1|A>B|peer-check",
+    "request_native_id": "qjw2e147vxhayj2s8716",
+    "expected_answer": "CI定位/日志核对-T064：尚余 19 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T066:R1|A>B|peer-check",
+    "request_native_id": "x9key0tqc89dgj77yep2",
+    "expected_answer": "CI定位/日志核对-T066：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T068:R1|A>B|peer-check",
+    "request_native_id": "3788dpb9xdr0xr3zwn0h",
+    "expected_answer": "CI定位/日志核对-T068：尚余 12 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T000:R2|P>A|check1",
+    "request_native_id": "nmjtwgmwxm27w9m8zpd4",
+    "expected_answer": "CI定位/日志核对-T000：尚余 11 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T000:R2|P>B|check1",
+    "request_native_id": "m3er0ggnpte5akk1tctn",
+    "expected_answer": "验收证据/路径冲突-T000：尚余 10 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T000:R2|P>A|check2",
+    "request_native_id": "kwfbsgsz18ecpgrp2ppq",
+    "expected_answer": "CI定位/日志核对-T000：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T000:R2|P>B|check2",
+    "request_native_id": "ajjfwktft1bry4jhkae8",
+    "expected_answer": "验收证据/路径冲突-T000：尚余 9 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T000:R2|Router>P|correction",
+    "request_native_id": "mpmwsghs3f911h2jjm2c",
+    "expected_answer": "CI定位/日志核对-T000：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T000:R2|B>A|peer-check",
+    "request_native_id": "6jmwkgxnewwzbwrq4g5c",
+    "expected_answer": "验收证据/路径冲突-T000：尚余 9 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T000:R2|A>B|peer-check",
+    "request_native_id": "r9ptcqw7k8vs4fzk9sdf",
+    "expected_answer": "CI定位/日志核对-T000：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T000:R3|P>A|check1",
+    "request_native_id": "jvvj9k2bxe2835wba0rq",
+    "expected_answer": "CI定位/日志核对-T000：尚余 11 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T000:R3|P>B|check1",
+    "request_native_id": "fj7gt6cwanq5hajg73xr",
+    "expected_answer": "验收证据/路径冲突-T000：尚余 10 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T000:R3|P>A|check2",
+    "request_native_id": "0ncvq4hjwwkbm0ff1pnf",
+    "expected_answer": "CI定位/日志核对-T000：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T000:R3|P>B|check2",
+    "request_native_id": "ang8gw03pnnet6vgkfjg",
+    "expected_answer": "验收证据/路径冲突-T000：尚余 9 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T000:R3|Router>P|correction",
+    "request_native_id": "358zv4f00gy32gb6qkag",
+    "expected_answer": "CI定位/日志核对-T000：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T000:R3|A>B|peer-check",
+    "request_native_id": "d7v9gead85tfj0dcbr6y",
+    "expected_answer": "CI定位/日志核对-T000：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "T000:R3|B>A|peer-check",
+    "request_native_id": "8fjhhq5qb0spjdntqtv5",
+    "expected_answer": "验收证据/路径冲突-T000：尚余 9 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "AFTER_RESTART:R1|P>A|check1",
+    "request_native_id": "2fb93dmpxv35pgr1trjc",
+    "expected_answer": "家庭采购预算-AFTER_RESTART：尚余 11 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "AFTER_RESTART:R1|P>B|check1",
+    "request_native_id": "wpbz6wdsvgapqrmfszy6",
+    "expected_answer": "家庭行程时间-AFTER_RESTART：尚余 10 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "AFTER_RESTART:R1|P>A|check2",
+    "request_native_id": "7gf8mxejhfsk5zbgr3a1",
+    "expected_answer": "家庭采购预算-AFTER_RESTART：尚余 10 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "AFTER_RESTART:R1|P>B|check2",
+    "request_native_id": "s821rvnfgvx7mrvn3teh",
+    "expected_answer": "家庭行程时间-AFTER_RESTART：尚余 9 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "AFTER_RESTART:R1|Router>P|correction",
+    "request_native_id": "exfm4gs2w7d4rbekqg8j",
+    "expected_answer": "家庭采购预算-AFTER_RESTART：尚余 10 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "AFTER_RESTART:R1|B>A|peer-check",
+    "request_native_id": "k72wbgqtsndhzfm0xkrq",
+    "expected_answer": "家庭行程时间-AFTER_RESTART：尚余 9 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  },
+  {
+    "request_marker": "AFTER_RESTART:R1|A>B|peer-check",
+    "request_native_id": "prd2zbd65yf3226rxxjm",
+    "expected_answer": "家庭采购预算-AFTER_RESTART：尚余 10 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+    "criteria": [
+      "same native request ID",
+      "same topic",
+      "correct remaining arithmetic",
+      "preserve limitation",
+      "not claim completion"
+    ]
+  }
+]

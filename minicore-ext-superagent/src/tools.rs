@@ -48,12 +48,13 @@ const TOOLS: &[Tool] = &[
     },
     Tool {
         name: "superagent_task",
-        description: "搜索、读取、创建、更新或验收已委托的任务（Task）。普通提问无需创建任务。report_list 列出实际报告；projects 使用 project_action，schedule 使用 schedule_action。写入必须明确校验修订版本及来源输入。",
+        description: "搜索、读取、创建、更新、取消或验收已委托的任务（Task）。普通提问无需创建任务。report_list 列出实际报告；projects 使用 project_action，schedule 使用 schedule_action=list/get/set/pause/resume/stop；同一 Task 可有多个计划，创建不传 schedule_id，修改/停止必须指定独立计划 ID 和 epoch。计划通过 schedule_effect 区分 notify 与 execute，notify 可无 Task，execute 必须匹配已批准 revision；task executor 可为 agent 或事先授权的 command，不能临时拼接命令。写入必须明确校验修订版本及来源输入。",
         actions: &[
             "search",
             "get",
             "create",
             "update",
+            "cancel",
             "accept",
             "report_list",
             "projects",
@@ -79,9 +80,12 @@ const TOOLS: &[Tool] = &[
             "report_id",
             "project_action",
             "schedule_action",
+            "schedule_id",
             "id",
             "name",
             "schedule_spec",
+            "schedule_effect",
+            "executor",
             "expected_epoch",
             "end_at",
             "deadline",
@@ -91,8 +95,8 @@ const TOOLS: &[Tool] = &[
     },
     Tool {
         name: "superagent_assign",
-        description: "为已领取的确切事件/事项准备一次原生 Helper 或 Worker 派发（准备完成不代表已经运行），或查询授权范围内正在执行的委托及可协作对象。必须原样调用返回的原生 agent 操作。使用相关会话的确切身份进行原生 agent 协作；send 不是正式委托。直接交付 user_facing_result 须有 expected_result_type=text 和当前有效的授权证据。",
-        actions: &["prepare", "lookup"],
+        description: "为已领取的确切事件/事项正式派发 Helper、Worker 或任务指定的已授权 command；指定 Task 时可省略 executor_kind，由任务 executor 推断；一个 Task 只派一个正式主执行者；主 Worker 可按授权自行用原生 agent 分工。仅调用一次，按真实回执确认是否已接纳，accepted 不等于完成，unknown 不得盲目重试。或查询授权范围内委托及可协作对象。原生 send 不是正式委托。直接交付 user_facing_result 须有 expected_result_type=text 和当前有效的授权证据。",
+        actions: &["dispatch", "lookup"],
         fields: &[
             "event_id",
             "item_id",
@@ -100,6 +104,8 @@ const TOOLS: &[Tool] = &[
             "expected_revision",
             "executor_kind",
             "configured_profile_id",
+            "model",
+            "reasoning",
             "brief",
             "delivery_mode",
             "expected_result_type",
@@ -218,6 +224,12 @@ fn field_schema(field: &str, tool: &str) -> Value {
         "knowledge_candidates" => {
             json!({"type":"array","maxItems":3,"items":{"type":"object","additionalProperties":false,"required":["candidate_kind","doc_ref","heading_key","claim","reason","evidence"],"properties":{"candidate_kind":{"type":"string","enum":["add","update","deprecate","lesson","workflow"]},"doc_ref":{"type":"string"},"heading_key":{"type":"string"},"scope":{"type":"string"},"claim":{"type":"string"},"reason":{"type":"string"},"applicability":{"type":"string"},"evidence":{"type":"array","maxItems":20,"items":{"type":"string"},"description":"当前实际结果使用 this_report，其他证据必须使用明确获准的来源引用。"}}}})
         }
+        "executor" => {
+            json!({"type":"object","additionalProperties":false,"required":["kind"],"properties":{"kind":{"type":"string","enum":["agent","command"]},"profile_id":{"type":"string"},"model":{"type":"string"},"reasoning":{"type":"string"},"command_id":{"type":"string","description":"用户已批准并配置的固定脚本ID"},"approved_version":{"type":"string","description":"用户明确批准的脚本版本"}}})
+        }
+        "schedule_effect" => {
+            json!({"type":"object","additionalProperties":false,"required":["kind"],"properties":{"kind":{"type":"string","enum":["notify","execute"]},"approved_revision":{"type":"integer","minimum":1},"message":{"type":"string"},"target":{"type":"object","additionalProperties":false,"required":["kind"],"properties":{"kind":{"type":"string","enum":["router","worker"]},"session_id":{"type":"string"}}}}})
+        }
         "schedule_spec" => {
             json!({"type":"object","additionalProperties":false,"required":["mode"],"properties":{"mode":{"type":"string","enum":["once","interval","daily","weekly"]},"at":{"type":"integer","description":"UTC 纪元毫秒时间戳"},"interval_seconds":{"type":"integer","minimum":60},"timezone":{"type":"string","description":"IANA 时区标识"},"local_time":{"type":"string","description":"HH:MM 格式"},"weekday":{"type":"integer","minimum":1,"maximum":7}}})
         }
@@ -243,8 +255,16 @@ fn field_schema(field: &str, tool: &str) -> Value {
         | "waiting_for" | "deadline" | "observed_section" | "target_section" | "section"
         | "observed_revision" => json!({}),
         "project_action" => json!({"type":"string","enum":["list","create","rename"]}),
-        "schedule_action" => json!({"type":"string","enum":["get","set","pause","resume","stop"]}),
-        "executor_kind" => json!({"type":"string","enum":["helper","worker"]}),
+        "schedule_action" => {
+            json!({"type":"string","enum":["list","get","set","pause","resume","stop"]})
+        }
+        "executor_kind" => json!({"type":"string","enum":["helper","worker","command"]}),
+        "model" => {
+            json!({"type":"string","description":"仅 Worker 本轮实际 Host 已配置模型标识；省略沿用 Session 默认，不修改持久配置。"})
+        }
+        "reasoning" => {
+            json!({"type":"string","description":"仅 Worker 本轮实际 Host 支持的推理档位；省略沿用 Session 默认，由 Host 原生校验。"})
+        }
         "delivery_mode" => {
             json!({"type":"string","enum":["router","result_card","user_facing_result"]})
         }

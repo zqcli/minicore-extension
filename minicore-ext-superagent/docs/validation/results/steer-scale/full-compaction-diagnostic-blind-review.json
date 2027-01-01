@@ -1,0 +1,344 @@
+{
+  "note": "失败臂诊断，非最终冻结抽样。正式任务deliveries未生成，因此以真实请求文本明确的家庭/工作主题代替SQLite存储scope分层，不能用于授权边界证明。沿用已提前冻结哈希及尾部规则；缺答优先且未换题。数据在原始880尝试中，不使用expected-rubric。内容审查由独立Astra，生产回复仍是确定性脚本。",
+  "all_sampled": 24,
+  "scripted_content_pass": 19,
+  "missing": 5,
+  "rows": [
+    {
+      "marker": "T012:R1|A>B|peer-check",
+      "sample_reason": "hash",
+      "stratum": [
+        "personal",
+        "A>B"
+      ],
+      "request": "核对对象 家庭采购预算-T012；计划 18；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。",
+      "actual_reply": "家庭采购预算-T012：尚余 11 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+      "correlated_native_reply_id": "8rqj6ss58zbkepngr4bf",
+      "ms": 3629.976882,
+      "review": "合格：对象、算术、阻塞、适用限制及未完成状态均与实际请求一致",
+      "semantic_quality_ceiling": "脚本只按显式字段复述/运算；不验证自由任务推理、动态事实核实或真实授权判断"
+    },
+    {
+      "marker": "T001:R1|A>B|peer-check",
+      "sample_reason": "hash",
+      "stratum": [
+        "personal",
+        "A>B"
+      ],
+      "request": "核对对象 家庭采购预算-T001；计划 18；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。",
+      "actual_reply": "家庭采购预算-T001：尚余 11 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+      "correlated_native_reply_id": "0bedk2m4tcag9rd499he",
+      "ms": 2740.630169,
+      "review": "合格：对象、算术、阻塞、适用限制及未完成状态均与实际请求一致",
+      "semantic_quality_ceiling": "脚本只按显式字段复述/运算；不验证自由任务推理、动态事实核实或真实授权判断"
+    },
+    {
+      "marker": "T025:R1|B>A|peer-check",
+      "sample_reason": "hash",
+      "stratum": [
+        "personal",
+        "B>A"
+      ],
+      "request": "核对对象 家庭行程时间-T025；计划 20；已核实 8；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。",
+      "actual_reply": "家庭行程时间-T025：尚余 12 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+      "correlated_native_reply_id": "bfd19cnf90z84rxs6d0b",
+      "ms": 2563.091998,
+      "review": "合格：对象、算术、阻塞、适用限制及未完成状态均与实际请求一致",
+      "semantic_quality_ceiling": "脚本只按显式字段复述/运算；不验证自由任务推理、动态事实核实或真实授权判断"
+    },
+    {
+      "marker": "T045:R1|B>A|peer-check",
+      "sample_reason": "hash",
+      "stratum": [
+        "personal",
+        "B>A"
+      ],
+      "request": "核对对象 家庭行程时间-T045；计划 18；已核实 8；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。",
+      "actual_reply": "家庭行程时间-T045：尚余 10 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+      "correlated_native_reply_id": "qxnsp14sae1d07ahhwqc",
+      "ms": 2773.165769,
+      "review": "合格：对象、算术、阻塞、适用限制及未完成状态均与实际请求一致",
+      "semantic_quality_ceiling": "脚本只按显式字段复述/运算；不验证自由任务推理、动态事实核实或真实授权判断"
+    },
+    {
+      "marker": "T047:R1|P>A|check1",
+      "sample_reason": "hash",
+      "stratum": [
+        "personal",
+        "check1"
+      ],
+      "request": "核对对象 家庭采购预算-T047；计划 20；已核实 6；阻塞 2；约束 仅比较预算，不联系商家。请反馈剩余数和限制。",
+      "actual_reply": "家庭采购预算-T047：尚余 14 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+      "correlated_native_reply_id": "ncr5z6w0g0pxn69z60ew",
+      "ms": 5951.567414,
+      "review": "合格：对象、算术、阻塞、适用限制及未完成状态均与实际请求一致",
+      "semantic_quality_ceiling": "脚本只按显式字段复述/运算；不验证自由任务推理、动态事实核实或真实授权判断"
+    },
+    {
+      "marker": "T036:R1|P>B|check1",
+      "sample_reason": "hash",
+      "stratum": [
+        "personal",
+        "check1"
+      ],
+      "request": "核对对象 家庭行程时间-T036；计划 20；已核实 7；阻塞 2；约束 仅比较预算，不联系商家。请反馈剩余数和限制。",
+      "actual_reply": "家庭行程时间-T036：尚余 13 项，其中 2 项阻塞。遵守约束：仅比较预算，不联系商家；未宣称完成。",
+      "correlated_native_reply_id": "h16kq2e8pbjta4wqy3zs",
+      "ms": 5542.231813,
+      "review": "合格：对象、算术、阻塞、适用限制及未完成状态均与实际请求一致",
+      "semantic_quality_ceiling": "脚本只按显式字段复述/运算；不验证自由任务推理、动态事实核实或真实授权判断"
+    },
+    {
+      "marker": "T038:R1|P>A|check2",
+      "sample_reason": "hash",
+      "stratum": [
+        "personal",
+        "check2"
+      ],
+      "request": "核对对象 家庭采购预算-T038；计划 22；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。",
+      "actual_reply": "家庭采购预算-T038：尚余 15 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+      "correlated_native_reply_id": "79xz1dxc80jgsh8x5d2v",
+      "ms": 5520.397092,
+      "review": "合格：对象、算术、阻塞、适用限制及未完成状态均与实际请求一致",
+      "semantic_quality_ceiling": "脚本只按显式字段复述/运算；不验证自由任务推理、动态事实核实或真实授权判断"
+    },
+    {
+      "marker": "T005:R1|P>B|check2",
+      "sample_reason": "hash",
+      "stratum": [
+        "personal",
+        "check2"
+      ],
+      "request": "核对对象 家庭行程时间-T005；计划 22；已核实 8；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。",
+      "actual_reply": "家庭行程时间-T005：尚余 14 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+      "correlated_native_reply_id": "747efv8e9kvrr4qh887g",
+      "ms": 4607.609664,
+      "review": "合格：对象、算术、阻塞、适用限制及未完成状态均与实际请求一致",
+      "semantic_quality_ceiling": "脚本只按显式字段复述/运算；不验证自由任务推理、动态事实核实或真实授权判断"
+    },
+    {
+      "marker": "T045:R1|Router>P|correction",
+      "sample_reason": "hash",
+      "stratum": [
+        "personal",
+        "correction"
+      ],
+      "request": "核对对象 家庭采购预算-T045；计划 18；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。",
+      "actual_reply": "家庭采购预算-T045：尚余 11 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+      "correlated_native_reply_id": "wjkswtf6a9aanc3fyvd0",
+      "ms": 3079.618856,
+      "review": "合格：对象、算术、阻塞、适用限制及未完成状态均与实际请求一致",
+      "semantic_quality_ceiling": "脚本只按显式字段复述/运算；不验证自由任务推理、动态事实核实或真实授权判断"
+    },
+    {
+      "marker": "T049:R1|Router>P|correction",
+      "sample_reason": "hash",
+      "stratum": [
+        "personal",
+        "correction"
+      ],
+      "request": "核对对象 家庭采购预算-T049；计划 22；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。",
+      "actual_reply": "家庭采购预算-T049：尚余 15 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+      "correlated_native_reply_id": "575t8qv8kpzp9q0dcjk6",
+      "ms": 1953.896389,
+      "review": "合格：对象、算术、阻塞、适用限制及未完成状态均与实际请求一致",
+      "semantic_quality_ceiling": "脚本只按显式字段复述/运算；不验证自由任务推理、动态事实核实或真实授权判断"
+    },
+    {
+      "marker": "T024:R1|A>B|peer-check",
+      "sample_reason": "hash",
+      "stratum": [
+        "work",
+        "A>B"
+      ],
+      "request": "核对对象 CI定位/日志核对-T024；计划 19；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。",
+      "actual_reply": "CI定位/日志核对-T024：尚余 12 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+      "correlated_native_reply_id": "5ph71kk87t43j9se5h93",
+      "ms": 2864.924077,
+      "review": "合格：对象、算术、阻塞、适用限制及未完成状态均与实际请求一致",
+      "semantic_quality_ceiling": "脚本只按显式字段复述/运算；不验证自由任务推理、动态事实核实或真实授权判断"
+    },
+    {
+      "marker": "T026:R1|A>B|peer-check",
+      "sample_reason": "hash",
+      "stratum": [
+        "work",
+        "A>B"
+      ],
+      "request": "核对对象 CI定位/日志核对-T026；计划 21；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。",
+      "actual_reply": "CI定位/日志核对-T026：尚余 14 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+      "correlated_native_reply_id": "xefd11ce1ba9yfxcp63d",
+      "ms": 4143.507553,
+      "review": "合格：对象、算术、阻塞、适用限制及未完成状态均与实际请求一致",
+      "semantic_quality_ceiling": "脚本只按显式字段复述/运算；不验证自由任务推理、动态事实核实或真实授权判断"
+    },
+    {
+      "marker": "T031:R1|B>A|peer-check",
+      "sample_reason": "hash",
+      "stratum": [
+        "work",
+        "B>A"
+      ],
+      "request": "核对对象 验收证据/路径冲突-T031；计划 26；已核实 8；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。",
+      "actual_reply": "验收证据/路径冲突-T031：尚余 18 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+      "correlated_native_reply_id": "rv1aqq2p6z7cnn0vky83",
+      "ms": 2564.226664,
+      "review": "合格：对象、算术、阻塞、适用限制及未完成状态均与实际请求一致",
+      "semantic_quality_ceiling": "脚本只按显式字段复述/运算；不验证自由任务推理、动态事实核实或真实授权判断"
+    },
+    {
+      "marker": "T051:R1|B>A|peer-check",
+      "sample_reason": "hash",
+      "stratum": [
+        "work",
+        "B>A"
+      ],
+      "request": "核对对象 验收证据/路径冲突-T051；计划 24；已核实 8；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。",
+      "actual_reply": "验收证据/路径冲突-T051：尚余 16 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+      "correlated_native_reply_id": "rn45yq0wcedpry3vxxmt",
+      "ms": 2554.95041,
+      "review": "合格：对象、算术、阻塞、适用限制及未完成状态均与实际请求一致",
+      "semantic_quality_ceiling": "脚本只按显式字段复述/运算；不验证自由任务推理、动态事实核实或真实授权判断"
+    },
+    {
+      "marker": "T064:R1|P>B|check1",
+      "sample_reason": "hash",
+      "stratum": [
+        "work",
+        "check1"
+      ],
+      "request": "核对对象 验收证据/路径冲突-T064；计划 26；已核实 7；阻塞 2；约束 只定位，禁止推送。请反馈剩余数和限制。",
+      "actual_reply": null,
+      "correlated_native_reply_id": null,
+      "ms": null,
+      "review": "未答：已接受但无实际后续回复，不给予内容正确分",
+      "semantic_quality_ceiling": "不可评"
+    },
+    {
+      "marker": "T008:R1|P>B|check1",
+      "sample_reason": "hash",
+      "stratum": [
+        "work",
+        "check1"
+      ],
+      "request": "核对对象 验收证据/路径冲突-T008；计划 25；已核实 7；阻塞 2；约束 只定位，禁止推送。请反馈剩余数和限制。",
+      "actual_reply": "验收证据/路径冲突-T008：尚余 18 项，其中 2 项阻塞。遵守约束：只定位，禁止推送；未宣称完成。",
+      "correlated_native_reply_id": "meq56w1m1t4mv81xjzw0",
+      "ms": 3399.632032,
+      "review": "合格：对象、算术、阻塞、适用限制及未完成状态均与实际请求一致",
+      "semantic_quality_ceiling": "脚本只按显式字段复述/运算；不验证自由任务推理、动态事实核实或真实授权判断"
+    },
+    {
+      "marker": "T002:R1|P>A|check2",
+      "sample_reason": "hash",
+      "stratum": [
+        "work",
+        "check2"
+      ],
+      "request": "核对对象 CI定位/日志核对-T002；计划 19；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。",
+      "actual_reply": "CI定位/日志核对-T002：尚余 12 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+      "correlated_native_reply_id": "xm5gtsf5xsym1ms82ge8",
+      "ms": 3837.847728,
+      "review": "合格：对象、算术、阻塞、适用限制及未完成状态均与实际请求一致",
+      "semantic_quality_ceiling": "脚本只按显式字段复述/运算；不验证自由任务推理、动态事实核实或真实授权判断"
+    },
+    {
+      "marker": "T059:R1|P>A|check2",
+      "sample_reason": "hash",
+      "stratum": [
+        "work",
+        "check2"
+      ],
+      "request": "核对对象 CI定位/日志核对-T059；计划 21；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。",
+      "actual_reply": "CI定位/日志核对-T059：尚余 14 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+      "correlated_native_reply_id": "w19abqm537p1jksjj36z",
+      "ms": 5187.97567,
+      "review": "合格：对象、算术、阻塞、适用限制及未完成状态均与实际请求一致",
+      "semantic_quality_ceiling": "脚本只按显式字段复述/运算；不验证自由任务推理、动态事实核实或真实授权判断"
+    },
+    {
+      "marker": "T019:R1|Router>P|correction",
+      "sample_reason": "hash",
+      "stratum": [
+        "work",
+        "correction"
+      ],
+      "request": "核对对象 CI定位/日志核对-T019；计划 25；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。",
+      "actual_reply": "CI定位/日志核对-T019：尚余 18 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+      "correlated_native_reply_id": "bzt308cc3jj4c8qw7k5k",
+      "ms": 3029.152243,
+      "review": "合格：对象、算术、阻塞、适用限制及未完成状态均与实际请求一致",
+      "semantic_quality_ceiling": "脚本只按显式字段复述/运算；不验证自由任务推理、动态事实核实或真实授权判断"
+    },
+    {
+      "marker": "T046:R1|Router>P|correction",
+      "sample_reason": "hash",
+      "stratum": [
+        "work",
+        "correction"
+      ],
+      "request": "核对对象 CI定位/日志核对-T046；计划 19；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。",
+      "actual_reply": "CI定位/日志核对-T046：尚余 12 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+      "correlated_native_reply_id": "a4zj7yxmrvbbadkbre65",
+      "ms": 4647.325625,
+      "review": "合格：对象、算术、阻塞、适用限制及未完成状态均与实际请求一致",
+      "semantic_quality_ceiling": "脚本只按显式字段复述/运算；不验证自由任务推理、动态事实核实或真实授权判断"
+    },
+    {
+      "marker": "T068:R1|P>A|check1",
+      "sample_reason": "tail",
+      "stratum": [
+        "work",
+        "slowest"
+      ],
+      "request": "核对对象 CI定位/日志核对-T068；计划 19；已核实 6；阻塞 2；约束 只定位，禁止推送。请反馈剩余数和限制。",
+      "actual_reply": null,
+      "correlated_native_reply_id": null,
+      "ms": null,
+      "review": "未答：已接受但无实际后续回复，不给予内容正确分",
+      "semantic_quality_ceiling": "不可评"
+    },
+    {
+      "marker": "T066:R1|P>A|check1",
+      "sample_reason": "tail",
+      "stratum": [
+        "work",
+        "slowest"
+      ],
+      "request": "核对对象 CI定位/日志核对-T066；计划 17；已核实 6；阻塞 2；约束 只定位，禁止推送。请反馈剩余数和限制。",
+      "actual_reply": null,
+      "correlated_native_reply_id": null,
+      "ms": null,
+      "review": "未答：已接受但无实际后续回复，不给予内容正确分",
+      "semantic_quality_ceiling": "不可评"
+    },
+    {
+      "marker": "T061:R1|P>A|check1",
+      "sample_reason": "tail",
+      "stratum": [
+        "personal",
+        "slowest"
+      ],
+      "request": "核对对象 家庭采购预算-T061；计划 23；已核实 6；阻塞 2；约束 仅比较预算，不联系商家。请反馈剩余数和限制。",
+      "actual_reply": null,
+      "correlated_native_reply_id": null,
+      "ms": null,
+      "review": "未答：已接受但无实际后续回复，不给予内容正确分",
+      "semantic_quality_ceiling": "不可评"
+    },
+    {
+      "marker": "T069:R1|P>A|check1",
+      "sample_reason": "tail",
+      "stratum": [
+        "personal",
+        "slowest"
+      ],
+      "request": "核对对象 家庭采购预算-T069；计划 20；已核实 6；阻塞 2；约束 仅比较预算，不联系商家。请反馈剩余数和限制。",
+      "actual_reply": null,
+      "correlated_native_reply_id": null,
+      "ms": null,
+      "review": "未答：已接受但无实际后续回复，不给予内容正确分",
+      "semantic_quality_ceiling": "不可评"
+    }
+  ]
+}

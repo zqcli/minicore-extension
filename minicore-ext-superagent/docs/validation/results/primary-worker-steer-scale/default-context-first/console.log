@@ -1,0 +1,6 @@
+wave native overlap 10 T000:R1
+wave complete T000:R1 21.271
+wave native overlap 10 T010:R1
+wave complete T010:R1 22.429
+wave native overlap 10 T020:R1
+wave complete T020:R1 26.796

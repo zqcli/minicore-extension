@@ -4,7 +4,7 @@
 > **Spec**：2.1（v2.0 架构不变；公开评测与发布验收强化）｜**Updated**：2026-12-31
 > **Baseline**：MiniCore Host/TUI 0.28.0，Extension 当前 Super-agent schema v2。详见 §2。
 > **Update when**：领域边界、数据契约、操作状态、UI 交互或验收要求变更。
-> **Scope**：仅 minicore-extension；接受 breaking changes。本文不是代码完成报告。v2.0 继承 v1.0/v1.1 经确认的基础，根据后续多路 Grill 和用户批准，重新划分前台、程序直通及后台知识维护。v2.1 仅落实用户批准的核心公开评测与发布验收要求，架构、工具、存储和 schema v3 不变。本文为自足的新开发规格，取代旧规格，不要求运行时并行兼容。
+> **Scope**：仅 minicore-extension；接受 breaking changes。本文不是代码完成报告。v2.0 继承 v1.0/v1.1 经确认的基础，根据后续多路 Grill 和用户批准，重新划分前台、程序直通及后台知识维护。v2.1 仅落实用户批准的核心公开评测与发布验收要求，架构、工具、存储和 schema v3 不变。本文为自足的新开发规格，取代旧规格，不要求运行时并行兼容。 2027-01-01 后续已批准多计划能力使实际 schema 升至 v4，更新见 §4.2 与 §8 定时计划部分；其余架构不变。
 
 ## 1. 产品目标、范围与原则
 
@@ -20,7 +20,7 @@ Super-agent 是用户可长期交流的一个助手，而不是多个 Agent 的�
 - R04：持久化用户承诺与关键知识，支持跨月召回，不依赖某个 Router/Worker 的整个上下文；当前事实、历史事实、建议和授权严格区分。SQLite 保存业务状态、结构化记忆与统一检索索引，Markdown 保存受管知识原文（§10）。
 - R05：一个前台 Router，仅负责自然语言意图、歧义、语义派发和必要结果综合；不通用执行、不等待后台、不承担例行知识维护。程序确定性 Fast Path 做明确收件、查询、控制、匹配与结果交付；不能把推理判定误称 Fast。Helper 承担一次性调查或执行；Worker 承担持续推进的授权交付。Executor 可通过 §6.4 双向 send。
 - R06：后台有限度自动推进已获委托的事项，按计划或已明确事件关联唤醒；无变化不刷屏。没有真正运行的后台或连接不可声称全天候。
-- R07：所有工作管理与 UI 作为独立 Extension，Host/TUI 不修改、不重编译来实现业务功能。
+- R07：所有工作管理与 UI 作为独立 Extension。经用户后来明确批准，仅在 Host 增加可复用且获授权的 Automation `turn.delegate` 通用原语；Host 不承载 Superagent 业务状态，TUI 不修改 UI 代码。使用嵌入 Host 的 TUI 需以新 Host 重新构建。
 - R08：真实执行事实、目标变更、接受/取消/失败/未知、权限均有可观察出处；不做过度兜底，不为了假设性兼容保留旧逻辑。
 - R09：前台用户优先与必须送达报告有界公平，收件、模型响应和结果送达分别测量；无可用算力/授权时后台知识维护延期，不把前台人为堵在维护完成或回退 Router 代工（已占唯一模型槽的真实等待仍需测量）。合法结果直达与 Router 回复共用同一 durable publish gate/slot，不另造发布器（§5.5、6）。
 - R10：知识候选按证据、用途、适用范围及可靠性形成，通过按需后台 Helper 评估和程序受管 CRUD；普通外部编辑文件只提交 diff，不自动覆盖。错误先精确停用、后异步纠正，遗忘/索引不能使旧结论复活（§10）。
@@ -44,9 +44,9 @@ Super-agent 是用户可长期交流的一个助手，而不是多个 Agent 的�
 | [minicore-tui](https://github.com/zqcli/minicore-tui/tree/cad7a856d4c73fe98940963abd41f96a6470278e) | feat/extension-architecture · cad7a856 | 0.28.0，pin 上述 Host；含 minicore-ui-kit |
 | [minicore-extension](https://github.com/zqcli/minicore-extension/tree/e03fd774acf1ee5310c7f545d90a38d316a9fa80) | dev · e03fd77 | workspace 0.26.13，现 Super-agent 是 Rust/SQLite FTS5，声明要求 Host 0.28.0/v4，UI Kit pin cad7a856 |
 
-Host/TUI 的 dev/main 并非当前最新相互匹配的基线。本 Spec 不改其分支；开发时若有新提交，先按契约核对，而不是无条件升级依赖。Extension workspace 的其他插件和其 Host-protocol pin（0.26.13）不因 Super-agent 变动而改。当前 Super-agent crate 使用 JSON-RPC JSON 和 UI Kit，不依赖重新编译 Host。
+Host/TUI 的 dev/main 并非当前最新相互匹配的基线。本 Spec 不改其分支；开发时若有新提交，先按契约核对，而不是无条件升级依赖。Extension workspace 的其他插件和其 Host-protocol pin（0.26.13）不因 Super-agent 变动而改。当前 Super-agent crate 使用 JSON-RPC JSON 和 UI Kit，不依赖 Host crate 来构建。此处保留原始基线供历史验证；直接派发和单次 Worker 模型/推理覆盖及子委派授权的已批准增量需要 Host/TUI 0.28.1 配套版本（Host 提交 9ad824dfbab291136924d3ef2df20352a4d632f7），原始 d3734d5e 不可用于新派发。当前代码要求采用 Host/TUI 0.28.2 配套版本：Host/Agent 范围的观察订阅默认只建立当前状态基线，不再复制已结束 Turn/toolcall 历史；精确 Session/Turn 范围的原生观察及历史查询保留原语义。不增加兼容分支、配置字段或 Inbox/steer 改动。
 
-必须读 [Host engineering rules](https://github.com/zqcli/minicore-host/blob/d3734d5e10fe35d40692d85d81d1747ad63a0298/docs/rules.md)、[Host SPEC](https://github.com/zqcli/minicore-host/blob/d3734d5e10fe35d40692d85d81d1747ad63a0298/SPEC.md)、[TUI engineering rules](https://github.com/zqcli/minicore-tui/blob/cad7a856d4c73fe98940963abd41f96a6470278e/docs/rules.md)、[TUI SPEC](https://github.com/zqcli/minicore-tui/blob/cad7a856d4c73fe98940963abd41f96a6470278e/SPEC.md)。遵循单一权威、职责边界、真实错误、有限校验、避免重复派生、无 unsafe、locked 构建、文档与行为同更新。仅写该 Extension。
+必须读 [Host engineering rules](https://github.com/zqcli/minicore-host/blob/d3734d5e10fe35d40692d85d81d1747ad63a0298/docs/rules.md)、[Host SPEC](https://github.com/zqcli/minicore-host/blob/d3734d5e10fe35d40692d85d81d1747ad63a0298/SPEC.md)、[TUI engineering rules](https://github.com/zqcli/minicore-tui/blob/cad7a856d4c73fe98940963abd41f96a6470278e/docs/rules.md)、[TUI SPEC](https://github.com/zqcli/minicore-tui/blob/cad7a856d4c73fe98940963abd41f96a6470278e/SPEC.md)。遵循单一权威、职责边界、真实错误、有限校验、避免重复派生、无 unsafe、locked 构建、文档与行为同更新。仅将通用 turn.delegate 能力写入配套 Host，业务实现仍只在该 Extension。
 
 ### 2.1 能力矩阵
 
@@ -54,10 +54,10 @@ Host/TUI 的 dev/main 并非当前最新相互匹配的基线。本 Spec 不改�
 |---|---|---|
 | 插件生命周期 | ext.initialize、ext.host_ready、ext.shutdown、$/cancelRequest | 协议 v4；授权不能替代缺失能力 |
 | Host 业务观察 | Automation: agent.get, session.list, session.get, session.state, session.context, session.history.read, session.delegations, turn.result | 仅授权 Agent 和可见 Session；看不到不能理解为不存在 |
-| 启动与投递 | Automation: session.create（memory/persistent 受实际 Agent 约束）, message.send；Router 原生 agent(create/delegate/send 等) | Automation 不提供通用 native delegate 或 Agent 配置覆盖；普通输入不是正式委派；不能直接新增 Agent |
+| 启动与投递 | Automation: session.create（memory/persistent 受实际 Agent 约束）, message.send；本次配套 Host 增加 turn.delegate（需显式 allow_delegate、绑定当前已批准的 tools.call 实例）；原生 agent(send/inspect/wait/control 等) | 普通输入不是正式委派；Automation 不可通过任意身份伪造调用者或新增 Agent。原 d3734d5e Host 不具备 turn.delegate，需更新配套 Host，TUI 不改 |
 | 取消与释放 | turn.cancel 精确实际 Turn、session.close 确切自有可见 Session（知识维护临时 memory）；已有 agent(control) 按原生语义 | 禁止取消/关闭 Router 或无关会话，不隐式清队列 |
 | 观察更新 | events.subscribe / events.unsubscribe；处理 events.resync_required | 最多4个订阅、每连接8个在途；不得以输出观察作为业务交付 |
-| 权限 | backend.grants.tools、hooks_before_toolcall、automation.agents/allow_message_events；Host 工具审批 | Automation 不是 OS 沙箱、不是转授权，也没有交互事件通道 |
+| 权限 | backend.grants.tools、hooks_before_toolcall、automation.agents/allow_message_events/allow_delegate；Host 工具审批 | Automation 不是 OS 沙箱、不是转授权，也没有交互事件通道 |
 | UI | ui.tui.panels，slot workspace，requires_backend:true；F6 返回原生 TUI | PTY 子进程不能直接控制其他 TUI 页面、不能取得 Host Operator |
 | 会话用量 | session.context 权威占用和响应计数 | Host Automation 未授权 usage.query/host.info，禁止估计全局用量 |
 
@@ -74,17 +74,19 @@ Host/TUI 的 dev/main 并非当前最新相互匹配的基线。本 Spec 不改�
 Host v4 实际请求形状示例（基线真实 DTO，示例大写值替换为实际 ID；完整帧另含 jsonrpc/id）：
 ~~~jsonl
 {"method":"session.create","params":{"target":{"host_id":"HOST","agent_id":"WORKER"},"operation_id":"OP","mode":"persistent"}}
+{"method":"turn.delegate","params":{"invocation_id":17,"action":"delegate","target":{"session_id":"WORKER_SESSION"},"binding":{"mode":"revision","binding_revision":1},"text":"Current bounded work brief","allow_delegation":true,"model":"provider/configured-model","reasoning":"ultra"}}
+{"method":"turn.delegate","params":{"invocation_id":18,"action":"create","agent":"HELPER","alias":"sa-execution-id","mode":"memory","allow_delegation":false,"text":"Current bounded one-shot brief"}}
 {"method":"session.create","params":{"target":{"host_id":"HOST","agent_id":"AUTHORIZED_HELPER"},"operation_id":"MAINT_CREATE_OP","mode":"memory"}}
 {"method":"message.send","params":{"target":{"session_id":"ROUTER_SESSION"},"binding":{"mode":"revision","binding_revision":1},"message_id":"MESSAGE","mode":"follow_up","text":"Superagent 收件箱唤醒。使用 superagent_inbox 领取待处理输入。此次唤醒本身不授予任何操作权限。"}}
 {"method":"message.send","params":{"target":{"session_id":"MAINT_SESSION"},"binding":{"mode":"revision","binding_revision":1},"message_id":"MAINT_MESSAGE","mode":"follow_up","text":"Evaluate scoped candidate batch; inspect evidence and submit bounded proposal."}}
 {"method":"session.close","params":{"target":{"session_id":"MAINT_SESSION"},"operation_id":"MAINT_CLOSE_OP","binding":{"mode":"revision","binding_revision":1}}}
 {"method":"session.delegations","params":{"task_message_id":"ACTUAL_TASK_MESSAGE"}}
 {"method":"turn.cancel","params":{"target":{"session_id":"ACTUAL_SESSION"},"operation_id":"OP","binding":{"mode":"revision","binding_revision":1},"turn_id":"ACTUAL_TURN","keep_inbox":true}}
-{"method":"events.subscribe","params":{"scope":{"kind":"host","host_id":"HOST"},"categories":["state","completion","message"]}}
+{"method":"events.subscribe","params":{"scope":{"kind":"host","host_id":"HOST"},"categories":["state","completion","message"],"push_kinds":["session.state","delegation.state","turn.finished","message.bound"]}}
 ~~~
-create 核对 result.steps.session.status=succeeded 及 session_id；send 核对 result.delivery=accepted；delegations 的 lookup.status=found 或 not_retained（不可见不等于不存在）；cancel 核对 result.cancel_claimed 和 turn_state=cancelling/finalizing/finished，false 或已经 finished 不是本操作成功终止。逐个真实回执的 host/agent/session/operation/message/turn identity 正确才接纳。**Host operation_id / message_id 仅关联键，不提供防重与回执重播**；Extension 自身持久幂等不延伸到 Host，收不到 create/send 接纳回执不能靠同 ID 重发。subscribe 处理 initial_states 和有界的提前到达 push（限定同 subscription_id），resync 丢弃不完整镜像重新建立 baseline，不重放业务。ToolSpec/Hook declarations：ext.initialize 返回 ext_protocol_version:4、tools、hooks（point:toolcall.before，scope:{agent:实际ID}）、commands:[]、automation:{}；hook.before_toolcall 通过 {decision:"allow"}，拒绝 {decision:"deny",reason:安全说明}。参考现有 src/server.rs、src/server/scheduler.rs、src/server/backend.rs 及 Host schema。
+新增 turn.delegate 的数值 invocation_id 只能来自实际获准的当前 tools.call 请求帧，不是模型 ToolCall ID；Host 按活跃 invocation 和显式 grant 验证授权。成功回执包含 task_message_id、accepted（MessageAccepted 原生 DTO）、snapshot；明确拒绝返回 status=rejected 和 fault，传输中断或不明回执为 unknown。create 核对 result.steps.session.status=succeeded 及 session_id；send 核对 result.delivery=accepted；delegations 的 lookup.status=found 或 not_retained（不可见不等于不存在）；cancel 核对 result.cancel_claimed 和 turn_state=cancelling/finalizing/finished，false 或已经 finished 不是本操作成功终止。逐个真实回执的 host/agent/session/operation/message/turn identity 正确才接纳。**Host operation_id / message_id 仅关联键，不提供防重与回执重播**；Extension 自身持久幂等不延伸到 Host，收不到 create/send 接纳回执不能靠同 ID 重发。subscribe 处理 initial_states 和有界的提前到达 push（限定同 subscription_id），当前 Host/Agent 范围的初始 session.state 和 delegation.state 与后续 push 使用同一个已有投影/合并路径，按 Host incarnation、已授予身份和既有 binding/controller/runner revision 防止旧状态回退（runner 仅在相同 LoadId 下比较）。空闲/已关闭 Session 不计入运行负载；缺席当前基线不代表执行已经完成或委派未受理。resync 丢弃不完整镜像重新建立 baseline，不重放业务；只按已知未结执行的精确原生 IDs 对账，而非全量读取 Router 历史 outgoing。配套 Host 0.28.2 的 `push_kinds` 仅限制实时 push（含注册后首包前的事件），在原 scope/categories/权限之内筛出上述四种实际消费事件，不改变 initial_states/output_positions/控制重同步事件；不设该字段的通用订阅保持原语义。Extension status 保留最近真实 1503 的安全原 Fault.message 及订阅标识，即使其后恢复成功也不抹去最近一次诊断。不扩大任何队列。1 MiB Automation 帧限及 1503 resync 语义不变，观察失败不阻塞已直接核实的 Router 唤醒及精确尚未结算的执行/维护恢复。ToolSpec/Hook declarations：ext.initialize 返回 ext_protocol_version:4、tools、hooks（point:toolcall.before，scope:{agent:实际ID}）、commands:[]、automation:{}；hook.before_toolcall 通过 {decision:"allow"}，拒绝 {decision:"deny",reason:安全说明}。参考现有 src/server.rs、src/server/scheduler.rs、src/server/backend.rs 及 Host schema。
 
-Host Automation 实际集成测试允许以已授权 Agent 创建 memory/persistent Session、随后普通 message.send、释放 memory Session；session.create 的 overrides（含 instructions）与 initial_message 均被拒绝。实际 Agent 允许的 storage/effective tools/approval 必须核验，memory Agent 不可凭 Automation 创建 persistent Session。后台知识维护按真实接口实施（§10.1.2），不是假造原生 delegate。参见 [Host 测试](https://github.com/zqcli/minicore-host/blob/d3734d5e10fe35d40692d85d81d1747ad63a0298/crates/host/tests/suite/automation_extension.rs#L145-L219)。
+原始基线 Host Automation 实际集成测试允许以已授权 Agent 创建 memory/persistent Session、随后普通 message.send、释放 memory Session；session.create 的 overrides（含 instructions）与 initial_message 均被拒绝。实际 Agent 允许的 storage/effective tools/approval 必须核验，memory Agent 不可凭 Automation 创建 persistent Session。后台知识维护按真实接口实施（§10.1.2），不是假造原生 delegate。参见 [Host 测试](https://github.com/zqcli/minicore-host/blob/d3734d5e10fe35d40692d85d81d1747ad63a0298/crates/host/tests/suite/automation_extension.rs#L145-L219)。
 
 Host Automation 可见性排除重绑、fork/继承历史、待对账/回收等不合格 Session；授权也不允许访问任意其他用户会话。所有展示采用实际可见性。外部 Agent 非 native 的 tool/replay 差异并非 V1 运行前提；Router/Helper/Worker 的必验基线使用 native Agent，其他 source 单独验证才列为支持。
 
@@ -138,7 +140,7 @@ Source/Thread 的初期实现只需 main chat 与 internal scheduler；第三方
 - Memory 关联来源 Event/Report，按 scope 隔离。
 - 订阅是明确的来源或计划→Task 关联，不因文字相似自动路由；关联不是授权。
 
-### 4.2 持久化 schema（新 schema v3，v2.0 架构、v2.1 验收补充；旧规格尚未实施，无中间迁移；SQL 名称可沿用，语义不得变化）
+### 4.2 持久化 schema（v3 基础架构；现行 v4 增加多计划，原 v3 通过单事务迁移保留 schedule_id/epoch/业务记录）
 
 使用 SQLite WAL，UTF-8，foreign_keys ON，事务短且不跨 Host I/O；一个 serve writer lease 按规范化绝对 DB 路径和 OS 实际互斥锁（复用现有机制，崩溃自动释放），同 path 不允许两个 active writer。UI 只从服务读、写通过 IPC。数据库含 schema_version；未知 schema 拒绝且不改原文件。
 
@@ -152,7 +154,7 @@ ID 统一采用稳定随机 128-bit ID（Host IDs 原样使用，不重编码）
 | projects | id stable, name, scope, updated_at；只组织，不要生命周期状态；无项目用 NULL；不以 display name 作权限 |
 | tasks | id PK, project_id nullable, scope, title, goal, acceptance_json（用户实际可检查项目）, kind=deliverable/ongoing, status, revision>0, origin_event_id, priority normal/high（可选 default normal）, deadline nullable, blocked_reason nullable, current_constraints, current_execution_id nullable, candidate_report_id nullable, accepted_report_id nullable, created_at,updated_at；目标、验收/约束或有效授权变化/明确重开才 revision++；进度与称呼不必无意义升版 |
 | task_inputs | task_id, event_id, item_id nullable, task_revision, relation=create/change/continue/context, created_at; 唯一性必须对 null item 同样生效（使用显式单事项 sentinel 或 COALESCE 表达式索引 / 两个 partial UNIQUE index）；禁止普通 SQLite NULL UNIQUE 漏掉重复。context 不改变目标或授权 |
-| schedules | id, task_id FK UNIQUE（V1每Task最多一个）, mode, spec_json, enabled, epoch>0, next_due_at, last_checked_at nullable, end_at nullable, last_outcome nullable。只有实际启用的计划有 next_due；一次成功不关闭 ongoing Task |
+| schedules | id, task_id FK（同一 Task 可拥有多个独立 Schedule，按 schedule_id 管理）, mode, spec_json, enabled, epoch>0, next_due_at, last_checked_at nullable, end_at nullable, last_outcome nullable。只有实际启用的计划有 next_due；一次成功不关闭 ongoing Task |
 | assignments | id, task_id nullable, executor_kind=worker/helper, agent_id, host_session_id nullable, worker_key nullable, scope, workspace_binding（配置的工作区引用，不含秘密）, task_revision nullable, origin_event_id,item_id, state=pending/active/ended/retired, updated_at；持久 Worker 一次仅一个 active assignment/task，Helper 单次；如同一 Assignment 连续执行，Execution 分别记录 |
 | executions（沿用 delegation_runs） | id, assignment_id, origin_event_id,item_id, task_id/revision nullable, host_id,host_incarnation, router_session_id/router_turn_id, tool_call_id, operation_id nullable, task_message_id nullable, target_session_id nullable, execution_turn_id nullable, dispatch_status=prepared/accepted/rejected/unknown, execution_status、delivery_status 见 §5， host_revision nullable, result_message_id, accepted/started/settled times, fault provenance；UNIQUE(host_id,host_incarnation,task_message_id) 非空时；持久化本次明确派发 action_id UNIQUE，不使用模型 call_id 单独做跨 Turn 唯一键 |
 | reports | id, task_id nullable, execution_id FK, task_revision, source_event_id, kind, summary, evidence_json, next_step nullable, waiting_for nullable, optional user_facing_answer/result_ref（提交候选，不直接公开）, optional knowledge_candidates（小而有证据）, created_at, native report_call identity nullable；相同执行/Turn/tool_call 幂等；每个正式 report 来源必须可验证；Helper 临时结果作为实际收到的结果事实而非伪造 Worker 报告 |
@@ -226,7 +228,7 @@ Worker 仅在当前真实 native delegation task_message_id 的 Turn 内提交 f
 |---|---|
 | router（默认） | 不明、需综合、冲突、权限/语义判断、混合范围或不符合安全格式的结果；仅 enqueue 必达语义 Event，Router 使用同一冻结 slot 回复。 |
 | result_card | 原用户已委托的明确事项达到事先界定的本次可交付终态或独立里程碑且真实可核查时（含确定结论/无法完成的最终说明），程序用固定模板和授权可见 report/artifact/Task 引用。不复制任意 Worker 文字、不把准备报告叫作已完成。 |
-| user_facing_result | 原委托明确交给本人 Chat 的一次性直接答案，Router 在 prepare 固定 mode、来源、精确 item、可披露范围和实际结构；只接受对应真实 Helper typed result 的允许字段/证据，成功结算、范围匹配后才可直接写 Chat，无须 Router 重述；不满足条件走 router 同一 slot。 |
+| user_facing_result | 原委托明确交给本人 Chat 的一次性直接答案，Router 的 dispatch 固定 mode、来源、精确 item、可披露范围和实际结构；只接受对应真实 Helper typed result 的允许字段/证据，成功结算、范围匹配后才可直接写 Chat，无须 Router 重述；不满足条件走 router 同一 slot。 |
 
 在途进度/依赖/尚可正常恢复的失败只显示 Work；确须用户选择的待决使用独立 question/target 槽，不能消耗该事项的 answer/终交付 slot。只有满足事前 contract 的实际本次交付终态或已约定独立里程碑才结算其交付槽。用户解决 question 后合法交付最终 Report 仍有自己的原 slot；重复待决或最后报告分别在各自原槽去重，不为任意进度新造 slot。
 
@@ -252,19 +254,24 @@ publish 事务用 operations 稳定 logical_key 锁住同一 deliverable_slot，
 
 是否选择 Helper/Worker 按业务意图，不按任务耗时/复杂度；既有用户偏好 Worker 用于项目工作，保留为默认策略，长期非项目只读观察可由 Helper 执行。无需每类业务新 Agent。简单明确状态查询不派发。
 
-**原生审批与无人值守的实际取舍**：Host 0.28.0 的 `execution.approval` 是 Agent/Session 配置，Turn 冻结；`ask` 下未知 extension tool 及 `agent create/delegate` 均可能要求原生 Operator 确认，即使 `hook.before_toolcall` 返回 allow 亦不会降级原生审批。默认安全配置为 ask（有人值守模式），收件始终可用，但后台自动答复、正式报告、定时检查可能实际等审批；不能承诺无人值守全部成功。用户明确选择低中断后，可将严格工具白名单、禁通用执行/外发的专属 Router 配置为 auto，且现有 before-toolcall gate、具体任务约束与授权检查仍强制，可按实际 Host 能力升级个别调用为 require_approval。Helper 原生 create 继承 Router execution/approval：auto Router 只能创建严格已验证、无任意 shell/写工具或外发能力的安全 Helper；具较强能力的临时工作采用原生 ask 的专属执行配置/会话，经确认后才能执行，否则标该组合不可用，不为无人值守偷偷降级。Worker 仍由实际 profile/session 决定审批；ask 下正式 report 也可能等待。若确需无人值守，只能用户明确授权且执行能力真实受限的专属 profile 设 auto，不为整个运行环境开 auto。没有合适 profile 的任务仍可排队和回原生审批；不将 prompt/Hook 当沙箱或把所有 toolcall 自动批准。两种模式都必须真实 Host 验证（T16），示例不得隐含全 Agent 自动批准。禁止默认给 Router 带全部 Worker roster、活动任务和整个历史。
+**原生审批与无人值守的实际取舍**：Host 0.28.0 的 `execution.approval` 是 Agent/Session 配置，Turn 冻结；`ask` 下未知 extension tool（包括正式派发 `superagent_assign(action=dispatch)`）及独立原生 `agent create/delegate` 均可能要求原生 Operator 确认，即使 `hook.before_toolcall` 返回 allow 亦不会降级原生审批。默认安全配置为 ask（有人值守模式），收件始终可用，但后台自动答复、正式报告、定时检查可能实际等审批；不能承诺无人值守全部成功。用户明确选择低中断后，可将严格工具白名单、禁通用执行/外发的专属 Router 配置为 auto，且现有 before-toolcall gate、具体任务约束与授权检查仍强制，可按实际 Host 能力升级个别调用为 require_approval。Helper 原生 create 继承 Router execution/approval：auto Router 只能创建严格已验证、无任意 shell/写工具或外发能力的安全 Helper；具较强能力的临时工作采用原生 ask 的专属执行配置/会话，经确认后才能执行，否则标该组合不可用，不为无人值守偷偷降级。Worker 仍由实际 profile/session 决定审批；ask 下正式 report 也可能等待。若确需无人值守，只能用户明确授权且执行能力真实受限的专属 profile 设 auto，不为整个运行环境开 auto。没有合适 profile 的任务仍可排队和回原生审批；不将 prompt/Hook 当沙箱或把所有 toolcall 自动批准。两种模式都必须真实 Host 验证（T16），示例不得隐含全 Agent 自动批准。禁止默认给 Router 带全部 Worker roster、活动任务和整个历史。
 
 ### 6.2 派发规范
+
+直接派发增量验收：Worker 和 Helper 在真实 Host 上分别只需一个 `superagent_assign(dispatch)` 工具调用；真实委派快照的来源必须是这个 ToolCall，而非额外的模型 create/delegate。精确重复同一业务派发只返回已知回执，不重启任务；没有获准 grant 或不具活跃调用上下文时拒绝；原生 ask 下只有获准工具才可跨越 Automation 边界；明确拒绝后解除该执行的写工作区占用，回执丢失则保留 unknown。独立 agent send/inspect/wait/control、Helper 保留回收、Worker 复用及原生结算通知保持原有语义。原始基线的实测报告不自动证明这些新增项已验收。
 
 1. 前台经 IPC 把 Event 持久化（ack receipt 即“Received/Queued”），后台先按 §6.5 判断已知/确定 Fast Path；仅需语义处理的未决事件入 Router 集。Backend 不用虚构用户输入，Automation wake 文本只提示 claim；不视为授权。
 2. Router 每次 Turn 首先 superagent_inbox(action=claim)，按 §6.3 公平有界领取1个语义 Event 或少量独立事项；逐项判断，不等待执行/知识维护；结束前用 finish（或 reply finish）确认本次路由。需综合的 native result/报告先实际对账，多数结构化状态或已验成果不必再次注入 Router。
 3. 简单直接答复→superagent_reply 的统一 publish gate；需要执行时→查找/建立 item、Task（如持续交付）及必要关联，冻结 §5.5 结果交付 slot/允许模式与可见范围。深度问题交 Helper/Worker，Router 不做长期深思考或重复改写已适合交付的成果。
-4. Helper 原生 agent(action=create, agent=<实际 helper AgentID>, mode=memory, alias=<已准备别名>, allow_delegation=false, workspace=<明确允许的绝对目录，若继承路径已核对可省>, text=<brief>)。Host create 默认继承 Router 当前 workspace、approval/execution 设置，不是自动采用 Helper 的 workspace 隔离；故 backend 在准备/观察阶段确认实际继承或明确 workspace override（native workspace 参数为字符串），不明或不符合范围时禁用相关执行尤其写入；有效工具/批准以实际 Host 绑定为准。准备动作在当前 Router Turn 内由后台记录，gate 匹配明确 alias/agent/mode/允许 workspace/brief 与当时有效目标；不开放随意创建。
-5. Worker 后端经授权 session.create 在指定 Agent/profile/workspace 建立或复用实际 persistent Session，无初始执行文本；确认已发布 Session receipt 后才准备 native delegate。在当前 Router Turn 按 superagent_assign(action=prepare) 返回的实际 target/session 执行原生 agent(action=delegate,target=<实际 SessionID>,text=<brief>)。按 Host 的 tool/schema 参数使用，不自行发明 Host 请求形状。
-6. hook.before_toolcall 校验真实 host_id、agent_id、session_id、turn_id、tool_call 和目标/准备 intent；只允许当前已认领 Router 与 exact prepared delegation；准备和实际 gate 分别核对最新已生效的 Task revision、schedule epoch、当前 scope/有效许可和明确限制；旧 intent 拒绝。冻结本次具体派发身份（已接纳后不可假装撤回）。原生 toolcall/Host receipt 是已接纳的权威，不用模型说“派完了”替代。
+4. Router 仅调用一次 `superagent_assign(action=dispatch,...)`，Extension 在已批准的原生 `tools.call` 内依据真实 Host、Agent、Session、Turn、tool_call 和当前已认领 event/item 记录 Assignment/Execution。Helper 通过配套 Host Automation `turn.delegate` 的 create 分支调用原生 memory 会话派发（指定实际 helper AgentID、记录别名、allow_delegation=false、brief），仍继承 Router 当前 workspace、approval/execution。有效工具、工作区权限和实际 profile 均需核验。
+5. Worker 经已授权 Automation `session.create` 在实际 Agent/profile/workspace 建立或复用 persistent Session，无初始执行文本；确认已发布 Session receipt 后，在同一次正式工具调用内通过 `turn.delegate` 的 delegate 分支向具体目标及绑定版本派发。Host 从活跃的获准工具调用实例取得真实父会话和 ToolCall，而非从模型给出的身份构造。规范由配套 Host 公开；原 d3734d5e Host 不支持该方法，必须更新配套 Host。
+6. Extension 在跨越 Host 边界前原子核对当前 claim、Task revision、schedule epoch、scope、有效许可、约束和写工作区排他条件，绑定唯一原生调用身份。实际 Host delegate 原语继续执行权限、作用域、容量、生命周期及当前 invocation 检查，继承正常原生审批；回调不是第二次模型工具调用。明确拒绝保留真实失败，无法确认的回执为 unknown、禁止重发，实际受理后不能假装撤回。返回精简的真实接纳/执行回执，不返回 native_call 给 Router 照抄；其直接调用原生 create/delegate 由 Superagent hook 拒绝，保留其它合法 agent 协作原语。
+
 7. 通过 Host session.delegations、StateEvent::Delegation 和正式 report/native delegate-result 对账；Helper Session 回收前依赖原生结果交付或已确实记录的结构化结果，保留用户必需结论/证据，不读不存在的持久历史、不让两种结果产生两个 answer。程序直接更新状态/允许结果卡，仅需语义处理者 enqueue Router。
-8. 持久 Worker 复用仅限同 profile、同 Task（或用户明确允许共享的工作上下文）、同实际 scope 与 workspace；不得跨数据域/项目自动复用已有 Session 的历史。实际 AgentID、SessionID、scope、workspace 与绑定验证通过后才复用 worker_key；不把 Project 名当路径。共享同一写 workspace 的并行工作必须有实际独立工作树或串行；无通用资源图。一次 Task 一个活动主 Assignment；Worker 可在用户批准的 Host 原生边界内做必要子执行，子级不自动建 Super-agent Task。
+8. 持久 Worker 复用仅限同 profile、同 Task（或用户明确允许共享的工作上下文）、同实际 scope 与 workspace；不得跨数据域/项目自动复用已有 Session 的历史。实际 AgentID、SessionID、scope、workspace 与绑定验证通过后才复用 worker_key；不把 Project 名当路径。共享同一写 workspace 的并行工作必须有实际独立工作树或串行；无通用资源图。一次 Task 一个活动主 Assignment（Router/Worker 的提示词调度原则，不新增数据库唯一性约束）；Worker 可在用户批准的 Host 原生边界内做必要子执行，子级不自动建 Superagent Task/Assignment/Execution。
 9. Native agent(action=control,command=cancel,target=<实际 SessionID>,task_message_id=<自身关联委派>) 或 command=close（按 Host 允许范围），以及 agent(action=send 等) 必须遵守 Host 对 caller/target 的身份和权限限制；禁止自行关闭 Runtime 根会话、同名其他任务或扩大数据访问/操作权限；普通 peer send 独立按 §6.4 处理，不必匹配某个新委派的 prepared intent。
+
+**主执行者负责内部团队（用户后续修订）**：Router 提示词要求一个 Task 一名正式主执行者；由主 Worker 根据任务需要用 Host 原生协作分工及汇总，不增加数据库硬性单主约束，不新增子任务调度系统。保留当前正式执行与修订版本、已知原生身份、幂等和实际 Report 发布关卡。配置可选 `worker_member_agents`，为与所有正式角色不同的实际原生普通 Agent IDs，同时纳入 Automation grant。成员默认叶节点，无 Superagent 工具；提示词优先 memory，确有需要且 Host 允许时可选 persistent，同样校验实际当前主委派归属；配置为空时不开原生 allow_delegation。主 Worker 原生 create/delegate 仅面向该真实授权成员 profile/当前实际团队，Host 自有深度/额度/审批继续生效（至少允许 Worker→成员一层）。成员的实际原生父 task_message_id 和 Turn 匹配主执行者的本次委派才给同任务原生沟通、必要文件工具权限；成员不得修改全局记忆、独立生成正式 Report/用户回复或扩大工作区/工具/审批。主 Worker 在实际有效步骤汇总成员真实结果。Worker 的 dispatch 可选 model/reasoning 通过 Host 原生 Turn 覆盖参数实现，值保存于现有执行 contract 并由 Host 校验；省略使用 Session 默认，不写入新的配置项；Helper 不变。内部成员在原生 Host 界面可观察，无新业务记录。
 
 Work brief（每次明确、有限）至少包含 origin/item、Task ID/revision（如有）、目标、当前 constraints、验收、相关原话/证据引用、实际可用 workspace/工具范围和输出格式；不是 Router 全史。实际执行 Session 的 native 历史由 Host 管。主 Chat 原始全文默认仅该 Chat owner/授权 Router 可见。一个输入同时含公司与家庭事项时，按 event_item 只将完成该任务所需且已允许的片段/任务目标/证据放入 brief；Worker/Helper 不能凭共同 origin id、关联任务、FTS 或 get(id) 回读整条混合原话。不同权限域不共享持久执行 Session；Router 取得跨域私密上下文也不是硬隔离。用户私密内容与公司资料按访问范围选择，不能全量传递。对超过上下文的工作按 Host compaction/按需检索处理，不再实现压缩器。
 
@@ -326,9 +333,9 @@ DeepSeek 官方原型 Intake 先按来源过滤与确定 ID 去重，再 fan-out
 
 ### 7.1 计划能力
 
-- 任务类型 ongoing 或约定一次延迟执行；每 Task 一个 schedule。V1 支持一次性绝对 UTC 时刻，固定 interval_seconds>=60，daily/weekly（明确 local time + IANA zone 与星期，复用现有 jiff）。不开发通用 cron DSL。
+- 任务类型 ongoing 或约定一次延迟执行；每 Task 可有多个 schedule；不限制总数量，单轮最多处理 100 个到期计划，同一 Task 已忙则跳过重叠触发。V1 支持一次性绝对 UTC 时刻，固定 interval_seconds>=60，daily/weekly（明确 local time + IANA zone 与星期，复用现有 jiff）。不开发通用 cron DSL。
 - 用户自然语言请求由 Router 转成可确认的时间/目标、必要时问缺失时间区/频率；生成 schedule 后在 Work 显示下一次检查。检查不会自动产生新 Task。
-- Schedule 发生的每次事件以 (schedule_id, epoch, due_at) 稳定对；创建 event + 推进 next_due_at 同一事务，重启不会重复产生同一次 event。一次性计划同一事务清 next_due_at/停未来计划。每次 set/pause/resume/cancel 影响有效性的操作原子递增 schedule.epoch（单独于 Task revision），due event 固定携 epoch，认领后、准备和 gate 再与当前 Task/epoch/enabled 核对，过期 event 只处理为 obsolete，不派发。对于已经原子产生的一次性 due event，future schedule 已按自然耗尽关闭，但其当代 epoch 仍允许这唯一已入队 event；人为暂停/取消必须再次递增 epoch，才撤销尚未执行的事件；不得用简单 !enabled 误丢一次性提醒。
+- Schedule 发生的每次事件以 (schedule_id, epoch, due_at) 稳定对；创建 event + 推进 next_due_at 同一事务，重启不会重复产生同一次 event。一次性计划同一事务清 next_due_at/停未来计划。每次 set/pause/resume/cancel 影响有效性的操作原子递增 schedule.epoch（单独于 Task revision），due event 固定携 epoch，认领后、准备和 gate 再与当前 Task/epoch/enabled 核对，过期 event 只处理为 obsolete，不派发。对于已经原子产生的最后一次 due event，自然耗尽关闭 future schedule，但当代 epoch 仍允许已入队 event；人为暂停/取消必须再次递增该计划 epoch，才撤销尚未执行的事件；不得用简单 !enabled 误丢一次性或周期计划最后一次。
 - DST 重复小时只运行一次（较早有效时刻），不存在的 local time 取当日下一有效时刻；时区规则测试。跨平台统一保存 UTC，同本地显示清楚。
 - 后端低频 timer 按下一次 deadline 等待；不空转，无需额外 daemon。Host 关闭后不能运行。重启时已过期的一次性提醒可提示“Late”；周期漏执行按当前最新到期最多补一次，并记录 miss count/时间，不重放每个旧计划。不可逆操作不因补跑自动执行。
 - pause/resume 按当前任务及 schedule 版本更新，不重新授权；resume 计算下一次实际时间，不默认补跑历史；取消 Task 停止未来 schedule、清楚处置当前执行。观察到无变化仅 last_checked/结果概要，不发聊天消息；重要变化、明确计划提醒、用户决策才发。
@@ -357,8 +364,8 @@ DeepSeek 官方原型 Intake 先按来源过滤与确定 ID 去重，再 fan-out
 | task.accept | task_id, expected_revision, report_id, event_id 或明确预授权结案依据 | 仅当前 deliverable 的候选 ready report 且同一实际当前 Execution；实际验收，不附带外部操作授权。ongoing 单次报告通过已读或 resolve_question 处理，不因此结案 |
 | task.report_list | task_id, cursor?, limit? | 真实报告与来源/当前版本 |
 | task.projects | action=list/create/rename, id/name/scope/operation_id? | 简单可选组织；不得改变实际 Host workspace/权限 |
-| task.schedule | action=get/set/pause/resume/stop, task_id, expected_revision, schedule_spec?, expected_epoch?（更新已有需提供）, event_id, operation_id | 明确当前 task/授权；返回 enabled/epoch/next_due/last_checked |
-| superagent_assign.prepare | event_id,item_id,task_id?/expected_revision?,executor_kind,configured_profile_id?,brief,delivery_mode?,expected_result_type?/allowed visible refs?,operation_id | exact current Router Turn；backend 校验原委托并生成冻结的 §5.5 contract/slot、prepared ID、实际 target 或 helper alias；不等 Host 执行。recipient/scope 从可信原业务身份确定非模型自报；默认 router，无法确认允许直达则退回 router 同一槽 |
+| task.schedule | action=list/get/set/pause/resume/stop, task_id, schedule_id?（除新建/列表外必填）, expected_revision, schedule_spec?, expected_epoch?（更新已有需提供）, event_id, operation_id | 明确当前 task/授权；返回 enabled/epoch/next_due/last_checked |
+| superagent_assign.dispatch | event_id,item_id,task_id?/expected_revision?,executor_kind,configured_profile_id?,model?,reasoning?,brief,delivery_mode?,expected_result_type?/allowed visible refs?,operation_id | exact current Router Turn；backend 校验原委托并生成冻结的 §5.5 contract/slot、prepared ID、实际 target 或 helper alias，在本次已批准的 Host tools.call 中直接调用 turn.delegate 并返回真实受理回执；不等待任务完成。recipient/scope 从可信原业务身份确定非模型自报；默认 router，无法确认允许直达则退回 router 同一槽 |
 | assign.lookup | task_id 或 execution_id 或 project/scope+cursor+limit；mode=peers 时可选当前任务/实际目标引用 | Router 查询实际 Assignment/Execution、Host authoritative 状态；Worker/Helper 仅获当前实际授权范围内可联系的必要 SessionID、用途及最后核实可见状态，不获全库任务/原始私密上下文 |
 | superagent_report | kind=progress/paused/ready/failed 或 helper_result,summary,evidence[],next_step?,waiting_for?,user_facing_answer?/result_ref?,knowledge_candidates?（§10） | formal 四类仅真实 Worker native delegation；helper_result 仅实际且与原 contract 匹配的业务 Helper 委派；router 模式可提交内部结构化结果和知识候选但不能自选 user_facing_answer 直达；候选非项目 formal report、不得赋新授权；backend 用真实身份补 task/revision/execution，与 native result 去重。结果提交不等于已交付；需要实际结算及 §5.5 统一 gate。候选是有限证据建议，不直接写知识 |
 | superagent_recall.search/get | query, aliases?, date range?, allowed scope/project/task?, cursor?, limit? / source_ref（event/report 或 doc_ref+heading_key） | 同一 FTS/结构关系查原话、报告、受管 MD；返回 scope/source/time/snippet/ref、分页；读取 MD 目标章节的当前原文，索引非权威 |
@@ -401,7 +408,7 @@ Prompt 只规定判断与行为。程序强制身份、权限、执行生命周�
 | trace_page | source_event_id 或 task_id/exec_id, cursor/limit | 基于记录的活动步骤，含实际 Host ID；无数据返回明确 unavailable，不构造 trace |
 | inspect_execution | execution_id, turn/position cursor | backend 按真实 granted Host 查询历史/turn.result 或返回不可访问/已回收；只读，范围有界 |
 | decide | question_id, decision, expected_task_revision?, operation_id | 明确关联目标的用户回答/操作（生成源 event）；不冒充 Host 原生 approval |
-| task_action | task_id, expected_revision, action=approve/rework/cancel/pause_schedule/resume_schedule/end_monitoring, report_id?, reason/text?, operation_id | 真实业务回执；重做内容作为新用户 Event；返回结果不戏称 Host 已停止 |
+| task_action | task_id, expected_revision, action=approve/rework/cancel/pause_schedule/resume_schedule/stop_schedule/end_monitoring, schedule_id?（单计划操作必填）, expected_epoch?, report_id?, reason/text?, operation_id | 真实业务回执；重做内容作为新用户 Event；返回结果不戏称 Host 已停止 |
 | stop_execution | execution_id, expected_turn_id, operation_id | 精确实际取消请求与权威结果；未知时显示未确认，不关闭任意 Agent |
 | search | query, filters, cursor, limit | 可见 chat/task/report/memory 结果引用，统一召回来源 |
 | memory_page / memory_change | filters/cursor/limit；scope,key 或 doc_ref+heading_key,expected_revision, action=put/forget/doc_put/doc_forget/suppress/undo/pause_edit/resume_edit/refresh_notes/run_maintenance,source/reason,operation_id；设置 mode 为经确认操作 | 查看结构化记忆/实际 MD、候选 disposition、编辑/抑制状态；精确手工 CRUD/前景纠正走同一 writer；suggest 只出 diff，managed 合作暂停/恢复持久生效；run_maintenance 只请求合法有界后台批，不经 Router；无权限/余量显示 Deferred，刷新索引不复活已抑制/遗忘来源 |
@@ -412,6 +419,8 @@ Prompt 只规定判断与行为。程序强制身份、权限、执行生命周�
 ### 9.2 安装及配置
 
 安装编译的可信单独 binary；绝对路径，不运行未经验证的 shell startup。Host 与 TUI 使用同一可访问的本机数据路径，backend 和 UI 同一版本。使用专门 Agent/Session：先按当前 Host guide bootstrap Agent profiles（最初不选尚未登记扩展工具），获取实际 Agent IDs 和 persistent root Router SessionID；合并 extension 配置、host.tools 及有效 Session tools，再 reload/restart。用户的模型 alias 按真实已配置值；不硬编码任何外部模型 ID，不装账号凭证。现有 Session 的工具和 prompt 更新遵守 Host 规则，验证有效配置（必要时创建明确的新 Router binding，而不是偷偷重写旧 Session）。
+
+Superagent 安装模板使用 Host 已有的进程级 `backend.process.max_concurrency: 4`。同源高并发测试中，4 比 5/6 的回调和消息接纳尾延迟更低；10 候选实际触及独立的反向 Automation 8 请求上限，因此不作为稳定推荐。Host 通用默认 4、反向 Automation 8、其他插件、每 Session Inbox 与委派容量保持独立。已有安装若使用过更高值，显式改回 4 并 reload/restart；原生权限检查不变，容量拒绝按真实错误处理。
 
 示意，需替换实际 ID、路径，Windows 使用同样的绝对 .exe 路径：
 
@@ -425,7 +434,8 @@ Prompt 只规定判断与行为。程序强制身份、权限、执行生命周�
         "process": {
           "command": "/ABS/minicore-ext-superagent",
           "args": ["serve", "--db", "/PRIVATE/superagent.sqlite3"],
-          "logging": {"kind": "host"}
+          "logging": {"kind": "host"},
+          "max_concurrency": 4
         },
         "settings": {
           "router_agent": "<AgentId>",
@@ -838,7 +848,7 @@ A/B 使用同一预冻结可比题目和起始 world/历史，同一真实模型
 
 MiniCore 原始依据（固定版本，开发时核对最新）：
 
-- [Host SPEC 0.28.0](https://github.com/zqcli/minicore-host/blob/d3734d5e10fe35d40692d85d81d1747ad63a0298/SPEC.md)：本机进程权限、Automation 14 方法范围、原生 delegation execution/delivery 两状态轴、取消。
+- [Host SPEC 0.28.0](https://github.com/zqcli/minicore-host/blob/d3734d5e10fe35d40692d85d81d1747ad63a0298/SPEC.md)：本机进程权限、原始 Automation 14 方法范围（后续批准新增 turn.delegate）、原生 delegation execution/delivery 两状态轴、取消。
 - [Host agent send 实现](https://github.com/zqcli/minicore-host/blob/d3734d5e10fe35d40692d85d81d1747ad63a0298/crates/host-core/src/collaboration/tool/mod.rs#L38-L182)，[目标检查与接纳](https://github.com/zqcli/minicore-host/blob/d3734d5e10fe35d40692d85d81d1747ad63a0298/crates/host-core/src/host/collaboration.rs#L177-L223)，[send_from_turn](https://github.com/zqcli/minicore-host/blob/d3734d5e10fe35d40692d85d81d1747ad63a0298/crates/host-core/src/host/collaboration.rs#L349-L374)：真实同 Host SessionID 直达、绑定检查、普通 AgentMessage。
 - [Host Automation memory lifecycle 实测夹具](https://github.com/zqcli/minicore-host/blob/d3734d5e10fe35d40692d85d81d1747ad63a0298/crates/host/tests/suite/automation_extension.rs#L145-L219)：拒绝 overrides/initial_message、允许 memory/persistent、follow_up 与真实 close；不是本文已实际运行的验收。
 - [Host guide](https://github.com/zqcli/minicore-host/blob/d3734d5e10fe35d40692d85d81d1747ad63a0298/docs/guide.md)：配置、工具、Agent 切换。

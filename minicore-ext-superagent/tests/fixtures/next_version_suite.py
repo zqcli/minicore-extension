@@ -21,7 +21,9 @@ def main():
     scripts = Path(__file__).resolve().parent
     cases = [
         ('maintenance', 'next_version_maintenance.py', []),
-        ('six-native', 'next_version_primitives.py', []),
+        ('native-cooperation', 'next_version_primitives.py', []),
+        ('single-dispatch-approval', 'direct_dispatch_approval.py', []),
+        ('lost-dispatch-receipt', 'host_executor_e2e.py', ['--drop-reply']),
         ('interrupt', 'next_version_interrupt.py', []),
         ('new-panel', 'next_version_panel.py', ['--tui', str(arg.tui)]),
         ('baseline-embedded', 'embedded_tui.py', ['--tui', str(arg.tui)]),

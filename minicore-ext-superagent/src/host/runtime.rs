@@ -74,6 +74,9 @@ impl Running {
     }
     pub(super) fn observe_snapshot(&self, v: &Value) -> Result<()> {
         self.with_store(|s| {
+            if v["automation_id"] == self.cfg.ext {
+                return ledger::merge_root(s, &self.host, &self.inc, &self.cfg.ext, v);
+            }
             ledger::merge(
                 s,
                 &self.host,
@@ -141,6 +144,9 @@ impl Running {
             p["source"] == "native" && p["hook_id"] == self.cfg.hook_id(field(p, "agent_id")?)?,
             "invalid native Hook identity"
         );
+        if self.cfg.worker_members.contains(field(p, "agent_id")?) {
+            return self.member_gate(p);
+        }
         let c = self.identify(p, field(p, "tool_call_id")?)?;
         let name = field(p, "tool_name")?;
         let a = &p["arguments"];
@@ -149,33 +155,16 @@ impl Running {
         }
         match c.role {
             Role::Router => {
-                let eff = match a["action"].as_str() {
-                    Some("delegate") => {
-                        let sid = field(a, "target")?;
-                        let agent=self.with_store(|s|Ok(s.conn.query_row("SELECT a.agent_id FROM executions x JOIN assignments a ON a.id=x.assignment_id WHERE x.router_session_id=?1 AND x.router_turn_id=?2 AND x.target_session_id=?3 AND x.dispatch_status='prepared' AND a.kind='worker' LIMIT 1",params![c.session_id,c.turn_id,sid],|r|r.get::<_,String>(0))?))?;
-                        let info = self.info(sid, &agent, "persistent")?;
-                        safe_tools(&info["config"], Role::Worker)?;
-                        info["config"].clone()
-                    }
-                    Some("create") => {
-                        let agent = field(a, "agent")?;
-                        ensure!(
-                            self.cfg.agents.get(agent) == Some(&Role::Helper),
-                            "unknown Helper profile"
-                        );
-                        let mut eff = self.defaults(agent)?;
-                        let parent = self.info(&c.session_id, &c.agent_id, "persistent")?;
-                        eff["execution"] = parent["config"]["execution"].clone();
-                        eff["workspace"] = parent["config"]["workspace"].clone();
-                        safe_tools(&eff, Role::Helper)?;
-                        eff
-                    }
-                    _ => return self.router_collaboration(a),
-                };
-                let policy = effective_policy(&eff)?;
-                self.with_store(|s| ledger::gate_native(s, &c, a, p["workspace"].as_str(), &policy))
+                ensure!(
+                    !matches!(a["action"].as_str(), Some("delegate" | "create")),
+                    "formal work must use superagent_assign(action=dispatch)"
+                );
+                self.router_collaboration(a)
             }
             Role::Worker | Role::Helper => {
+                if c.role == Role::Worker && self.worker_collaboration(&c, a)? {
+                    return Ok(());
+                }
                 ensure!(
                     a["action"] == "send"
                         && a.as_object().is_some_and(|m| m.keys().all(|k| matches!(
@@ -214,7 +203,7 @@ impl Running {
     }
     // Native access still performs its own authorization, exact cancellation and
     // frozen-binding checks. Restrict the additional operations to this Router's
-    // recorded sessions; formal assignments must still pass the prepare gate.
+    // recorded sessions; formal assignments use the approved dispatch tool.
     fn router_target(&self, sid: &str, history: bool) -> Result<()> {
         let (agent, kind) = self.with_store(|s| Ok(s.conn.query_row(
             "SELECT a.agent_id,a.kind FROM executions e JOIN assignments a ON a.id=e.assignment_id LEFT JOIN tasks t ON t.id=e.task_id
@@ -287,50 +276,173 @@ impl Running {
         Ok(())
     }
 
-    pub(super) fn invoke(&self, p: &Value, cancel: &AtomicBool) -> Result<Value> {
+    pub(super) fn invoke(
+        self: &Arc<Self>,
+        p: &Value,
+        invocation: &Value,
+        cancel: &AtomicBool,
+    ) -> Result<Value> {
         let c = self.identify(&p["context"], field(p, "call_id")?)?;
         let name = field(p, "name")?;
         let mut a = p["arguments"].clone();
         self.context_tool(&c, name, &a)?;
-        let prepare = name == "superagent_assign" && a["action"] == "prepare";
-        if prepare {
-            let kind = field(&a, "executor_kind")?;
-            let role = match kind {
-                "worker" => Role::Worker,
-                "helper" => Role::Helper,
-                _ => bail!("invalid executor kind"),
-            };
-            let candidates: Vec<_> = self
-                .cfg
-                .agents
-                .iter()
-                .filter(|(_, r)| **r == role)
-                .map(|(k, _)| k)
-                .collect();
-            if a["configured_profile_id"].is_null() {
+        if name == "superagent_task" {
+            self.validate_task_executor(&mut a)?;
+        }
+        let dispatch_work = name == "superagent_assign" && a["action"] == "dispatch";
+        if dispatch_work {
+            if let Some(task) = a["task_id"].as_str() {
+                let executor = self.with_store(|s| {
+                    let raw: String = s.conn.query_row(
+                        "SELECT executor FROM tasks WHERE id=? AND revision=?",
+                        params![task, a["expected_revision"].as_i64()],
+                        |r| r.get(0),
+                    )?;
+                    Ok(serde_json::from_str::<Value>(&raw)?)
+                })?;
+                let kind = if executor["kind"] == "command" {
+                    "command"
+                } else {
+                    "worker"
+                };
                 ensure!(
-                    candidates.len() == 1,
-                    "select a specific configured executor profile"
+                    a["executor_kind"].is_null() || a["executor_kind"] == kind,
+                    "Task fixes its execution strategy"
                 );
-                a["configured_profile_id"] = json!(candidates[0])
+                a["executor_kind"] = json!(kind);
+                if kind == "worker" {
+                    if let Some(profile) = executor["profile_id"].as_str() {
+                        ensure!(
+                            a["configured_profile_id"].is_null()
+                                || a["configured_profile_id"] == profile,
+                            "Task specifies its Worker profile"
+                        );
+                        a["configured_profile_id"] = json!(profile);
+                    }
+                    for key in ["model", "reasoning"] {
+                        if a[key].is_null() && !executor[key].is_null() {
+                            a[key] = executor[key].clone();
+                        }
+                    }
+                    self.executor_profile(&mut a, Role::Worker)?;
+                } else {
+                    ensure!(
+                        a["configured_profile_id"].is_null()
+                            && a["model"].is_null()
+                            && a["reasoning"].is_null(),
+                        "command Task does not select an Agent/model"
+                    );
+                    self.authorized_command(&executor)?;
+                }
+            } else {
+                ensure!(
+                    a["executor_kind"] == "helper",
+                    "one-shot non-Task work uses a Helper"
+                );
+                self.executor_profile(&mut a, Role::Helper)?;
             }
-            ensure!(
-                self.cfg.agents.get(field(&a, "configured_profile_id")?) == Some(&role),
-                "profile not authorized for this role"
-            );
         }
         ensure!(!cancel.load(Ordering::Acquire), "call cancelled");
         if name == "superagent_recall" && a["action"] == "search" && a["search_mode"] == "hybrid" {
             crate::tools::validate(name, &a)?;
             return self.hybrid_recall(Some(&c), &a, Some(cancel));
         }
-        let mut out =
+        let out =
             self.with_store(|s| crate::tools::dispatch(s, &self.knowledge, &c, name, a.clone()))?;
-        if prepare {
-            self.prepare(&a, &mut out, cancel)?;
+        if dispatch_work {
+            if a["executor_kind"] == "helper" {
+                self.dispatch_work(&c, &a, &out, invocation, cancel)
+            } else {
+                self.dispatch_formal(Some(&c), &a, &out, cancel)
+            }
+        } else {
+            Ok(out)
         }
-        Ok(out)
     }
+    pub(super) fn executor_profile(&self, a: &mut Value, role: Role) -> Result<()> {
+        if a["configured_profile_id"].is_null() {
+            let candidates: Vec<_> = self
+                .cfg
+                .agents
+                .iter()
+                .filter(|(_, r)| **r == role)
+                .map(|(id, _)| id)
+                .collect();
+            ensure!(
+                candidates.len() == 1,
+                "select a specific configured executor profile"
+            );
+            a["configured_profile_id"] = json!(candidates[0]);
+        }
+        ensure!(
+            self.cfg.agents.get(field(a, "configured_profile_id")?) == Some(&role),
+            "profile not authorized for this role"
+        );
+        Ok(())
+    }
+    pub(super) fn authorized_command(&self, executor: &Value) -> Result<command::CommandSpec> {
+        let id = field(executor, "command_id")?;
+        let spec = self
+            .cfg
+            .commands
+            .get(id)
+            .ok_or_else(|| anyhow!("command is not registered"))?;
+        ensure!(
+            executor["approved_version"] == spec.revision
+                && executor["approved_spec"] == serde_json::to_value(spec)?,
+            "command configuration changed; approve the current Task executor again"
+        );
+        Ok(spec.clone())
+    }
+    fn validate_task_executor(&self, a: &mut Value) -> Result<()> {
+        if a["action"] == "schedule"
+            && a["schedule_action"] == "set"
+            && a["schedule_effect"]["kind"] == "execute"
+        {
+            let task = field(a, "task_id")?;
+            let ex = self.with_store(|s| {
+                let raw: String = s.conn.query_row(
+                    "SELECT executor FROM tasks WHERE id=? AND revision=?",
+                    params![task, a["expected_revision"].as_i64()],
+                    |r| r.get(0),
+                )?;
+                Ok(serde_json::from_str::<Value>(&raw)?)
+            })?;
+            if ex["kind"] == "command" {
+                self.authorized_command(&ex)?;
+            }
+        }
+        if matches!(a["action"].as_str(), Some("create" | "update"))
+            && let Some(value) = a.get_mut("executor")
+        {
+            ensure!(
+                value.get("approved_spec").is_none(),
+                "command configuration is supplied only by local registry"
+            );
+            let mut executor = crate::store::normalize_executor(Some(value))?;
+            if executor["kind"] == "command" {
+                let id = field(&executor, "command_id")?;
+                let command = self
+                    .cfg
+                    .commands
+                    .get(id)
+                    .ok_or_else(|| anyhow!("command is not registered"))?;
+                ensure!(
+                    executor["approved_version"] == command.revision,
+                    "command version is not the configured approved version"
+                );
+                executor["approved_spec"] = serde_json::to_value(command)?;
+            } else if let Some(profile) = executor["profile_id"].as_str() {
+                ensure!(
+                    self.cfg.agents.get(profile) == Some(&Role::Worker),
+                    "Task Worker profile is not authorized"
+                );
+            }
+            *value = executor;
+        }
+        Ok(())
+    }
+
     // Verify live root binding from Host, not from an observation-cache state.
     pub(super) fn verify_router_binding(&self) -> Result<(Value, Value)> {
         let info = self.info(&self.cfg.session, &self.cfg.router, "persistent")?;
@@ -349,13 +461,16 @@ impl Running {
         Ok((info, state))
     }
     pub(super) fn info(&self, sid: &str, agent: &str, mode: &str) -> Result<Value> {
+        self.info_modes(sid, agent, &[mode])
+    }
+    pub(super) fn info_modes(&self, sid: &str, agent: &str, modes: &[&str]) -> Result<Value> {
         let i = self
             .rpc
             .call("session.get", json!({"target":{"session_id":sid}}))?;
         ensure!(
             i["id"] == sid
                 && i["agent_id"] == agent
-                && i["mode"] == mode
+                && i["mode"].as_str().is_some_and(|mode| modes.contains(&mode))
                 && i["binding_revision"].is_u64(),
             "Session identity or binding mismatch"
         );
@@ -430,7 +545,7 @@ impl Running {
         );
         Ok(r)
     }
-    fn defaults(&self, agent: &str) -> Result<Value> {
+    pub(super) fn defaults(&self, agent: &str) -> Result<Value> {
         let r = self.rpc.call(
             "agent.get",
             json!({"target":{"host_id":self.host,"agent_id":agent}}),
@@ -449,7 +564,7 @@ impl Running {
     fn worker_session(&self, eid: &str, agent: &str, default: &Value) -> Result<String> {
         let (bound,candidate)=self.with_store(|s|{
             let bound=s.conn.query_row("SELECT target_session_id FROM executions WHERE id=?", [eid],|r|r.get::<_,Option<String>>(0))?;
-            let past=s.conn.query_row("SELECT x.target_session_id,x.execution_turn_id FROM executions cur JOIN assignments ca ON ca.id=cur.assignment_id JOIN executions x ON x.task_id=cur.task_id AND x.host_id=cur.host_id AND x.host_incarnation=cur.host_incarnation JOIN assignments a ON a.id=x.assignment_id WHERE cur.id=?1 AND x.id!=cur.id AND a.kind='worker' AND a.state='ended' AND a.scope=ca.scope AND a.agent_id=?2 AND a.workspace IS ?3 AND x.execution_status='completed' AND x.delivery_status='accepted' AND x.execution_turn_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM executions other JOIN assignments oa ON oa.id=other.assignment_id WHERE other.id!=cur.id AND other.target_session_id=x.target_session_id AND other.execution_status IN('queued','running','unknown') AND other.dispatch_status!='rejected' AND oa.state!='retired') ORDER BY x.settled_at DESC LIMIT 1",params![eid,agent,default["workspace"]["path"].as_str()],|r|Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?))).optional()?;
+            let past=s.conn.query_row("SELECT x.target_session_id,x.execution_turn_id FROM executions cur JOIN assignments ca ON ca.id=cur.assignment_id JOIN executions x ON x.task_id=cur.task_id AND x.host_id=cur.host_id AND x.host_incarnation=cur.host_incarnation JOIN assignments a ON a.id=x.assignment_id WHERE cur.id=?1 AND x.id!=cur.id AND a.kind='worker' AND a.state='ended' AND a.scope=ca.scope AND a.agent_id=?2 AND a.workspace IS ?3 AND x.execution_status='completed' AND (x.delivery_status='accepted' OR(x.dispatch_origin='root' AND x.delivery_status='not_applicable')) AND x.execution_turn_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM executions other JOIN assignments oa ON oa.id=other.assignment_id WHERE other.id!=cur.id AND other.target_session_id=x.target_session_id AND other.execution_status IN('queued','running','unknown') AND other.dispatch_status!='rejected' AND oa.state!='retired') ORDER BY x.settled_at DESC LIMIT 1",params![eid,agent,default["workspace"]["path"].as_str()],|r|Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?))).optional()?;
             Ok((bound,past))
         })?;
         if let Some(bound) = bound {
@@ -474,8 +589,262 @@ impl Running {
         }
         self.create(agent, "persistent", &format!("worker-create/{eid}"))
     }
-    fn prepare(&self, a: &Value, out: &mut Value, cancel: &AtomicBool) -> Result<()> {
-        let eid = field(out, "execution_id")?.to_owned();
+    fn dispatch_work(
+        &self,
+        caller: &CallContext,
+        a: &Value,
+        out: &Value,
+        invocation: &Value,
+        cancel: &AtomicBool,
+    ) -> Result<Value> {
+        let eid = field(out, "execution_id")?;
+        let (previous, reserved) = self.with_store(|s| ledger::dispatch_receipt(s, eid))?;
+        if previous["dispatch_status"] != "prepared" || reserved {
+            return Ok(previous);
+        }
+
+        let prepared = self
+            .with_store(|s| ledger::check_dispatch_intent(&s.conn, Some(caller), eid))
+            .and_then(|()| self.prepare_native(caller, a, out, invocation, cancel));
+        let params = match prepared {
+            Ok(Some(p)) => p,
+            Ok(None) => return self.with_store(|s| Ok(ledger::dispatch_receipt(s, eid)?.0)),
+            Err(error) => {
+                self.with_store(|s| ledger::reject_unreserved(s, caller, eid, &error.to_string()))?;
+                return Err(error);
+            }
+        };
+        // Cancellation here is before the request is sent. If cancellation races
+        // after this check, Host's live invocation capability still governs it.
+        if cancel.load(Ordering::Acquire) {
+            self.with_store(|s| {
+                s.dispatch_outcome(eid, "rejected", "call cancelled before delegation")
+            })?;
+            return self.with_store(|s| Ok(ledger::dispatch_receipt(s, eid)?.0));
+        }
+        let expected_target = params["target"]["session_id"].as_str().map(str::to_owned);
+        let result = self.rpc.call("turn.delegate", params).and_then(|r| {
+            if r["status"] == "rejected" {
+                // The native method explicitly confirms the delegated input was
+                // not accepted. A transport error cannot use this path.
+                let code = r["fault"]["code"]
+                    .as_u64()
+                    .ok_or_else(|| anyhow!("invalid rejection receipt"))?;
+                let detail = format!("turn.delegate: Host rejected delegated input ({code})");
+                self.with_store(|s| s.dispatch_outcome(eid, "rejected", &detail))?;
+                return Ok(());
+            }
+            let snap = &r["snapshot"];
+            let mid = field(&r, "task_message_id")?;
+            ensure!(
+                r["accepted"]["result"]["delivery"] == "accepted"
+                    && r["accepted"]["message_id"] == mid
+                    && r["accepted"]["host_id"] == caller.host_id
+                    && r["accepted"]["host_incarnation"] == caller.host_incarnation
+                    && r["accepted"]["agent_id"] == snap["target"]["agent_id"]
+                    && r["accepted"]["session_id"] == snap["target"]["session_id"]
+                    && snap["task_message_id"] == mid
+                    && snap["caller"]["session_id"] == caller.session_id
+                    && snap["caller"]["agent_id"] == caller.agent_id
+                    && snap["origin"]["turn_id"] == caller.turn_id
+                    && snap["origin"]["tool_call_id"] == caller.tool_call_id
+                    && snap["target"]["agent_id"] == a["configured_profile_id"]
+                    && expected_target
+                        .as_ref()
+                        .is_none_or(|id| snap["target"]["session_id"] == *id),
+                "unconfirmed delegation receipt"
+            );
+            self.observe_snapshot(snap)?;
+            ensure!(
+                self.with_store(|s| Ok(
+                    ledger::dispatch_receipt(s, eid)?.0["dispatch_status"] == "accepted"
+                ))?,
+                "native delegation was not joined to its execution"
+            );
+            Ok(())
+        });
+        if let Err(error) = result {
+            self.with_store(|s| ledger::dispatch_uncertain(s, eid, &error.to_string()))?;
+        }
+        let (receipt, _) = self.with_store(|s| ledger::dispatch_receipt(s, eid))?;
+        ensure!(
+            receipt["dispatch_status"] != "prepared",
+            "native delegation was not recorded"
+        );
+        Ok(receipt)
+    }
+
+    // Independent formal Task dispatch. Both Router and the existing Scheduler
+    // use this exact path; Host records a real root delegation, not a fake parent.
+    pub(super) fn dispatch_formal(
+        self: &Arc<Self>,
+        caller: Option<&CallContext>,
+        a: &Value,
+        out: &Value,
+        cancel: &AtomicBool,
+    ) -> Result<Value> {
+        let eid = field(out, "execution_id")?;
+        let (previous, reserved) = self.with_store(|s| ledger::dispatch_receipt(s, eid))?;
+        if previous["dispatch_status"] != "prepared" || reserved {
+            return Ok(previous);
+        }
+        if a["executor_kind"] == "command" {
+            return self.dispatch_command(caller, eid, cancel);
+        }
+        let prepared = (|| -> Result<Option<Value>> {
+            self.with_store(|s| ledger::check_dispatch_intent(&s.conn, caller, eid))?;
+            let agent = field(a, "configured_profile_id")?;
+            let defaults = self.defaults(agent)?;
+            safe_tools(&defaults, Role::Worker)?;
+            let sid = self.worker_session(eid, agent, &defaults)?;
+            let info = self.info(&sid, agent, "persistent")?;
+            safe_tools(&info["config"], Role::Worker)?;
+            let mut policy = effective_policy(&info["config"])?;
+            policy["member_agents"] = json!(self.cfg.worker_members);
+            let ws = info["config"]["workspace"]["path"].as_str();
+            ensure!(
+                !cancel.load(Ordering::Acquire),
+                "call cancelled before dispatch"
+            );
+            let op = host_id()?;
+            let mid = host_id()?;
+            let brief = self.with_store(|s| {
+                ledger::bind_dispatch(
+                    s,
+                    caller,
+                    eid,
+                    agent,
+                    Some(&sid),
+                    ws,
+                    &policy,
+                    Some((&op, &mid)),
+                )
+            })?;
+            Ok(brief.map(|text|{
+                let mut request=json!({"operation_id":op,"message_id":mid,"target":{"session_id":sid},"binding":{"mode":"revision","binding_revision":info["binding_revision"]},"text":text,"allow_delegation":!self.cfg.worker_members.is_empty()});
+                for key in ["model","reasoning"] { if let Some(value)=a.get(key) && !value.is_null(){request[key]=value.clone();} }
+                request
+            }))
+        })();
+        let params = match prepared {
+            Ok(Some(p)) => p,
+            Ok(None) => return self.with_store(|s| Ok(ledger::dispatch_receipt(s, eid)?.0)),
+            Err(err) => {
+                if caller.is_none() && err.is::<ledger::WorkspaceBusy>() {
+                    self.with_store(|s| s.defer_due(eid, &err.to_string()))?;
+                } else {
+                    self.reject_formal(caller, eid, &err.to_string())?;
+                }
+                return self.with_store(|s| Ok(ledger::dispatch_receipt(s, eid)?.0));
+            }
+        };
+        if cancel.load(Ordering::Acquire) {
+            self.with_store(|s| {
+                s.dispatch_outcome(eid, "rejected", "call cancelled before delegation")
+            })?;
+            return self.with_store(|s| Ok(ledger::dispatch_receipt(s, eid)?.0));
+        }
+        let response = self.rpc.call("session.delegate", params.clone());
+        let merged = (|| -> Result<()> {
+            let r = match response {
+                Ok(r) => r,
+                Err(e) => {
+                    if let Some(f) = e.downcast_ref::<crate::common::HostFault>() {
+                        // Business rejections before enqueue are definite. An
+                        // internal/transport error is never evidence to retry.
+                        if matches!(
+                            f.code.as_u64(),
+                            Some(
+                                1001 | 1002
+                                    | 1004
+                                    | 1301
+                                    | 1401
+                                    | 2202
+                                    | 3101
+                                    | 3102
+                                    | 3103
+                                    | 3106
+                                    | 3204
+                                    | 3303
+                                    | 3401
+                                    | 3402
+                                    | 3403
+                                    | 3404
+                            )
+                        ) {
+                            if caller.is_none() && f.code == 3103 {
+                                self.with_store(|s| s.defer_due(eid, "Host busy"))?;
+                            } else {
+                                self.with_store(|s| {
+                                    s.dispatch_outcome(eid, "rejected", &e.to_string())
+                                })?;
+                            }
+                            return Ok(());
+                        }
+                    }
+                    return Err(e);
+                }
+            };
+            let snap = &r["result"]["snapshot"];
+            let mid = &params["message_id"];
+            ensure!(
+                r["host_id"] == self.host
+                    && r["host_incarnation"] == self.inc
+                    && r["operation_id"] == params["operation_id"]
+                    && r["agent_id"] == a["configured_profile_id"]
+                    && r["session_id"] == params["target"]["session_id"]
+                    && r["result"]["task_message_id"] == *mid
+                    && r["result"]["accepted"]["delivery"] == "accepted"
+                    && snap["task_message_id"] == *mid
+                    && snap["operation_id"] == params["operation_id"]
+                    && snap["automation_id"] == self.cfg.ext
+                    && snap["caller"].is_null()
+                    && snap["origin"].is_null()
+                    && snap["target"]["agent_id"] == r["agent_id"]
+                    && snap["target"]["session_id"] == r["session_id"],
+                "unconfirmed root delegation receipt"
+            );
+            self.observe_snapshot(snap)?;
+            ensure!(
+                self.with_store(|s| Ok(
+                    ledger::dispatch_receipt(s, eid)?.0["dispatch_status"] == "accepted"
+                ))?,
+                "native root delegation was not joined to execution"
+            );
+            Ok(())
+        })();
+        if let Err(e) = merged {
+            self.with_store(|s| ledger::dispatch_uncertain(s, eid, &e.to_string()))?;
+            self.resync.store(true, Ordering::Release);
+        }
+        self.with_store(|s| Ok(ledger::dispatch_receipt(s, eid)?.0))
+    }
+    pub(super) fn reject_formal(
+        &self,
+        caller: Option<&CallContext>,
+        eid: &str,
+        detail: &str,
+    ) -> Result<()> {
+        self.with_store(|s| {
+            if let Some(c)=caller { ledger::reject_unreserved(s,c,eid,detail) }
+            else {
+                s.conn.execute("UPDATE executions SET dispatch_status='rejected',diagnostic=?2 WHERE id=?1 AND dispatch_status='prepared' AND native_operation_id IS NULL AND router_turn_id IS NULL",params![eid,detail])?;
+                Ok(())
+            }
+        })
+    }
+    fn prepare_native(
+        &self,
+        caller: &CallContext,
+        a: &Value,
+        out: &Value,
+        invocation: &Value,
+        cancel: &AtomicBool,
+    ) -> Result<Option<Value>> {
+        let eid = field(out, "execution_id")?;
+        let invocation_id = invocation
+            .as_u64()
+            .ok_or_else(|| anyhow!("missing Host tool invocation ID"))?;
         let agent = field(a, "configured_profile_id")?;
         let role = self.cfg.agents[agent];
         let mut eff = self.defaults(agent)?;
@@ -483,36 +852,21 @@ impl Running {
             !cancel.load(Ordering::Acquire),
             "call cancelled before dispatch"
         );
-        if role == Role::Worker {
-            safe_tools(&eff, role)?;
-            let id = self.worker_session(&eid, agent, &eff)?;
-            let info = self.info(&id, agent, "persistent")?;
-            safe_tools(&info["config"], role)?;
-            let ws = info["config"]["workspace"]["path"].as_str();
-            let policy = effective_policy(&info["config"])?;
-            out["brief"] = json!(self.with_store(|s| ledger::bind_expected(
-                s,
-                &eid,
-                agent,
-                Some(&id),
-                ws,
-                &policy
-            ))?);
-            out["target_session_id"] = json!(id);
-            out["native_call"] = json!({"action":"delegate","target":id,"text":out["brief"]});
-        } else {
-            let info = self.info(&self.cfg.session, &self.cfg.router, "persistent")?;
-            eff["execution"] = info["config"]["execution"].clone();
-            safe_tools(&eff, Role::Helper)?;
-            let ws = info["config"]["workspace"]["path"].as_str();
-            eff["workspace"] = info["config"]["workspace"].clone();
-            let policy = effective_policy(&eff)?;
-            out["brief"] = json!(
-                self.with_store(|s| ledger::bind_expected(s, &eid, agent, None, ws, &policy))?
-            );
-            out["native_call"] = json!({"action":"create","agent":agent,"mode":"memory","alias":out["alias"],"allow_delegation":false,"text":out["brief"]});
-        }
-        Ok(())
+        ensure!(role == Role::Helper, "live dispatch is for Helpers");
+        let info = self.info(&self.cfg.session, &self.cfg.router, "persistent")?;
+        eff["execution"] = info["config"]["execution"].clone();
+        eff["workspace"] = info["config"]["workspace"].clone();
+        safe_tools(&eff, Role::Helper)?;
+        let ws = eff["workspace"]["path"].as_str();
+        let policy = effective_policy(&eff)?;
+        let brief =
+            self.with_store(|s| ledger::bind_expected(s, caller, eid, agent, None, ws, &policy))?;
+        Ok(brief.map(|text| {
+            json!({
+                "invocation_id":invocation_id,"action":"create","agent":agent,
+                "mode":"memory","alias":out["alias"],"allow_delegation":false,"text":text
+            })
+        }))
     }
 }
 

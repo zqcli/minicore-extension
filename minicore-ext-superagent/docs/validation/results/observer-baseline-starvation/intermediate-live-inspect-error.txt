@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/c4d50a4b1643/minicore-extension-superagent-v21/minicore-ext-superagent/tests/fixtures/observer_baseline_repro.py", line 309, in <module>
+    result=exercise(a,a.keep)
+           ^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/c4d50a4b1643/minicore-extension-superagent-v21/minicore-ext-superagent/tests/fixtures/observer_baseline_repro.py", line 213, in exercise
+    outcome['business_probe']=business_probe(srv,db,h,status,checked,router)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/c4d50a4b1643/minicore-extension-superagent-v21/minicore-ext-superagent/tests/fixtures/observer_baseline_repro.py", line 256, in business_probe
+    observations=[exact_inspect(a),exact_inspect(b)]
+                  ^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/c4d50a4b1643/minicore-extension-superagent-v21/minicore-ext-superagent/tests/fixtures/observer_baseline_repro.py", line 238, in exact_inspect
+    inspect=call(db,'inspect_execution',dict(execution_id=e['execution_id'],turn_id=e['turn_id']))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/c4d50a4b1643/minicore-extension-superagent-v21/minicore-ext-superagent/tests/fixtures/native_host.py", line 104, in call
+    raise ValueError(result.get("error"))
+ValueError: {'code': 3201, 'diagnostic_id': 'd_psagsvqn', 'host_type': 'SESSION_TURN_NOT_FOUND', 'message': 'turn.result: Host fault 3201', 'rpc_code': -32000}

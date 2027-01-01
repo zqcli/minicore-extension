@@ -1,0 +1,1604 @@
+[
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:25.244080071Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "pmdzf82j6j4kdxx6r7w2",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:25.344368925Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "jj5h4htmyzr3k7q0cnsm",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:25.471127785Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "gnhqmhz3n50rjw5zep88",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:25.537122312Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "zmff5w9ghxdh71hmj2nx",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:25.585209043Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "9thz0fhbskp29frasrg8",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:25.604965082Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "q4b7e8r8akxj8zeapaa8",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:25.639407948Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "nhh42ay8yps4bm8bexk2",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:25.692747066Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "3mgs3hyc091bs93h6w0v",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:25.703842454Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "w4t4a53177rsx7a14cxn",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:25.779378416Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "masb09731grvvtygh7mj",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:25.820922027Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "pmphejpx9bvv4d564dxn",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:25.871251535Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "p0zv62bhzwf2s3rnrk2a",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:25.890285664Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "5t2wn7892yespzphsehj",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:25.95083269Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "ntxmdjqwksvk4n9aemqg",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:25.972039836Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "f2ts53vvh4fdz8m53mdy",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:26.074192452Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "0j9mm2bs3w0hrttr0agy",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:26.106299721Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "4xn3866h3t7585ct8a8j",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:26.145835371Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "h046fwzcsjgxd58gnyda",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:26.17420463Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "n1hjn0rgqmvfcet6902h",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:26.234569891Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "jb7t5xjysa9s6mm829sk",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:46.054831739Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "8kd8qvs712bjbdf65nvr",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:50.965358979Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "8ewhmqr6qq68fz8kwpyz",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:51.011028995Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "dbasrtjj1g0vaqvdngmk",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:51.129359259Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "7ck53jas2dw4kcz601w6",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:51.285523105Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "8gzfwby02aj1p1a7yded",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:51.372238295Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "ktkh9wab992p63w4gxwk",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:51.423796977Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "tbc9a5ah9r9fvrnpqeyv",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:51.457418142Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "k31gm2jwvr290n3fht1c",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:51.481399924Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "naz3eejjhdj5jrj7m4bc",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:51.554780996Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "47aadekrjd3pjkzv5t0j",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:51.592678631Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "8fj4vzykbs3qgwjeb951",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:51.614372125Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "f9zsmmakxrwpbr9tmt9k",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:51.648862793Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "k5c9571phxygzddsjjpp",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:51.723437204Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "fw4kqxwwcp5cas3vc0zj",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:51.771013646Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "heqj325cappsn90p7vav",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:51.835809521Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "cp6qycz7wr549emszdbd",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:51.871533612Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "b76jrj940d3gbzkckqn5",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:51.909017138Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "r8m2faj6zrsrqx6s5xaf",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:51.977428105Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "51xag2sg398zf78nr13g",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:51.998317431Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "6c40mhh8gzpgxjqaw80w",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:21:51.999015439Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "egbfr5cqzqp8z32pbd79",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:07.063061466Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "qbxp7htfv3n1cxg7f6ek",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:11.407148469Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "ehf6vw348cvpmt84dt7a",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:11.496129254Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "wcr0fgvdkazgrwtt0eyv",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:11.580810155Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "d294yvde7trf74gvyagd",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:11.645355631Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "ejzkgh3b90dq4pf3p4w5",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:11.659939511Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "458sc7zx7dtpv87vptgc",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:11.719147039Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "aejpjdd9k9pqcpr3zdbq",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:11.8115871Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "5sczfwwqjkgtb72m0zsj",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:11.851177923Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "0f1vq6egsq4961zng72f",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:11.890185519Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "yhy5sqdtyhach136r79y",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:11.946005656Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "yrbqz0rbgtpte9qc3p1d",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:11.959988838Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "9mjvxfmg35gs6evtw201",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:11.960793083Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "j1zp7kfbwymd7xjg13y6",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:12.35152145Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "g6n7g2b382vxyqkrk8eb",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:12.664233484Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "5cb8gscz081mcxvbex59",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:12.730080894Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "e7f6pkvmnc1snh6yr9wg",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:12.81711399Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "w58e893364j73x9bjb12",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:12.847777377Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "dkx8w2bx40vdwk1kq3fz",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:12.919205048Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "cvvz7yfa94cw2xn2b4v6",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:13.047238288Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "ta7dx3pq06m3y65jyprj",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:13.178257193Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "45p3w1tdrpf80h8mme89",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:33.496592203Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "220kh4kxk8hs6sy4fj17",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:37.582022266Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "20xahc68cnhyr5n4khct",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:37.627725189Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "9t11r92ss4r95wcn9acs",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:37.650580331Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "xr2zba8s346hjv8cfw63",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:37.840951731Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "w4nqxy0hh29bmyv9hdx6",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:37.858427145Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "fjfkgdwesx5yxm5tna4v",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:37.932008676Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "t8swkh2dkkg62b1qps6f",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:38.028692212Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "bd3xhzrb30c9v9t647en",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:38.245535023Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "hck0wz13kcnbc6dm647g",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:38.349128889Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "x65smfyk5vwp4586ynm2",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:38.382746027Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "z3agmreyy67ghmge06r1",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:38.439069656Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "t3hbt9rj7jwhkjm38kgf",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:38.46616028Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "eejm7wmzdf36mkakbcpr",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:38.467220505Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "st99fjv0psga0jvwnr0n",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:38.467792608Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "t9g2d741rg137z80b93y",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:38.46885213Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "zjbbq5vjh0bx63a659sw",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:38.639030225Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "yet34mdvh4893tmw7dqt",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:38.717468658Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "1s1v7480bsefwtetd1b9",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:38.858024921Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "ds6tapvvpvebpkmkrvat",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:38.92289529Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "4dx3r11yddhx86kh4pdj",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:38.934985556Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "zfybjjf4ehbnk09ra2kn",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:51.550305743Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "ebnww7dp9jbwm3dn1egb",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:57.673052744Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "rmshtfakqdrn8ce2fgm8",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:22:57.734967044Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "gk398h2ywtrjpjyn8eas",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:23:09.124010177Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "q35zd7t5k1g5mpemk5hx",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:23:15.417691715Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "chbc51dygy7fh9j9y3x4",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  },
+  {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:23:15.505716699Z",
+    "level": "WARN",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.memory_evicted",
+    "message": "Idle collaboration memory Session evicted by LRU retention cap",
+    "service_version": "0.28.1",
+    "host_id": "k1h9aqxwxt7yjtmehnnc",
+    "host_incarnation": "vza4z2gnkk22avrr1en7",
+    "session_id": "978zc423m7nwqs9eryhy",
+    "attributes": {
+      "closed_ok": true,
+      "retained_limit": 64
+    }
+  }
+]

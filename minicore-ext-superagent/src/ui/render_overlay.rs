@@ -35,17 +35,15 @@ impl Paint {
         }
         let y = inside.y;
         if let Overlay::Menu(opts, selected) = o {
-            for (i, n) in opts
-                .iter()
-                .take(inside.height.saturating_sub(1) as usize)
-                .enumerate()
-            {
-                let yy = y + i as u16;
+            let visible = inside.height.saturating_sub(1) as usize;
+            let start = (selected + 1).saturating_sub(visible);
+            for (i, n) in opts.iter().enumerate().skip(start).take(visible) {
+                let yy = y + (i - start) as u16;
                 text(
                     f,
                     inside,
                     yy,
-                    &format!("{} {n}", if i == *selected { "›" } else { " " }),
+                    &format!("{} {}", if i == *selected { "›" } else { " " }, n.title()),
                     if i == *selected {
                         s.selection()
                     } else {

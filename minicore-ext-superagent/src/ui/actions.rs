@@ -16,6 +16,11 @@ fn stop_target(detail: &Value) -> Option<(&str, Option<&str>)> {
     ) {
         ("queued", None) => Some((id, None)),
         ("running", Some(t)) => Some((id, Some(t))),
+        ("running", None)
+            if execution["dispatch_origin"] == "command" && execution["is_live"] == true =>
+        {
+            Some((id, None))
+        }
         _ => None,
     }
 }
@@ -34,9 +39,14 @@ impl App {
         };
         match self.p.view {
             View::Work => {
-                if field(&v, "type") == "question" {
+                if field(&v, "type") == "schedule" {
+                    self.action(Act::Actions);
+                } else if field(&v, "type") == "question" {
                     self.overlay = Some(Overlay::Menu(
-                        vec!["Reply to question".into(), "Open source".into()],
+                        vec![
+                            MenuEntry::Command("Reply to question".into()),
+                            MenuEntry::Command("Open source".into()),
+                        ],
                         0,
                     ))
                 } else if field(&v, "type") == "unknown"
@@ -133,6 +143,7 @@ impl App {
                                 | "rework"
                                 | "pause_schedule"
                                 | "resume_schedule"
+                                | "stop_schedule"
                                 | "end_monitoring"
                         )
                     }))
@@ -144,6 +155,20 @@ impl App {
                     o.push("Stop execution")
                 }
                 o
+            }
+            View::Work if self.p.filter == Filter::Scheduled => {
+                if let Some(v) = self.p.selection() {
+                    let mut o = vec!["Schedule details"];
+                    if v["task_id"].is_string() {
+                        o.push("Open task");
+                    }
+                    if let Some(actions) = v["actions"].as_array() {
+                        o.extend(actions.iter().filter_map(Value::as_str));
+                    }
+                    o
+                } else {
+                    vec![]
+                }
             }
             View::Work
                 if self
@@ -226,6 +251,15 @@ impl App {
             }
             View::Inspect(id)
                 if self.p.detail["execution_id"].as_str() == Some(id.as_str())
+                    && self.p.detail["is_live"] == true
+                    && self.p.detail["dispatch_origin"] == "command"
+                    && !self.p.loading
+                    && self.p.fault.is_none() =>
+            {
+                vec!["Stop execution"]
+            }
+            View::Inspect(id)
+                if self.p.detail["execution_id"].as_str() == Some(id.as_str())
                     && self.p.detail["can_retire_unknown"] == true
                     && !self.p.loading
                     && self.p.fault.is_none() =>
@@ -257,6 +291,20 @@ impl App {
             return;
         }
         match cmd {
+            "Open task" | "Schedule details"
+                if self.p.view == View::Work && self.p.filter == Filter::Scheduled =>
+            {
+                if let Some(v) = self.p.selection().cloned() {
+                    if cmd == "Open task" {
+                        if let Some(t) = v["task_id"].as_str() {
+                            self.enter(View::Detail(t.into()));
+                        }
+                    } else {
+                        self.overlay =
+                            Some(Overlay::Info(label(&v), crate::ui::schedules::summary(&v)));
+                    }
+                }
+            }
             "Executor details" | "Inspect executor" | "Open task" | "Open latest report"
                 if self.p.view == View::Executors =>
             {
@@ -458,7 +506,15 @@ Only this candidate is affected. {}",
                 }
             }
             "Stop execution" => {
-                if let Some((x, t)) = stop_target(&self.p.detail) {
+                if let View::Inspect(x) = &self.p.view
+                    && self.p.detail["execution_id"].as_str() == Some(x.as_str())
+                    && self.p.detail["is_live"] == true
+                    && self.p.detail["dispatch_origin"] == "command"
+                    && !self.p.loading
+                    && self.p.fault.is_none()
+                {
+                    self.confirm(format!("Request a stop of command execution {x}? This does not cancel the task."),"stop_execution",json!({"execution_id":x,"expected_turn_id":null,"operation_id":id()}));
+                } else if let Some((x, t)) = stop_target(&self.p.detail) {
                     let when = t
                         .map(|id| format!("for its exact running turn {id}"))
                         .unwrap_or_else(|| {
@@ -474,8 +530,8 @@ Only this candidate is affected. {}",
                     )
                 }
             }
-            "approve" | "cancel" | "rework" | "pause_schedule" | "resume_schedule"
-            | "end_monitoring" => {
+            "pause_schedule" | "resume_schedule" | "stop_schedule" => self.choose_schedule(cmd),
+            "approve" | "cancel" | "rework" | "end_monitoring" => {
                 if let View::Detail(t) = &self.p.view {
                     let v = &self.p.detail;
                     let mut p = json!({"task_id":t,"expected_revision":v["revision"],"operation_id":id(),"action":cmd});
@@ -485,14 +541,11 @@ Only this candidate is affected. {}",
                         }
                         p["report_id"] = v["candidate_report_id"].clone()
                     }
-                    if cmd.ends_with("_schedule") {
-                        p["expected_epoch"] = v["schedule"]["epoch"].clone()
-                    }
                     if cmd == "rework" {
                         self.overlay =
                             Some(Overlay::Edit("Request rework".into(), p, String::new()))
                     } else {
-                        self.confirm(format!("{cmd} · {} · revision {}{}?\nThis applies only to this task or schedule, not to unrelated executions.",label(v),v["revision"],if p["report_id"].is_string(){format!(" · report {}",p["report_id"])}else{String::new()}),"task_action",p)
+                        self.confirm(format!("{cmd} · {} · revision {}{}?\nThis applies to the entire task, not to unrelated tasks.",label(v),v["revision"],if p["report_id"].is_string(){format!(" · report {}",p["report_id"])}else{String::new()}),"task_action",p)
                     }
                 }
             }

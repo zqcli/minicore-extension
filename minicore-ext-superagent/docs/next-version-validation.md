@@ -25,7 +25,7 @@
 
 典型流程：
 
-1. 用户连续发「检查项目 A」「查私人事务」「更新我之前的记忆」：程序独立持久收件，Router 每轮领一个真实事件并用 item ID 区分。同一 Task 关联不重复创建。Router 核对目标、权限、实际 prepare 收据，派 Worker 项目 A、Helper 私人一次性查询、Helper 受限整理记忆；明确纠正即通过原接口处理，然后结束这一短回合，不常态 wait。
+1. 用户连续发「检查项目 A」「查私人事务」「更新我之前的记忆」：程序独立持久收件，Router 每轮领一个真实事件并用 item ID 区分。同一 Task 关联不重复创建。Router 核对目标、权限、正式 dispatch 的真实回执，派 Worker 项目 A、Helper 私人一次性查询、Helper 受限整理记忆；明确纠正即通过原接口处理，然后结束这一短回合，不常态 wait。
 2. 执行者可用 Host 原生 `send/inspect` 独立协作；send 是普通消息，delegate 是正式责任，Report 是真实交付。Worker 定期的 progress/paused 在调用成功前已提交 SQLite；用户用 Work/Trace 或询问 Router 观察。长工具调用/模型排队时无法保证墙钟上准点。原生 notify 即使到得晚，也仅触发 Router 查询实际 inbox；不是自动公共答复。普通阶段报告不推送。
 3. 正式完成只按最终合同经唯一 publish gate：例如项目 A 成果卡是 Report 引用，用户可以进去查看，不把 ready 等同于验收；具体窄 Helper 答案有足够版本化来源才原样交付。混合 scope、需综合、旧证据或关联更正经 Router 核对；不为直达另造副本。已发布答案不等于当前知识；缺依据还是不能回答。Host 原生 completion 可能进入 Router 历史，不能承诺零上下文，原生 final 尽量短、全文独立保留。
 4. 有实际有效可复用项目候选，维护调度在前台允许后创建或复用专用同域 Session，读取当前授权证据，提 patch/no-op/conflict/deprecate，由 Extension 唯一 writer 根据版本、来源、guard 校验实际写入或提交复核；每天只补查积压。没有候选不推理也不建 MD。结构化事实/偏好在 SQLite，深度知识在 Markdown，索引非事实权威。被纠正事实不再主动召回；明确删除和外部 Host 归档/备份的物理清理是不同事项。

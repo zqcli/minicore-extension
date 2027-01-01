@@ -1,0 +1,70 @@
+{
+  "actual_native_host_and_extension": true,
+  "injected_1503": "synthetic test relay, not actual Host overflow",
+  "subscriptions": [
+    {
+      "kind": "subscribed",
+      "subscription_id": "8f49c7gvh96j00rrcdyt",
+      "initial_kinds": [],
+      "observed_ns": 74608893159064
+    },
+    {
+      "kind": "subscribed",
+      "subscription_id": "h6p4dm7v80m4nmq7d73y",
+      "initial_kinds": [],
+      "observed_ns": 74613991914354
+    }
+  ],
+  "requests": [
+    {
+      "categories": [
+        "state",
+        "completion",
+        "message"
+      ],
+      "push_kinds": [
+        "session.state",
+        "delegation.state",
+        "turn.finished",
+        "message.bound"
+      ],
+      "scope": {
+        "host_id": "j8ypk9p7kwspcjnfk5tk",
+        "kind": "host"
+      }
+    },
+    {
+      "categories": [
+        "state",
+        "completion",
+        "message"
+      ],
+      "push_kinds": [
+        "session.state",
+        "delegation.state",
+        "turn.finished",
+        "message.bound"
+      ],
+      "scope": {
+        "host_id": "j8ypk9p7kwspcjnfk5tk",
+        "kind": "host"
+      }
+    }
+  ],
+  "actual_unsubscribe": [
+    "8f49c7gvh96j00rrcdyt"
+  ],
+  "actual_push_kinds": [
+    "message.bound",
+    "session.state",
+    "turn.finished"
+  ],
+  "last_observation_resync": {
+    "checked_at": 1798773782720,
+    "code": 1503,
+    "reason": "synthetic fixture: observer continuity lost",
+    "subscription_id": "8f49c7gvh96j00rrcdyt"
+  },
+  "one_linked_user_reply": true,
+  "inference": "scripted local provider"
+}

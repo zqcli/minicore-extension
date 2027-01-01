@@ -1,0 +1,134 @@
+[
+  {
+    "episode": "T000:R1",
+    "task_scope": "work",
+    "request_event_id": "d1z5zq7c6e6f55byka2q",
+    "task_id": "df95042d25a7567312dd0912772e8a37",
+    "execution_id": "329af6cc263a81332ae6394d3b7bbd6f",
+    "reports": [
+      [
+        "627a529ad3a72fbed4e78d54b9dfe988",
+        "Checkpoint T000:R1",
+        "{\"evidence\":[\"fixture:checkpoint\"],\"kind\":\"progress\",\"next_step\":\"Coordinate actual members and verify revision.\",\"summary\":\"Checkpoint T000:R1\"}",
+        "d1z5zq7c6e6f55byka2q",
+        "zhgcqmkyqbjy3nwbgcxk",
+        "progress"
+      ],
+      [
+        "8cf040a356ddef2e7cc7b40f503bed7c",
+        "已核对 T000:R1；CI定位/日志核对-T000：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。；验收证据/路径冲突-T000：尚余 9 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。；CI定位/日志核对-T000：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+        "{\"evidence\":[\"fixture:verified-both-native-results\"],\"kind\":\"ready\",\"summary\":\"已核对 T000:R1；CI定位/日志核对-T000：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。；验收证据/路径冲突-T000：尚余 9 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。；CI定位/日志核对-T000：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。\"}",
+        "d1z5zq7c6e6f55byka2q",
+        "zhgcqmkyqbjy3nwbgcxk",
+        "ready"
+      ]
+    ],
+    "replies": [
+      [
+        "a1c1af9cee8e11f152dc2d62b6f7c6ff",
+        "正式汇总 8cf040a356ddef2e7cc7b40f503bed7c",
+        "8cf040a356ddef2e7cc7b40f503bed7c",
+        "d1z5zq7c6e6f55byka2q"
+      ]
+    ]
+  },
+  {
+    "episode": "T001:R1",
+    "task_scope": "personal",
+    "request_event_id": "mzvk898vvm4azqskf5n9",
+    "task_id": "1dde3d64498a8db1d3054d0eb69fbc68",
+    "execution_id": "06c7a1b45760b3ca664b253f5e347455",
+    "reports": [
+      [
+        "a019cf8644ccd35bdae84ecc0e6c208b",
+        "Checkpoint T001:R1",
+        "{\"evidence\":[\"fixture:checkpoint\"],\"kind\":\"progress\",\"next_step\":\"Coordinate actual members and verify revision.\",\"summary\":\"Checkpoint T001:R1\"}",
+        "mzvk898vvm4azqskf5n9",
+        "0r3mrw1577djafhp0ahv",
+        "progress"
+      ],
+      [
+        "8148e150dff123beecfc588198be3632",
+        "已核对 T001:R1；家庭采购预算-T001：尚余 11 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。；家庭行程时间-T001：尚余 10 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。；家庭采购预算-T001：尚余 11 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+        "{\"evidence\":[\"fixture:verified-both-native-results\"],\"kind\":\"ready\",\"summary\":\"已核对 T001:R1；家庭采购预算-T001：尚余 11 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。；家庭行程时间-T001：尚余 10 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。；家庭采购预算-T001：尚余 11 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。\"}",
+        "mzvk898vvm4azqskf5n9",
+        "0r3mrw1577djafhp0ahv",
+        "ready"
+      ]
+    ],
+    "replies": [
+      [
+        "5483ccd987b8dfa7446a1a0763442c0a",
+        "正式汇总 8148e150dff123beecfc588198be3632",
+        "8148e150dff123beecfc588198be3632",
+        "mzvk898vvm4azqskf5n9"
+      ]
+    ]
+  },
+  {
+    "episode": "T000:R2",
+    "task_scope": "work",
+    "request_event_id": "9g927x3n31wsxw0wdzsm",
+    "task_id": "df95042d25a7567312dd0912772e8a37",
+    "execution_id": "913a79f1862dbe33f6e8391af0563bcb",
+    "reports": [
+      [
+        "daea3ac8278f66ee35f6b71078341ccf",
+        "Checkpoint T000:R2",
+        "{\"evidence\":[\"fixture:checkpoint\"],\"kind\":\"progress\",\"next_step\":\"Coordinate actual members and verify revision.\",\"summary\":\"Checkpoint T000:R2\"}",
+        "9g927x3n31wsxw0wdzsm",
+        "ksafrtgy5nnmk0y8tvcj",
+        "progress"
+      ],
+      [
+        "9a5b5bc464187843c13c56ebfb8422ea",
+        "已核对 T000:R2；CI定位/日志核对-T000：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。；验收证据/路径冲突-T000：尚余 9 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。；CI定位/日志核对-T000：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。",
+        "{\"evidence\":[\"fixture:verified-both-native-results\"],\"kind\":\"ready\",\"summary\":\"已核对 T000:R2；CI定位/日志核对-T000：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。；验收证据/路径冲突-T000：尚余 9 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。；CI定位/日志核对-T000：尚余 10 项，其中 2 项阻塞。遵守约束：只读确认修订后路径，不推送；未宣称完成。\"}",
+        "9g927x3n31wsxw0wdzsm",
+        "ksafrtgy5nnmk0y8tvcj",
+        "ready"
+      ]
+    ],
+    "replies": [
+      [
+        "fd12c6e9e342d8a9a972708edfb7c91d",
+        "正式汇总 9a5b5bc464187843c13c56ebfb8422ea",
+        "9a5b5bc464187843c13c56ebfb8422ea",
+        "9g927x3n31wsxw0wdzsm"
+      ]
+    ]
+  },
+  {
+    "episode": "AFTER_RESTART:R1",
+    "task_scope": "personal",
+    "request_event_id": "j80q5m4ka8nrbngg5hfm",
+    "task_id": "8fad0a4d02ccb316a4b571647e93e274",
+    "execution_id": "882c096dec5bf957376e6d659d7e7021",
+    "reports": [
+      [
+        "21c57420873dee4e330cfb50db90e3ed",
+        "Checkpoint AFTER_RESTART:R1",
+        "{\"evidence\":[\"fixture:checkpoint\"],\"kind\":\"progress\",\"next_step\":\"Coordinate actual members and verify revision.\",\"summary\":\"Checkpoint AFTER_RESTART:R1\"}",
+        "j80q5m4ka8nrbngg5hfm",
+        "55c4b5cyrr52zjsf54z4",
+        "progress"
+      ],
+      [
+        "ace24e70cc99f79ddf35a2f00925443f",
+        "已核对 AFTER_RESTART:R1；家庭采购预算-AFTER_RESTART：尚余 10 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。；家庭行程时间-AFTER_RESTART：尚余 9 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。；家庭采购预算-AFTER_RESTART：尚余 10 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。",
+        "{\"evidence\":[\"fixture:verified-both-native-results\"],\"kind\":\"ready\",\"summary\":\"已核对 AFTER_RESTART:R1；家庭采购预算-AFTER_RESTART：尚余 10 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。；家庭行程时间-AFTER_RESTART：尚余 9 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。；家庭采购预算-AFTER_RESTART：尚余 10 项，其中 2 项阻塞。遵守约束：按修订限制比较，不联系商家；未宣称完成。\"}",
+        "j80q5m4ka8nrbngg5hfm",
+        "55c4b5cyrr52zjsf54z4",
+        "ready"
+      ]
+    ],
+    "replies": [
+      [
+        "b25259a4af05a9b80c8a9e963e9356c3",
+        "正式汇总 ace24e70cc99f79ddf35a2f00925443f",
+        "ace24e70cc99f79ddf35a2f00925443f",
+        "j80q5m4ka8nrbngg5hfm"
+      ]
+    ]
+  }
+]

@@ -1,0 +1,78 @@
+{
+  "observed_at_ns": 1798765562043292803,
+  "compaction_terminal_events": [
+    {
+      "schema_version": 1,
+      "timestamp": "2027-01-01T01:05:41.127860261Z",
+      "level": "INFO",
+      "scope": "SESSION",
+      "service": "minicore-host",
+      "component": "session.compaction",
+      "event": "session.compaction_finished",
+      "message": "Session settled the actual compaction outcome",
+      "service_version": "0.28.1",
+      "host_id": "bjqd1mn7nxpyhn1geytd",
+      "host_incarnation": "z8xhwwr9fh75z09cndps",
+      "agent_id": "mw35jd8kjqc097gyda35",
+      "session_id": "6sspy8xb3k8a9tckj97h",
+      "turn_id": "02rdhmyaa2e2vadadkgr",
+      "load_id": "050k3jp59br2xx77t2rc",
+      "attributes": {
+        "after_tokens": 35957,
+        "before_tokens": 121851,
+        "cancellation_requested": false,
+        "controller_revision": 5291,
+        "covered_items": 772,
+        "duration_ms": 172,
+        "loop_id": "lup_c49181a7610cba58b2d927d80afda55c",
+        "outcome": "compacted",
+        "phase": "finished",
+        "request_index": 69,
+        "response_index": 69,
+        "source": "automatic",
+        "source_position": 986
+      }
+    }
+  ],
+  "native_peak_delegation_event": {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:04:48.920110735Z",
+    "level": "INFO",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.started",
+    "message": "Delegated task accepted",
+    "service_version": "0.28.1",
+    "host_id": "bjqd1mn7nxpyhn1geytd",
+    "host_incarnation": "z8xhwwr9fh75z09cndps",
+    "agent_id": "agsgz7w5zv4dzgv8kndh",
+    "session_id": "jrjyana3c6eshwq720mv",
+    "message_id": "ekmgywx27jn1v3ey82b6",
+    "attributes": {
+      "active_delegations": 31,
+      "allow_delegation": false,
+      "delegated_by": "6sspy8xb3k8a9tckj97h",
+      "delegated_by_agent": "mw35jd8kjqc097gyda35",
+      "delegation_name": "sa-78af845788c56770e670fa840b3392db",
+      "depth": 1,
+      "origin_tool_call_id": "c7n0nsyefvkr6tm9ncd5c",
+      "origin_turn_id": "a2hbgz6j1c3q5wr9fxtz"
+    }
+  },
+  "tasks": 50,
+  "reports": [
+    [
+      "helper_result",
+      5
+    ],
+    [
+      "progress",
+      50
+    ],
+    [
+      "ready",
+      40
+    ]
+  ]
+}

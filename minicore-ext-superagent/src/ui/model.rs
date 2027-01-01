@@ -201,14 +201,12 @@ impl Page {
         }
         let method = match &self.view {
             View::Work => {
-                p["mode"] = json!(if self.filter == Filter::Attention {
-                    "attention"
-                } else {
-                    "tasks"
+                p["mode"] = json!(match self.filter {
+                    Filter::Attention => "attention",
+                    Filter::Scheduled => "schedules",
+                    _ => "tasks",
                 });
-                if self.filter == Filter::Scheduled {
-                    p["view"] = json!("scheduled")
-                } else if self.filter == Filter::Open {
+                if self.filter == Filter::Open {
                     p["view"] = json!("open")
                 };
                 if !self.query.is_empty() {
@@ -309,8 +307,27 @@ pub(super) struct Call {
     pub params: Value,
 }
 #[derive(Debug, Clone)]
+pub(super) enum MenuEntry {
+    Command(String),
+    Schedule(String, Value),
+}
+impl MenuEntry {
+    pub fn title(&self) -> &str {
+        match self {
+            Self::Command(s) => match s.as_str() {
+                "pause_schedule" => "Pause a schedule…",
+                "resume_schedule" => "Resume a schedule…",
+                "stop_schedule" => "Stop a schedule…",
+                "end_monitoring" => "End monitoring for this task",
+                s => s,
+            },
+            Self::Schedule(s, _) => s,
+        }
+    }
+}
+#[derive(Debug, Clone)]
 pub(super) enum Overlay {
-    Menu(Vec<String>, usize),
+    Menu(Vec<MenuEntry>, usize),
     Filter(String),
     Confirm(String, Call),
     Edit(String, Value, String),

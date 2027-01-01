@@ -2,28 +2,24 @@
 use super::*;
 use rusqlite::{OptionalExtension, params};
 impl Running {
-    pub(super) fn reconcile(&self) -> Result<()> {
-        let r = self.rpc.call(
-            "session.delegations",
-            json!({"target":{"session_id":self.cfg.session}}),
-        )?;
-        for snap in r["outgoing"].as_array().into_iter().flatten() {
-            self.observe_snapshot(snap)?;
-        }
-        self.reconcile_calls(None)?;
-        if let Err(err) = self.recover_maintenance() {
-            self.status.lock().unwrap()["maintenance_error"] = json!(err.to_string());
-        }
-        Ok(())
-    }
     pub(super) fn reconcile_calls(&self, ended: Option<&str>) -> Result<()> {
+        if ended.is_none() {
+            self.with_store(|s| ledger::reject_abandoned_intents(s, &self.host, &self.inc))?;
+        }
         // Upgraded legacy rows retain historical IDs, not executable work.
         let keys=self.with_store(|s|{let mut q=s.conn.prepare("SELECT e.id,e.task_message_id,e.host_incarnation,e.router_turn_id,e.native_call_id FROM executions e JOIN assignments a ON a.id=e.assignment_id WHERE e.host_id=?1 AND (?2 IS NULL OR (e.router_turn_id=?2 AND e.task_message_id IS NULL)) AND a.state!='retired' AND (e.execution_status NOT IN ('completed','failed','cancelled','not_executed') OR e.delivery_status='pending') AND e.dispatch_status!='rejected' AND e.native_call_id IS NOT NULL ORDER BY e.prepared_at")?;
             Ok(q.query_map(params![self.host,ended],|r|Ok((r.get::<_,String>(0)?,r.get::<_,Option<String>>(1)?,r.get::<_,String>(2)?,r.get::<_,String>(3)?,r.get::<_,String>(4)?)))?.collect::<rusqlite::Result<Vec<_>>>()?)
         })?;
         for (eid, mid, inc, turn, call) in keys {
             if inc != self.inc {
-                self.note_unknown(&eid, "old Host incarnation; not replayed")?;
+                self.with_store(|s| {
+                    ledger::note_recovery_problem(
+                        s,
+                        &eid,
+                        true,
+                        "old Host incarnation; not replayed",
+                    )
+                })?;
                 continue;
             }
             // When a direct push was missed, the recorded parent tool_result may still expose
@@ -58,20 +54,89 @@ impl Running {
                     .rpc
                     .call("session.delegations", json!({"task_message_id":mid}))?;
                 ensure!(
+                    r["host_id"] == self.host && r["host_incarnation"] == self.inc,
+                    "foreign Host delegation lookup"
+                );
+                if r["lookup"]["status"] == "not_retained" {
+                    self.with_store(|s| {
+                        ledger::note_recovery_problem(
+                            s,
+                            &eid,
+                            true,
+                            "native delegation not retained",
+                        )
+                    })?;
+                    return Ok(());
+                }
+                ensure!(
                     r["lookup"]["status"] == "found"
                         && r["lookup"]["delegation"]["task_message_id"] == mid,
-                    "native delegation not retained"
+                    "invalid delegation lookup"
                 );
                 self.observe_snapshot(&r["lookup"]["delegation"])
             })();
             if let Err(err) = matched {
-                self.note_unknown(&eid, &err.to_string())?;
+                self.with_store(|s| {
+                    ledger::note_recovery_problem(s, &eid, false, &err.to_string())
+                })?;
             }
+        }
+        if ended.is_none() {
+            self.reconcile_roots()?;
         }
         Ok(())
     }
-    fn note_unknown(&self, eid: &str, why: &str) -> Result<()> {
-        self.with_store(|s|{s.conn.execute("UPDATE executions SET dispatch_status='unknown',diagnostic=?1 WHERE id=?2 AND execution_status NOT IN ('completed','failed','cancelled','not_executed')",params![why,eid])?;Ok(())})
+    fn reconcile_roots(&self) -> Result<()> {
+        let rows=self.with_store(|s|{
+            let mut q=s.conn.prepare("SELECT e.id,e.native_operation_id,e.host_incarnation,json_extract(e.contract,'$.dispatch_message_id') FROM executions e JOIN assignments a ON a.id=e.assignment_id WHERE e.host_id=? AND e.dispatch_origin='root' AND e.native_operation_id IS NOT NULL AND e.dispatch_status!='rejected' AND e.execution_status IN('unknown','queued','running') AND a.state!='retired'")?;
+            Ok(q.query_map([&self.host],|r|Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?,r.get::<_,String>(2)?,r.get::<_,String>(3)?)))?.collect::<rusqlite::Result<Vec<_>>>()?)
+        })?;
+        for (eid, op, inc, mid) in rows {
+            if inc != self.inc {
+                self.with_store(|s| {
+                    ledger::note_recovery_problem(
+                        s,
+                        &eid,
+                        true,
+                        "old native root incarnation; not replayed",
+                    )
+                })?;
+                continue;
+            }
+            let result = (|| -> Result<()> {
+                let r = self
+                    .rpc
+                    .call("session.delegations", json!({"task_message_id":mid}))?;
+                ensure!(
+                    r["host_id"] == self.host && r["host_incarnation"] == self.inc,
+                    "foreign root delegation lookup"
+                );
+                if r["lookup"]["status"] == "not_retained" {
+                    self.with_store(|s| {
+                        ledger::note_recovery_problem(
+                            s,
+                            &eid,
+                            true,
+                            "root delegation receipt unknown; not replayed",
+                        )
+                    })?;
+                    return Ok(());
+                }
+                let d = &r["lookup"]["delegation"];
+                ensure!(
+                    r["lookup"]["status"] == "found"
+                        && d["automation_id"] == self.cfg.ext
+                        && d["operation_id"] == op
+                        && d["task_message_id"] == mid,
+                    "root receipt mismatch"
+                );
+                self.observe_snapshot(d)
+            })();
+            if let Err(e) = result {
+                self.with_store(|s| ledger::note_recovery_problem(s, &eid, false, &e.to_string()))?;
+            }
+        }
+        Ok(())
     }
     pub(super) fn recover_maintenance(&self) -> Result<()> {
         // A lost creation or input is not replayable. Deferred candidates may later
@@ -134,19 +199,32 @@ impl Running {
     pub(super) fn recover_claims(&self, state: &Value) -> Result<()> {
         let txns=self.with_store(|s|{let mut q=s.conn.prepare("SELECT DISTINCT claim_host,claim_turn FROM events WHERE state='claimed' AND claim_session=?")?;
             Ok(q.query_map([&self.cfg.session],|r|Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?)))?.collect::<rusqlite::Result<Vec<_>>>()?)})?;
+        let mut first_error = None;
         for (inc, turn) in txns {
-            if state["active_turn_id"] != turn {
+            if state["active_turn_id"] == turn {
+                continue;
+            }
+            let checked = (|| -> Result<bool> {
                 let result = self.rpc.call(
                     "turn.result",
                     json!({"target":{"session_id":self.cfg.session},"turn_id":turn}),
                 )?;
                 self.match_session(&result, &self.cfg.session, &self.cfg.router)?;
-                if result["turn_id"] == turn && scheduler::terminal(&result).is_some() {
+                Ok(result["turn_id"] == turn && scheduler::terminal(&result).is_some())
+            })();
+            match checked {
+                Ok(true) => {
                     self.with_store(|s| s.release_turn(&inc, &self.cfg.session, &turn))?;
+                }
+                Ok(false) => {}
+                // An unretained/invalid Turn is not a confirmed terminal Turn.
+                // Keep its claim, but do not let it block other known terminal claims.
+                Err(err) => {
+                    first_error.get_or_insert(err);
                 }
             }
         }
-        Ok(())
+        first_error.map_or(Ok(()), Err)
     }
 }
 pub(super) fn denied_call(r: &Value, call: &str) -> bool {
@@ -162,7 +240,10 @@ pub(super) fn denied_call(r: &Value, call: &str) -> bool {
 pub(super) fn association(r: &Value, sid: &str, agent: &str, call: &str) -> Option<String> {
     let turn = r["turn_id"].as_str()?;
     for row in r["records"].as_array()? {
-        if row["kind"] != "tool_result" || row["tool_call_id"] != call || row["name"] != "agent" {
+        if row["kind"] != "tool_result"
+            || row["tool_call_id"] != call
+            || !matches!(row["name"].as_str(), Some("agent" | "superagent_assign"))
+        {
             continue;
         }
         let mut links = row["delegations"].as_array()?.iter().filter(|v| {

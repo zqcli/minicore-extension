@@ -1,13 +1,15 @@
 //! Ext v4 does not let a backend override model, tools, or approval at creation.
 use super::*;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 #[derive(Clone)]
 pub(super) struct Config {
     pub router: String,
     pub session: String,
     pub agents: BTreeMap<String, Role>,
+    pub worker_members: BTreeSet<String>,
     pub instance: String,
     pub settings: Value,
+    pub commands: BTreeMap<String, command::CommandSpec>,
     pub ext: String,
 }
 pub(super) fn field<'a>(v: &'a Value, k: &str) -> Result<&'a str> {
@@ -64,9 +66,26 @@ impl Config {
             );
             agents.insert(id, Role::Maintenance);
         }
+        let mut worker_members = BTreeSet::new();
+        if let Some(v) = s.get("worker_member_agents") {
+            for member in v
+                .as_array()
+                .ok_or_else(|| anyhow!("invalid worker_member_agents list"))?
+            {
+                let id = member
+                    .as_str()
+                    .filter(|v| !v.is_empty())
+                    .ok_or_else(|| anyhow!("invalid member Agent ID"))?;
+                ensure!(
+                    !agents.contains_key(id) && worker_members.insert(id.to_owned()),
+                    "member Agent must be distinct from formal executors and other members"
+                );
+            }
+        }
         Ok(Self {
             router,
             agents,
+            worker_members,
             session: field(s, "router_session")?.into(),
             instance: p["instance_id"]
                 .as_u64()
@@ -74,6 +93,7 @@ impl Config {
                 .to_string(),
             ext: field(p, "extension_id")?.into(),
             settings: s.clone(),
+            commands: command::registry(s.get("commands"))?,
         })
     }
     pub fn hook_id(&self, a: &str) -> Result<String> {
@@ -82,22 +102,36 @@ impl Config {
             Some(Role::Worker) => format!("sa-worker-{a}"),
             Some(Role::Helper) => format!("sa-helper-{a}"),
             Some(Role::Maintenance) => format!("sa-maintenance-{a}"),
+            None if self.worker_members.contains(a) => format!("sa-member-{a}"),
             None => bail!("unconfigured Agent"),
         })
     }
     pub fn declarations(&self) -> Value {
-        let hooks:Vec<_>=self.agents.keys().map(|a|json!({"scope":{"agent":a},"hook_id":self.hook_id(a).expect("configured agent"),"point":"toolcall.before","required":true})).collect();
+        let hooks:Vec<_>=self.agents.keys().chain(self.worker_members.iter()).map(|a|json!({"scope":{"agent":a},"hook_id":self.hook_id(a).expect("configured agent"),"point":"toolcall.before","required":true})).collect();
         json!({"ext_protocol_version":4,"tools":crate::tools::specs(),"commands":[],"hooks":hooks,"automation":{}})
     }
     pub fn check_ready(&self, p: &Value) -> Result<()> {
         let a = &p["automation"];
         ensure!(
-            a["id"] == self.ext && self.agents.keys().all(|x| contains(&a["agents"], x)),
+            a["id"] == self.ext
+                && self
+                    .agents
+                    .keys()
+                    .chain(self.worker_members.iter())
+                    .all(|x| contains(&a["agents"], x)),
             "Automation agent grant mismatch"
         );
         ensure!(
             a["permissions"]["allow_message_events"] == true,
             "Automation requires allow_message_events to bind the actual incoming turn"
+        );
+        ensure!(
+            a["permissions"]["allow_delegate"] == true,
+            "Automation requires explicit allow_delegate for direct dispatch"
+        );
+        ensure!(
+            a["permissions"]["allow_root_delegate"] == true,
+            "Automation requires explicit allow_root_delegate for root task dispatch"
         );
         field(p, "host_id")?;
         field(p, "host_incarnation")?;

@@ -1,0 +1,1 @@
+{"case": "helper_edit", "agent": "delegated Helper via real Host", "out_of_contract_denied": ["key", "value", "scope", "revision"], "bound_mutation_exact": true, "exact_target_forgotten_once": true}

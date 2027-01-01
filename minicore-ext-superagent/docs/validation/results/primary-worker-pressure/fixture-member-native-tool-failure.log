@@ -1,0 +1,23 @@
+submitted wave T000:R1 T001:R1
+receipt T000:R1 accepted
+receipt T001:R1 accepted
+wave accepted T000:R1 T001:R1
+wave active 2
+{"errors": ["AssertionError(('T000:R1', {'agent', 'find_history'}))"], "last_calls": [["replace-with-provider-model", "superagent_inbox", "claim"], ["replace-with-provider-model", "superagent_inbox", "plan"], ["replace-with-provider-model", "superagent_task", "create"], ["replace-with-provider-model", "superagent_assign", "dispatch"], ["replace-with-provider-model", "superagent_inbox", "finish"], ["replace-with-provider-model", "superagent_inbox", "claim"], ["replace-with-provider-model", "superagent_reply", null], ["replace-with-provider-model", "superagent_inbox", "claim"], ["replace-with-provider-model", "superagent_inbox", "plan"], ["replace-with-provider-model", "superagent_task", "create"], ["replace-with-provider-model", "superagent_assign", "dispatch"], ["replace-with-provider-model", "superagent_inbox", "finish"], ["fixture-worker", "superagent_report", null], ["fixture-worker", "superagent_report", null], ["replace-with-provider-model", "superagent_inbox", "claim"], ["fixture-worker", "agent", "create"], ["fixture-worker", "agent", "create"], ["replace-with-provider-model", "superagent_reply", null]], "episodes": {"T000:R1": {"stage": {"primary": 2}, "receipt": {"action_id": "947e0447debfe070266172b5ec8f9698", "assignment_id": "5b74aa1d208afc6b9991a9c972f5c054", "delivery_status": "not_applicable", "diagnostic": null, "dispatch_status": "accepted", "execution_id": "846a06636d4af05b41c234601e6c5b1f", "execution_status": "queued", "execution_turn_id": null, "host_revision": 1, "target_session_id": "5ch5wxt3ax3q4tqrkmb4", "task_message_id": "8nx3a6wsc7x283rgpspp"}, "children": [], "parent_notes": [], "member_notes": [], "completed_children": []}, "T001:R1": {"stage": {"primary": 2}, "receipt": {"action_id": "6899247886110eeb78bf6c576727f6b0", "assignment_id": "42c00e8ef5e03a8711d2ccda955555e1", "delivery_status": "not_applicable", "diagnostic": null, "dispatch_status": "accepted", "execution_id": "44dc2f0eee226deae50a70e470cdb6fa", "execution_status": "queued", "execution_turn_id": null, "host_revision": 1, "target_session_id": "dq5de0jjdf3twfkhgjyh", "task_message_id": "ayaytzp7ydxjtx1cmew2"}, "children": [], "parent_notes": [], "member_notes": [], "completed_children": []}}}
+Traceback (most recent call last):
+  File "/workspace/scratch/c4d50a4b1643/minicore-extension-superagent-v21/minicore-ext-superagent/tests/fixtures/primary_worker_pressure.py", line 527, in <module>
+    print(json.dumps(exercise(a,Path(d)),indent=2,ensure_ascii=False))
+                     ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/c4d50a4b1643/minicore-extension-superagent-v21/minicore-ext-superagent/tests/fixtures/primary_worker_pressure.py", line 442, in exercise
+    wave(h,eps)
+  File "/workspace/scratch/c4d50a4b1643/minicore-extension-superagent-v21/minicore-ext-superagent/tests/fixtures/primary_worker_pressure.py", line 401, in wave
+    checked(lambda:all(ep.ready.is_set() for ep in eps))
+  File "/workspace/scratch/c4d50a4b1643/minicore-extension-superagent-v21/minicore-ext-superagent/tests/fixtures/primary_worker_pressure.py", line 350, in checked
+    return wait_for(run, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/c4d50a4b1643/minicore-extension-superagent-v21/minicore-ext-superagent/tests/fixtures/native_host.py", line 111, in wait_for
+    result = probe()
+             ^^^^^^^
+  File "/workspace/scratch/c4d50a4b1643/minicore-extension-superagent-v21/minicore-ext-superagent/tests/fixtures/primary_worker_pressure.py", line 348, in run
+    raise AssertionError((srv.errors, srv.issued[-12:]))
+AssertionError: (["AssertionError(('T000:R1', {'agent', 'find_history'}))"], [('replace-with-provider-model', 'superagent_reply', None), ('replace-with-provider-model', 'superagent_inbox', 'claim'), ('replace-with-provider-model', 'superagent_inbox', 'plan'), ('replace-with-provider-model', 'superagent_task', 'create'), ('replace-with-provider-model', 'superagent_assign', 'dispatch'), ('replace-with-provider-model', 'superagent_inbox', 'finish'), ('fixture-worker', 'superagent_report', None), ('fixture-worker', 'superagent_report', None), ('replace-with-provider-model', 'superagent_inbox', 'claim'), ('fixture-worker', 'agent', 'create'), ('fixture-worker', 'agent', 'create'), ('replace-with-provider-model', 'superagent_reply', None)])

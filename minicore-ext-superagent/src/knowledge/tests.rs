@@ -365,7 +365,7 @@ fn report_candidate_requires_actual_settlement_and_scoped_maintenance_turn() -> 
     };
     kit.db.tool(&who, "inbox", json!({"action":"claim"}))?;
     let t=kit.db.tool(&who,"task",json!({"action":"create","event_id":"request","title":"Build","goal":"Build and verify","kind":"deliverable"}))?["task_id"].clone();
-    let x=kit.db.tool(&who,"assign",json!({"action":"prepare","event_id":"request","task_id":t,"expected_revision":1,"executor_kind":"worker","configured_profile_id":"worker","brief":"test release"}))?["execution_id"].clone();
+    let x=kit.db.tool(&who,"assign",json!({"action":"dispatch","event_id":"request","task_id":t,"expected_revision":1,"executor_kind":"worker","configured_profile_id":"worker","brief":"test release"}))?["execution_id"].clone();
     let mut snap = json!({"execution_id":x,"host_id":"host","host_incarnation":"boot","task_message_id":"delegation","target_session_id":"worker-session","execution_turn_id":"w","execution_status":"running","delivery_status":"pending","host_revision":1});
     kit.db.record_delegation(&snap)?;
     who.role = Role::Worker;
@@ -1008,7 +1008,7 @@ fn exact_user_delegated_memory_mutation() -> Result<()> {
     };
     k.db.tool(&router, "inbox", json!({"action":"claim"}))?;
     let mutation = json!({"action":"put","scope":"owner","source_event_id":"memory-request","key":"report style","category":"preference","value":"short reports","expected_revision":0});
-    let prep=k.db.tool(&router,"assign",json!({"action":"prepare","event_id":"memory-request","executor_kind":"helper","configured_profile_id":"helper","brief":"Store precisely this preference","memory_mutation":mutation}))?;
+    let prep=k.db.tool(&router,"assign",json!({"action":"dispatch","event_id":"memory-request","executor_kind":"helper","configured_profile_id":"helper","brief":"Store precisely this preference","memory_mutation":mutation}))?;
     let x = &prep["execution_id"];
     k.db.record_delegation(&json!({"execution_id":x,"host_id":"host","host_incarnation":"boot","task_message_id":"memory-job","target_session_id":"helper-session","execution_turn_id":"helper-turn","execution_status":"running","delivery_status":"pending","host_revision":1}))?;
     let helper = CallContext {

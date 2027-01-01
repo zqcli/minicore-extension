@@ -1,6 +1,9 @@
 //! Embedded Host v4 backend. One lease owner serves the local PTY. The reader never calls Automation.
+mod command;
 mod config;
+mod direct_schedule;
 mod executors;
+mod formal_command;
 mod ledger;
 mod maintenance;
 mod recovery;
@@ -8,6 +11,7 @@ mod rpc;
 mod runtime;
 mod scheduler;
 mod semantic;
+mod team;
 use crate::{
     common::{CallContext, Role},
     knowledge::Knowledge,
@@ -51,6 +55,8 @@ struct Running {
     verified: AtomicBool,
     status: Mutex<Value>,
     executor_states: Mutex<HashMap<String, executors::ObservedSession>>,
+    commands_inflight: Mutex<HashMap<String, Arc<AtomicBool>>>,
+    direct_dispatching: AtomicBool,
     resync: AtomicBool,
     notify: mpsc::SyncSender<(String, Value)>,
     _lease: File,
@@ -130,6 +136,14 @@ fn initialize_runtime(
     let host = field(&ready, "host_id")?.to_owned();
     let inc = field(&ready, "host_incarnation")?.to_owned();
     ledger::init(&store.conn, &host, &cfg.router, &cfg.session)?;
+    // The exclusive DB lease proves no prior Extension process owns these
+    // handles. Its external effects may still have happened: never replay.
+    store.conn.execute("UPDATE executions SET dispatch_status='unknown',execution_status='unknown',diagnostic='command process ownership lost; not replayed' WHERE dispatch_origin='command' AND native_operation_id IS NOT NULL AND execution_status IN('unknown','queued','running') AND dispatch_status!='rejected'",[])?;
+    store.conn.execute_batch("BEGIN IMMEDIATE;
+        UPDATE events SET state='pending',execution_id=NULL WHERE kind='schedule_execute' AND execution_id IN (SELECT id FROM executions WHERE dispatch_origin IN('root','command') AND dispatch_status='prepared' AND native_operation_id IS NULL AND router_turn_id IS NULL);
+        UPDATE executions SET dispatch_status='rejected',diagnostic='previous extension stopped before formal dispatch reservation' WHERE dispatch_origin IN('root','command') AND dispatch_status='prepared' AND native_operation_id IS NULL;
+        COMMIT;")?;
+
     let notes = cfg.settings["notes_dir"]
         .as_str()
         .map(PathBuf::from)
@@ -157,6 +171,8 @@ fn initialize_runtime(
         resync: AtomicBool::new(false),
         status: Mutex::new(json!({"state":"starting"})),
         executor_states: Mutex::new(HashMap::new()),
+        commands_inflight: Mutex::new(HashMap::new()),
+        direct_dispatching: AtomicBool::new(false),
         notify: tx,
         _lease: file,
     }))
@@ -275,7 +291,7 @@ pub fn serve(db: &Path) -> Result<()> {
                             r.verify_router_binding()?;
                         }
                         if is_hook{r.gate(&p)?;Ok(json!({"decision":"allow"}))}
-                        else{let v=r.invoke(&p,&flag)?;r.schedule();Ok(json!({"status":"completed","output":crate::common::envelope(Ok(v)).to_string()}))}
+                        else{let v=r.invoke(&p,&id,&flag)?;r.schedule();Ok(json!({"status":"completed","output":crate::common::envelope(Ok(v)).to_string()}))}
                     })().unwrap_or_else(|e:anyhow::Error|decline(is_hook,e));
                     ongoing.lock().unwrap().remove(&skey);let _=rpc::reply(&id,Ok(result));
                     }));

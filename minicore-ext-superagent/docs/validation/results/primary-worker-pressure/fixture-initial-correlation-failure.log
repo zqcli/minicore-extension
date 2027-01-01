@@ -1,0 +1,18 @@
+{"errors": ["AssertionError(('T000:R1', 'wave did not start'))"], "last_calls": [["replace-with-provider-model", "superagent_inbox", "claim"], ["replace-with-provider-model", "superagent_inbox", "plan"], ["replace-with-provider-model", "superagent_task", "create"], ["replace-with-provider-model", "superagent_assign", "dispatch"], ["replace-with-provider-model", "superagent_inbox", "claim"], ["replace-with-provider-model", "superagent_inbox", "claim"], ["replace-with-provider-model", "superagent_inbox", "finish"], ["replace-with-provider-model", "superagent_inbox", "claim"], ["replace-with-provider-model", "superagent_reply", null], ["replace-with-provider-model", "superagent_inbox", "claim"], ["replace-with-provider-model", "superagent_inbox", "plan"], ["replace-with-provider-model", "superagent_task", "create"], ["replace-with-provider-model", "superagent_assign", "dispatch"], ["replace-with-provider-model", "superagent_inbox", "claim"], ["replace-with-provider-model", "superagent_inbox", "finish"], ["replace-with-provider-model", "superagent_inbox", "claim"], ["replace-with-provider-model", "superagent_reply", null], ["replace-with-provider-model", "superagent_inbox", "claim"], ["replace-with-provider-model", "superagent_assign", "dispatch"], ["fixture-helper", "superagent_report", null], ["replace-with-provider-model", "superagent_inbox", "claim"], ["replace-with-provider-model", "superagent_inbox", "finish"], ["replace-with-provider-model", "superagent_inbox", "claim"], ["replace-with-provider-model", "superagent_inbox", "claim"], ["replace-with-provider-model", "superagent_reply", null], ["replace-with-provider-model", "superagent_inbox", "claim"]], "episodes": {"T000:R1": {"stage": {"primary": 1}, "receipt": null, "children": [], "parent_notes": [], "member_notes": [], "completed_children": []}, "T001:R1": {"stage": {"primary": 1}, "receipt": null, "children": [], "parent_notes": [], "member_notes": [], "completed_children": []}}}
+Traceback (most recent call last):
+  File "/workspace/scratch/c4d50a4b1643/minicore-extension-superagent-v21/minicore-ext-superagent/tests/fixtures/primary_worker_pressure.py", line 513, in <module>
+    for key in ('stock','host','extension'): p.add_argument('--'+key,type=lambda s:Path(s).resolve(),required=True)
+                         ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/c4d50a4b1643/minicore-extension-superagent-v21/minicore-ext-superagent/tests/fixtures/primary_worker_pressure.py", line 428, in exercise
+    # A successful mixed workload, followed by two explicit continuations
+            ^^^^^^^^^^^
+  File "/workspace/scratch/c4d50a4b1643/minicore-extension-superagent-v21/minicore-ext-superagent/tests/fixtures/primary_worker_pressure.py", line 379, in wave
+    ps.append(hpkt)
+^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/c4d50a4b1643/minicore-extension-superagent-v21/minicore-ext-superagent/tests/fixtures/primary_worker_pressure.py", line 341, in checked
+    raise AssertionError((srv.errors, srv.issued[-12:]))
+   ^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/c4d50a4b1643/minicore-extension-superagent-v21/minicore-ext-superagent/tests/fixtures/native_host.py", line 115, in wait_for
+    if time.monotonic() >= end: raise TimeoutError("fixture condition not reached")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TimeoutError: fixture condition not reached

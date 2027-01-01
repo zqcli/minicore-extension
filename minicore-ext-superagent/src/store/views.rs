@@ -162,6 +162,52 @@ pub(super) fn reports(c: Db<'_>, p: &Value) -> Result<Value> {
         vec![Sql::Text(s(p, "task_id")?.into())],
     )
 }
+/// The existing Scheduled work filter is a list of actual plans, including
+/// reminders without a task. Linked schedules retain their Task detail.
+fn schedules_page(c: Db<'_>, p: &Value) -> Result<Value> {
+    let status = "CASE WHEN s.end_requested=1 THEN 'ended' WHEN s.enabled=1 THEN 'active' ELSE 'inactive' END";
+    let mut sql = format!(
+        "SELECT s.*,s.id AS schedule_id,'schedule' AS type,t.title AS task_title,t.project_id,t.revision AS task_revision,t.status AS task_status,t.scope,coalesce(json_extract(s.action,'$.message'),t.title,'Reminder') AS title,{status} AS status,s.id AS page_anchor FROM schedules s LEFT JOIN tasks t ON t.id=s.task_id WHERE 1"
+    );
+    let mut args = vec![];
+    for (key, field) in [("scope", "t.scope"), ("project_id", "t.project_id")] {
+        if let Some(v) = opt(p, key) {
+            sql.push_str(&format!(" AND {field}=?"));
+            args.push(Sql::Text(v.into()));
+        }
+    }
+    if p["no_project"] == true {
+        sql.push_str(" AND t.project_id IS NULL");
+    }
+    if let Some(v) = opt(p, "status") {
+        sql.push_str(&format!(" AND ({status}=? OR t.status=?)"));
+        args.extend([Sql::Text(v.into()), Sql::Text(v.into())]);
+    }
+    if let Some(q) = opt(p, "search") {
+        sql.push_str(" AND instr(lower(coalesce(t.title,'') || ' ' || coalesce(json_extract(s.action,'$.message'),'')),lower(?))>0");
+        args.push(Sql::Text(q.into()));
+    }
+    let mut page = pages(c, p, &sql, args)?;
+    if let Some(rows) = page["rows"].as_array_mut() {
+        for row in rows {
+            let effect: Value = serde_json::from_str(s(row, "action")?)?;
+            let stale =
+                effect["kind"] == "execute" && effect["approved_revision"] != row["task_revision"];
+            row["actions"] = json!(if row["end_requested"] == 1
+                || matches!(opt(row, "task_status"), Some("done" | "cancelled"))
+            {
+                vec![]
+            } else if row["enabled"] == 1 {
+                vec!["pause_schedule", "stop_schedule"]
+            } else if stale {
+                vec![]
+            } else {
+                vec!["resume_schedule"]
+            });
+        }
+    }
+    Ok(page)
+}
 pub(super) fn detail(c: Db<'_>, tid: &str) -> Result<Value> {
     let mut v = one(c, "SELECT *,id AS task_id FROM tasks WHERE id=?", [tid])?;
     let mut actions = vec![];
@@ -171,7 +217,7 @@ pub(super) fn detail(c: Db<'_>, tid: &str) -> Result<Value> {
     if let Some(x) = opt(&v, "current_execution_id") {
         let rec = one(
             c,
-            "SELECT id,dispatch_status,execution_status,delivery_status,host_revision,execution_turn_id,target_session_id,stop_requested FROM executions WHERE id=?",
+            "SELECT id,dispatch_status,execution_status,delivery_status,host_revision,execution_turn_id,target_session_id,stop_requested,dispatch_origin FROM executions WHERE id=?",
             [x],
         )?;
         if v["status"] == "review" && rec["execution_status"] == "completed" {
@@ -207,29 +253,51 @@ pub(super) fn detail(c: Db<'_>, tid: &str) -> Result<Value> {
     } else {
         Value::Null
     };
-    for f in ["acceptance", "constraints"] {
+    for f in ["acceptance", "constraints", "executor"] {
         v[f] = serde_json::from_str(s(&v, f)?)?;
+    }
+    if let Some(executor) = v["executor"].as_object_mut() {
+        executor.remove("approved_spec");
     }
     v["related"] = json!(jsonrows(
         c,
         "SELECT event_id,item_id,relation,task_revision FROM task_inputs WHERE task_id=? ORDER BY rowid DESC LIMIT 40",
         [tid]
     )?);
-    v["schedule"]=jsonrows(c,"SELECT id,spec,enabled,epoch,next_due_at,end_at,last_outcome,last_checked_at,end_requested FROM schedules WHERE task_id=?",[tid])?.pop().unwrap_or(Value::Null);
-    if !v["schedule"].is_null()
-        && v["status"] != "cancelled"
-        && v["status"] != "done"
-        && v["schedule"]["end_requested"] != 1
-    {
-        if v["kind"] == "ongoing" {
+    let mut schedules = jsonrows(
+        c,
+        "SELECT id,spec,action,enabled,epoch,next_due_at,end_at,last_outcome,last_checked_at,end_requested FROM schedules WHERE task_id=? ORDER BY next_due_at IS NULL,next_due_at,id",
+        [tid],
+    )?;
+    if v["status"] != "cancelled" && v["status"] != "done" && !schedules.is_empty() {
+        if v["kind"] == "ongoing" && schedules.iter().any(|s| s["end_requested"] != 1) {
             actions.push("end_monitoring");
         }
-        if v["schedule"]["enabled"] == 1 {
-            actions.push("pause_schedule");
-        } else {
-            actions.push("resume_schedule");
+        for schedule in &mut schedules {
+            let effect: Value = serde_json::from_str(s(schedule, "action")?)?;
+            let stale = effect["kind"] == "execute" && effect["approved_revision"] != v["revision"];
+            let row_actions: &[&str] = if schedule["end_requested"] == 1 {
+                &[]
+            } else if schedule["enabled"] == 1 {
+                &["pause_schedule", "stop_schedule"]
+            } else if stale {
+                &[]
+            } else {
+                &["resume_schedule"]
+            };
+            for action in row_actions {
+                if !actions.contains(action) {
+                    actions.push(action);
+                }
+            }
+            schedule["actions"] = json!(row_actions);
+        }
+    } else {
+        for schedule in &mut schedules {
+            schedule["actions"] = json!([]);
         }
     }
+    v["schedules"] = json!(schedules);
     v["actions"] = json!(actions);
     Ok(v)
 }
@@ -267,21 +335,28 @@ pub(super) fn query(c: Db<'_>, action: &str, p: &Value) -> Result<Value> {
             let filter = opt(p, "filter");
             let cols = "id AS event_id,seq,thread_id,kind,direction,text,item_id,task_id,execution_id,report_id,received_at,reply_to,state,deleted,json_extract(payload,'$.evidence_refs') AS evidence_refs";
             let asc = p["after_seq"].as_i64().is_some();
-            let sql = format!(
-                "SELECT {cols} FROM events WHERE thread_id=?1 AND direction IN('user','reply') AND (?2 IS NULL OR seq<?2) AND (?3 IS NULL OR seq>?3) AND (?4 IS NULL OR kind=?4) ORDER BY seq {} LIMIT ?5",
-                if asc { "ASC" } else { "DESC" }
+            let mut args = vec![Sql::Text(thread.into())];
+            let mut sql = format!(
+                "SELECT {cols} FROM events WHERE thread_id=? AND direction IN('user','reply')"
             );
-            let mut rows = jsonrows(
-                c,
-                &sql,
-                params![
-                    thread,
-                    p["before_seq"].as_i64(),
-                    p["after_seq"].as_i64(),
-                    filter,
-                    lim + 1
-                ],
-            )?;
+            // A concrete boundary allows SQLite to seek on events_thread.
+            for (key, predicate) in [("before_seq", " AND seq<?"), ("after_seq", " AND seq>?")] {
+                if let Some(seq) = p[key].as_i64() {
+                    sql.push_str(predicate);
+                    args.push(Sql::Integer(seq));
+                }
+            }
+            if let Some(kind) = filter {
+                sql.push_str(" AND kind=?");
+                args.push(Sql::Text(kind.into()));
+            }
+            sql.push_str(if asc {
+                " ORDER BY seq ASC LIMIT ?"
+            } else {
+                " ORDER BY seq DESC LIMIT ?"
+            });
+            args.push(Sql::Integer(lim + 1));
+            let mut rows = jsonrows(c, &sql, params_from_iter(args.iter()))?;
             let more = rows.len() > lim as usize;
             rows.truncate(lim as usize);
             for row in &mut rows {
@@ -300,6 +375,7 @@ pub(super) fn query(c: Db<'_>, action: &str, p: &Value) -> Result<Value> {
         }
         "work_page" => match opt(p, "mode").unwrap_or("tasks") {
             "tasks" => tasks_page(c, p),
+            "schedules" => schedules_page(c, p),
             "attention" => attention(c, p),
             _ => bail!("unknown work mode"),
         },

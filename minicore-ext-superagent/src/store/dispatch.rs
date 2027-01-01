@@ -28,7 +28,7 @@ pub(super) fn assign(c: Db<'_>, ctx: &CallContext, p: &Value) -> Result<Value> {
             }
             let out = jsonrows(
                 c,
-                "SELECT x.id AS execution_id,x.dispatch_status,x.execution_status,x.delivery_status,x.host_revision,x.task_id,x.target_session_id,x.execution_turn_id,x.task_message_id,a.kind,a.scope FROM executions x JOIN assignments a ON a.id=x.assignment_id LEFT JOIN tasks t ON t.id=x.task_id WHERE (?1 IS NULL OR x.id=?1) AND (?2 IS NULL OR x.task_id=?2) AND (?3 IS NULL OR a.scope=?3) AND (?4 IS NULL OR t.project_id=?4) ORDER BY x.rowid DESC LIMIT ?5",
+                "SELECT x.id AS execution_id,x.dispatch_status,x.execution_status,x.delivery_status,x.host_revision,x.task_id,x.target_session_id,x.execution_turn_id,x.task_message_id,x.dispatch_origin,x.diagnostic,a.kind,a.scope FROM executions x JOIN assignments a ON a.id=x.assignment_id LEFT JOIN tasks t ON t.id=x.task_id WHERE (?1 IS NULL OR x.id=?1) AND (?2 IS NULL OR x.task_id=?2) AND (?3 IS NULL OR a.scope=?3) AND (?4 IS NULL OR t.project_id=?4) ORDER BY x.rowid DESC LIMIT ?5",
                 params![
                     opt(p, "execution_id"),
                     opt(p, "task_id"),
@@ -39,19 +39,44 @@ pub(super) fn assign(c: Db<'_>, ctx: &CallContext, p: &Value) -> Result<Value> {
             )?;
             Ok(json!({"rows":out}))
         }
-        "prepare" => {
+        "dispatch" => {
             fields(
                 p,
-                "action event_id item_id task_id expected_revision executor_kind configured_profile_id brief delivery_mode expected_result_type allowed_refs allowed_visible_refs memory_mutation operation_id",
+                "action event_id item_id task_id expected_revision executor_kind configured_profile_id brief delivery_mode expected_result_type allowed_refs allowed_visible_refs memory_mutation model reasoning operation_id",
             )?;
             let (ev, it) = tasks::authorize(c, ctx, p)?;
             let tid = opt(p, "task_id");
             let executor = s(p, "executor_kind")?;
-            enum_in(executor, "worker helper")?;
+            enum_in(executor, "worker helper command")?;
+            let task_executor = if let Some(t) = tid {
+                let row = one(
+                    c,
+                    "SELECT executor FROM tasks WHERE id=? AND revision=?",
+                    params![t, p["expected_revision"].as_i64()],
+                )?;
+                let configured: Value = serde_json::from_str(s(&row, "executor")?)?;
+                ensure!(
+                    (executor == "command") == (configured["kind"] == "command")
+                        && executor != "helper",
+                    "formal execution must use the Task executor"
+                );
+                configured
+            } else {
+                Value::Null
+            };
             ensure!(
-                executor != "worker" || tid.is_some(),
-                "workers require a task"
+                executor == "helper" || tid.is_some(),
+                "formal executors require a task"
             );
+            for key in ["model", "reasoning"] {
+                if let Some(value) = p.get(key) {
+                    ensure!(
+                        executor == "worker"
+                            && value.as_str().is_some_and(|v| !v.trim().is_empty()),
+                        "model/reasoning override requires a Worker and a native string value"
+                    );
+                }
+            }
             let mode = opt(p, "delivery_mode").unwrap_or("router");
             enum_in(mode, "router result_card user_facing_result")?;
             ensure!(
@@ -138,23 +163,150 @@ pub(super) fn assign(c: Db<'_>, ctx: &CallContext, p: &Value) -> Result<Value> {
                 tid.unwrap_or(""),
                 &rev.unwrap_or(0).to_string(),
             ]);
-            stable(c, &k, p, || {
-                let a = id();
-                let x = id();
-                let op = id();
-                let alias = format!("sa-{x}");
-                let now = now_ms();
+            // The old operation identity is deliberately retained: an upgrade
+            // cannot turn an already recorded prepare/assignment into new work.
+            let mut canonical = p.clone();
+            canonical["action"] = json!("prepare");
+            stable(c, &k, &canonical, || {
                 let profile = opt(p, "configured_profile_id");
                 let snapshot = crate::knowledge::capture_evidence(c, &scope, &refs)?;
-                let contract = json!({"origin_event_id":ev,"item_id":it,"task_id":tid,"task_revision":rev,"scope":scope,"mode":mode,"brief":brief,"allowed_refs":refs,"evidence_snapshot":snapshot,"memory_mutation":mutation,"expected_result_type":explicit,"profile_id":profile,"alias":alias});
-                c.execute("INSERT INTO assignments(id,task_id,kind,agent_id,scope,task_revision,origin_event_id,item_id,state,updated_at) VALUES(?,?,?,?,?,?,?,?,'pending',?)",params![a,tid,executor,profile,scope,rev,ev,it,now])?;
-                c.execute("INSERT INTO executions(id,assignment_id,origin_event_id,item_id,task_id,task_revision,host_id,host_incarnation,router_session_id,router_turn_id,tool_call_id,action_id,dispatch_status,execution_status,delivery_status,contract,prepared_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,'prepared','unknown','pending',?,?)",params![x,a,ev,it,tid,rev,ctx.host_id,ctx.host_incarnation,ctx.session_id,ctx.turn_id,ctx.tool_call_id,op,contract.to_string(),now])?;
-                Ok(
-                    json!({"execution_id":x,"action_id":op,"assignment_id":a,"alias":alias,"brief":brief,"configured_profile_id":profile,"executor_kind":executor,"delivery_mode":mode,"mode":if executor=="helper"{"memory"}else{"persistent"},"target_session_id":null}),
+                let contract = json!({"origin_event_id":ev,"item_id":it,"task_id":tid,"task_revision":rev,"scope":scope,"mode":mode,"brief":brief,"allowed_refs":refs,"evidence_snapshot":snapshot,"memory_mutation":mutation,"expected_result_type":explicit,"profile_id":profile,"model":p["model"],"reasoning":p["reasoning"],"task_executor":task_executor});
+                create_prepared(
+                    c,
+                    &ctx.host_id,
+                    &ctx.host_incarnation,
+                    &ctx.session_id,
+                    Some(ctx),
+                    executor,
+                    contract,
                 )
             })
         }
         _ => bail!("unknown assign action"),
+    }
+}
+// Both owner conversation and an explicitly approved due occurrence create the
+// same durable business execution. No synthetic Router Turn is needed.
+fn create_prepared(
+    c: Db<'_>,
+    host: &str,
+    incarnation: &str,
+    router_session: &str,
+    caller: Option<&CallContext>,
+    executor: &str,
+    mut contract: Value,
+) -> Result<Value> {
+    let a = id();
+    let x = id();
+    let op = id();
+    let alias = format!("sa-{x}");
+    let now = now_ms();
+    contract["alias"] = json!(alias);
+    let tid = opt(&contract, "task_id");
+    let ev = s(&contract, "origin_event_id")?;
+    let item = opt(&contract, "item_id");
+    let scope = s(&contract, "scope")?;
+    let rev = contract["task_revision"].as_i64();
+    let profile = opt(&contract, "profile_id");
+    let origin = match executor {
+        "helper" => "live",
+        "worker" => "root",
+        "command" => "command",
+        _ => bail!("invalid executor"),
+    };
+    c.execute("INSERT INTO assignments(id,task_id,kind,agent_id,scope,task_revision,origin_event_id,item_id,state,updated_at) VALUES(?,?,?,?,?,?,?,?,'pending',?)",params![a,tid,executor,profile,scope,rev,ev,item,now])?;
+    c.execute("INSERT INTO executions(id,assignment_id,origin_event_id,item_id,task_id,task_revision,host_id,host_incarnation,router_session_id,router_turn_id,tool_call_id,action_id,dispatch_status,execution_status,delivery_status,contract,prepared_at,dispatch_origin) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,'prepared','unknown','pending',?,?,?)",params![x,a,ev,item,tid,rev,host,incarnation,router_session,caller.map(|v|v.turn_id.as_str()),caller.map(|v|v.tool_call_id.as_str()),op,contract.to_string(),now,origin])?;
+    Ok(
+        json!({"execution_id":x,"action_id":op,"assignment_id":a,"alias":alias,"brief":contract["brief"],"configured_profile_id":profile,"executor_kind":executor,"delivery_mode":contract["mode"],"mode":if executor=="helper"{"memory"}else{"persistent"},"target_session_id":null}),
+    )
+}
+
+impl Store {
+    /// Claim a due event and create exactly one formal attempt from its frozen
+    /// approval. The event ledger is the occurrence identity (schedule/epoch/due).
+    pub(crate) fn prepare_due(
+        &mut self,
+        eid: &str,
+        host: &str,
+        inc: &str,
+        router: &str,
+        profile: Option<&str>,
+    ) -> Result<Option<Value>> {
+        let c = self.conn.transaction()?;
+        let event = one(
+            &c,
+            "SELECT * FROM events WHERE id=? AND kind='schedule_execute' AND state='pending' AND deleted=0",
+            [eid],
+        )?;
+        let tid = s(&event, "task_id")?;
+        let payload: Value = serde_json::from_str(s(&event, "payload")?)?;
+        let task = one(&c, "SELECT * FROM tasks WHERE id=?", [tid])?;
+        let approved = payload["action"]["approved_revision"].as_i64();
+        let prior = opt(&event, "execution_id");
+        let busy:bool=c.query_row("SELECT EXISTS(SELECT 1 FROM executions x JOIN assignments a ON a.id=x.assignment_id WHERE x.task_id=?1 AND (?2 IS NULL OR x.id!=?2) AND a.state IN('pending','active') AND x.dispatch_status!='rejected' AND x.execution_status IN('queued','running','unknown'))",params![tid,prior],|r|r.get(0))?;
+        if !schedule::current(&c, &event)?
+            || approved != task["revision"].as_i64()
+            || !matches!(
+                opt(&task, "status"),
+                Some("todo" | "in_progress" | "review")
+            )
+            || busy
+        {
+            let reason = if busy {
+                "busy"
+            } else {
+                "approval_or_schedule_changed"
+            };
+            c.execute("UPDATE events SET state='handled',payload=json_set(payload,'$.reason',?) WHERE id=?",params![reason,eid])?;
+            if let Some(x) = prior {
+                c.execute("UPDATE executions SET dispatch_status='rejected',diagnostic=?2 WHERE id=?1 AND dispatch_status='prepared' AND native_operation_id IS NULL",params![x,reason])?;
+            }
+            c.execute("UPDATE schedules SET last_checked_at=?,last_outcome=? WHERE (id,epoch)=(SELECT json_extract(payload,'$.schedule_id'),json_extract(payload,'$.epoch') FROM events WHERE id=?)",params![now_ms(),reason,eid])?;
+            c.commit()?;
+            return Ok(None);
+        }
+        let executor: Value = serde_json::from_str(s(&task, "executor")?)?;
+        let kind = if executor["kind"] == "command" {
+            "command"
+        } else {
+            "worker"
+        };
+        let contract = json!({"origin_event_id":eid,"task_id":tid,"task_revision":task["revision"],"scope":task["scope"],"mode":"router","brief":task["goal"],"allowed_refs":[],"evidence_snapshot":[],"profile_id":profile,"model":executor["model"],"reasoning":executor["reasoning"],"task_executor":executor});
+        let out = if let Some(x) = prior {
+            one(
+                &c,
+                "SELECT x.id AS execution_id,a.agent_id AS configured_profile_id FROM executions x JOIN assignments a ON a.id=x.assignment_id WHERE x.id=? AND x.host_id=? AND x.host_incarnation=? AND x.dispatch_status='prepared' AND x.native_operation_id IS NULL AND x.router_turn_id IS NULL",
+                params![x, host, inc],
+            )?
+        } else {
+            create_prepared(&c, host, inc, router, None, kind, contract)?
+        };
+        c.execute(
+            "UPDATE events SET state='handled',execution_id=? WHERE id=? AND state='pending'",
+            params![out["execution_id"].as_str(), eid],
+        )?;
+        c.commit()?;
+        Ok(Some(out))
+    }
+    // A definitive pre-enqueue capacity rejection is not an unknown receipt.
+    // Retain the same business execution and occurrence, and try after a later
+    // scheduler tick. Never clear reservations for ambiguous outcomes.
+    pub(crate) fn defer_due(&mut self, xid: &str, why: &str) -> Result<()> {
+        let c = self.conn.transaction()?;
+        ensure!(c.execute("UPDATE executions SET native_operation_id=NULL,contract=json_remove(contract,'$.dispatch_message_id'),diagnostic=?2 WHERE id=?1 AND dispatch_status='prepared' AND task_message_id IS NULL AND router_turn_id IS NULL",params![xid,why])?==1,"dispatch is no longer unaccepted");
+        c.execute("UPDATE events SET state='pending',payload=json_set(payload,'$.deferred_at',?2) WHERE execution_id=?1 AND kind='schedule_execute' AND state='handled'",params![xid,now_ms()])?;
+        c.commit()?;
+        Ok(())
+    }
+    pub(crate) fn direct_outcome(&mut self, eid: &str, outcome: &str, notify: bool) -> Result<()> {
+        let c = self.conn.transaction()?;
+        c.execute("UPDATE events SET state='handled',payload=json_set(payload,'$.dispatch_outcome',?2) WHERE id=?1",params![eid,outcome])?;
+        c.execute("UPDATE schedules SET last_checked_at=?,last_outcome=? WHERE (id,epoch)=(SELECT json_extract(payload,'$.schedule_id'),json_extract(payload,'$.epoch') FROM events WHERE id=?)",params![now_ms(),outcome,eid])?;
+        if notify {
+            c.execute("INSERT INTO events(id,thread_id,direction,kind,text,payload,visibility_scope,source_key,external_event_id,received_at,reply_to,task_id,priority,state) SELECT ?1,thread_id,'internal','schedule_status',?2,json_object('outcome',?2,'schedule_id',json_extract(payload,'$.schedule_id')),'owner','schedule_status',id,?3,id,task_id,2,'pending' FROM events WHERE id=?4 ON CONFLICT(source_key,external_event_id) WHERE external_event_id IS NOT NULL DO NOTHING",params![id(),outcome,now_ms(),eid])?;
+        }
+        c.commit()?;
+        Ok(())
     }
 }
 pub(super) fn bound(c: Db<'_>, ctx: &CallContext) -> Result<Value> {
@@ -245,7 +397,7 @@ pub(super) fn applicable(c: Db<'_>, x: &Value) -> Result<bool> {
 // Owner acknowledgement may release only an explicitly identified old
 // unknown native execution. Its actual execution/dispatch outcome stays
 // unknown; this is retirement of the assignment, not successful recovery.
-const RETIRABLE: &str = "SELECT a.id AS assignment_id,x.id AS execution_id,x.execution_status,x.dispatch_status FROM executions x JOIN assignments a ON a.id=x.assignment_id WHERE x.id=?1 AND x.host_id=?2 AND x.host_incarnation!=?3 AND x.dispatch_status='unknown' AND x.native_call_id IS NOT NULL AND x.execution_status IN ('unknown','queued','running') AND a.state IN ('pending','active')";
+const RETIRABLE: &str = "SELECT a.id AS assignment_id,x.id AS execution_id,x.execution_status,x.dispatch_status FROM executions x JOIN assignments a ON a.id=x.assignment_id WHERE x.id=?1 AND x.host_id=?2 AND (x.host_incarnation!=?3 OR x.dispatch_origin='command') AND x.dispatch_status='unknown' AND (x.native_call_id IS NOT NULL OR x.native_operation_id IS NOT NULL) AND x.execution_status IN ('unknown','queued','running') AND a.state IN ('pending','active')";
 impl Store {
     pub fn memory_mutation_current(c: &Connection, xid: &str) -> Result<bool> {
         let Some(x) = jsonrows(c, "SELECT x.* FROM executions x JOIN assignments a ON a.id=x.assignment_id WHERE x.id=? AND a.kind='helper' AND a.state='active' AND x.task_id IS NULL AND x.dispatch_status='accepted' AND x.execution_status='running'", [xid])?.pop() else {

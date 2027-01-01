@@ -1,0 +1,105 @@
+{
+  "observer-repro-fixed-business": {
+    "executions": [
+      [
+        "3cd83210019f24ee01a7e1c9021386ff",
+        "ace3644d4caddcfff541eb682265f624",
+        "9vedn16qp5n0ykfgf3mv",
+        "q7jpqp7wm8vkfy3jmbmx",
+        "hwgt597f19jck8stz24z",
+        "running",
+        "not_applicable"
+      ],
+      [
+        "7d7f863da2405e9f076e5552bc8afb3d",
+        "22324b154ff48255822561bd38b8d0f1",
+        "26d2wghfs6xkk5k4pr26",
+        "tapry7tdjmx6nf5vpwx2",
+        "n8wb2fgpc1cybm6bv5mw",
+        "running",
+        "not_applicable"
+      ]
+    ],
+    "reports": [
+      [
+        "ee085e03263fe858fd7bb6905a0740c9",
+        "3cd83210019f24ee01a7e1c9021386ff",
+        "progress",
+        "Live probe A1"
+      ],
+      [
+        "a61bceca2df8e6e3cd5c939fc1ff25e5",
+        "7d7f863da2405e9f076e5552bc8afb3d",
+        "progress",
+        "Live probe B1"
+      ]
+    ],
+    "trigger_results": [],
+    "actual_stop_receipts": []
+  },
+  "observer-repro-fixed-business-rest": {
+    "executions": [
+      [
+        "64cb4ba4c84b50581f0f9bb6fc9922e3",
+        "42c69ce473cc0a8899c2c4bf757e70bd",
+        "16zrdzx5gyc8y4xeb8de",
+        "r948snay4qdkeftq8b7t",
+        "wm66ptev808ewqtjtm9g",
+        "cancelled",
+        "accepted"
+      ],
+      [
+        "7bd5ae57174c3826bcfa0558fb0289d4",
+        "cd95fa86c86e6d008b682d497825629c",
+        "vrvs3489pweqd02qsryt",
+        "dr8ekepfc2bb3eb0fm96",
+        "jchdn0gxrdybv3kqfkav",
+        "completed",
+        "accepted"
+      ]
+    ],
+    "reports": [
+      [
+        "74b8fdc79229548839af5dec6c0cf46a",
+        "64cb4ba4c84b50581f0f9bb6fc9922e3",
+        "progress",
+        "Live probe A1"
+      ],
+      [
+        "178a26dc2d5397c8269c611dd88a5f51",
+        "7bd5ae57174c3826bcfa0558fb0289d4",
+        "progress",
+        "Live probe B1"
+      ],
+      [
+        "99b3fe73df9bf71aeb78f24acb92cc92",
+        "7bd5ae57174c3826bcfa0558fb0289d4",
+        "ready",
+        "Completed exact probe B1"
+      ]
+    ],
+    "trigger_results": [
+      [
+        "f7dd186960d2b6181b5c90633c5e0ae9",
+        "claimed",
+        "{\"delivery_status\":\"accepted\",\"execution_id\":\"64cb4ba4c84b50581f0f9bb6fc9922e3\",\"execution_status\":\"cancelled\",\"report_available\":false,\"report_id\":null}",
+        "04yqn2hk4wvntq4qa8ew",
+        null
+      ],
+      [
+        "99d390d29e3e4cf49f793b2f20f97d75",
+        "pending",
+        "{\"delivery_status\":\"accepted\",\"execution_id\":\"7bd5ae57174c3826bcfa0558fb0289d4\",\"execution_status\":\"completed\",\"report_available\":true,\"report_id\":\"99b3fe73df9bf71aeb78f24acb92cc92\"}",
+        "e6j8y1qzf4kdkgtn4eqz",
+        "99b3fe73df9bf71aeb78f24acb92cc92"
+      ]
+    ],
+    "actual_stop_receipts": [
+      [
+        "stop/64cb4ba4c84b50581f0f9bb6fc9922e3/r948snay4qdkeftq8b7t/c3y3vmxdh1kf7j7g5ry6",
+        "accepted",
+        "{\"cancel_claimed\":true,\"execution_id\":\"64cb4ba4c84b50581f0f9bb6fc9922e3\",\"turn_id\":\"r948snay4qdkeftq8b7t\",\"turn_state\":\"cancelling\"}"
+      ]
+    ]
+  }
+}

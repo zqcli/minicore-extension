@@ -119,7 +119,10 @@ impl App {
                 if options.is_empty() {
                     self.notices = "No actions on this record".into()
                 } else {
-                    self.overlay = Some(Overlay::Menu(options, 0))
+                    self.overlay = Some(Overlay::Menu(
+                        options.into_iter().map(MenuEntry::Command).collect(),
+                        0,
+                    ))
                 }
             }
             Act::Command(cmd) => self.command(&cmd),
@@ -206,11 +209,14 @@ impl App {
                         self.refresh()
                     }
                 }
-                Overlay::Menu(o, i) => {
-                    if let Some(c) = o.get(i) {
-                        self.command(c)
+                Overlay::Menu(o, i) => match o.into_iter().nth(i) {
+                    Some(MenuEntry::Command(c)) => self.command(&c),
+                    Some(MenuEntry::Schedule(title, mut p)) => {
+                        p["operation_id"] = json!(id());
+                        self.confirm(format!("{title}?\nSchedule: {}\nOnly this schedule is affected; the task and its other schedules are unchanged.", field(&p,"schedule_id")), "task_action", p);
                     }
-                }
+                    None => {}
+                },
                 Overlay::Confirm(_, call) => {
                     self.calls.push(call);
                     self.notices = "Submitted · waiting for receipt".into()

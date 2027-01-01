@@ -4,36 +4,21 @@ use rusqlite::{OptionalExtension, params};
 use std::time::Instant;
 
 impl Running {
-    pub(super) fn run_scheduler(&self, rx: mpsc::Receiver<(String, Value)>) -> Result<()> {
+    pub(super) fn run_scheduler(
+        self: &Arc<Self>,
+        rx: mpsc::Receiver<(String, Value)>,
+    ) -> Result<()> {
         let mut sub = String::new();
         let mut next = Instant::now();
+        let mut next_observation = next;
         let mut last_context = Instant::now().checked_sub(Duration::from_secs(90)).unwrap();
         let mut last_index = last_context;
         while !self.rpc.stopped.load(Ordering::Acquire) {
             if Instant::now() >= next {
                 let result = (|| {
                     self.with_store(|s| s.fire_due(crate::common::now_ms()))?;
-                    if self.resync.swap(false, Ordering::AcqRel) || sub.is_empty() {
-                        if !sub.is_empty() {
-                            self.rpc
-                                .call("events.unsubscribe", json!({"subscription_id":sub}))?;
-                            sub.clear();
-                        }
-                        let r=self.rpc.call("events.subscribe",json!({"scope":{"kind":"host","host_id":self.host},"categories":["state","completion","message"]}))?;
-                        sub = field(&r, "subscription_id")?.into();
-                        ensure!(
-                            r["initial_states"].is_array(),
-                            "invalid subscription baseline"
-                        );
-                        self.executor_states.lock().unwrap().clear();
-                        for state in r["initial_states"].as_array().unwrap() {
-                            self.remember_state(state);
-                        }
-                        if let Err(e) = self.reconcile() {
-                            self.resync.store(true, Ordering::Release);
-                            return Err(e);
-                        }
-                    }
+                    self.direct_schedule();
+                    self.stop_commands()?;
                     let validated = self.verify_router_binding();
                     self.verified.store(validated.is_ok(), Ordering::Release);
                     let (info, state) = validated?;
@@ -71,8 +56,22 @@ impl Running {
                         }
                     }
                     let pending = self.with_store(|s| s.pending_count())?;
-                    if pending > 0 && idle {
-                        self.wake(&info, &state)?;
+                    // The durable inbox needs only the directly verified root
+                    // and its actual idle state. A bounded observation baseline
+                    // can fail to encode a long history even on a healthy Host.
+                    // Never make that refresh a prerequisite for user input.
+                    let wake = if pending > 0 && idle {
+                        self.wake(&info, &state)
+                    } else {
+                        Ok(())
+                    };
+                    if (self.resync.load(Ordering::Acquire) || sub.is_empty())
+                        && Instant::now() >= next_observation
+                    {
+                        self.refresh_observation(&mut sub);
+                        // A high-frequency tool/IPC tick must not spin another
+                        // expensive baseline request after an observation loss.
+                        next_observation = Instant::now() + Duration::from_secs(3);
                     }
                     self.stop_requested()?;
                     if idle && pending == 0 && last_index.elapsed() >= Duration::from_secs(30) {
@@ -81,10 +80,14 @@ impl Running {
                         self.status.lock().unwrap()["knowledge_index_error"] =
                             json!(refresh.err().map(|e| e.to_string()));
                     }
-                    if let Err(e) = self.maintenance(idle, pending) {
+                    // Without a fresh observation, we do not have a reliable
+                    // foreground-busy projection for new maintenance admission.
+                    if self.observation_current()
+                        && let Err(e) = self.maintenance(idle, pending)
+                    {
                         self.status.lock().unwrap()["maintenance_error"] = json!(e.to_string());
                     }
-                    Ok::<(), anyhow::Error>(())
+                    wake
                 })();
                 if let Err(e) = result {
                     self.verified.store(false, Ordering::Release);
@@ -111,19 +114,17 @@ impl Running {
                     }
                     if method == "events.resync_required" {
                         self.resync.store(true, Ordering::Release);
-                        self.verified.store(false, Ordering::Release);
+                        note_observation_resync(&mut self.status.lock().unwrap(), &p);
                         next = Instant::now();
                         continue;
                     }
                     if method == "events.push" {
                         let e = &p["event"];
-                        if e["kind"] == "session.state" {
-                            self.remember_state(e);
-                        }
-                        if e["kind"] == "delegation.state"
-                            && let Err(err) = self.observe_snapshot(e)
-                        {
-                            self.status.lock().unwrap()["error"] = json!(err.to_string());
+                        if let Err(err) = self.apply_observation_state(e) {
+                            self.resync.store(true, Ordering::Release);
+                            self.status.lock().unwrap()["observation_error"] =
+                                json!(err.to_string());
+                            next = Instant::now();
                         }
                         if e["kind"] == "delegation.state" && e["execution"]["status"] == "running"
                         {
@@ -155,10 +156,82 @@ impl Running {
                 Err(mpsc::RecvTimeoutError::Disconnected) => break,
             }
         }
+        while self.direct_dispatching.load(Ordering::Acquire)
+            || !self.commands_inflight.lock().unwrap().is_empty()
+        {
+            thread::sleep(Duration::from_millis(40));
+        }
         Ok(())
     }
+    pub(super) fn observation_current(&self) -> bool {
+        !self.resync.load(Ordering::Acquire)
+            && self.status.lock().unwrap()["observation_ready"] == true
+    }
+
+    fn apply_observation_state(&self, e: &Value) -> Result<()> {
+        match e["kind"].as_str() {
+            Some("session.state") => self.remember_state(e),
+            Some("delegation.state") => self.observe_snapshot(e)?,
+            _ => {}
+        }
+        Ok(())
+    }
+
+    fn refresh_observation(&self, sub: &mut String) {
+        self.status.lock().unwrap()["observation_ready"] = json!(false);
+        self.resync.swap(false, Ordering::AcqRel);
+        let observed = (|| {
+            if !sub.is_empty() {
+                self.rpc
+                    .call("events.unsubscribe", json!({"subscription_id":sub}))?;
+                sub.clear();
+            }
+            let r = self
+                .rpc
+                .call("events.subscribe", observation_request(&self.host))?;
+            *sub = field(&r, "subscription_id")?.into();
+            ensure!(
+                r["initial_states"].is_array(),
+                "invalid subscription baseline"
+            );
+            self.executor_states.lock().unwrap().clear();
+            for state in r["initial_states"].as_array().unwrap() {
+                self.apply_observation_state(state)?;
+            }
+            // Broad current state may omit an idle Router. Keep its exact
+            // native observation rather than infer idle from that absence.
+            if !self
+                .executor_states
+                .lock()
+                .unwrap()
+                .contains_key(&self.cfg.session)
+            {
+                let data = self.snapshot("session.state", &self.cfg.session, &self.cfg.router)?;
+                self.remember_state(&json!({"kind":"session.state","host_id":self.host,"host_incarnation":self.inc,"agent_id":self.cfg.router,"session_id":self.cfg.session,"data":data}));
+            }
+            Ok::<(), anyhow::Error>(())
+        })();
+        // Absence from current state does not settle a business execution.
+        // Reconcile only outstanding exact native receipts, regardless of
+        // whether this observation succeeded. Do not fetch historical rosters.
+        let recovered = self.reconcile_calls(None);
+        // Existing maintenance may already have finished while observation
+        // was unavailable. Exact recovery settles it; it does not admit a
+        // new background batch on an incomplete foreground projection.
+        if let Err(err) = self.recover_maintenance() {
+            self.status.lock().unwrap()["maintenance_error"] = json!(err.to_string());
+        }
+        if observed.is_err() || recovered.is_err() {
+            self.resync.store(true, Ordering::Release);
+        }
+        let mut status = self.status.lock().unwrap();
+        status["observation_ready"] = json!(observed.is_ok() && recovered.is_ok());
+        status["observation_error"] = json!(observed.err().map(|e| e.to_string()));
+        status["dispatch_recovery_error"] = json!(recovered.err().map(|e| e.to_string()));
+    }
+
     fn wake(&self, info: &Value, state: &Value) -> Result<()> {
-        let key=self.with_store(|s|Ok(s.conn.query_row("SELECT e.id FROM events e LEFT JOIN sa_host_effects h ON h.slot='router-wake/'||e.id WHERE e.state='pending' AND e.priority IN(1,2) ORDER BY (h.slot IS NOT NULL),e.seq LIMIT 1",[],|r|r.get::<_,String>(0)).optional()?))?;
+        let key=self.with_store(|s|Ok(s.conn.query_row("SELECT e.id FROM events e LEFT JOIN sa_host_effects h ON h.slot='router-wake/'||e.id WHERE e.state='pending' AND e.priority IN(1,2) AND e.kind!='schedule_execute' AND NOT(e.kind='schedule_notify' AND json_extract(e.payload,'$.action.target.kind')='worker') ORDER BY (h.slot IS NOT NULL),e.seq LIMIT 1",[],|r|r.get::<_,String>(0)).optional()?))?;
         let Some(eid) = key else { return Ok(()) };
         let mut slot = format!("router-wake/{eid}");
         let id = host_id()?;
@@ -216,7 +289,7 @@ impl Running {
             ensure!(
                 p["confirm"] == true
                     && self.verified.load(Ordering::Acquire)
-                    && !self.resync.load(Ordering::Acquire),
+                    && self.observation_current(),
                 "explicit confirmation and current Host required"
             );
             let id = field(&p, "execution_id")?;
@@ -226,6 +299,9 @@ impl Running {
             return Ok(result);
         }
         if matches!(method, "inspect_execution" | "stop_execution") {
+            if let Some(command) = self.inspect_or_stop_command(method, &p)? {
+                return Ok(command);
+            }
             return self.inspect_or_stop(method, &p);
         }
         if method == "memory_change" && p["action"] == "run_maintenance" {
@@ -236,12 +312,22 @@ impl Running {
         }
         let mut result =
             self.with_store(|s| crate::tools::ipc_dispatch(s, &self.knowledge, method, p))?;
+        if method == "task_detail"
+            && result["execution"]["dispatch_origin"] == "command"
+            && let Some(id) = result["execution"]["id"].as_str()
+        {
+            result["execution"]["is_live"] =
+                json!(self.commands_inflight.lock().unwrap().contains_key(id));
+        }
         if method == "status" {
-            let host = self.status.lock().unwrap().clone();
+            let mut host = self.status.lock().unwrap().clone();
             result["generation"] = json!(self.cfg.instance);
             result["host_id"] = json!(self.host);
             result["host_incarnation"] = json!(self.inc);
             result["host_ready"] = json!(self.verified.load(Ordering::Acquire));
+            let observation_ready = self.observation_current();
+            result["observation_ready"] = json!(observation_ready);
+            host["observation_ready"] = json!(observation_ready);
             result["router"] = host;
             result["semantic_recall"] = self.semantic_status.lock().unwrap().clone();
         } else if matches!(
@@ -252,12 +338,21 @@ impl Running {
         }
         Ok(result)
     }
+    pub(super) fn owns_formal_delegation(&self, d: &Value, mid: &str) -> Result<bool> {
+        self.with_store(|s|{
+            let row=s.conn.query_row("SELECT dispatch_origin,native_operation_id FROM executions WHERE host_id=?1 AND host_incarnation=?2 AND task_message_id=?3",params![self.host,self.inc,mid],|r|Ok((r.get::<_,String>(0)?,r.get::<_,Option<String>>(1)?))).optional()?;
+            Ok(match row {
+                Some((kind,op)) if kind=="root" => d["automation_id"]==self.cfg.ext&&d["caller"].is_null()&&d["origin"].is_null()&&d["operation_id"].as_str()==op.as_deref(),
+                Some((kind,_)) if kind=="live" => d["caller"]["agent_id"]==self.cfg.router&&d["caller"]["session_id"]==self.cfg.session,
+                _=>false
+            })
+        })
+    }
     fn match_queued(&self, d: &Value, sid: &str, agent: &str, mid: &str) -> Result<()> {
         ensure!(
             d["host_id"] == self.host
                 && d["host_incarnation"] == self.inc
-                && d["caller"]["agent_id"] == self.cfg.router
-                && d["caller"]["session_id"] == self.cfg.session
+                && self.owns_formal_delegation(d, mid)?
                 && queued_for(d, sid, agent, mid),
             "queued delegation changed; refresh execution before stopping"
         );
@@ -267,15 +362,15 @@ impl Running {
         let eid = field(p, "execution_id")?;
         if m == "inspect_execution"
             && self.verified.load(Ordering::Acquire)
-            && !self.resync.load(Ordering::Acquire)
+            && self.observation_current()
             && self.with_store(|s| s.can_retire_unknown_execution(eid, &self.host, &self.inc))?
         {
             return Ok(
                 json!({"execution_id":eid,"can_retire_unknown":true,"status":"unknown","rows":[],"next_cursor":Value::Null,"read_only":true}),
             );
         }
-        let (agent,sid,turn,mid)=self.with_store(|s|{
-            Ok(s.conn.query_row("SELECT a.agent_id,e.target_session_id,e.execution_turn_id,e.task_message_id FROM executions e JOIN assignments a ON a.id=e.assignment_id WHERE e.host_id=?1 AND e.host_incarnation=?2 AND e.id=?3 AND e.dispatch_status='accepted'",params![self.host,self.inc,eid],|r|Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?,r.get::<_,Option<String>>(2)?,r.get::<_,String>(3)?)))?)
+        let (agent,sid,turn,mid,execution_status)=self.with_store(|s|{
+            Ok(s.conn.query_row("SELECT a.agent_id,e.target_session_id,e.execution_turn_id,e.task_message_id,e.execution_status FROM executions e JOIN assignments a ON a.id=e.assignment_id WHERE e.host_id=?1 AND e.host_incarnation=?2 AND e.id=?3 AND e.dispatch_status='accepted'",params![self.host,self.inc,eid],|r|Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?,r.get::<_,Option<String>>(2)?,r.get::<_,String>(3)?,r.get::<_,String>(4)?)))?)
         })?;
         ensure!(sid != self.cfg.session, "refusing to target Router");
         if m == "inspect_execution" {
@@ -284,6 +379,47 @@ impl Running {
                 p["turn_id"].as_str().is_none_or(|v| v == tid),
                 "unknown execution Turn"
             );
+            if matches!(execution_status.as_str(), "running" | "queued" | "unknown") {
+                // turn.result only returns retained terminal Turns. First
+                // establish the exact current delegation before presenting a
+                // live read-only snapshot; a Session can have unrelated Turns.
+                let snap = self
+                    .rpc
+                    .call("session.delegations", json!({"task_message_id":mid}))?;
+                let d = &snap["lookup"]["delegation"];
+                ensure!(
+                    snap["lookup"]["status"] == "found"
+                        && d["host_id"] == self.host
+                        && d["host_incarnation"] == self.inc
+                        && self.owns_formal_delegation(d, &mid)?
+                        && d["task_message_id"] == mid
+                        && d["target"]["session_id"] == sid
+                        && d["target"]["agent_id"] == agent
+                        && d["execution"]["turn_id"] == tid,
+                    "exact delegation not available"
+                );
+                if d["execution"]["status"] == "running" {
+                    let state = self.snapshot("session.state", &sid, &agent)?;
+                    if state["active_turn_id"] == tid {
+                        let mut out = inspect_records(&json!({"records":[]}), p)?;
+                        out["execution_id"] = json!(eid);
+                        out["turn_id"] = json!(tid);
+                        out["session_id"] = json!(sid);
+                        out["status"] = state["status"].clone();
+                        out["execution_status"] = json!("running");
+                        out["checked_at"] = json!(crate::common::now_ms());
+                        out["pending_approvals"] =
+                            json!(state["pending_interactions"].as_array().map(Vec::len));
+                        out["records_available"] = json!(false);
+                        out["note"] = json!(
+                            "Turn is active; terminal records are unavailable. F6 returns to native observation."
+                        );
+                        return Ok(out);
+                    }
+                }
+                // A Turn may have ended between the two exact reads. The
+                // original Turn result (or its real fault) remains authoritative.
+            }
             let result = self.rpc.call(
                 "turn.result",
                 json!({"target":{"session_id":sid},"turn_id":tid}),
@@ -347,6 +483,7 @@ impl Running {
                 && d["host_incarnation"] == self.inc
                 && d["host_id"] == self.host
                 && d["task_message_id"] == mid
+                && self.owns_formal_delegation(d, &mid)?
                 && d["target"]["session_id"] == sid
                 && d["target"]["agent_id"] == agent
                 && d["execution"]["status"] == "running"
@@ -378,6 +515,33 @@ impl Running {
         Ok(ack)
     }
 }
+// The initial current baseline and all exact recovery remain unchanged.
+pub(super) fn observation_request(host: &str) -> Value {
+    json!({
+        "scope":{"kind":"host","host_id":host},
+        "categories":["state","completion","message"],
+        "push_kinds":["session.state","delegation.state","turn.finished","message.bound"]
+    })
+}
+
+pub(super) fn note_observation_resync(status: &mut Value, p: &Value) {
+    let reason = p["fault"]["message"]
+        .as_str()
+        .unwrap_or("reason unavailable");
+    status["observation_error"] = json!(format!(
+        "events.resync_required: Host fault {}: {reason}",
+        p["fault"]["code"]
+    ));
+    // Retain the last actual reason through a successful refresh. This is
+    // diagnostic status only, not a durable event or a new recovery policy.
+    status["last_observation_resync"] = json!({
+        "code":p["fault"]["code"],
+        "reason":reason,
+        "subscription_id":p["subscription_id"],
+        "checked_at":crate::common::now_ms()
+    });
+}
+
 pub(super) fn queued_for(d: &Value, sid: &str, agent: &str, mid: &str) -> bool {
     d["task_message_id"] == mid
         && d["target"]["session_id"] == sid

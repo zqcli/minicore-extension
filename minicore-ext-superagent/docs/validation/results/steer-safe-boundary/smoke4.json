@@ -1,0 +1,947 @@
+{
+  "provider": "local scripted inference; actual Host, Extension, Bash and native events",
+  "host_sha256": "d1c14599591fc8eb9f90d7031afbb7515b34b62cf892b3d29b848a546e78d1fa",
+  "extension_sha256": "b8fb2bc5a6c7ac374c205a6efcf62faf6693506580b48fe328aa37ee14ff2de7",
+  "asks": 10,
+  "correlated_steer_replies": 9,
+  "burst": 4,
+  "formal_tasks": 2,
+  "duplicates": 0,
+  "lost": 0,
+  "native_member_sessions": {
+    "A": {
+      "agent_id": "s33mqx3scvnkryfn1679",
+      "host_id": "rtc6j04qbevkhdajpg4y",
+      "host_incarnation": "wpheeqxd8jx19es8wjvq",
+      "message_id": "0z9axn1qea64hkseyfes",
+      "operation_id": "ebv31y25vp7743jrqcg8",
+      "result": {
+        "accepted": {
+          "controller_revision": 1,
+          "delivery": "accepted",
+          "queue": "next-turn"
+        },
+        "steps": {
+          "message": {
+            "status": "succeeded"
+          },
+          "session": {
+            "status": "succeeded"
+          }
+        }
+      },
+      "session_id": "xkbcghb10bc5h9cveybf",
+      "snapshot": {
+        "accepted_at": "2027-01-01T00:58:56.772442083Z",
+        "caller": {
+          "agent_id": "w9jr6z3znrj9t9pgfhwh",
+          "session_id": "tk54q1gd180tfdhj4xag"
+        },
+        "delivery": {
+          "status": "not_applicable"
+        },
+        "execution": {
+          "status": "queued"
+        },
+        "host_id": "rtc6j04qbevkhdajpg4y",
+        "host_incarnation": "wpheeqxd8jx19es8wjvq",
+        "label": "safe-A",
+        "operation_id": "ebv31y25vp7743jrqcg8",
+        "origin": {
+          "tool_call_id": "cznbsyse4egth945r80nb",
+          "turn_id": "hpsmb2nmt6p390cr9cjm"
+        },
+        "parent_task_message_id": "zk9gkxdh42hpam3ap4jv",
+        "revision": 1,
+        "target": {
+          "agent_id": "s33mqx3scvnkryfn1679",
+          "session_id": "xkbcghb10bc5h9cveybf"
+        },
+        "task_message_id": "0z9axn1qea64hkseyfes"
+      },
+      "task_message_id": "0z9axn1qea64hkseyfes"
+    },
+    "B": {
+      "agent_id": "s33mqx3scvnkryfn1679",
+      "host_id": "rtc6j04qbevkhdajpg4y",
+      "host_incarnation": "wpheeqxd8jx19es8wjvq",
+      "message_id": "hd2pqr3rp7nvettmmrcy",
+      "operation_id": "spmg13gszmrbnexr3gws",
+      "result": {
+        "accepted": {
+          "controller_revision": 1,
+          "delivery": "accepted",
+          "queue": "next-turn"
+        },
+        "steps": {
+          "message": {
+            "status": "succeeded"
+          },
+          "session": {
+            "status": "succeeded"
+          }
+        }
+      },
+      "session_id": "kybswq0jgdnpfvkqw4nw",
+      "snapshot": {
+        "accepted_at": "2027-01-01T00:58:56.82386905Z",
+        "caller": {
+          "agent_id": "w9jr6z3znrj9t9pgfhwh",
+          "session_id": "tk54q1gd180tfdhj4xag"
+        },
+        "delivery": {
+          "status": "not_applicable"
+        },
+        "execution": {
+          "status": "queued"
+        },
+        "host_id": "rtc6j04qbevkhdajpg4y",
+        "host_incarnation": "wpheeqxd8jx19es8wjvq",
+        "label": "safe-B",
+        "operation_id": "spmg13gszmrbnexr3gws",
+        "origin": {
+          "tool_call_id": "cbhyy5z8782ampm0gh2hc",
+          "turn_id": "hpsmb2nmt6p390cr9cjm"
+        },
+        "parent_task_message_id": "zk9gkxdh42hpam3ap4jv",
+        "revision": 1,
+        "target": {
+          "agent_id": "s33mqx3scvnkryfn1679",
+          "session_id": "kybswq0jgdnpfvkqw4nw"
+        },
+        "task_message_id": "hd2pqr3rp7nvettmmrcy"
+      },
+      "task_message_id": "hd2pqr3rp7nvettmmrcy"
+    }
+  },
+  "accepted_before_real_tool_release": 8,
+  "idle_ordinary_turn": {
+    "token": "Q:R-F-00",
+    "message_id": "wq58xw572e8dc3eb8erq",
+    "target": "F",
+    "send_queue": "next-step",
+    "source": {
+      "kind": "agent",
+      "source": {
+        "agent_id": "1gk41zpbr2xb7xh818v8",
+        "session_id": "bek9wpzfqymp09q6cj98"
+      },
+      "agent_name": "Assistant",
+      "role": "sa-router",
+      "relation": "external",
+      "message_kind": "message"
+    },
+    "in_reply_to": null,
+    "accepted_order": 0,
+    "bound_position": 5,
+    "bound_turn": "ybg30fwgyx0dfa5ax9pj",
+    "issued_ms": 65964769.194758,
+    "accepted_seen_ms": 65964783.241124,
+    "sender_ack_model_ms": 65964797.262064,
+    "bound_seen_ms": 65964790.977883,
+    "recipient_model_ms": 65964790.42467,
+    "safe_boundary_after_issue_ms": 0.0
+  },
+  "idle_reply_denial": "no unique active execution for session",
+  "cross_task_denial": "peer not in an entrusted shared context",
+  "times": {
+    "all_issue_to_native_accept": {
+      "p50": 39.739,
+      "p95": 120.917,
+      "p99": 120.917,
+      "max": 120.917
+    },
+    "all_issue_to_sender_model_ack": {
+      "p50": 44.055,
+      "p95": 142.199,
+      "p99": 142.199,
+      "max": 142.199
+    },
+    "burst_issue_to_bind": {
+      "p50": 759.058,
+      "p95": 790.416,
+      "p99": 790.416,
+      "max": 790.416
+    },
+    "burst_issue_to_recipient_model": {
+      "p50": 762.726,
+      "p95": 794.44,
+      "p99": 794.44,
+      "max": 794.44
+    },
+    "burst_safe_release_to_recipient_model": {
+      "p50": 19.475,
+      "p95": 19.485,
+      "p99": 19.485,
+      "max": 19.485
+    },
+    "burst_question_to_reply_model": {
+      "p50": 1031.8,
+      "p95": 1080.795,
+      "p99": 1080.795,
+      "max": 1080.795
+    }
+  },
+  "release_clock_ms": {
+    "A": 65963833.419561,
+    "B": 65964061.710591,
+    "P": 65964061.768385
+  },
+  "operator_approvals": {
+    "8nve4d06nmn2wqszd0mx": {
+      "name": "agent",
+      "arguments": {
+        "action": "create",
+        "agent": "s33mqx3scvnkryfn1679",
+        "alias": "safe-A",
+        "allow_delegation": false,
+        "mode": "memory",
+        "text": "MEMBER:A"
+      },
+      "approval_observation_ms": 65962945.103189,
+      "approved_ms": 65962957.402873
+    },
+    "4dcy9pnkss3e21dhtb6j": {
+      "name": "agent",
+      "arguments": {
+        "action": "create",
+        "agent": "s33mqx3scvnkryfn1679",
+        "alias": "safe-B",
+        "allow_delegation": false,
+        "mode": "memory",
+        "text": "MEMBER:B"
+      },
+      "approval_observation_ms": 65962999.278122,
+      "approved_ms": 65963007.412796
+    },
+    "9swwx8p5f6pfgrvx97d7": {
+      "name": "bash",
+      "arguments": {
+        "command": "printf started > A.started; for i in $(seq 1 1500); do if [ -f A.release ]; then printf finished; exit 0; fi; sleep .02; done; exit 41",
+        "timeout_seconds": 35
+      },
+      "approval_observation_ms": 65963003.74288,
+      "approved_ms": 65963018.908302
+    },
+    "8v7k8vshh4ttx6k23d23": {
+      "name": "agent",
+      "arguments": {
+        "action": "send",
+        "mode": "steer",
+        "target": "xkbcghb10bc5h9cveybf",
+        "text": "WIRE[Q:P-A-00]"
+      },
+      "approval_observation_ms": 65963083.780451,
+      "approved_ms": 65963099.056981
+    },
+    "yypw3jyhadkkv57r00sh": {
+      "name": "agent",
+      "arguments": {
+        "action": "send",
+        "mode": "steer",
+        "target": "xkbcghb10bc5h9cveybf",
+        "text": "WIRE[Q:B-A-00]"
+      },
+      "approval_observation_ms": 65963091.737918,
+      "approved_ms": 65963122.843742
+    },
+    "m9kx81fdqr9aajtys84h": {
+      "name": "agent",
+      "arguments": {
+        "action": "send",
+        "mode": "steer",
+        "target": "xkbcghb10bc5h9cveybf",
+        "text": "WIRE[Q:P-A-01]"
+      },
+      "approval_observation_ms": 65963144.93994,
+      "approved_ms": 65963156.375846
+    },
+    "bkyfg5dnbwgrcmr7vj58": {
+      "name": "agent",
+      "arguments": {
+        "action": "send",
+        "mode": "steer",
+        "target": "xkbcghb10bc5h9cveybf",
+        "text": "WIRE[Q:B-A-01]"
+      },
+      "approval_observation_ms": 65963174.376163,
+      "approved_ms": 65963197.741702
+    },
+    "vcwrqapr98q2rqfbzpaz": {
+      "name": "agent",
+      "arguments": {
+        "action": "send",
+        "mode": "steer",
+        "target": "bek9wpzfqymp09q6cj98",
+        "text": "WIRE[Q:P-R-00]"
+      },
+      "approval_observation_ms": 65963235.403296,
+      "approved_ms": 65963238.718982
+    },
+    "1h8f9rabqem2fk28dmy8": {
+      "name": "bash",
+      "arguments": {
+        "command": "printf started > P.started; for i in $(seq 1 1500); do if [ -f P.release ]; then printf finished; exit 0; fi; sleep .02; done; exit 41",
+        "timeout_seconds": 35
+      },
+      "approval_observation_ms": 65963280.499347,
+      "approved_ms": 65963285.681084
+    },
+    "0pvk18p0pavf1b9nter5": {
+      "name": "agent",
+      "arguments": {
+        "action": "send",
+        "mode": "steer",
+        "target": "tk54q1gd180tfdhj4xag",
+        "text": "WIRE[Q:B-P-00]"
+      },
+      "approval_observation_ms": 65963312.539297,
+      "approved_ms": 65963322.01387
+    },
+    "qfrmczzbzxn8s1zcrszv": {
+      "name": "agent",
+      "arguments": {
+        "action": "send",
+        "mode": "steer",
+        "target": "tk54q1gd180tfdhj4xag",
+        "text": "WIRE[Q:B-P-01]"
+      },
+      "approval_observation_ms": 65963359.857277,
+      "approved_ms": 65963367.488827
+    },
+    "s30vk7tt83ysew4n2z8a": {
+      "name": "agent",
+      "arguments": {
+        "action": "send",
+        "mode": "steer",
+        "target": "tk54q1gd180tfdhj4xag",
+        "text": "WIRE[Q:B-P-02]"
+      },
+      "approval_observation_ms": 65963396.13846,
+      "approved_ms": 65963401.560286
+    },
+    "kc2yvg9x8yexdbkbkz8f": {
+      "name": "agent",
+      "arguments": {
+        "action": "send",
+        "in_reply_to": "dh8ysq8grxmbvqn9smd5",
+        "mode": "steer",
+        "target": "kybswq0jgdnpfvkqw4nw",
+        "text": "WIRE[R:B-A-00]"
+      },
+      "approval_observation_ms": 65963871.27494,
+      "approved_ms": 65963873.355718
+    },
+    "h7e3kmh8tvxkp3zrm7p5": {
+      "name": "agent",
+      "arguments": {
+        "action": "send",
+        "in_reply_to": "6xhcabfczvyeknx5eb3h",
+        "mode": "steer",
+        "target": "kybswq0jgdnpfvkqw4nw",
+        "text": "WIRE[R:B-A-01]"
+      },
+      "approval_observation_ms": 65963900.637255,
+      "approved_ms": 65963907.225576
+    },
+    "84pgt6mbs95mgpw4x81n": {
+      "name": "agent",
+      "arguments": {
+        "action": "send",
+        "in_reply_to": "eyj1vz3yqzw8w59vj0df",
+        "mode": "steer",
+        "target": "tk54q1gd180tfdhj4xag",
+        "text": "WIRE[R:P-A-00]"
+      },
+      "approval_observation_ms": 65963928.458053,
+      "approved_ms": 65963938.972381
+    },
+    "4ym8znzy0tjbee39ytye": {
+      "name": "agent",
+      "arguments": {
+        "action": "send",
+        "in_reply_to": "5q25hehrcq1cp6by9kt3",
+        "mode": "steer",
+        "target": "tk54q1gd180tfdhj4xag",
+        "text": "WIRE[R:P-A-01]"
+      },
+      "approval_observation_ms": 65964016.480171,
+      "approved_ms": 65964025.555236
+    },
+    "zmxb5r8q6dvrfe2k29fp": {
+      "name": "agent",
+      "arguments": {
+        "action": "send",
+        "in_reply_to": "8g2gjbmeytvw8p1wbppt",
+        "mode": "steer",
+        "target": "kybswq0jgdnpfvkqw4nw",
+        "text": "WIRE[R:B-P-00]"
+      },
+      "approval_observation_ms": 65964231.732397,
+      "approved_ms": 65964243.890938
+    },
+    "0ew8wwta4a44w4hva3fv": {
+      "name": "agent",
+      "arguments": {
+        "action": "send",
+        "in_reply_to": "1pde9wmmjaa252f7acva",
+        "mode": "steer",
+        "target": "kybswq0jgdnpfvkqw4nw",
+        "text": "WIRE[R:B-P-01]"
+      },
+      "approval_observation_ms": 65964294.170778,
+      "approved_ms": 65964304.769895
+    },
+    "0mafphp6xgynp41asjwm": {
+      "name": "agent",
+      "arguments": {
+        "action": "send",
+        "in_reply_to": "pxancqbq766s558e6et7",
+        "mode": "steer",
+        "target": "kybswq0jgdnpfvkqw4nw",
+        "text": "WIRE[R:B-P-02]"
+      },
+      "approval_observation_ms": 65964348.09529,
+      "approved_ms": 65964359.186753
+    },
+    "w35rdrmzhvweqy6jczmf": {
+      "name": "agent",
+      "arguments": {
+        "action": "send",
+        "in_reply_to": "6x7wbmc1g344sqhdm6vh",
+        "mode": "steer",
+        "target": "bek9wpzfqymp09q6cj98",
+        "text": "WIRE[R:R-P-01]"
+      },
+      "approval_observation_ms": 65964399.759143,
+      "approved_ms": 65964408.707574
+    },
+    "n0wv8qkzh0ws5576m57v": {
+      "name": "superagent_report",
+      "arguments": {
+        "evidence": [
+          "fixture:steer"
+        ],
+        "kind": "ready",
+        "summary": "Primary verified all replies"
+      },
+      "approval_observation_ms": 65964532.100297,
+      "approved_ms": 65964537.848636
+    }
+  },
+  "observations": [
+    {
+      "token": "Q:B-A-00",
+      "message_id": "dh8ysq8grxmbvqn9smd5",
+      "target": "A",
+      "send_queue": "next-step",
+      "source": {
+        "kind": "agent",
+        "source": {
+          "agent_id": "s33mqx3scvnkryfn1679",
+          "session_id": "kybswq0jgdnpfvkqw4nw"
+        },
+        "agent_name": "member",
+        "role": "sa-member",
+        "relation": "peer",
+        "message_kind": "message"
+      },
+      "in_reply_to": null,
+      "accepted_order": 1,
+      "bound_position": 4,
+      "bound_turn": "34vnt82k90yxjvk1x5gr",
+      "issued_ms": 65963066.733474,
+      "accepted_seen_ms": 65963138.66463,
+      "sender_ack_model_ms": 65963142.84524,
+      "bound_seen_ms": 65963849.144795,
+      "recipient_model_ms": 65963852.890585,
+      "safe_boundary_after_issue_ms": 766.686
+    },
+    {
+      "token": "Q:B-A-01",
+      "message_id": "6xhcabfczvyeknx5eb3h",
+      "target": "A",
+      "send_queue": "next-step",
+      "source": {
+        "kind": "agent",
+        "source": {
+          "agent_id": "s33mqx3scvnkryfn1679",
+          "session_id": "kybswq0jgdnpfvkqw4nw"
+        },
+        "agent_name": "member",
+        "role": "sa-member",
+        "relation": "peer",
+        "message_kind": "message"
+      },
+      "in_reply_to": null,
+      "accepted_order": 3,
+      "bound_position": 6,
+      "bound_turn": "34vnt82k90yxjvk1x5gr",
+      "issued_ms": 65963143.010897,
+      "accepted_seen_ms": 65963201.949825,
+      "sender_ack_model_ms": 65963213.673519,
+      "bound_seen_ms": 65963849.670255,
+      "recipient_model_ms": 65963852.904337,
+      "safe_boundary_after_issue_ms": 690.409
+    },
+    {
+      "token": "Q:B-P-00",
+      "message_id": "8g2gjbmeytvw8p1wbppt",
+      "target": "P",
+      "send_queue": "next-step",
+      "source": {
+        "kind": "agent",
+        "source": {
+          "agent_id": "s33mqx3scvnkryfn1679",
+          "session_id": "kybswq0jgdnpfvkqw4nw"
+        },
+        "agent_name": "member",
+        "role": "sa-member",
+        "relation": "child",
+        "message_kind": "message"
+      },
+      "in_reply_to": null,
+      "accepted_order": 1,
+      "bound_position": 16,
+      "bound_turn": "hpsmb2nmt6p390cr9cjm",
+      "issued_ms": 65963294.273858,
+      "accepted_seen_ms": 65963333.754529,
+      "sender_ack_model_ms": 65963332.126635,
+      "bound_seen_ms": 65964156.334179,
+      "recipient_model_ms": 65964117.454109,
+      "safe_boundary_after_issue_ms": 767.495
+    },
+    {
+      "token": "Q:B-P-01",
+      "message_id": "1pde9wmmjaa252f7acva",
+      "target": "P",
+      "send_queue": "next-step",
+      "source": {
+        "kind": "agent",
+        "source": {
+          "agent_id": "s33mqx3scvnkryfn1679",
+          "session_id": "kybswq0jgdnpfvkqw4nw"
+        },
+        "agent_name": "member",
+        "role": "sa-member",
+        "relation": "child",
+        "message_kind": "message"
+      },
+      "in_reply_to": null,
+      "accepted_order": 2,
+      "bound_position": 17,
+      "bound_turn": "hpsmb2nmt6p390cr9cjm",
+      "issued_ms": 65963333.171534,
+      "accepted_seen_ms": 65963377.415128,
+      "sender_ack_model_ms": 65963377.226183,
+      "bound_seen_ms": 65964156.34955,
+      "recipient_model_ms": 65964117.467218,
+      "safe_boundary_after_issue_ms": 728.597
+    },
+    {
+      "token": "Q:B-P-02",
+      "message_id": "pxancqbq766s558e6et7",
+      "target": "P",
+      "send_queue": "next-step",
+      "source": {
+        "kind": "agent",
+        "source": {
+          "agent_id": "s33mqx3scvnkryfn1679",
+          "session_id": "kybswq0jgdnpfvkqw4nw"
+        },
+        "agent_name": "member",
+        "role": "sa-member",
+        "relation": "child",
+        "message_kind": "message"
+      },
+      "in_reply_to": null,
+      "accepted_order": 3,
+      "bound_position": 18,
+      "bound_turn": "hpsmb2nmt6p390cr9cjm",
+      "issued_ms": 65963377.360198,
+      "accepted_seen_ms": 65963403.292473,
+      "sender_ack_model_ms": 65963414.649889,
+      "bound_seen_ms": 65964156.362489,
+      "recipient_model_ms": 65964117.47817,
+      "safe_boundary_after_issue_ms": 684.408
+    },
+    {
+      "token": "Q:P-A-00",
+      "message_id": "eyj1vz3yqzw8w59vj0df",
+      "target": "A",
+      "send_queue": "next-step",
+      "source": {
+        "kind": "agent",
+        "source": {
+          "agent_id": "w9jr6z3znrj9t9pgfhwh",
+          "session_id": "tk54q1gd180tfdhj4xag"
+        },
+        "agent_name": "worker",
+        "role": "sa-worker",
+        "relation": "parent",
+        "message_kind": "message"
+      },
+      "in_reply_to": null,
+      "accepted_order": 0,
+      "bound_position": 3,
+      "bound_turn": "34vnt82k90yxjvk1x5gr",
+      "issued_ms": 65963058.435065,
+      "accepted_seen_ms": 65963106.956546,
+      "sender_ack_model_ms": 65963113.408118,
+      "bound_seen_ms": 65963848.85151,
+      "recipient_model_ms": 65963852.875452,
+      "safe_boundary_after_issue_ms": 774.984
+    },
+    {
+      "token": "Q:P-A-01",
+      "message_id": "5q25hehrcq1cp6by9kt3",
+      "target": "A",
+      "send_queue": "next-step",
+      "source": {
+        "kind": "agent",
+        "source": {
+          "agent_id": "w9jr6z3znrj9t9pgfhwh",
+          "session_id": "tk54q1gd180tfdhj4xag"
+        },
+        "agent_name": "worker",
+        "role": "sa-worker",
+        "relation": "parent",
+        "message_kind": "message"
+      },
+      "in_reply_to": null,
+      "accepted_order": 2,
+      "bound_position": 5,
+      "bound_turn": "34vnt82k90yxjvk1x5gr",
+      "issued_ms": 65963113.602015,
+      "accepted_seen_ms": 65963165.039688,
+      "sender_ack_model_ms": 65963172.80537,
+      "bound_seen_ms": 65963849.307124,
+      "recipient_model_ms": 65963852.897839,
+      "safe_boundary_after_issue_ms": 719.818
+    },
+    {
+      "token": "Q:P-R-00",
+      "message_id": "chcz8p2tbxt33gyw91jz",
+      "target": "R",
+      "send_queue": "next-step",
+      "source": {
+        "kind": "agent",
+        "source": {
+          "agent_id": "w9jr6z3znrj9t9pgfhwh",
+          "session_id": "tk54q1gd180tfdhj4xag"
+        },
+        "agent_name": "worker",
+        "role": "sa-worker",
+        "relation": "child",
+        "message_kind": "message"
+      },
+      "in_reply_to": null,
+      "accepted_order": 0,
+      "bound_position": 21,
+      "bound_turn": "xrmzhkver357vf1snf97",
+      "issued_ms": 65963219.548369,
+      "accepted_seen_ms": 65963245.779806,
+      "sender_ack_model_ms": 65963255.38456,
+      "bound_seen_ms": 65963254.652984,
+      "recipient_model_ms": 65963258.484453,
+      "safe_boundary_after_issue_ms": 0.0
+    },
+    {
+      "token": "Q:R-F-00",
+      "message_id": "wq58xw572e8dc3eb8erq",
+      "target": "F",
+      "send_queue": "next-step",
+      "source": {
+        "kind": "agent",
+        "source": {
+          "agent_id": "1gk41zpbr2xb7xh818v8",
+          "session_id": "bek9wpzfqymp09q6cj98"
+        },
+        "agent_name": "Assistant",
+        "role": "sa-router",
+        "relation": "external",
+        "message_kind": "message"
+      },
+      "in_reply_to": null,
+      "accepted_order": 0,
+      "bound_position": 5,
+      "bound_turn": "ybg30fwgyx0dfa5ax9pj",
+      "issued_ms": 65964769.194758,
+      "accepted_seen_ms": 65964783.241124,
+      "sender_ack_model_ms": 65964797.262064,
+      "bound_seen_ms": 65964790.977883,
+      "recipient_model_ms": 65964790.42467,
+      "safe_boundary_after_issue_ms": 0.0
+    },
+    {
+      "token": "Q:R-P-01",
+      "message_id": "6x7wbmc1g344sqhdm6vh",
+      "target": "P",
+      "send_queue": "next-step",
+      "source": {
+        "kind": "agent",
+        "source": {
+          "agent_id": "1gk41zpbr2xb7xh818v8",
+          "session_id": "bek9wpzfqymp09q6cj98"
+        },
+        "agent_name": "Assistant",
+        "role": "sa-router",
+        "relation": "parent",
+        "message_kind": "message"
+      },
+      "in_reply_to": null,
+      "accepted_order": 4,
+      "bound_position": 19,
+      "bound_turn": "hpsmb2nmt6p390cr9cjm",
+      "issued_ms": 65963461.038498,
+      "accepted_seen_ms": 65963474.023248,
+      "sender_ack_model_ms": 65963482.886086,
+      "bound_seen_ms": 65964156.373932,
+      "recipient_model_ms": 65964117.488917,
+      "safe_boundary_after_issue_ms": 600.73
+    },
+    {
+      "token": "R:B-A-00",
+      "message_id": "6rm7vt9p36hwpfej1ymk",
+      "target": "B",
+      "send_queue": "next-step",
+      "source": {
+        "kind": "agent",
+        "source": {
+          "agent_id": "s33mqx3scvnkryfn1679",
+          "session_id": "xkbcghb10bc5h9cveybf"
+        },
+        "agent_name": "member",
+        "role": "sa-member",
+        "relation": "peer",
+        "message_kind": "message"
+      },
+      "in_reply_to": "dh8ysq8grxmbvqn9smd5",
+      "accepted_order": 0,
+      "bound_position": 13,
+      "bound_turn": "1tw3w3m28v543azwjxzm",
+      "issued_ms": 65963853.016751,
+      "accepted_seen_ms": 65963879.794443,
+      "sender_ack_model_ms": 65963884.425925,
+      "bound_seen_ms": 65964167.710052,
+      "recipient_model_ms": 65964147.528773,
+      "safe_boundary_after_issue_ms": 208.694
+    },
+    {
+      "token": "R:B-A-01",
+      "message_id": "kvw67pga060wk23jb14a",
+      "target": "B",
+      "send_queue": "next-step",
+      "source": {
+        "kind": "agent",
+        "source": {
+          "agent_id": "s33mqx3scvnkryfn1679",
+          "session_id": "xkbcghb10bc5h9cveybf"
+        },
+        "agent_name": "member",
+        "role": "sa-member",
+        "relation": "peer",
+        "message_kind": "message"
+      },
+      "in_reply_to": "6xhcabfczvyeknx5eb3h",
+      "accepted_order": 1,
+      "bound_position": 14,
+      "bound_turn": "1tw3w3m28v543azwjxzm",
+      "issued_ms": 65963884.457899,
+      "accepted_seen_ms": 65963910.331049,
+      "sender_ack_model_ms": 65963914.613166,
+      "bound_seen_ms": 65964171.712984,
+      "recipient_model_ms": 65964147.545672,
+      "safe_boundary_after_issue_ms": 177.253
+    },
+    {
+      "token": "R:B-P-00",
+      "message_id": "0nmqzj4kxtb4k4hg3qqt",
+      "target": "B",
+      "send_queue": "next-step",
+      "source": {
+        "kind": "agent",
+        "source": {
+          "agent_id": "w9jr6z3znrj9t9pgfhwh",
+          "session_id": "tk54q1gd180tfdhj4xag"
+        },
+        "agent_name": "worker",
+        "role": "sa-worker",
+        "relation": "parent",
+        "message_kind": "message"
+      },
+      "in_reply_to": "8g2gjbmeytvw8p1wbppt",
+      "accepted_order": 2,
+      "bound_position": 17,
+      "bound_turn": "1tw3w3m28v543azwjxzm",
+      "issued_ms": 65964124.752087,
+      "accepted_seen_ms": 65964245.669224,
+      "sender_ack_model_ms": 65964266.950726,
+      "bound_seen_ms": 65964481.777393,
+      "recipient_model_ms": 65964492.500857,
+      "safe_boundary_after_issue_ms": -63.041
+    },
+    {
+      "token": "R:B-P-01",
+      "message_id": "qeajhc9jgpes3zxjgnze",
+      "target": "B",
+      "send_queue": "next-step",
+      "source": {
+        "kind": "agent",
+        "source": {
+          "agent_id": "w9jr6z3znrj9t9pgfhwh",
+          "session_id": "tk54q1gd180tfdhj4xag"
+        },
+        "agent_name": "worker",
+        "role": "sa-worker",
+        "relation": "parent",
+        "message_kind": "message"
+      },
+      "in_reply_to": "1pde9wmmjaa252f7acva",
+      "accepted_order": 3,
+      "bound_position": 18,
+      "bound_turn": "1tw3w3m28v543azwjxzm",
+      "issued_ms": 65964267.086855,
+      "accepted_seen_ms": 65964312.535967,
+      "sender_ack_model_ms": 65964314.481582,
+      "bound_seen_ms": 65964485.28079,
+      "recipient_model_ms": 65964492.510141,
+      "safe_boundary_after_issue_ms": -205.376
+    },
+    {
+      "token": "R:B-P-02",
+      "message_id": "dntzb6ncbjy5t1njt6t8",
+      "target": "B",
+      "send_queue": "next-step",
+      "source": {
+        "kind": "agent",
+        "source": {
+          "agent_id": "w9jr6z3znrj9t9pgfhwh",
+          "session_id": "tk54q1gd180tfdhj4xag"
+        },
+        "agent_name": "worker",
+        "role": "sa-worker",
+        "relation": "parent",
+        "message_kind": "message"
+      },
+      "in_reply_to": "pxancqbq766s558e6et7",
+      "accepted_order": 4,
+      "bound_position": 19,
+      "bound_turn": "1tw3w3m28v543azwjxzm",
+      "issued_ms": 65964315.767919,
+      "accepted_seen_ms": 65964373.390194,
+      "sender_ack_model_ms": 65964382.667114,
+      "bound_seen_ms": 65964487.452761,
+      "recipient_model_ms": 65964492.516788,
+      "safe_boundary_after_issue_ms": -254.057
+    },
+    {
+      "token": "R:P-A-00",
+      "message_id": "y48pxvvc04ghvyek0nye",
+      "target": "P",
+      "send_queue": "next-step",
+      "source": {
+        "kind": "agent",
+        "source": {
+          "agent_id": "s33mqx3scvnkryfn1679",
+          "session_id": "xkbcghb10bc5h9cveybf"
+        },
+        "agent_name": "member",
+        "role": "sa-member",
+        "relation": "child",
+        "message_kind": "message"
+      },
+      "in_reply_to": "eyj1vz3yqzw8w59vj0df",
+      "accepted_order": 5,
+      "bound_position": 20,
+      "bound_turn": "hpsmb2nmt6p390cr9cjm",
+      "issued_ms": 65963914.641614,
+      "accepted_seen_ms": 65963940.872109,
+      "sender_ack_model_ms": 65963948.902375,
+      "bound_seen_ms": 65964159.494195,
+      "recipient_model_ms": 65964117.499896,
+      "safe_boundary_after_issue_ms": 147.127
+    },
+    {
+      "token": "R:P-A-01",
+      "message_id": "eqw5vqh724qbzjkknezp",
+      "target": "P",
+      "send_queue": "next-step",
+      "source": {
+        "kind": "agent",
+        "source": {
+          "agent_id": "s33mqx3scvnkryfn1679",
+          "session_id": "xkbcghb10bc5h9cveybf"
+        },
+        "agent_name": "member",
+        "role": "sa-member",
+        "relation": "child",
+        "message_kind": "message"
+      },
+      "in_reply_to": "5q25hehrcq1cp6by9kt3",
+      "accepted_order": 6,
+      "bound_position": 21,
+      "bound_turn": "hpsmb2nmt6p390cr9cjm",
+      "issued_ms": 65963948.931976,
+      "accepted_seen_ms": 65964029.350684,
+      "sender_ack_model_ms": 65964059.385606,
+      "bound_seen_ms": 65964162.821111,
+      "recipient_model_ms": 65964117.509169,
+      "safe_boundary_after_issue_ms": 112.836
+    },
+    {
+      "token": "R:P-R-00",
+      "message_id": "k9eh22fv140364c2r8qm",
+      "target": "P",
+      "send_queue": "next-step",
+      "source": {
+        "kind": "agent",
+        "source": {
+          "agent_id": "1gk41zpbr2xb7xh818v8",
+          "session_id": "bek9wpzfqymp09q6cj98"
+        },
+        "agent_name": "Assistant",
+        "role": "sa-router",
+        "relation": "parent",
+        "message_kind": "message"
+      },
+      "in_reply_to": "chcz8p2tbxt33gyw91jz",
+      "accepted_order": 0,
+      "bound_position": 15,
+      "bound_turn": "hpsmb2nmt6p390cr9cjm",
+      "issued_ms": 65963304.382461,
+      "accepted_seen_ms": 65963316.948812,
+      "sender_ack_model_ms": 65963334.268279,
+      "bound_seen_ms": 65964156.28872,
+      "recipient_model_ms": 65964117.407533,
+      "safe_boundary_after_issue_ms": 757.386
+    },
+    {
+      "token": "R:R-P-01",
+      "message_id": "jp987xbmqbtwk0rbkxv6",
+      "target": "R",
+      "send_queue": "next-step",
+      "source": {
+        "kind": "agent",
+        "source": {
+          "agent_id": "w9jr6z3znrj9t9pgfhwh",
+          "session_id": "tk54q1gd180tfdhj4xag"
+        },
+        "agent_name": "worker",
+        "role": "sa-worker",
+        "relation": "child",
+        "message_kind": "message"
+      },
+      "in_reply_to": "6x7wbmc1g344sqhdm6vh",
+      "accepted_order": 1,
+      "bound_position": 50,
+      "bound_turn": "tq0m6khea8xdtw8zfrv9",
+      "issued_ms": 65964384.54097,
+      "accepted_seen_ms": 65964424.27963,
+      "sender_ack_model_ms": 65964430.9503,
+      "bound_seen_ms": 65964431.084732,
+      "recipient_model_ms": 65964426.611689,
+      "safe_boundary_after_issue_ms": 0.0
+    }
+  ]
+}

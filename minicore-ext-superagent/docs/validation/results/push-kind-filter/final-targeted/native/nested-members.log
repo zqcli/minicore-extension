@@ -1,0 +1,59 @@
+{
+  "binary_sha256": {
+    "host": "56b8d6980299943913cdafe3edb580f4c154698c95172c8c7c4c3ef0b03281f5",
+    "extension": "493f2d495723f0d81c5b1575b7b35c7e3cc6d41a9de897a063b3dea8c24558d6"
+  },
+  "unchanged_binaries": true,
+  "primary_model_override": [
+    "fixture-primary-override",
+    "high"
+  ],
+  "member_models": {
+    "A": [
+      "fixture-member-alt",
+      "high"
+    ],
+    "B": [
+      "fixture-member",
+      null
+    ],
+    "A-round2": [
+      "fixture-member",
+      null
+    ],
+    "C": [
+      "fixture-member",
+      null
+    ]
+  },
+  "baseline_session_after": "provider/worker",
+  "baseline_reasoning_after": "auto",
+  "actual_child_delegations": 4,
+  "actual_member_sessions": 3,
+  "all_primary_native_agent_actions": [
+    "control",
+    "create",
+    "delegate",
+    "inspect",
+    "send",
+    "wait"
+  ],
+  "same_live_memory_member_redelegated": true,
+  "cancelled_only_C": true,
+  "native_ownership_and_child_results_verified": true,
+  "sibling_sends_delivered": 2,
+  "primary_member_bidirectional_messages": 4,
+  "primary_router_bidirectional_messages": 2,
+  "member_inspection_of_parent_denied": true,
+  "member_superagent_tools_absent": true,
+  "member_grandchild_refused": true,
+  "member_direct_router_refused": true,
+  "primary_disabling_leaf_boundary_refused": true,
+  "business_tasks": 1,
+  "business_assignments": 1,
+  "business_executions": 1,
+  "business_ready_reports": 1,
+  "unrelated_raw_input_absent": true,
+  "actual_native_host": "0.28.2",
+  "inference": "scripted local provider"
+}

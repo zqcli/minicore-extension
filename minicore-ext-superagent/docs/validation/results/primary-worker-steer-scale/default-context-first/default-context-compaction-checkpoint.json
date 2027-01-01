@@ -1,0 +1,67 @@
+{
+  "compaction_event_counts": [
+    {
+      "event": "session.compaction_started",
+      "outcome": null,
+      "n": 14
+    },
+    {
+      "event": "session.compaction_finished",
+      "outcome": "failed",
+      "n": 14
+    }
+  ],
+  "tasks": 35,
+  "statuses": [
+    [
+      "completed",
+      "accepted",
+      33
+    ],
+    [
+      "running",
+      "accepted",
+      5
+    ]
+  ],
+  "reports": [
+    [
+      "helper_result",
+      3
+    ],
+    [
+      "progress",
+      30
+    ],
+    [
+      "ready",
+      30
+    ]
+  ],
+  "events": [
+    [
+      "internal",
+      "trigger_result",
+      "handled",
+      33
+    ],
+    [
+      "reply",
+      "answer",
+      "handled",
+      97
+    ],
+    [
+      "user",
+      "user",
+      "handled",
+      101
+    ],
+    [
+      "user",
+      "user",
+      "pending",
+      13
+    ]
+  ]
+}

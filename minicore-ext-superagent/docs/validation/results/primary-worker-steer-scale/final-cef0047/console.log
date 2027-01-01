@@ -1,0 +1,360 @@
+wave native overlap 10 T000:R1
+wave complete T000:R1 19.924
+wave native overlap 10 T010:R1
+wave complete T010:R1 23.551
+wave native overlap 10 T020:R1
+wave complete T020:R1 16.363
+wave native overlap 10 T030:R1
+wave complete T030:R1 24.739
+wave native overlap 10 T040:R1
+wave complete T040:R1 21.773
+wave native overlap 10 T050:R1
+wave complete T050:R1 25.336
+wave native overlap 10 T060:R1
+wave complete T060:R1 25.16
+wave native overlap 1 T000:R2
+wave complete T000:R2 17.176
+wave native overlap 1 T000:R3
+wave complete T000:R3 17.938
+wave native overlap 1 AFTER_RESTART:R1
+wave complete AFTER_RESTART:R1 12.614
+{
+  "explicit_send_attempts": 1022,
+  "successful_correlated": 1022,
+  "missing_trace_markers": [],
+  "wrong_targets": [],
+  "unmatched_replies": [],
+  "per_pair_order_errors": [],
+  "rejected_negative_sends": 0,
+  "duplicate_native_accept_or_bound": 0,
+  "subscription_relevant_push_count": 5708,
+  "matched_subscription_push_count": 3066,
+  "subscription_resync_count": 0,
+  "subscription_missing_observations": [],
+  "sender_receipt_observed_after_destination_input": 42,
+  "queue_counts": {
+    "next-step": 1022
+  },
+  "subscription_direction_timing": {
+    "primary_to_member": {
+      "accept_event_wire_observer_lag": {
+        "n": 292,
+        "p50": 126.281,
+        "p95": 292.019,
+        "p99": 308.321,
+        "max": 312.477,
+        "min": 0.937
+      },
+      "accept_to_precise_bound": {
+        "n": 292,
+        "p50": 3297.93,
+        "p95": 4741.271,
+        "p99": 4888.08,
+        "max": 5098.137,
+        "min": 257.114
+      },
+      "precise_bound_to_first_model_input": {
+        "n": 292,
+        "p50": 12.435,
+        "p95": 52.146,
+        "p99": 1026.482,
+        "max": 1041.289,
+        "min": 2.964
+      },
+      "bound_event_wire_observer_lag": {
+        "n": 292,
+        "p50": 147.103,
+        "p95": 511.409,
+        "p99": 628.26,
+        "max": 657.542,
+        "min": 4.733
+      },
+      "emit_to_host_tool_finished": {
+        "n": 292,
+        "p50": 88.131,
+        "p95": 180.208,
+        "p99": 303.901,
+        "max": 326.373,
+        "min": 10.068
+      }
+    },
+    "router_to_primary": {
+      "accept_event_wire_observer_lag": {
+        "n": 73,
+        "p50": 1.882,
+        "p95": 4.816,
+        "p99": 6.814,
+        "max": 6.814,
+        "min": 0.606
+      },
+      "accept_to_precise_bound": {
+        "n": 73,
+        "p50": 1798.549,
+        "p95": 3344.66,
+        "p99": 4182.306,
+        "max": 4182.306,
+        "min": 96.616
+      },
+      "precise_bound_to_first_model_input": {
+        "n": 73,
+        "p50": 17.31,
+        "p95": 1011.864,
+        "p99": 1058.977,
+        "max": 1058.977,
+        "min": 4.603
+      },
+      "bound_event_wire_observer_lag": {
+        "n": 73,
+        "p50": 210.495,
+        "p95": 562.633,
+        "p99": 677.111,
+        "max": 677.111,
+        "min": 6.01
+      },
+      "emit_to_host_tool_finished": {
+        "n": 73,
+        "p50": 14.801,
+        "p95": 29.135,
+        "p99": 96.683,
+        "max": 96.683,
+        "min": 9.585
+      }
+    },
+    "member_to_member": {
+      "accept_event_wire_observer_lag": {
+        "n": 292,
+        "p50": 236.153,
+        "p95": 981.131,
+        "p99": 1315.039,
+        "max": 1321.449,
+        "min": 2.686
+      },
+      "accept_to_precise_bound": {
+        "n": 292,
+        "p50": 132.299,
+        "p95": 898.562,
+        "p99": 1119.612,
+        "max": 1888.704,
+        "min": 0.295
+      },
+      "precise_bound_to_first_model_input": {
+        "n": 292,
+        "p50": 16.726,
+        "p95": 1026.091,
+        "p99": 1261.664,
+        "max": 2061.841,
+        "min": 2.701
+      },
+      "bound_event_wire_observer_lag": {
+        "n": 292,
+        "p50": 371.436,
+        "p95": 948.179,
+        "p99": 1320.486,
+        "max": 1322.078,
+        "min": 4.111
+      },
+      "emit_to_host_tool_finished": {
+        "n": 292,
+        "p50": 190.968,
+        "p95": 605.607,
+        "p99": 693.23,
+        "max": 730.372,
+        "min": 10.416
+      }
+    },
+    "primary_to_router": {
+      "accept_event_wire_observer_lag": {
+        "n": 73,
+        "p50": 421.509,
+        "p95": 972.886,
+        "p99": 1083.534,
+        "max": 1083.534,
+        "min": 2.007
+      },
+      "accept_to_precise_bound": {
+        "n": 73,
+        "p50": 238.132,
+        "p95": 1058.692,
+        "p99": 1096.552,
+        "max": 1096.552,
+        "min": 0.915
+      },
+      "precise_bound_to_first_model_input": {
+        "n": 73,
+        "p50": 75.147,
+        "p95": 146.917,
+        "p99": 1077.348,
+        "max": 1077.348,
+        "min": 28.241
+      },
+      "bound_event_wire_observer_lag": {
+        "n": 73,
+        "p50": 571.054,
+        "p95": 1367.491,
+        "p99": 1380.249,
+        "max": 1380.249,
+        "min": 17.971
+      },
+      "emit_to_host_tool_finished": {
+        "n": 73,
+        "p50": 164.589,
+        "p95": 353.829,
+        "p99": 390.81,
+        "max": 390.81,
+        "min": 14.514
+      }
+    },
+    "member_to_primary": {
+      "accept_event_wire_observer_lag": {
+        "n": 292,
+        "p50": 478.722,
+        "p95": 1114.375,
+        "p99": 1262.666,
+        "max": 1345.608,
+        "min": 3.011
+      },
+      "accept_to_precise_bound": {
+        "n": 292,
+        "p50": 164.517,
+        "p95": 1081.72,
+        "p99": 1233.917,
+        "max": 1238.203,
+        "min": 2.934
+      },
+      "precise_bound_to_first_model_input": {
+        "n": 292,
+        "p50": 24.073,
+        "p95": 79.207,
+        "p99": 1041.945,
+        "max": 1051.8,
+        "min": 6.27
+      },
+      "bound_event_wire_observer_lag": {
+        "n": 292,
+        "p50": 506.44,
+        "p95": 1179.816,
+        "p99": 1323.632,
+        "max": 1324.587,
+        "min": 5.295
+      },
+      "emit_to_host_tool_finished": {
+        "n": 292,
+        "p50": 175.663,
+        "p95": 373.761,
+        "p99": 424.312,
+        "max": 486.056,
+        "min": 10.525
+      }
+    }
+  },
+  "roundtrip_by_request_direction": {
+    "router_to_primary": {
+      "n": 73,
+      "p50": 2567.919,
+      "p95": 4256.708,
+      "p99": 4588.455,
+      "max": 4588.455,
+      "min": 183.112
+    },
+    "primary_to_member": {
+      "n": 292,
+      "p50": 4437.909,
+      "p95": 5784.142,
+      "p99": 6172.768,
+      "max": 6349.162,
+      "min": 381.194
+    },
+    "member_to_member": {
+      "n": 146,
+      "p50": 1572.535,
+      "p95": 2617.556,
+      "p99": 2926.277,
+      "max": 2989.906,
+      "min": 126.232
+    }
+  },
+  "all_roundtrip": {
+    "n": 511,
+    "p50": 3306.275,
+    "p95": 5441.876,
+    "p99": 6018.209,
+    "max": 6349.162,
+    "min": 126.232
+  },
+  "replies_correlated": 511,
+  "all_collaboration_explicit_sends_mode": "steer",
+  "clock": "same VM UTC wall clock (Host received_at/recorded_at and provider time.time_ns); IPC ingress monotonic",
+  "percentile_definition": "p50 median; p95/p99 nearest rank; signed timings preserved",
+  "intentional_barriers_in_model_delivery_latency": true,
+  "actual_native_peak_delegations": 31,
+  "actual_host_resync_warning_count": 16,
+  "actual_host_resync_by_connection": {
+    "0": 16
+  },
+  "actual_native_idle_memory_evictions": 89,
+  "actual_compaction_provider_requests": 4,
+  "native_compaction_outcomes": [
+    "compacted",
+    "compacted",
+    "compacted"
+  ],
+  "context_window": "stock 128000 unchanged; text-only compaction summary scripted from actual visible history",
+  "host_sha256": "d1c14599591fc8eb9f90d7031afbb7515b34b62cf892b3d29b848a546e78d1fa",
+  "extension_sha256": "d997842c37d6820fcf26b09672c0b009a45ebdba8db9027a70d8f3fb43dc0c81",
+  "test_boundary": "real Host, Extension, native Agent primitives, events, SQLite; inference scripted",
+  "configured_active_delegations": 40,
+  "configured_process_concurrency": "stock default unchanged",
+  "requested_parallel": 10,
+  "observed_peak_primary_turns": 10,
+  "distinct_business_tasks": 72,
+  "successful_primary_executions": 73,
+  "actual_native_memory_members": 146,
+  "formal_primary_ready_reports": 73,
+  "ordinary_questions": 73,
+  "one_time_helpers": 10,
+  "user_steer_requests": 73,
+  "final_replies": 229,
+  "interrupted_no_false_reply": true,
+  "old_execution": [
+    "unknown",
+    "running",
+    "not_applicable"
+  ],
+  "same_task_continuations": 2,
+  "ack_ingress_ms": {
+    "n": 230,
+    "p50": 22.811,
+    "p95": 54.669928998919204,
+    "p99": 63.84693599829916,
+    "max": 89.59187199070584,
+    "min": 2.237052991404198
+  },
+  "work_hold_ms": 700,
+  "primary_release_stagger_ms": 0,
+  "per_wave_seconds": [
+    19.924,
+    23.551,
+    16.363,
+    24.739,
+    21.773,
+    25.336,
+    25.16,
+    17.176,
+    17.938,
+    12.614
+  ],
+  "total_seconds": 211.877,
+  "model_requests": {
+    "replace-with-provider-model": 1116,
+    "fixture-worker": 1037,
+    "fixture-member": 799,
+    "fixture-helper": 20
+  },
+  "provider_tools": 2684,
+  "machine_start_load": [
+    0.4775390625,
+    0.4990234375,
+    0.79443359375
+  ],
+  "logical_cpus": 9
+}

@@ -1,0 +1,164 @@
+{
+  "attempts": 880,
+  "accepted_native": 880,
+  "core_model_bound_completed": 840,
+  "accepted_not_model_bound": 40,
+  "pending_gate_accepted_markers": [
+    "T068:R1|P>A|check1",
+    "T061:R1|P>A|check1",
+    "T066:R1|P>A|check1",
+    "T060:R1|P>A|check1",
+    "T069:R1|P>A|check1",
+    "T064:R1|P>A|check1",
+    "T062:R1|P>A|check1",
+    "T063:R1|P>A|check1",
+    "T065:R1|P>A|check1",
+    "T068:R1|P>B|check1",
+    "T067:R1|P>A|check1",
+    "T061:R1|P>B|check1",
+    "T064:R1|P>B|check1",
+    "T066:R1|P>B|check1",
+    "T069:R1|P>B|check1",
+    "T060:R1|P>B|check1",
+    "T068:R1|P>A|check2",
+    "T065:R1|P>B|check1",
+    "T063:R1|P>B|check1",
+    "T062:R1|P>B|check1",
+    "T067:R1|P>B|check1",
+    "T061:R1|P>A|check2",
+    "T064:R1|P>A|check2",
+    "T066:R1|P>A|check2",
+    "T060:R1|P>A|check2",
+    "T069:R1|P>A|check2",
+    "T067:R1|P>A|check2",
+    "T063:R1|P>A|check2",
+    "T068:R1|P>B|check2",
+    "T062:R1|P>A|check2",
+    "T065:R1|P>A|check2",
+    "T061:R1|P>B|check2",
+    "T066:R1|P>B|check2",
+    "T064:R1|P>B|check2",
+    "T060:R1|P>B|check2",
+    "T067:R1|P>B|check2",
+    "T069:R1|P>B|check2",
+    "T063:R1|P>B|check2",
+    "T062:R1|P>B|check2",
+    "T065:R1|P>B|check2"
+  ],
+  "exact_accept_timestamp_missing": [],
+  "emit_to_actual_accept_for_all_accepted": {
+    "n": 880,
+    "p50": 432.662,
+    "p95": 740.668,
+    "p99": 987.271,
+    "max": 1059.736,
+    "min": 9.346
+  },
+  "all_native_accept_interarrival_ms": {
+    "n": 879,
+    "p50": 18.343,
+    "p95": 224.363,
+    "p99": 905.999,
+    "max": 13372.212,
+    "min": 0.164
+  },
+  "same_pair_accept_spacing_ms": {
+    "n": 380,
+    "p50": 574.247,
+    "p95": 2242.632,
+    "p99": 2799.502,
+    "max": 3587.471,
+    "min": 204.413
+  },
+  "core_message_timing": {
+    "emit_to_host_accept": {
+      "n": 840,
+      "p50": 442.5,
+      "p95": 745.699,
+      "p99": 987.271,
+      "max": 1059.736,
+      "min": 9.346
+    },
+    "accept_to_bound_diagnostic_emission": {
+      "n": 840,
+      "p50": 556.56,
+      "p95": 4707.691,
+      "p99": 5119.421,
+      "max": 5596.935,
+      "min": 0.867
+    },
+    "diagnostic_bound_emission_to_first_model": {
+      "n": 840,
+      "p50": 15.325,
+      "p95": 74.818,
+      "p99": 132.229,
+      "max": 1038.835,
+      "min": 3.023
+    },
+    "emit_to_first_model_input": {
+      "n": 840,
+      "p50": 1162.207,
+      "p95": 4876.515,
+      "p99": 5314.656,
+      "max": 5866.913,
+      "min": 141.066
+    },
+    "emit_to_sender_receipt_observed": {
+      "n": 840,
+      "p50": 455.264,
+      "p95": 780.394,
+      "p99": 1057.202,
+      "max": 1726.865,
+      "min": 30.97
+    }
+  },
+  "exact_observer_timing": {
+    "emit_to_host_tool_finished": {
+      "n": 840,
+      "p50": 443.477,
+      "p95": 746.023,
+      "p99": 987.545,
+      "max": 1060.355,
+      "min": 10.184
+    },
+    "accept_event_wire_observer_lag": {
+      "n": 840,
+      "p50": 49.757,
+      "p95": 344.175,
+      "p99": 483.577,
+      "max": 600.218,
+      "min": 1.195
+    },
+    "precise_bound_to_first_model_input": {
+      "n": 840,
+      "p50": 16.185,
+      "p95": 75.805,
+      "p99": 132.407,
+      "max": 1038.956,
+      "min": 3.095
+    },
+    "accept_to_precise_bound": {
+      "n": 840,
+      "p50": 556.215,
+      "p95": 4707.414,
+      "p99": 5119.265,
+      "max": 5596.706,
+      "min": 0.681
+    },
+    "bound_event_wire_observer_lag": {
+      "n": 840,
+      "p50": 58.561,
+      "p95": 415.742,
+      "p99": 636.879,
+      "max": 790.062,
+      "min": 2.876
+    }
+  },
+  "operator_subscription_ids": [
+    "rxxkdnh3z2vsjyykfmw7"
+  ],
+  "host_resync_warning_count": 70,
+  "warning_subscription_ids_in_operator_stream": 0,
+  "missing_bound_due_fixture_gate": 40,
+  "context": "failed at pending Router correction; accepted/unread members deliberately gated, not proven lost"
+}

@@ -13,7 +13,8 @@
           ],
           "logging": {
             "kind": "host"
-          }
+          },
+          "max_concurrency": 4
         },
         "settings": {
           "router_agent": "<ROUTER_AGENT_ID>",
@@ -29,7 +30,10 @@
           "knowledge_maintenance": {
             "mode": "idle",
             "helper_agent": "<MAINTENANCE_AGENT_ID>"
-          }
+          },
+          "worker_member_agents": [
+            "<MEMBER_AGENT_ID>"
+          ]
         },
         "grants": {
           "tools": true,
@@ -38,9 +42,12 @@
               "<ROUTER_AGENT_ID>",
               "<WORKER_AGENT_ID>",
               "<HELPER_AGENT_ID>",
-              "<MAINTENANCE_AGENT_ID>"
+              "<MAINTENANCE_AGENT_ID>",
+              "<MEMBER_AGENT_ID>"
             ],
-            "allow_message_events": true
+            "allow_message_events": true,
+            "allow_delegate": true,
+            "allow_root_delegate": true
           },
           "hooks_before_toolcall": true
         },

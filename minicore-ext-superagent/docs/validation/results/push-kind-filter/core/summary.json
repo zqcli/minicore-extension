@@ -1,0 +1,77 @@
+{
+  "binary_sha256": {
+    "minicore-host": "14c0d371e75ff12d0a9cd0c0cb84249d43f8bdab60e4c8f80fdd25fdddbdb4e0",
+    "minicore-ext-superagent": "92983754955bebe7e96fe149bc6d67079a03aa2b00519278d110dd9c0512ee0d"
+  },
+  "unchanged_binaries": true,
+  "runs": [
+    {
+      "case": "maintenance",
+      "fixture": "next_version_maintenance.py",
+      "arguments": [],
+      "returncode": 0,
+      "seconds": 10.76
+    },
+    {
+      "case": "native-cooperation",
+      "fixture": "next_version_primitives.py",
+      "arguments": [],
+      "returncode": 0,
+      "seconds": 2.5
+    },
+    {
+      "case": "single-dispatch-approval",
+      "fixture": "direct_dispatch_approval.py",
+      "arguments": [],
+      "returncode": 0,
+      "seconds": 3.16
+    },
+    {
+      "case": "lost-dispatch-receipt",
+      "fixture": "host_executor_e2e.py",
+      "arguments": [
+        "--drop-reply"
+      ],
+      "returncode": 0,
+      "seconds": 11.7
+    },
+    {
+      "case": "interrupt",
+      "fixture": "next_version_interrupt.py",
+      "arguments": [],
+      "returncode": 0,
+      "seconds": 1.78
+    },
+    {
+      "case": "direct",
+      "fixture": "next_version_delivery.py",
+      "arguments": [
+        "--case",
+        "direct"
+      ],
+      "returncode": 0,
+      "seconds": 1.81
+    },
+    {
+      "case": "forget",
+      "fixture": "next_version_delivery.py",
+      "arguments": [
+        "--case",
+        "forget"
+      ],
+      "returncode": 0,
+      "seconds": 2.48
+    },
+    {
+      "case": "no-grant",
+      "fixture": "next_version_delivery.py",
+      "arguments": [
+        "--case",
+        "no_grant"
+      ],
+      "returncode": 0,
+      "seconds": 2.0
+    }
+  ],
+  "inference": "Actual native Host+Extension and SQLite/IPC; local scripted provider, not scored model quality."
+}

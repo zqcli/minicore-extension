@@ -1,0 +1,493 @@
+{
+  "host_local_source": "f156b48",
+  "host_release_pin": "56b51eb547e5c84314366f63ee76149053c3d924",
+  "extension_production_source": "91db424",
+  "role_source": "578faf3",
+  "binary_sha256": {
+    "host": "d1c14599591fc8eb9f90d7031afbb7515b34b62cf892b3d29b848a546e78d1fa",
+    "extension": "b8fb2bc5a6c7ac374c205a6efcf62faf6693506580b48fe328aa37ee14ff2de7",
+    "tui": "759a2daa99c55b8d0cb8d99089dfb3c582897c621e0fe1f9dbcb99ddab61fc9d"
+  },
+  "binary_sha256_after": {
+    "host": "d1c14599591fc8eb9f90d7031afbb7515b34b62cf892b3d29b848a546e78d1fa",
+    "extension": "b8fb2bc5a6c7ac374c205a6efcf62faf6693506580b48fe328aa37ee14ff2de7",
+    "tui": "759a2daa99c55b8d0cb8d99089dfb3c582897c621e0fe1f9dbcb99ddab61fc9d"
+  },
+  "unchanged_binaries": true,
+  "runs": [
+    {
+      "case": "worker_helper",
+      "fixture": "host_executor_e2e.py",
+      "extra": [],
+      "returncode": 0,
+      "seconds": 1.63,
+      "raw_output": "{\"router_dispatch_toolcalls\": 2, \"router_native_launch_toolcalls\": 0, \"real_host\": \"0.28.0\", \"native_actions\": [\"turn.delegate(existing)\", \"turn.delegate(create)\", \"agent.send(follow_up)\"], \"executions\": [{\"kind\": \"helper\", \"target_session_id\": \"en2bdg95akvqjq4zpxva\", \"execution_status\": \"completed\", \"delivery_status\": \"accepted\", \"task_message_id\": \"ts7edm7vjm8t88qe6s21\", \"execution_turn_id\": \"xxz281md9jc6dz60bhym\", \"id\": \"1d47edb01bee537eb460dac6966bfb39\"}, {\"kind\": \"worker\", \"target_session_id\": \"tyvpr613rapxaf3xkyas\", \"execution_status\": \"completed\", \"delivery_status\": \"accepted\", \"task_message_id\": \"63725bc7n1gep81mhaw7\", \"execution_turn_id\": \"0af8vjz6144cwfxnvsmt\", \"id\": \"724d9180fe5d4a6207ba814b5222529b\"}], \"reports\": [[\"helper_result\", \"Peer accepted evidence check\"], [\"ready\", \"Verified project output\"]], \"peer_received\": true, \"private_mixed_input_absent\": true, \"inspect_readonly\": true, \"inference\": \"scripted local provider\"}\n"
+    },
+    {
+      "case": "native_provenance_duplicate_bypass",
+      "fixture": "next_version_primitives.py",
+      "extra": [],
+      "returncode": 0,
+      "seconds": 1.63,
+      "raw_output": "{\n  \"boundary\": \"real Host native agent tool + Extension; scripted inference\",\n  \"actions\": {\n    \"delegate\": true,\n    \"dispatch_idempotent\": true,\n    \"router_native_delegate_blocked\": true,\n    \"create\": true,\n    \"router_native_create_blocked\": true,\n    \"inspect\": true,\n    \"send\": true,\n    \"wait\": true,\n    \"control\": true,\n    \"unowned_target_refused\": true\n  },\n  \"native_origins_verified\": true,\n  \"actual_delegations\": 2,\n  \"unrelated_session_unchanged\": true,\n  \"model_bound_role_checks\": {\n    \"router\": {\n      \"native_tags\": [\n        \"host_instructions\",\n        \"role_instructions\",\n        \"session_context\",\n        \"subagent_protocol\"\n      ],\n      \"complete_shipped_role_in_system\": true\n    },\n    \"worker\": {\n      \"native_tags\": [\n        \"host_instructions\",\n        \"role_instructions\",\n        \"session_context\",\n        \"subagent_protocol\"\n      ],\n      \"complete_shipped_role_in_system\": true\n    },\n    \"helper\": {\n      \"native_tags\": [\n        \"host_instructions\",\n        \"role_instructions\",\n        \"session_context\",\n        \"subagent_protocol\"\n      ],\n      \"complete_shipped_role_in_system\": true\n    }\n  }\n}\n"
+    },
+    {
+      "case": "approvals_denied",
+      "fixture": "direct_dispatch_approval.py",
+      "extra": [
+        "--decision",
+        "deny"
+      ],
+      "returncode": 0,
+      "seconds": 1.37,
+      "raw_output": "{\"case\": \"deny\", \"original_dispatch_approval\": 1, \"second_native_agent_approval\": 0, \"native_delegations\": 0, \"preapproval_assignments\": 0, \"preapproval_executions\": 0, \"preapproval_new_worker_sessions\": 0, \"actual_operator_interactions\": [[\"superagent_inbox\", \"allow_once\"], [\"superagent_task\", \"allow_once\"], [\"superagent_assign\", \"deny\"]], \"inference\": \"scripted local provider, real Host interaction.answer\"}\n"
+    },
+    {
+      "case": "approvals_allowed",
+      "fixture": "direct_dispatch_approval.py",
+      "extra": [
+        "--decision",
+        "allow_once"
+      ],
+      "returncode": 0,
+      "seconds": 1.38,
+      "raw_output": "{\"case\": \"allow_once\", \"original_dispatch_approval\": 1, \"second_native_agent_approval\": 0, \"native_delegations\": 1, \"preapproval_assignments\": 0, \"preapproval_executions\": 0, \"preapproval_new_worker_sessions\": 0, \"actual_operator_interactions\": [[\"superagent_inbox\", \"allow_once\"], [\"superagent_task\", \"allow_once\"], [\"superagent_assign\", \"allow_once\"], [\"superagent_inbox\", \"allow_once\"]], \"inference\": \"scripted local provider, real Host interaction.answer\"}\n"
+    },
+    {
+      "case": "callback_fences",
+      "fixture": "host_executor_e2e.py",
+      "extra": [
+        "--callback-fence"
+      ],
+      "returncode": 0,
+      "seconds": 1.32,
+      "raw_output": "{\"duplicate_invocation_rejected\": true, \"forged_invocation_rejected\": true, \"completed_invocation_rejected\": true, \"operator_api_rejected\": true, \"native_delegations\": 1}\n"
+    },
+    {
+      "case": "queued_stop",
+      "fixture": "host_executor_e2e.py",
+      "extra": [
+        "--queued-stop"
+      ],
+      "returncode": 0,
+      "seconds": 1.47,
+      "raw_output": "{\"real_host\": \"0.28.0\", \"queued_stop\": \"recorded before delegated Turn, then exact cancelled\", \"prior_unrelated_turn\": \"completed\", \"duplicate_request\": \"single receipt\"}\n"
+    },
+    {
+      "case": "closed_target",
+      "fixture": "host_executor_e2e.py",
+      "extra": [
+        "--closed-target"
+      ],
+      "returncode": 0,
+      "seconds": 1.43,
+      "raw_output": "{\"actual_target_closed_before_admission\": true, \"dispatch\": \"rejected\", \"same_receipt_on_replay\": true, \"native_delegations\": 0}\n"
+    },
+    {
+      "case": "lost_receipt",
+      "fixture": "host_executor_e2e.py",
+      "extra": [
+        "--drop-reply"
+      ],
+      "returncode": 0,
+      "seconds": 11.47,
+      "raw_output": "{\"actual_host_receipt_dropped\": true, \"receipt_reconciled\": true, \"dispatch_replayed_same_execution\": true, \"native_delegations\": 1}\n"
+    },
+    {
+      "case": "reuse",
+      "fixture": "host_executor_e2e.py",
+      "extra": [
+        "--reuse"
+      ],
+      "returncode": 0,
+      "seconds": 1.88,
+      "raw_output": "{\"real_host\": \"0.28.0\", \"one_persistent_worker\": true, \"same_task\": true, \"distinct_delegations_and_turns\": 2}\n"
+    },
+    {
+      "case": "peer_matrix",
+      "fixture": "host_executor_e2e.py",
+      "extra": [
+        "--matrix"
+      ],
+      "returncode": 0,
+      "seconds": 2.03,
+      "raw_output": "{\"real_host\": \"0.28.0\", \"active_workers\": 2, \"active_helpers\": 2, \"native_directed_sends\": 12, \"read_back_by_target\": 12, \"mixed_source_input_not_forwarded\": true, \"router_dispatch_toolcalls\": 4, \"router_native_launch_toolcalls\": 0}\n"
+    },
+    {
+      "case": "native_ask",
+      "fixture": "host_executor_e2e.py",
+      "extra": [
+        "--ask"
+      ],
+      "returncode": 0,
+      "seconds": 1.19,
+      "raw_output": "{\"real_host\": \"0.28.0\", \"native_ask\": \"pending\\u2192operator deny\\u2192Host toolcall denied\", \"input_retained\": true, \"inference\": \"scripted local provider\"}\n"
+    },
+    {
+      "case": "missing_turn",
+      "fixture": "host_executor_e2e.py",
+      "extra": [
+        "--missing-turn"
+      ],
+      "returncode": 0,
+      "seconds": 1.66,
+      "raw_output": "{\"previous_claim\": \"unresolved, not replayed\", \"new_input\": \"handled once\", \"native_host\": true, \"historical_claim\": \"offline seed\", \"inference\": \"scripted\"}\n"
+    },
+    {
+      "case": "maintenance",
+      "fixture": "next_version_maintenance.py",
+      "extra": [],
+      "returncode": 0,
+      "seconds": 9.44,
+      "raw_output": "{\n  \"inference\": \"scripted local provider; not model quality\",\n  \"test_boundary\": \"real native Host, Extension, IPC, SQLite and Markdown\",\n  \"empty_maintenance_no_model_or_md\": true,\n  \"ingress_ms_while_worker_active\": 5.21,\n  \"progress_committed_before_worker_finished\": true,\n  \"same_project_reused_and_other_project_clean\": true,\n  \"correct_forget_restart_model_bound_clean\": true,\n  \"inflight_invalidated_batch_no_saved_candidate\": true,\n  \"maintenance_observations\": [\n    {\n      \"section\": \"A1\",\n      \"batch\": \"915d833f428bad60b497db5ead41862d\",\n      \"present_fixture_labels\": [\n        \"A1\"\n      ]\n    },\n    {\n      \"section\": \"A1\",\n      \"batch\": \"915d833f428bad60b497db5ead41862d\",\n      \"present_fixture_labels\": [\n        \"A1\"\n      ]\n    },\n    {\n      \"section\": \"A1\",\n      \"batch\": \"915d833f428bad60b497db5ead41862d\",\n      \"present_fixture_labels\": [\n        \"A1\"\n      ]\n    },\n    {\n      \"section\": \"A2\",\n      \"batch\": \"801347f64c6dd85cb011d6ad3751a069\",\n      \"present_fixture_labels\": [\n        \"A1\",\n        \"A2\"\n      ]\n    },\n    {\n      \"section\": \"A2\",\n      \"batch\": \"801347f64c6dd85cb011d6ad3751a069\",\n      \"present_fixture_labels\": [\n        \"A1\",\n        \"A2\"\n      ]\n    },\n    {\n      \"section\": \"A2\",\n      \"batch\": \"801347f64c6dd85cb011d6ad3751a069\",\n      \"present_fixture_labels\": [\n        \"A1\",\n        \"A2\"\n      ]\n    },\n    {\n      \"section\": \"B1\",\n      \"batch\": \"d4ce56afe62d863392d316f107caf870\",\n      \"present_fixture_labels\": [\n        \"B1\"\n      ]\n    },\n    {\n      \"section\": \"B1\",\n      \"batch\": \"d4ce56afe62d863392d316f107caf870\",\n      \"present_fixture_labels\": [\n        \"B1\"\n      ]\n    },\n    {\n      \"section\": \"B1\",\n      \"batch\": \"d4ce56afe62d863392d316f107caf870\",\n      \"present_fixture_labels\": [\n        \"B1\"\n      ]\n    },\n    {\n      \"section\": \"A3\",\n      \"batch\": \"98aaee9076ca73bd74d35301cc8a1806\",\n      \"present_fixture_labels\": [\n        \"A3\"\n      ]\n    },\n    {\n      \"section\": \"A3\",\n      \"batch\": \"98aaee9076ca73bd74d35301cc8a1806\",\n      \"present_fixture_labels\": [\n        \"A3\"\n      ]\n    },\n    {\n      \"section\": \"A3\",\n      \"batch\": \"98aaee9076ca73bd74d35301cc8a1806\",\n      \"present_fixture_labels\": [\n        \"A3\"\n      ]\n    },\n    {\n      \"section\": \"A4\",\n      \"batch\": \"4b668c9865426d4cbf6cb04a4ae1f1f0\",\n      \"present_fixture_labels\": [\n        \"A3\",\n        \"A4\"\n      ]\n    },\n    {\n      \"section\": \"A4\",\n      \"batch\": \"4b668c9865426d4cbf6cb04a4ae1f1f0\",\n      \"present_fixture_labels\": [\n        \"A3\",\n        \"A4\"\n      ]\n    },\n    {\n      \"section\": \"A4\",\n      \"batch\": \"4b668c9865426d4cbf6cb04a4ae1f1f0\",\n      \"present_fixture_labels\": [\n        \"A3\",\n        \"A4\"\n      ]\n    },\n    {\n      \"section\": \"A5\",\n      \"batch\": \"9a7c8ed64f17997a4e063750bc5d66dd\",\n      \"present_fixture_labels\": [\n        \"A3\",\n        \"A4\",\n        \"A5\"\n      ]\n    },\n    {\n      \"section\": \"A5\",\n      \"batch\": \"9a7c8ed64f17997a4e063750bc5d66dd\",\n      \"present_fixture_labels\": [\n        \"A3\",\n        \"A4\",\n        \"A5\"\n      ]\n    },\n    {\n      \"section\": \"A5\",\n      \"batch\": \"9a7c8ed64f17997a4e063750bc5d66dd\",\n      \"present_fixture_labels\": [\n        \"A3\",\n        \"A4\",\n        \"A5\"\n      ]\n    }\n  ],\n  \"session_by_section\": {\n    \"A1\": \"bvxwk95gfb5rr4e1frct\",\n    \"A2\": \"bvxwk95gfb5rr4e1frct\",\n    \"B1\": \"t33rg5jnmt97hagmba6e\",\n    \"A3\": \"qdzjrxtg2p9831c5mpz1\",\n    \"A4\": \"qdzjrxtg2p9831c5mpz1\"\n  },\n  \"progress_after_restart\": 6,\n  \"explicit_and_omitted_custom_root_stay_suggest\": true,\n  \"model_bound_role_checks\": {\n    \"router\": {\n      \"native_tags\": [\n        \"host_instructions\",\n        \"role_instructions\",\n        \"session_context\",\n        \"subagent_protocol\"\n      ],\n      \"complete_shipped_role_in_system\": true\n    },\n    \"worker\": {\n      \"native_tags\": [\n        \"host_instructions\",\n        \"role_instructions\",\n        \"session_context\",\n        \"subagent_protocol\"\n      ],\n      \"complete_shipped_role_in_system\": true\n    },\n    \"maintenance\": {\n      \"native_tags\": [\n        \"host_instructions\",\n        \"role_instructions\"\n      ],\n      \"complete_shipped_role_in_system\": true\n    }\n  }\n}\n"
+    },
+    {
+      "case": "knowledge_native",
+      "fixture": "knowledge_native.py",
+      "extra": [],
+      "returncode": 0,
+      "seconds": 6.49,
+      "raw_output": "{\"approval\": \"auto\", \"actual_host\": \"v0.28.0\", \"inference\": \"scripted local single slot\", \"native_maintenance\": [\"persistent create\", \"message.send\", \"recall\", \"propose_patch\", \"turn.result\", \"idle\"], \"operator_allow_once\": 0, \"foreground_receipt_ms\": [4.9, 3.6, 5.1], \"foreground_first_useful_ms\": [441.3, 558.2, 623.8], \"initial_project_result_ms\": 631.6, \"formal_report_recorded_to_visible_ms\": 155, \"simulated_nonpreemptible_ms\": 350, \"managed_md_searchable\": true}\n{\"approval\": \"ask\", \"actual_host\": \"v0.28.0\", \"inference\": \"scripted local single slot\", \"native_maintenance\": [\"persistent create\", \"message.send\", \"recall\", \"propose_patch\", \"turn.result\", \"idle\"], \"operator_allow_once\": 2, \"foreground_receipt_ms\": [1.7, 1.2, 1.1], \"foreground_first_useful_ms\": [543.1, 553.5, 707.6], \"initial_project_result_ms\": 669.8, \"formal_report_recorded_to_visible_ms\": 224, \"simulated_nonpreemptible_ms\": 350, \"managed_md_searchable\": true}\n"
+    },
+    {
+      "case": "interruption",
+      "fixture": "next_version_interrupt.py",
+      "extra": [],
+      "returncode": 0,
+      "seconds": 2.38,
+      "raw_output": "{\n  \"process_interruption\": \"SIGKILL of isolated Host during live worker model request\",\n  \"inference\": \"loopback scripted provider\",\n  \"persisted_before_crash\": [\n    \"report_id\",\n    \"task_id\",\n    \"execution_id\",\n    \"summary\",\n    \"evidence\",\n    \"next_step\",\n    \"native_turn_id\"\n  ],\n  \"exact_progress_survived\": true,\n  \"post_restart_execution_state\": [\n    \"running\",\n    \"not_applicable\",\n    \"unknown\"\n  ],\n  \"second_execution_rows\": 0,\n  \"false_final_answers\": 0,\n  \"unrelated_new_question_handled\": true,\n  \"not_tested\": \"No autonomous recovery or model resume decision is expected or claimed.\"\n}\n"
+    },
+    {
+      "case": "delivery_direct",
+      "fixture": "next_version_delivery.py",
+      "extra": [
+        "--case",
+        "direct"
+      ],
+      "returncode": 0,
+      "seconds": 1.38,
+      "raw_output": "{\"case\": \"direct\", \"actual_native_execution\": \"completed/accepted\", \"final_count\": 1, \"stale_answer_published\": null, \"router_wakes\": 0, \"boundary\": \"scripted decisions; real Host/Extension/publication\"}\n"
+    },
+    {
+      "case": "delivery_unrelated",
+      "fixture": "next_version_delivery.py",
+      "extra": [
+        "--case",
+        "unrelated"
+      ],
+      "returncode": 0,
+      "seconds": 2.89,
+      "raw_output": "{\"case\": \"unrelated\", \"actual_native_execution\": \"completed/accepted\", \"final_count\": 1, \"stale_answer_published\": null, \"router_wakes\": 0, \"boundary\": \"scripted decisions; real Host/Extension/publication\"}\n"
+    },
+    {
+      "case": "delivery_router_first",
+      "fixture": "next_version_delivery.py",
+      "extra": [
+        "--case",
+        "router_first"
+      ],
+      "returncode": 0,
+      "seconds": 2.62,
+      "raw_output": "{\"case\": \"router_first\", \"actual_native_execution\": \"completed/accepted\", \"final_count\": 1, \"stale_answer_published\": null, \"router_wakes\": 0, \"boundary\": \"scripted decisions; real Host/Extension/publication\"}\n"
+    },
+    {
+      "case": "delivery_forget",
+      "fixture": "next_version_delivery.py",
+      "extra": [
+        "--case",
+        "forget"
+      ],
+      "returncode": 0,
+      "seconds": 2.5,
+      "raw_output": "{\"case\": \"forget\", \"actual_native_execution\": \"completed/accepted\", \"final_count\": 1, \"stale_answer_published\": false, \"router_wakes\": 1, \"boundary\": \"scripted decisions; real Host/Extension/publication\"}\n"
+    },
+    {
+      "case": "delivery_helper_edit",
+      "fixture": "next_version_delivery.py",
+      "extra": [
+        "--case",
+        "helper_edit"
+      ],
+      "returncode": 0,
+      "seconds": 2.41,
+      "raw_output": "{\"case\": \"helper_edit\", \"agent\": \"delegated Helper via real Host\", \"out_of_contract_denied\": [\"key\", \"value\", \"scope\", \"revision\"], \"bound_mutation_exact\": true, \"exact_target_forgotten_once\": true}\n"
+    },
+    {
+      "case": "delivery_no_grant",
+      "fixture": "next_version_delivery.py",
+      "extra": [
+        "--case",
+        "no_grant"
+      ],
+      "returncode": 0,
+      "seconds": 2.61,
+      "raw_output": "{\"case\": \"no_grant\", \"native_helper_received_no_contract\": true, \"unapproved_mutation_rejected\": true}\n"
+    },
+    {
+      "case": "ingress_restart",
+      "fixture": "native_host.py",
+      "extra": [
+        "--count",
+        "100"
+      ],
+      "returncode": 0,
+      "seconds": 1.38,
+      "raw_output": "actual host/extension handshake; status fields: ['db', 'generation', 'host_id', 'host_incarnation', 'host_ready', 'queue', 'router', 'semantic_recall']\n{\"ingress_count\": 100, \"parallelism\": 8, \"ack_ms_p50\": 12.52, \"ack_ms_p95\": 78.52, \"ack_ms_max\": 90.11, \"reopened_events\": 100, \"provider\": \"disabled localhost\", \"scope\": \"native Host/Extension,IPC,ingress,idempotency,restart; not model quality or UI\"}\n"
+    },
+    {
+      "case": "scoped_hybrid",
+      "fixture": "semantic_recall_e2e.py",
+      "extra": [],
+      "returncode": 0,
+      "seconds": 5.61,
+      "raw_output": "{\n  \"foreground_mutations_ms\": 9.9,\n  \"late_old_vectors_absent\": true,\n  \"deleted_and_derivative_history_rejected\": true,\n  \"scope_gates\": [\n    {\n      \"selector\": {\n        \"scope\": \"work\"\n      },\n      \"encoder_called\": false,\n      \"error\": \"{'code': 'REQUEST_FAILED', 'message': 'semantic indexing not authorized for requested scope'}\"\n    },\n    {\n      \"selector\": {\n        \"scopes\": [\n          \"work\"\n        ]\n      },\n      \"encoder_called\": false,\n      \"error\": \"{'code': 'REQUEST_FAILED', 'message': 'semantic indexing not authorized for requested scopes'}\"\n    },\n    {\n      \"selector\": {\n        \"scopes\": [\n          \"owner\",\n          \"work\"\n        ]\n      },\n      \"encoder_called\": false,\n      \"error\": \"{'code': 'REQUEST_FAILED', 'message': 'semantic indexing not authorized for requested scopes'}\"\n    }\n  ],\n  \"default_scope_restricted\": true,\n  \"current_value_eventually_indexed\": true,\n  \"restart_discards_prior_model_and_scope\": true,\n  \"bad_dimensions_error\": \"{'code': 'REQUEST_FAILED', 'message': 'invalid embedding dimensions'}\",\n  \"bad_dimensions_index_rows\": 0,\n  \"host_sha256\": \"d1c14599591fc8eb9f90d7031afbb7515b34b62cf892b3d29b848a546e78d1fa\",\n  \"extension_sha256\": \"b8fb2bc5a6c7ac374c205a6efcf62faf6693506580b48fe328aa37ee14ff2de7\",\n  \"inference\": \"deliberately delayed synthetic vectors; no semantic quality score\",\n  \"baseline_explicit_unauthorized_scope_observation\": \"Pre-fix 1831667: both explicit selectors sent one query to the encoder\"\n}\n"
+    },
+    {
+      "case": "correct_1",
+      "fixture": "next_version_delivery.py",
+      "extra": [
+        "--case",
+        "correct"
+      ],
+      "returncode": 0,
+      "seconds": 2.64,
+      "raw_output": "{\"case\": \"correct\", \"actual_native_execution\": \"completed/accepted\", \"final_count\": 1, \"stale_answer_published\": false, \"router_wakes\": 1, \"boundary\": \"scripted decisions; real Host/Extension/publication\"}\n"
+    },
+    {
+      "case": "correct_2",
+      "fixture": "next_version_delivery.py",
+      "extra": [
+        "--case",
+        "correct"
+      ],
+      "returncode": 0,
+      "seconds": 4.27,
+      "raw_output": "{\"case\": \"correct\", \"actual_native_execution\": \"completed/accepted\", \"final_count\": 1, \"stale_answer_published\": false, \"router_wakes\": 1, \"boundary\": \"scripted decisions; real Host/Extension/publication\"}\n"
+    },
+    {
+      "case": "correct_3",
+      "fixture": "next_version_delivery.py",
+      "extra": [
+        "--case",
+        "correct"
+      ],
+      "returncode": 0,
+      "seconds": 2.72,
+      "raw_output": "{\"case\": \"correct\", \"actual_native_execution\": \"completed/accepted\", \"final_count\": 1, \"stale_answer_published\": false, \"router_wakes\": 1, \"boundary\": \"scripted decisions; real Host/Extension/publication\"}\n"
+    },
+    {
+      "case": "correct_4",
+      "fixture": "next_version_delivery.py",
+      "extra": [
+        "--case",
+        "correct"
+      ],
+      "returncode": 0,
+      "seconds": 2.52,
+      "raw_output": "{\"case\": \"correct\", \"actual_native_execution\": \"completed/accepted\", \"final_count\": 1, \"stale_answer_published\": false, \"router_wakes\": 1, \"boundary\": \"scripted decisions; real Host/Extension/publication\"}\n"
+    },
+    {
+      "case": "correct_5",
+      "fixture": "next_version_delivery.py",
+      "extra": [
+        "--case",
+        "correct"
+      ],
+      "returncode": 0,
+      "seconds": 2.37,
+      "raw_output": "{\"case\": \"correct\", \"actual_native_execution\": \"completed/accepted\", \"final_count\": 1, \"stale_answer_published\": false, \"router_wakes\": 1, \"boundary\": \"scripted decisions; real Host/Extension/publication\"}\n"
+    },
+    {
+      "case": "correct_6",
+      "fixture": "next_version_delivery.py",
+      "extra": [
+        "--case",
+        "correct"
+      ],
+      "returncode": 0,
+      "seconds": 2.3,
+      "raw_output": "{\"case\": \"correct\", \"actual_native_execution\": \"completed/accepted\", \"final_count\": 1, \"stale_answer_published\": false, \"router_wakes\": 1, \"boundary\": \"scripted decisions; real Host/Extension/publication\"}\n"
+    },
+    {
+      "case": "correct_7",
+      "fixture": "next_version_delivery.py",
+      "extra": [
+        "--case",
+        "correct"
+      ],
+      "returncode": 0,
+      "seconds": 1.73,
+      "raw_output": "{\"case\": \"correct\", \"actual_native_execution\": \"completed/accepted\", \"final_count\": 1, \"stale_answer_published\": false, \"router_wakes\": 1, \"boundary\": \"scripted decisions; real Host/Extension/publication\"}\n"
+    },
+    {
+      "case": "new_extension_panel",
+      "fixture": "next_version_panel.py",
+      "extra": [
+        "--tui",
+        "/workspace/scratch/c4d50a4b1643/tui-0281-release-stage/minicore-tui-0281-56b51e-frozen"
+      ],
+      "returncode": 0,
+      "seconds": 4.24,
+      "raw_output": "[\n  {\n    \"size\": \"120x35\",\n    \"theme\": \"dark\",\n    \"entry\": \"/superagent:ui:chat\",\n    \"active_native_worker\": \"A1\",\n    \"executor_keyboard\": \"Ctrl+E\",\n    \"draft_restored_not_sent\": true,\n    \"native_f6\": true,\n    \"backend\": \"real embedded Host & actual role, scripted model\"\n  },\n  {\n    \"size\": \"64x22\",\n    \"theme\": \"light\",\n    \"entry\": \"/superagent:ui:chat\",\n    \"active_native_worker\": \"A1\",\n    \"executor_keyboard\": \"Ctrl+E\",\n    \"draft_restored_not_sent\": true,\n    \"native_f6\": true,\n    \"backend\": \"real embedded Host & actual role, scripted model\"\n  }\n]\n"
+    },
+    {
+      "case": "new_extension_embedded",
+      "fixture": "embedded_tui.py",
+      "extra": [
+        "--tui",
+        "/workspace/scratch/c4d50a4b1643/tui-0281-release-stage/minicore-tui-0281-56b51e-frozen"
+      ],
+      "returncode": 0,
+      "seconds": 2.73,
+      "raw_output": "[\n  {\n    \"size\": \"120x35\",\n    \"theme\": \"dark\",\n    \"via\": \"actual pinned TUI,embedded Host,PTY CLI\",\n    \"entrypoint\": \"/superagent:ui:chat\",\n    \"input\": \"user\",\n    \"work\": true,\n    \"native_f6\": true\n  },\n  {\n    \"size\": \"60x20\",\n    \"theme\": \"light\",\n    \"via\": \"actual pinned TUI,embedded Host,PTY CLI\",\n    \"entrypoint\": \"/superagent:ui:chat\",\n    \"input\": \"user\",\n    \"work\": true,\n    \"native_f6\": true\n  }\n]\n"
+    },
+    {
+      "case": "new_extension_vector_free",
+      "fixture": "semantic_native_tool.py",
+      "extra": [
+        "--mode",
+        "lexical"
+      ],
+      "returncode": 1,
+      "seconds": 1.13,
+      "raw_output": "Traceback (most recent call last):\n  File \"/workspace/scratch/c4d50a4b1643/minicore-extension-superagent-v21/minicore-ext-superagent/tests/fixtures/semantic_native_tool.py\", line 216, in <module>\n    main()\n  File \"/workspace/scratch/c4d50a4b1643/minicore-extension-superagent-v21/minicore-ext-superagent/tests/fixtures/semantic_native_tool.py\", line 208, in main\n    result = exercise(args, Path(tmp))\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/c4d50a4b1643/minicore-extension-superagent-v21/minicore-ext-superagent/tests/fixtures/semantic_native_tool.py\", line 105, in exercise\n    c.execute(\"\"\"INSERT INTO events(id,thread_id,direction,kind,text,visibility_scope,source_key,received_at,state)\nsqlite3.OperationalError: no such table: events\n"
+    }
+  ],
+  "passed": 32,
+  "attempts": 33,
+  "baseline_count": 30,
+  "notes": "Actual native Host, Extension and pinned TUI; all model decisions scripted; some legacy fixture output labels hardcode version 0.28.0 and do not reflect the actual frozen binary hashes. First 30 runs exactly prior 24 distinct scenarios plus six additional correct repetitions; last three are extra two-theme actual embedded UI and vector-free native tool path.",
+  "first_run_attempts": 33,
+  "first_run_passes": 32,
+  "baseline_distinct_scenarios": 24,
+  "baseline_repetition_attempts": 30,
+  "baseline_passes": 30,
+  "new_extension_embedded_command_passes": 2,
+  "new_extension_embedded_actual_theme_passes": 4,
+  "fixture_only_diagnostic": "The extra vector-free fixture attempted offline seed before the async extension had initialized SQLite. prepare() only guarantees the profile update; an authenticated status.host_ready synchronization is now present before the offline seeding. No product changes.",
+  "vector_free_retries": [
+    {
+      "native_schema_verified": true,
+      "actual_native_tool_calls": [
+        {
+          "tool": "superagent_inbox",
+          "action": "claim"
+        },
+        {
+          "tool": "superagent_recall",
+          "action": "search"
+        },
+        {
+          "tool": "superagent_recall",
+          "action": "get"
+        },
+        {
+          "tool": "superagent_reply",
+          "action": "answer"
+        }
+      ],
+      "queries_used": 3,
+      "initial_indexed_sources": 0,
+      "search_mode": "lexical",
+      "claimed_actual_input": true,
+      "response_from_authoritative_get": true,
+      "exact_source_cited_and_persisted": true,
+      "one_public_reply": true,
+      "request_handled": true,
+      "source_deleted_and_derived_get_rejected": true,
+      "derivative_excluded_in_retrieval_modes": [
+        "lexical"
+      ],
+      "prior_chat_preserved": true,
+      "task_count": 0,
+      "ingress_to_reply_ms": 129.19,
+      "inference": "scripted native provider; actual vector-free lexical recall; not a generative QA measurement",
+      "host_sha256": "d1c14599591fc8eb9f90d7031afbb7515b34b62cf892b3d29b848a546e78d1fa",
+      "extension_sha256": "b8fb2bc5a6c7ac374c205a6efcf62faf6693506580b48fe328aa37ee14ff2de7"
+    },
+    {
+      "native_schema_verified": true,
+      "actual_native_tool_calls": [
+        {
+          "tool": "superagent_inbox",
+          "action": "claim"
+        },
+        {
+          "tool": "superagent_recall",
+          "action": "search"
+        },
+        {
+          "tool": "superagent_recall",
+          "action": "get"
+        },
+        {
+          "tool": "superagent_reply",
+          "action": "answer"
+        }
+      ],
+      "queries_used": 3,
+      "initial_indexed_sources": 0,
+      "search_mode": "lexical",
+      "claimed_actual_input": true,
+      "response_from_authoritative_get": true,
+      "exact_source_cited_and_persisted": true,
+      "one_public_reply": true,
+      "request_handled": true,
+      "source_deleted_and_derived_get_rejected": true,
+      "derivative_excluded_in_retrieval_modes": [
+        "lexical"
+      ],
+      "prior_chat_preserved": true,
+      "task_count": 0,
+      "ingress_to_reply_ms": 135.59,
+      "inference": "scripted native provider; actual vector-free lexical recall; not a generative QA measurement",
+      "host_sha256": "d1c14599591fc8eb9f90d7031afbb7515b34b62cf892b3d29b848a546e78d1fa",
+      "extension_sha256": "b8fb2bc5a6c7ac374c205a6efcf62faf6693506580b48fe328aa37ee14ff2de7"
+    },
+    {
+      "native_schema_verified": true,
+      "actual_native_tool_calls": [
+        {
+          "tool": "superagent_inbox",
+          "action": "claim"
+        },
+        {
+          "tool": "superagent_recall",
+          "action": "search"
+        },
+        {
+          "tool": "superagent_recall",
+          "action": "get"
+        },
+        {
+          "tool": "superagent_reply",
+          "action": "answer"
+        }
+      ],
+      "queries_used": 3,
+      "initial_indexed_sources": 0,
+      "search_mode": "lexical",
+      "claimed_actual_input": true,
+      "response_from_authoritative_get": true,
+      "exact_source_cited_and_persisted": true,
+      "one_public_reply": true,
+      "request_handled": true,
+      "source_deleted_and_derived_get_rejected": true,
+      "derivative_excluded_in_retrieval_modes": [
+        "lexical"
+      ],
+      "prior_chat_preserved": true,
+      "task_count": 0,
+      "ingress_to_reply_ms": 175.08,
+      "inference": "scripted native provider; actual vector-free lexical recall; not a generative QA measurement",
+      "host_sha256": "d1c14599591fc8eb9f90d7031afbb7515b34b62cf892b3d29b848a546e78d1fa",
+      "extension_sha256": "b8fb2bc5a6c7ac374c205a6efcf62faf6693506580b48fe328aa37ee14ff2de7"
+    }
+  ],
+  "vector_free_retry_passes": 3,
+  "vector_free_retry_attempts": 3,
+  "total_command_attempts": 36,
+  "total_command_passes": 35,
+  "total_confirmed_distinct_scenarios": 27,
+  "all_confirmed_distinct_scenarios_passed": true
+}

@@ -132,7 +132,7 @@ def prepare(host, extension, stock, base, provider_port=None, approval="ask"):
            "settings":{"router_agent":aid,"router_session":sid,"worker_agents":[],"helper_agents":[],
                        "notes_write_mode":"suggest","knowledge_maintenance":{"mode":"off"}},
            "grants":{"tools":True,"hooks_before_toolcall":True,"automation":{"agents":[aid],
-                    "allow_message_events":True}}}
+                    "allow_message_events":True,"allow_delegate":True,"allow_root_delegate":True}}}
     tools=[{"name":name} for name in ("agent","superagent_inbox","superagent_reply","superagent_recall")]
     host_config["tools"]=tools
     write_json(cfg/"host.json",host_config)

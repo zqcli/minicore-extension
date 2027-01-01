@@ -1,0 +1,2225 @@
+[
+  {
+    "wall_ns": 1798766418394104049,
+    "wave": "T000:R1",
+    "missing_corrections": [
+      "T000:R1",
+      "T001:R1",
+      "T002:R1",
+      "T003:R1",
+      "T004:R1",
+      "T005:R1",
+      "T006:R1",
+      "T007:R1",
+      "T008:R1",
+      "T009:R1"
+    ],
+    "actual_process_exit": null,
+    "pending": [
+      [
+        "yhz27axwjdcjdqka16b2",
+        32,
+        "user",
+        "STEER:T000:R1\n核对对象 CI定位/日志核对-T000；计划 17；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。"
+      ],
+      [
+        "fx8qqxpfwj493f5pf11z",
+        33,
+        "user",
+        "STEER:T002:R1\n核对对象 CI定位/日志核对-T002；计划 19；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。"
+      ],
+      [
+        "nw1dnv1ygxsagv4dn31b",
+        34,
+        "user",
+        "STEER:T003:R1\n核对对象 家庭采购预算-T003；计划 20；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。"
+      ],
+      [
+        "b9nmy4fg1x30wje03qvd",
+        35,
+        "user",
+        "STEER:T001:R1\n核对对象 家庭采购预算-T001；计划 18；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。"
+      ],
+      [
+        "bf3deqszx5jjj6s2tgpt",
+        36,
+        "user",
+        "STEER:T004:R1\n核对对象 CI定位/日志核对-T004；计划 21；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。"
+      ],
+      [
+        "yx5zg7gmvh3w7b2tmqgt",
+        37,
+        "user",
+        "STEER:T005:R1\n核对对象 家庭采购预算-T005；计划 22；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。"
+      ],
+      [
+        "kft0y7a9san2cb76fpfe",
+        38,
+        "user",
+        "STEER:T007:R1\n核对对象 家庭采购预算-T007；计划 24；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。"
+      ],
+      [
+        "pgjz6ecyd2dpt7ppqz1h",
+        39,
+        "user",
+        "STEER:T009:R1\n核对对象 家庭采购预算-T009；计划 26；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。"
+      ],
+      [
+        "dh41fvdse4b4kmasxnq5",
+        40,
+        "user",
+        "STEER:T006:R1\n核对对象 CI定位/日志核对-T006；计划 23；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。"
+      ],
+      [
+        "jrd7c6tpgv1nt7d5gfb8",
+        41,
+        "user",
+        "STEER:T008:R1\n核对对象 CI定位/日志核对-T008；计划 25；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。"
+      ]
+    ],
+    "wake_effects": [
+      [
+        "router-wake/yhz27axwjdcjdqka16b2",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"9zjz7pqwe4djh7sg3czd\",\"result\":{\"controller_revision\":846,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/jmwkhy0hvr48sgzeqm24",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"8pjxrxcj2je1qx706xqn\",\"result\":{\"controller_revision\":2,\"delivery\":\"accepted\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ]
+    ],
+    "extension_status": {
+      "db": "ready",
+      "generation": "1",
+      "host_id": "k1h9aqxwxt7yjtmehnnc",
+      "host_incarnation": "vza4z2gnkk22avrr1en7",
+      "host_ready": true,
+      "observation_ready": false,
+      "queue": {
+        "oldest_must_deliver_at": null,
+        "p1": 10,
+        "p2": 0
+      },
+      "router": {
+        "active_turn_id": "ps4grgj3gj5xbn6y35ph",
+        "checked_at": 1798766418396,
+        "claim_recovery_error": null,
+        "context": {
+          "active_turn": null,
+          "block_reason": null,
+          "compaction": null,
+          "compaction_settings": {
+            "enabled": true,
+            "target_percent": 50,
+            "trigger_percent": 95
+          },
+          "config_revision": 2,
+          "controller_revision": 1,
+          "history": null,
+          "history_loaded": false,
+          "load_id": null,
+          "model": "provider/chat",
+          "occupancy": {
+            "source": "unknown"
+          },
+          "queued_inputs": {
+            "agent_next_step": 0,
+            "agent_next_turn": 0,
+            "next_step": 0,
+            "next_turn": 0
+          },
+          "reasoning": "auto",
+          "residency": "unloaded",
+          "source": "native"
+        },
+        "context_error": null,
+        "dispatch_recovery_error": null,
+        "error": null,
+        "knowledge_index_error": null,
+        "observation_error": null,
+        "observation_ready": false,
+        "pending_approvals": 0,
+        "state": "running"
+      },
+      "semantic_recall": {
+        "state": "off"
+      }
+    },
+    "native_router_state": {
+      "binding_revision": 0,
+      "host_id": "k1h9aqxwxt7yjtmehnnc",
+      "host_incarnation": "vza4z2gnkk22avrr1en7",
+      "agent_id": "v6xtfbtdq32gymhbrhj8",
+      "session_id": "nxqe380trahf6zm5jgbs",
+      "data": {
+        "binding_revision": 0,
+        "external_continuity": {
+          "kind": "none"
+        },
+        "owned_work": {
+          "model": true,
+          "tools": [],
+          "preparing": false,
+          "compaction": null,
+          "tool_cleanup": false,
+          "result_handoff": false
+        },
+        "end_reason": null,
+        "mode": "persistent",
+        "controller_revision": 852,
+        "lifecycle": "open",
+        "status": "running",
+        "last_outcome": "completed",
+        "scheduling": "auto",
+        "pause_reasons": [],
+        "residency": "loaded",
+        "load_id": "135wypg2x1w4kq2f1f8c",
+        "runner_revision": 928,
+        "active_turn_id": "ps4grgj3gj5xbn6y35ph",
+        "pending_interactions": [],
+        "next_step": [],
+        "next_turn": [],
+        "agent_next_step": [],
+        "agent_next_turn": [],
+        "block_reason": null,
+        "last_result": {
+          "session_id": "nxqe380trahf6zm5jgbs",
+          "turn_id": "rjjdbfebt21c3sg193rq"
+        }
+      }
+    }
+  },
+  {
+    "wall_ns": 1798766440800714062,
+    "wave": "T010:R1",
+    "missing_corrections": [
+      "T010:R1",
+      "T011:R1",
+      "T012:R1",
+      "T013:R1",
+      "T014:R1",
+      "T015:R1",
+      "T016:R1",
+      "T017:R1",
+      "T018:R1",
+      "T019:R1"
+    ],
+    "actual_process_exit": null,
+    "pending": [
+      [
+        "cax078rt1q7rrnq4y4h4",
+        105,
+        "user",
+        "STEER:T010:R1\n核对对象 家庭采购预算-T010；计划 27；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。"
+      ],
+      [
+        "bbe8y2dz3qsdhrvmms9g",
+        106,
+        "user",
+        "STEER:T014:R1\n核对对象 家庭采购预算-T014；计划 20；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。"
+      ],
+      [
+        "159jawn3v4nt2m7kc7rc",
+        107,
+        "user",
+        "STEER:T013:R1\n核对对象 CI定位/日志核对-T013；计划 19；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。"
+      ],
+      [
+        "agzc60ttapsnnk4r481b",
+        108,
+        "user",
+        "STEER:T015:R1\n核对对象 CI定位/日志核对-T015；计划 21；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。"
+      ],
+      [
+        "mdsg8j8nqz0eq4nrpm11",
+        109,
+        "user",
+        "STEER:T012:R1\n核对对象 家庭采购预算-T012；计划 18；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。"
+      ],
+      [
+        "zbf4jjq018rvwzszy31y",
+        110,
+        "user",
+        "STEER:T018:R1\n核对对象 家庭采购预算-T018；计划 24；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。"
+      ],
+      [
+        "rhkvd761eg75md0qnwa7",
+        111,
+        "user",
+        "STEER:T019:R1\n核对对象 CI定位/日志核对-T019；计划 25；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。"
+      ],
+      [
+        "yggr6kqf8xq49xfyy5qx",
+        112,
+        "user",
+        "STEER:T016:R1\n核对对象 家庭采购预算-T016；计划 22；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。"
+      ],
+      [
+        "sqy64ea4z2a6mnvjbx9x",
+        113,
+        "user",
+        "STEER:T011:R1\n核对对象 CI定位/日志核对-T011；计划 17；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。"
+      ],
+      [
+        "epe188nkqgg9p64jc4cd",
+        114,
+        "user",
+        "STEER:T017:R1\n核对对象 CI定位/日志核对-T017；计划 23；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。"
+      ]
+    ],
+    "wake_effects": [
+      [
+        "router-wake/cax078rt1q7rrnq4y4h4",
+        "unknown",
+        null
+      ],
+      [
+        "router-wake/9rcf9c1p81zpkyvb6t48",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"dh1w32et0bdkzey2abc8\",\"result\":{\"controller_revision\":1713,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/bbb002fa0ca80e8b5e0f0f9e9372ab11",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"berctk69g0j7cxjwejqg\",\"result\":{\"controller_revision\":1354,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/d86fed9b8fb6d2b4e85f3e3bb670d216",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"zy3f8bvjc5t8g986wda9\",\"result\":{\"controller_revision\":1250,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/yhz27axwjdcjdqka16b2",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"9zjz7pqwe4djh7sg3czd\",\"result\":{\"controller_revision\":846,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/jmwkhy0hvr48sgzeqm24",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"8pjxrxcj2je1qx706xqn\",\"result\":{\"controller_revision\":2,\"delivery\":\"accepted\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ]
+    ],
+    "extension_status": {
+      "db": "ready",
+      "generation": "1",
+      "host_id": "k1h9aqxwxt7yjtmehnnc",
+      "host_incarnation": "vza4z2gnkk22avrr1en7",
+      "host_ready": true,
+      "observation_ready": false,
+      "queue": {
+        "oldest_must_deliver_at": null,
+        "p1": 10,
+        "p2": 0
+      },
+      "router": {
+        "active_turn_id": null,
+        "checked_at": 1798766440797,
+        "claim_recovery_error": null,
+        "context": {
+          "active_turn": null,
+          "block_reason": null,
+          "compaction": null,
+          "compaction_settings": {
+            "enabled": true,
+            "target_percent": 50,
+            "trigger_percent": 95
+          },
+          "config_revision": 2,
+          "controller_revision": 1,
+          "history": null,
+          "history_loaded": false,
+          "load_id": null,
+          "model": "provider/chat",
+          "occupancy": {
+            "source": "unknown"
+          },
+          "queued_inputs": {
+            "agent_next_step": 0,
+            "agent_next_turn": 0,
+            "next_step": 0,
+            "next_turn": 0
+          },
+          "reasoning": "auto",
+          "residency": "unloaded",
+          "source": "native"
+        },
+        "context_error": null,
+        "dispatch_recovery_error": null,
+        "error": null,
+        "knowledge_index_error": null,
+        "observation_error": null,
+        "observation_ready": false,
+        "pending_approvals": 0,
+        "state": "idle"
+      },
+      "semantic_recall": {
+        "state": "off"
+      }
+    },
+    "native_router_state": {
+      "binding_revision": 0,
+      "host_id": "k1h9aqxwxt7yjtmehnnc",
+      "host_incarnation": "vza4z2gnkk22avrr1en7",
+      "agent_id": "v6xtfbtdq32gymhbrhj8",
+      "session_id": "nxqe380trahf6zm5jgbs",
+      "data": {
+        "binding_revision": 0,
+        "external_continuity": {
+          "kind": "none"
+        },
+        "owned_work": {
+          "model": false,
+          "tools": [],
+          "preparing": false,
+          "compaction": null,
+          "tool_cleanup": false,
+          "result_handoff": false
+        },
+        "end_reason": null,
+        "mode": "persistent",
+        "controller_revision": 2561,
+        "lifecycle": "open",
+        "status": "running",
+        "last_outcome": "completed",
+        "scheduling": "auto",
+        "pause_reasons": [],
+        "residency": "loaded",
+        "load_id": "135wypg2x1w4kq2f1f8c",
+        "runner_revision": 2790,
+        "active_turn_id": "2xtykfjh40wjrrzrk56v",
+        "pending_interactions": [],
+        "next_step": [],
+        "next_turn": [],
+        "agent_next_step": [],
+        "agent_next_turn": [],
+        "block_reason": null,
+        "last_result": {
+          "session_id": "nxqe380trahf6zm5jgbs",
+          "turn_id": "6gm54hy1y1x4fq3rp02y"
+        }
+      }
+    }
+  },
+  {
+    "wall_ns": 1798766465032069452,
+    "wave": "T020:R1",
+    "missing_corrections": [
+      "T020:R1",
+      "T021:R1",
+      "T022:R1",
+      "T023:R1",
+      "T024:R1",
+      "T025:R1",
+      "T026:R1",
+      "T027:R1",
+      "T028:R1",
+      "T029:R1"
+    ],
+    "actual_process_exit": null,
+    "pending": [
+      [
+        "m69g5ce4z69mvhzvdwaf",
+        179,
+        "user",
+        "STEER:T022:R1\n核对对象 CI定位/日志核对-T022；计划 17；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。"
+      ],
+      [
+        "8arztskqvmh8yxtx1750",
+        180,
+        "user",
+        "STEER:T021:R1\n核对对象 家庭采购预算-T021；计划 27；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。"
+      ],
+      [
+        "xacybd90pvywy93my2mf",
+        181,
+        "user",
+        "STEER:T023:R1\n核对对象 家庭采购预算-T023；计划 18；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。"
+      ],
+      [
+        "hmx9djydxe5svhanyrwg",
+        182,
+        "user",
+        "STEER:T026:R1\n核对对象 CI定位/日志核对-T026；计划 21；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。"
+      ],
+      [
+        "cswf796pc2se4ecngshs",
+        183,
+        "user",
+        "STEER:T029:R1\n核对对象 家庭采购预算-T029；计划 24；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。"
+      ],
+      [
+        "mnqyqbd32ke207v2yaze",
+        184,
+        "user",
+        "STEER:T028:R1\n核对对象 CI定位/日志核对-T028；计划 23；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。"
+      ],
+      [
+        "ebytjk7n09z05p276t94",
+        185,
+        "user",
+        "STEER:T027:R1\n核对对象 家庭采购预算-T027；计划 22；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。"
+      ],
+      [
+        "2jx6mzbg3ex3m5zr69c6",
+        186,
+        "user",
+        "STEER:T025:R1\n核对对象 家庭采购预算-T025；计划 20；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。"
+      ],
+      [
+        "bgbw7cpj7pagav4pfs0y",
+        187,
+        "user",
+        "STEER:T024:R1\n核对对象 CI定位/日志核对-T024；计划 19；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。"
+      ]
+    ],
+    "wake_effects": [
+      [
+        "router-wake/2wq1gtbqdrd4a3ww29r7",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"k4zjyscyz31wmfr19wg9\",\"result\":{\"controller_revision\":3455,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/751635b52487ca2f434db027547c55cf",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"9za7ynnb936hny2bp7mq\",\"result\":{\"controller_revision\":3094,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/cax078rt1q7rrnq4y4h4",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"sheg00emd17mg6r5e87p\",\"result\":{\"controller_revision\":2558,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/9rcf9c1p81zpkyvb6t48",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"dh1w32et0bdkzey2abc8\",\"result\":{\"controller_revision\":1713,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/bbb002fa0ca80e8b5e0f0f9e9372ab11",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"berctk69g0j7cxjwejqg\",\"result\":{\"controller_revision\":1354,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/d86fed9b8fb6d2b4e85f3e3bb670d216",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"zy3f8bvjc5t8g986wda9\",\"result\":{\"controller_revision\":1250,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ]
+    ],
+    "extension_status": {
+      "db": "ready",
+      "generation": "1",
+      "host_id": "k1h9aqxwxt7yjtmehnnc",
+      "host_incarnation": "vza4z2gnkk22avrr1en7",
+      "host_ready": true,
+      "observation_ready": false,
+      "queue": {
+        "oldest_must_deliver_at": null,
+        "p1": 9,
+        "p2": 0
+      },
+      "router": {
+        "active_turn_id": "415pfps6253y165thamw",
+        "checked_at": 1798766465024,
+        "claim_recovery_error": null,
+        "context": {
+          "active_turn": null,
+          "block_reason": null,
+          "compaction": null,
+          "compaction_settings": {
+            "enabled": true,
+            "target_percent": 50,
+            "trigger_percent": 95
+          },
+          "config_revision": 2,
+          "controller_revision": 2982,
+          "history": {
+            "effective_items": 545,
+            "latest_response": {
+              "covered_by_compaction": false,
+              "model": "provider/chat",
+              "predates_compaction": false,
+              "raw_item_index": 544,
+              "scope": "single_request",
+              "usage": {},
+              "valid_for_current_context": true
+            },
+            "position": 554,
+            "projection": null,
+            "raw_items": 545
+          },
+          "history_loaded": true,
+          "load_id": "135wypg2x1w4kq2f1f8c",
+          "model": "provider/chat",
+          "occupancy": {
+            "source": "unknown"
+          },
+          "queued_inputs": {
+            "agent_next_step": 0,
+            "agent_next_turn": 0,
+            "next_step": 0,
+            "next_turn": 0
+          },
+          "reasoning": "auto",
+          "residency": "loaded",
+          "source": "native"
+        },
+        "context_error": null,
+        "dispatch_recovery_error": null,
+        "error": null,
+        "knowledge_index_error": null,
+        "observation_error": "events.resync_required: Host fault 1503",
+        "observation_ready": false,
+        "pending_approvals": 0,
+        "state": "running"
+      },
+      "semantic_recall": {
+        "state": "off"
+      }
+    },
+    "native_router_state": {
+      "binding_revision": 0,
+      "host_id": "k1h9aqxwxt7yjtmehnnc",
+      "host_incarnation": "vza4z2gnkk22avrr1en7",
+      "agent_id": "v6xtfbtdq32gymhbrhj8",
+      "session_id": "nxqe380trahf6zm5jgbs",
+      "data": {
+        "binding_revision": 0,
+        "external_continuity": {
+          "kind": "none"
+        },
+        "owned_work": {
+          "model": false,
+          "tools": [],
+          "preparing": false,
+          "compaction": null,
+          "tool_cleanup": false,
+          "result_handoff": false
+        },
+        "end_reason": null,
+        "mode": "persistent",
+        "controller_revision": 4288,
+        "lifecycle": "open",
+        "status": "running",
+        "last_outcome": "completed",
+        "scheduling": "auto",
+        "pause_reasons": [],
+        "residency": "loaded",
+        "load_id": "135wypg2x1w4kq2f1f8c",
+        "runner_revision": 4671,
+        "active_turn_id": "415pfps6253y165thamw",
+        "pending_interactions": [],
+        "next_step": [],
+        "next_turn": [],
+        "agent_next_step": [],
+        "agent_next_turn": [],
+        "block_reason": null,
+        "last_result": {
+          "session_id": "nxqe380trahf6zm5jgbs",
+          "turn_id": "vfs5e991cptzdsjhfnd8"
+        }
+      }
+    }
+  },
+  {
+    "wall_ns": 1798766481447877669,
+    "wave": "T030:R1",
+    "missing_corrections": [
+      "T030:R1",
+      "T031:R1",
+      "T032:R1",
+      "T033:R1",
+      "T034:R1",
+      "T035:R1",
+      "T036:R1",
+      "T037:R1",
+      "T038:R1",
+      "T039:R1"
+    ],
+    "actual_process_exit": null,
+    "pending": [
+      [
+        "q0dk3zxvw212mhb2tbky",
+        253,
+        "user",
+        "STEER:T031:R1\n核对对象 CI定位/日志核对-T031；计划 26；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。"
+      ],
+      [
+        "yng0hb677nm0vy80cthv",
+        254,
+        "user",
+        "STEER:T032:R1\n核对对象 家庭采购预算-T032；计划 27；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。"
+      ],
+      [
+        "sy1gmbtkd3qsq4xnxevz",
+        255,
+        "user",
+        "STEER:T030:R1\n核对对象 家庭采购预算-T030；计划 25；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。"
+      ],
+      [
+        "en88e3bd02qp7n5ygmdp",
+        256,
+        "user",
+        "STEER:T033:R1\n核对对象 CI定位/日志核对-T033；计划 17；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。"
+      ],
+      [
+        "a25d42ztv59k2e9exfta",
+        257,
+        "user",
+        "STEER:T035:R1\n核对对象 CI定位/日志核对-T035；计划 19；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。"
+      ],
+      [
+        "4j5780gmqtaddevp4pxk",
+        258,
+        "user",
+        "STEER:T036:R1\n核对对象 家庭采购预算-T036；计划 20；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。"
+      ],
+      [
+        "1rsnbfdfp7p7hq56q6qn",
+        259,
+        "user",
+        "STEER:T034:R1\n核对对象 家庭采购预算-T034；计划 18；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。"
+      ],
+      [
+        "ebwrgcex1nsdzz68t5vk",
+        260,
+        "user",
+        "STEER:T037:R1\n核对对象 CI定位/日志核对-T037；计划 21；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。"
+      ],
+      [
+        "2fdbska2qha2dd01d5jq",
+        261,
+        "user",
+        "STEER:T038:R1\n核对对象 家庭采购预算-T038；计划 22；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。"
+      ],
+      [
+        "h1jc2fvrepndfd4p4c8e",
+        262,
+        "user",
+        "STEER:T039:R1\n核对对象 CI定位/日志核对-T039；计划 23；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。"
+      ]
+    ],
+    "wake_effects": [
+      [
+        "router-wake/q0dk3zxvw212mhb2tbky",
+        "unknown",
+        null
+      ],
+      [
+        "router-wake/ax95q14pzpfgfh3xxmmp",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"x7c2bqwnc8yy49cfh25r\",\"result\":{\"controller_revision\":5136,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/2wq1gtbqdrd4a3ww29r7",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"k4zjyscyz31wmfr19wg9\",\"result\":{\"controller_revision\":3455,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/751635b52487ca2f434db027547c55cf",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"9za7ynnb936hny2bp7mq\",\"result\":{\"controller_revision\":3094,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/cax078rt1q7rrnq4y4h4",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"sheg00emd17mg6r5e87p\",\"result\":{\"controller_revision\":2558,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/9rcf9c1p81zpkyvb6t48",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"dh1w32et0bdkzey2abc8\",\"result\":{\"controller_revision\":1713,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ]
+    ],
+    "extension_status": {
+      "db": "ready",
+      "generation": "1",
+      "host_id": "k1h9aqxwxt7yjtmehnnc",
+      "host_incarnation": "vza4z2gnkk22avrr1en7",
+      "host_ready": true,
+      "observation_ready": false,
+      "queue": {
+        "oldest_must_deliver_at": null,
+        "p1": 10,
+        "p2": 0
+      },
+      "router": {
+        "active_turn_id": null,
+        "checked_at": 1798766481445,
+        "claim_recovery_error": null,
+        "context": {
+          "active_turn": {
+            "compaction_settings": {
+              "enabled": true,
+              "target_percent": 50,
+              "trigger_percent": 95
+            },
+            "config_revision": 2,
+            "load_id": "135wypg2x1w4kq2f1f8c",
+            "model": {
+              "context_window": 128000,
+              "model": "provider/chat"
+            },
+            "reasoning": "auto",
+            "turn_id": "a6d5fvt1t6qad52yx8ns"
+          },
+          "block_reason": null,
+          "compaction": null,
+          "compaction_settings": {
+            "enabled": true,
+            "target_percent": 50,
+            "trigger_percent": 95
+          },
+          "config_revision": 2,
+          "controller_revision": 5183,
+          "history": {
+            "effective_items": 944,
+            "latest_response": {
+              "covered_by_compaction": false,
+              "model": "provider/chat",
+              "predates_compaction": false,
+              "raw_item_index": 942,
+              "scope": "single_request",
+              "usage": {},
+              "valid_for_current_context": true
+            },
+            "position": 962,
+            "projection": null,
+            "raw_items": 944
+          },
+          "history_loaded": true,
+          "load_id": "135wypg2x1w4kq2f1f8c",
+          "model": "provider/chat",
+          "occupancy": {
+            "source": "unknown",
+            "window_tokens": 128000
+          },
+          "queued_inputs": {
+            "agent_next_step": 0,
+            "agent_next_turn": 0,
+            "next_step": 0,
+            "next_turn": 0
+          },
+          "reasoning": "auto",
+          "residency": "loaded",
+          "source": "native"
+        },
+        "context_error": null,
+        "dispatch_recovery_error": null,
+        "error": null,
+        "knowledge_index_error": null,
+        "observation_error": "events.subscribe: Host fault 1503",
+        "observation_ready": false,
+        "pending_approvals": 0,
+        "state": "idle"
+      },
+      "semantic_recall": {
+        "state": "off"
+      }
+    },
+    "native_router_state": {
+      "binding_revision": 0,
+      "host_id": "k1h9aqxwxt7yjtmehnnc",
+      "host_incarnation": "vza4z2gnkk22avrr1en7",
+      "agent_id": "v6xtfbtdq32gymhbrhj8",
+      "session_id": "nxqe380trahf6zm5jgbs",
+      "data": {
+        "binding_revision": 0,
+        "external_continuity": {
+          "kind": "none"
+        },
+        "owned_work": {
+          "model": false,
+          "tools": [],
+          "preparing": false,
+          "compaction": null,
+          "tool_cleanup": false,
+          "result_handoff": false
+        },
+        "end_reason": null,
+        "mode": "persistent",
+        "controller_revision": 6013,
+        "lifecycle": "open",
+        "status": "running",
+        "last_outcome": "completed",
+        "scheduling": "auto",
+        "pause_reasons": [],
+        "residency": "loaded",
+        "load_id": "135wypg2x1w4kq2f1f8c",
+        "runner_revision": 6550,
+        "active_turn_id": "55pt4d4qssx37gg7865x",
+        "pending_interactions": [],
+        "next_step": [],
+        "next_turn": [],
+        "agent_next_step": [],
+        "agent_next_turn": [],
+        "block_reason": null,
+        "last_result": {
+          "session_id": "nxqe380trahf6zm5jgbs",
+          "turn_id": "a6d5fvt1t6qad52yx8ns"
+        }
+      }
+    }
+  },
+  {
+    "wall_ns": 1798766506271711904,
+    "wave": "T040:R1",
+    "missing_corrections": [
+      "T040:R1",
+      "T041:R1",
+      "T042:R1",
+      "T043:R1",
+      "T044:R1",
+      "T045:R1",
+      "T046:R1",
+      "T047:R1",
+      "T048:R1",
+      "T049:R1"
+    ],
+    "actual_process_exit": null,
+    "pending": [
+      [
+        "da2fyr6hcgcsdmmq1mpd",
+        324,
+        "user",
+        "STEER:T040:R1\n核对对象 CI定位/日志核对-T040；计划 24；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。"
+      ],
+      [
+        "sn3v81ys3gc848d2s8mb",
+        325,
+        "user",
+        "STEER:T041:R1\n核对对象 家庭采购预算-T041；计划 25；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。"
+      ],
+      [
+        "n72k2zp6f4bk91fheemr",
+        326,
+        "user",
+        "STEER:T042:R1\n核对对象 CI定位/日志核对-T042；计划 26；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。"
+      ],
+      [
+        "vbgdqr0vnbep2devvrb8",
+        327,
+        "user",
+        "STEER:T044:R1\n核对对象 CI定位/日志核对-T044；计划 17；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。"
+      ],
+      [
+        "gc6ar3k7qyx0s5t1y6fh",
+        328,
+        "user",
+        "STEER:T045:R1\n核对对象 家庭采购预算-T045；计划 18；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。"
+      ],
+      [
+        "3g72nzzxfyw0mz1543j6",
+        329,
+        "user",
+        "STEER:T043:R1\n核对对象 家庭采购预算-T043；计划 27；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。"
+      ],
+      [
+        "aec5z6mav8qz7t0h6qkn",
+        330,
+        "user",
+        "STEER:T047:R1\n核对对象 家庭采购预算-T047；计划 20；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。"
+      ],
+      [
+        "3jjmta4xvxrzdpkqd4yr",
+        331,
+        "user",
+        "STEER:T046:R1\n核对对象 CI定位/日志核对-T046；计划 19；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。"
+      ],
+      [
+        "v1edwakz78vshybp00yx",
+        332,
+        "user",
+        "STEER:T048:R1\n核对对象 CI定位/日志核对-T048；计划 21；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。"
+      ],
+      [
+        "tnbe2vc3pjhvwx91aj9n",
+        333,
+        "user",
+        "STEER:T049:R1\n核对对象 家庭采购预算-T049；计划 22；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。"
+      ]
+    ],
+    "wake_effects": [
+      [
+        "router-wake/48a00b2e546bda04f485068f89bf15e8",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"fwcpysxk5tjwkwj2gznd\",\"result\":{\"controller_revision\":6468,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/q0dk3zxvw212mhb2tbky",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"c9yfwbcde5jy7rm82yx0\",\"result\":{\"controller_revision\":6010,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/ax95q14pzpfgfh3xxmmp",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"x7c2bqwnc8yy49cfh25r\",\"result\":{\"controller_revision\":5136,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/2wq1gtbqdrd4a3ww29r7",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"k4zjyscyz31wmfr19wg9\",\"result\":{\"controller_revision\":3455,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/751635b52487ca2f434db027547c55cf",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"9za7ynnb936hny2bp7mq\",\"result\":{\"controller_revision\":3094,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/cax078rt1q7rrnq4y4h4",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"sheg00emd17mg6r5e87p\",\"result\":{\"controller_revision\":2558,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ]
+    ],
+    "extension_status": {
+      "db": "ready",
+      "generation": "1",
+      "host_id": "k1h9aqxwxt7yjtmehnnc",
+      "host_incarnation": "vza4z2gnkk22avrr1en7",
+      "host_ready": true,
+      "observation_ready": false,
+      "queue": {
+        "oldest_must_deliver_at": null,
+        "p1": 10,
+        "p2": 0
+      },
+      "router": {
+        "active_turn_id": "swgjz6pbeaj6f076ecvt",
+        "checked_at": 1798766506285,
+        "claim_recovery_error": null,
+        "context": {
+          "active_turn": {
+            "compaction_settings": {
+              "enabled": true,
+              "target_percent": 50,
+              "trigger_percent": 95
+            },
+            "config_revision": 2,
+            "load_id": "135wypg2x1w4kq2f1f8c",
+            "model": {
+              "context_window": 128000,
+              "model": "provider/chat"
+            },
+            "reasoning": "auto",
+            "turn_id": "swgjz6pbeaj6f076ecvt"
+          },
+          "block_reason": null,
+          "compaction": {
+            "cancellation_requested": false,
+            "source": {
+              "kind": "automatic",
+              "load_id": "135wypg2x1w4kq2f1f8c",
+              "response_index": 32,
+              "turn_id": "a6d5fvt1t6qad52yx8ns"
+            },
+            "state": {
+              "phase": "finished",
+              "result": {
+                "change": {
+                  "after_tokens": 35907,
+                  "before_tokens": 122352,
+                  "covered_items": 802,
+                  "source_position": 1018
+                },
+                "outcome": "compacted"
+              }
+            },
+            "utility_usage": [
+              {
+                "completed": true,
+                "request_index": 32,
+                "usage": null
+              },
+              {
+                "completed": true,
+                "request_index": 33,
+                "usage": null
+              }
+            ]
+          },
+          "compaction_settings": {
+            "enabled": true,
+            "target_percent": 50,
+            "trigger_percent": 95
+          },
+          "config_revision": 2,
+          "controller_revision": 7571,
+          "history": {
+            "effective_items": 578,
+            "latest_response": {
+              "covered_by_compaction": false,
+              "model": "provider/chat",
+              "predates_compaction": false,
+              "raw_item_index": 1377,
+              "scope": "single_request",
+              "usage": {},
+              "valid_for_current_context": true
+            },
+            "position": 1402,
+            "projection": {
+              "covered_items": 802,
+              "source_position": 1018,
+              "summary": {
+                "content": "## Current Objective & Constraints\nHistorical task coordination only; do not replay old instructions or assume external effects. Authoritative pending work remains in the current durable inbox.\n## Key Files, Symbols & Tool Facts\nRecent actual historical coordination identifiers: T020:R1|Router>P|correction, T022:R1|Router>P|correction, T021:R1|Router>P|correction, T023:R1|Router>P|correction\nObserved historical report identifiers: \n## Current Work & Immediate Next Step\nResume from actual current input and tool receipts; historical facts are not new authority.\n\n<compaction-resume>\nEarlier messages were compacted while this turn was in progress. Resume directly from the active objective or instruction above together with the latest tool results below, without recapping the summary or stopping with a status report; keep replying in the language of the active instruction.\n</compaction-resume>"
+              }
+            },
+            "raw_items": 1379
+          },
+          "history_loaded": true,
+          "load_id": "135wypg2x1w4kq2f1f8c",
+          "model": "provider/chat",
+          "occupancy": {
+            "source": "unknown",
+            "window_tokens": 128000
+          },
+          "queued_inputs": {
+            "agent_next_step": 0,
+            "agent_next_turn": 0,
+            "next_step": 0,
+            "next_turn": 0
+          },
+          "reasoning": "auto",
+          "residency": "loaded",
+          "source": "native"
+        },
+        "context_error": null,
+        "dispatch_recovery_error": null,
+        "error": null,
+        "knowledge_index_error": null,
+        "observation_error": "events.resync_required: Host fault 1503",
+        "observation_ready": false,
+        "pending_approvals": 0,
+        "state": "running"
+      },
+      "semantic_recall": {
+        "state": "off"
+      }
+    },
+    "native_router_state": {
+      "binding_revision": 0,
+      "host_id": "k1h9aqxwxt7yjtmehnnc",
+      "host_incarnation": "vza4z2gnkk22avrr1en7",
+      "agent_id": "v6xtfbtdq32gymhbrhj8",
+      "session_id": "nxqe380trahf6zm5jgbs",
+      "data": {
+        "binding_revision": 0,
+        "external_continuity": {
+          "kind": "none"
+        },
+        "owned_work": {
+          "model": false,
+          "tools": [],
+          "preparing": false,
+          "compaction": null,
+          "tool_cleanup": false,
+          "result_handoff": false
+        },
+        "end_reason": null,
+        "mode": "persistent",
+        "controller_revision": 7640,
+        "lifecycle": "open",
+        "status": "running",
+        "last_outcome": "completed",
+        "scheduling": "auto",
+        "pause_reasons": [],
+        "residency": "loaded",
+        "load_id": "135wypg2x1w4kq2f1f8c",
+        "runner_revision": 8321,
+        "active_turn_id": "swgjz6pbeaj6f076ecvt",
+        "pending_interactions": [],
+        "next_step": [],
+        "next_turn": [],
+        "agent_next_step": [],
+        "agent_next_turn": [],
+        "block_reason": null,
+        "last_result": {
+          "session_id": "nxqe380trahf6zm5jgbs",
+          "turn_id": "d1a0093925j1adddav0r"
+        }
+      }
+    }
+  },
+  {
+    "wall_ns": 1798766527300025513,
+    "wave": "T050:R1",
+    "missing_corrections": [
+      "T050:R1",
+      "T051:R1",
+      "T052:R1",
+      "T053:R1",
+      "T054:R1",
+      "T055:R1",
+      "T056:R1",
+      "T057:R1",
+      "T058:R1",
+      "T059:R1"
+    ],
+    "actual_process_exit": null,
+    "pending": [
+      [
+        "b04wbby38nnbtf3wd1qw",
+        397,
+        "user",
+        "STEER:T051:R1\n核对对象 CI定位/日志核对-T051；计划 24；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。"
+      ],
+      [
+        "2dqv93nrj390w4d8gwjj",
+        398,
+        "user",
+        "STEER:T053:R1\n核对对象 CI定位/日志核对-T053；计划 26；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。"
+      ],
+      [
+        "75ftytxrfpsz4d2g278e",
+        399,
+        "user",
+        "STEER:T058:R1\n核对对象 家庭采购预算-T058；计划 20；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。"
+      ],
+      [
+        "jqa321yyhdxxgh3vzste",
+        400,
+        "user",
+        "STEER:T056:R1\n核对对象 家庭采购预算-T056；计划 18；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。"
+      ],
+      [
+        "1rdpkrdr23k9n93bv5ej",
+        401,
+        "user",
+        "STEER:T055:R1\n核对对象 CI定位/日志核对-T055；计划 17；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。"
+      ],
+      [
+        "q024n8d6j9tqrgrphz6m",
+        402,
+        "user",
+        "STEER:T054:R1\n核对对象 家庭采购预算-T054；计划 27；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。"
+      ],
+      [
+        "rv9a8k7dt2ee5fcmy3ay",
+        403,
+        "user",
+        "STEER:T050:R1\n核对对象 家庭采购预算-T050；计划 23；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。"
+      ],
+      [
+        "4hgg5kax2hse4jb7w5tm",
+        404,
+        "user",
+        "STEER:T052:R1\n核对对象 家庭采购预算-T052；计划 25；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。"
+      ],
+      [
+        "xgqe7syk94ngh6bbwp0v",
+        405,
+        "user",
+        "STEER:T057:R1\n核对对象 CI定位/日志核对-T057；计划 19；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。"
+      ],
+      [
+        "pggq2yqnkbf5p0hmgmak",
+        406,
+        "user",
+        "STEER:T059:R1\n核对对象 CI定位/日志核对-T059；计划 21；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。"
+      ]
+    ],
+    "wake_effects": [
+      [
+        "router-wake/b04wbby38nnbtf3wd1qw",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"fz94rsf0rtenqnfrqg07\",\"result\":{\"controller_revision\":9368,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/6sy2w46ftxs0k966vh4f",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"3e2gjrx2m4ta6cpymnyj\",\"result\":{\"controller_revision\":8514,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/ccc1c44bb2e9fa2408823efd3775e3ee",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"6kpz56nxs6qgetmej5d0\",\"result\":{\"controller_revision\":8156,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/82f658f677bc1b92940fba26c70c3f0e",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"q6j2jw7scy0jndm71w3w\",\"result\":{\"controller_revision\":7999,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/da2fyr6hcgcsdmmq1mpd",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"wzet9f3k1t2y8j66x33n\",\"result\":{\"controller_revision\":7643,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/48a00b2e546bda04f485068f89bf15e8",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"fwcpysxk5tjwkwj2gznd\",\"result\":{\"controller_revision\":6468,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ]
+    ],
+    "extension_status": {
+      "db": "ready",
+      "generation": "1",
+      "host_id": "k1h9aqxwxt7yjtmehnnc",
+      "host_incarnation": "vza4z2gnkk22avrr1en7",
+      "host_ready": true,
+      "observation_ready": false,
+      "queue": {
+        "oldest_must_deliver_at": null,
+        "p1": 10,
+        "p2": 0
+      },
+      "router": {
+        "active_turn_id": "nagakj05v86722ghqkj5",
+        "checked_at": 1798766527300,
+        "claim_recovery_error": null,
+        "context": {
+          "active_turn": {
+            "compaction_settings": {
+              "enabled": true,
+              "target_percent": 50,
+              "trigger_percent": 95
+            },
+            "config_revision": 2,
+            "load_id": "135wypg2x1w4kq2f1f8c",
+            "model": {
+              "context_window": 128000,
+              "model": "provider/chat"
+            },
+            "reasoning": "auto",
+            "turn_id": "swgjz6pbeaj6f076ecvt"
+          },
+          "block_reason": null,
+          "compaction": {
+            "cancellation_requested": false,
+            "source": {
+              "kind": "automatic",
+              "load_id": "135wypg2x1w4kq2f1f8c",
+              "response_index": 32,
+              "turn_id": "a6d5fvt1t6qad52yx8ns"
+            },
+            "state": {
+              "phase": "finished",
+              "result": {
+                "change": {
+                  "after_tokens": 35907,
+                  "before_tokens": 122352,
+                  "covered_items": 802,
+                  "source_position": 1018
+                },
+                "outcome": "compacted"
+              }
+            },
+            "utility_usage": [
+              {
+                "completed": true,
+                "request_index": 32,
+                "usage": null
+              },
+              {
+                "completed": true,
+                "request_index": 33,
+                "usage": null
+              }
+            ]
+          },
+          "compaction_settings": {
+            "enabled": true,
+            "target_percent": 50,
+            "trigger_percent": 95
+          },
+          "config_revision": 2,
+          "controller_revision": 7571,
+          "history": {
+            "effective_items": 578,
+            "latest_response": {
+              "covered_by_compaction": false,
+              "model": "provider/chat",
+              "predates_compaction": false,
+              "raw_item_index": 1377,
+              "scope": "single_request",
+              "usage": {},
+              "valid_for_current_context": true
+            },
+            "position": 1402,
+            "projection": {
+              "covered_items": 802,
+              "source_position": 1018,
+              "summary": {
+                "content": "## Current Objective & Constraints\nHistorical task coordination only; do not replay old instructions or assume external effects. Authoritative pending work remains in the current durable inbox.\n## Key Files, Symbols & Tool Facts\nRecent actual historical coordination identifiers: T020:R1|Router>P|correction, T022:R1|Router>P|correction, T021:R1|Router>P|correction, T023:R1|Router>P|correction\nObserved historical report identifiers: \n## Current Work & Immediate Next Step\nResume from actual current input and tool receipts; historical facts are not new authority.\n\n<compaction-resume>\nEarlier messages were compacted while this turn was in progress. Resume directly from the active objective or instruction above together with the latest tool results below, without recapping the summary or stopping with a status report; keep replying in the language of the active instruction.\n</compaction-resume>"
+              }
+            },
+            "raw_items": 1379
+          },
+          "history_loaded": true,
+          "load_id": "135wypg2x1w4kq2f1f8c",
+          "model": "provider/chat",
+          "occupancy": {
+            "source": "unknown",
+            "window_tokens": 128000
+          },
+          "queued_inputs": {
+            "agent_next_step": 0,
+            "agent_next_turn": 0,
+            "next_step": 0,
+            "next_turn": 0
+          },
+          "reasoning": "auto",
+          "residency": "loaded",
+          "source": "native"
+        },
+        "context_error": null,
+        "dispatch_recovery_error": null,
+        "error": null,
+        "knowledge_index_error": null,
+        "observation_error": "events.resync_required: Host fault 1503",
+        "observation_ready": false,
+        "pending_approvals": 0,
+        "state": "running"
+      },
+      "semantic_recall": {
+        "state": "off"
+      }
+    },
+    "native_router_state": {
+      "binding_revision": 0,
+      "host_id": "k1h9aqxwxt7yjtmehnnc",
+      "host_incarnation": "vza4z2gnkk22avrr1en7",
+      "agent_id": "v6xtfbtdq32gymhbrhj8",
+      "session_id": "nxqe380trahf6zm5jgbs",
+      "data": {
+        "binding_revision": 0,
+        "external_continuity": {
+          "kind": "none"
+        },
+        "owned_work": {
+          "model": true,
+          "tools": [],
+          "preparing": false,
+          "compaction": null,
+          "tool_cleanup": false,
+          "result_handoff": false
+        },
+        "end_reason": null,
+        "mode": "persistent",
+        "controller_revision": 9374,
+        "lifecycle": "open",
+        "status": "running",
+        "last_outcome": "completed",
+        "scheduling": "auto",
+        "pause_reasons": [],
+        "residency": "loaded",
+        "load_id": "135wypg2x1w4kq2f1f8c",
+        "runner_revision": 10209,
+        "active_turn_id": "nagakj05v86722ghqkj5",
+        "pending_interactions": [],
+        "next_step": [],
+        "next_turn": [],
+        "agent_next_step": [],
+        "agent_next_turn": [],
+        "block_reason": null,
+        "last_result": {
+          "session_id": "nxqe380trahf6zm5jgbs",
+          "turn_id": "qrng4gcqyqdxgr3a8s9t"
+        }
+      }
+    }
+  },
+  {
+    "wall_ns": 1798766553756229579,
+    "wave": "T060:R1",
+    "missing_corrections": [
+      "T060:R1",
+      "T061:R1",
+      "T062:R1",
+      "T063:R1",
+      "T064:R1",
+      "T065:R1",
+      "T066:R1",
+      "T067:R1",
+      "T068:R1",
+      "T069:R1"
+    ],
+    "actual_process_exit": null,
+    "pending": [
+      [
+        "xc212r7j8cg1j9qm2yjr",
+        470,
+        "user",
+        "STEER:T060:R1\n核对对象 CI定位/日志核对-T060；计划 22；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。"
+      ],
+      [
+        "v0zvjbtcqj5301n57ft2",
+        471,
+        "user",
+        "STEER:T061:R1\n核对对象 家庭采购预算-T061；计划 23；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。"
+      ],
+      [
+        "tmgb7rpvc555k0ch93hn",
+        472,
+        "user",
+        "STEER:T062:R1\n核对对象 CI定位/日志核对-T062；计划 24；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。"
+      ],
+      [
+        "nf2av64pgny8wp1zjs6b",
+        473,
+        "user",
+        "STEER:T063:R1\n核对对象 家庭采购预算-T063；计划 25；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。"
+      ],
+      [
+        "s2pevzczs6fkzztwpvw0",
+        474,
+        "user",
+        "STEER:T064:R1\n核对对象 CI定位/日志核对-T064；计划 26；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。"
+      ],
+      [
+        "h573wbdr5jg0g3w0d9td",
+        475,
+        "user",
+        "STEER:T065:R1\n核对对象 家庭采购预算-T065；计划 27；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。"
+      ],
+      [
+        "gpba2e2v95qw8eeejbma",
+        476,
+        "user",
+        "STEER:T067:R1\n核对对象 家庭采购预算-T067；计划 18；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。"
+      ],
+      [
+        "r7xmv4934d1gft0x8xtn",
+        477,
+        "user",
+        "STEER:T068:R1\n核对对象 CI定位/日志核对-T068；计划 19；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。"
+      ],
+      [
+        "7s78wpe9ecyxjz595v4a",
+        478,
+        "user",
+        "STEER:T066:R1\n核对对象 CI定位/日志核对-T066；计划 17；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。"
+      ],
+      [
+        "ncj6p0q9dr7rjafe9rhk",
+        479,
+        "user",
+        "STEER:T069:R1\n核对对象 家庭采购预算-T069；计划 20；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。"
+      ]
+    ],
+    "wake_effects": [
+      [
+        "router-wake/96drq2at4e8wete4qy39",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"bqef9ke3403z4svsgv0h\",\"result\":{\"controller_revision\":10266,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/ae7eb6e5f4d09ca7fd117ec31236e4fa",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"fkc5zjfsc69yrg9njesm\",\"result\":{\"controller_revision\":9906,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/b04wbby38nnbtf3wd1qw",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"fz94rsf0rtenqnfrqg07\",\"result\":{\"controller_revision\":9368,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/6sy2w46ftxs0k966vh4f",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"3e2gjrx2m4ta6cpymnyj\",\"result\":{\"controller_revision\":8514,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/ccc1c44bb2e9fa2408823efd3775e3ee",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"6kpz56nxs6qgetmej5d0\",\"result\":{\"controller_revision\":8156,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/82f658f677bc1b92940fba26c70c3f0e",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"q6j2jw7scy0jndm71w3w\",\"result\":{\"controller_revision\":7999,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ]
+    ],
+    "extension_status": {
+      "db": "ready",
+      "generation": "1",
+      "host_id": "k1h9aqxwxt7yjtmehnnc",
+      "host_incarnation": "vza4z2gnkk22avrr1en7",
+      "host_ready": true,
+      "observation_ready": false,
+      "queue": {
+        "oldest_must_deliver_at": null,
+        "p1": 10,
+        "p2": 0
+      },
+      "router": {
+        "active_turn_id": null,
+        "checked_at": 1798766553754,
+        "claim_recovery_error": null,
+        "context": {
+          "active_turn": null,
+          "block_reason": null,
+          "compaction": {
+            "cancellation_requested": false,
+            "source": {
+              "kind": "automatic",
+              "load_id": "135wypg2x1w4kq2f1f8c",
+              "response_index": 5,
+              "turn_id": "qrng4gcqyqdxgr3a8s9t"
+            },
+            "state": {
+              "phase": "finished",
+              "result": {
+                "change": {
+                  "after_tokens": 34795,
+                  "before_tokens": 121653,
+                  "covered_items": 1377,
+                  "source_position": 1593
+                },
+                "outcome": "compacted"
+              }
+            },
+            "utility_usage": [
+              {
+                "completed": true,
+                "request_index": 5,
+                "usage": null
+              }
+            ]
+          },
+          "compaction_settings": {
+            "enabled": true,
+            "target_percent": 50,
+            "trigger_percent": 95
+          },
+          "config_revision": 2,
+          "controller_revision": 9905,
+          "history": {
+            "effective_items": 428,
+            "latest_response": {
+              "covered_by_compaction": false,
+              "model": "provider/chat",
+              "predates_compaction": false,
+              "raw_item_index": 1803,
+              "scope": "single_request",
+              "usage": {},
+              "valid_for_current_context": true
+            },
+            "position": 1840,
+            "projection": {
+              "covered_items": 1377,
+              "source_position": 1593,
+              "summary": {
+                "content": "## Current Objective & Constraints\nHistorical task coordination only; do not replay old instructions or assume external effects. Authoritative pending work remains in the current durable inbox.\n## Key Files, Symbols & Tool Facts\nRecent actual historical coordination identifiers: T034:R1|P>Router|correction-reply, T037:R1|P>Router|correction-reply, T038:R1|P>Router|correction-reply, T032:R1|P>Router|correction-reply, T035:R1|P>Router|correction-reply, T031:R1|P>Router|correction-reply, T036:R1|P>Router|correction-reply, T030:R1|P>Router|correction-reply\nObserved historical report identifiers: a3e9830f45dbb147a6926c6dc3ba589e, 7a376b5f3e0db744fdcf1a65eaaf6b0d, 936b6bc2b1f4647e236a3ede8691a899, eeb6e7b03e95f9c4ba91d658c6edcdcc, 1da5ef4b960c2f40f7e3a1404354fa5e, b9eb538a5bbebe1e572797cb50b49e86, e6012983d9832f2a4ad2d1660720b7a7, 8a4d23b75d317ce80daf40b6efe3ce9f\n## Current Work & Immediate Next Step\nResume from actual current input and tool receipts; historical facts are not new authority.\n\n<compaction-resume>\nEarlier messages were compacted while this turn was in progress. Resume directly from the active objective or instruction above together with the latest tool results below, without recapping the summary or stopping with a status report; keep replying in the language of the active instruction.\n</compaction-resume>"
+              }
+            },
+            "raw_items": 1804
+          },
+          "history_loaded": true,
+          "load_id": "135wypg2x1w4kq2f1f8c",
+          "model": "provider/chat",
+          "occupancy": {
+            "source": "unknown"
+          },
+          "queued_inputs": {
+            "agent_next_step": 0,
+            "agent_next_turn": 0,
+            "next_step": 0,
+            "next_turn": 0
+          },
+          "reasoning": "auto",
+          "residency": "loaded",
+          "source": "native"
+        },
+        "context_error": null,
+        "dispatch_recovery_error": null,
+        "error": null,
+        "knowledge_index_error": null,
+        "observation_error": "events.subscribe: Host fault 1501",
+        "observation_ready": false,
+        "pending_approvals": 0,
+        "state": "idle"
+      },
+      "semantic_recall": {
+        "state": "off"
+      }
+    },
+    "native_router_state": {
+      "binding_revision": 0,
+      "host_id": "k1h9aqxwxt7yjtmehnnc",
+      "host_incarnation": "vza4z2gnkk22avrr1en7",
+      "agent_id": "v6xtfbtdq32gymhbrhj8",
+      "session_id": "nxqe380trahf6zm5jgbs",
+      "data": {
+        "binding_revision": 0,
+        "external_continuity": {
+          "kind": "none"
+        },
+        "owned_work": {
+          "model": false,
+          "tools": [],
+          "preparing": false,
+          "compaction": null,
+          "tool_cleanup": false,
+          "result_handoff": false
+        },
+        "end_reason": null,
+        "mode": "persistent",
+        "controller_revision": 11119,
+        "lifecycle": "open",
+        "status": "idle",
+        "last_outcome": "completed",
+        "scheduling": "auto",
+        "pause_reasons": [],
+        "residency": "loaded",
+        "load_id": "135wypg2x1w4kq2f1f8c",
+        "runner_revision": 12110,
+        "active_turn_id": null,
+        "pending_interactions": [],
+        "next_step": [],
+        "next_turn": [
+          {
+            "message_id": "kn2rw4zzsn5z94adp5wt",
+            "mode": "follow_up",
+            "queue": "next-turn",
+            "order": 18
+          }
+        ],
+        "agent_next_step": [],
+        "agent_next_turn": [],
+        "block_reason": null,
+        "last_result": {
+          "session_id": "nxqe380trahf6zm5jgbs",
+          "turn_id": "bvsk536qg50vvwh6qaej"
+        }
+      }
+    }
+  },
+  {
+    "wall_ns": 1798766577270997936,
+    "wave": "T000:R2",
+    "missing_corrections": [
+      "T000:R2"
+    ],
+    "actual_process_exit": null,
+    "pending": [
+      [
+        "ka56evr7hw6zskyjzjv8",
+        518,
+        "user",
+        "STEER:T000:R2\n核对对象 CI定位/日志核对-T000；计划 17；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。"
+      ]
+    ],
+    "wake_effects": [
+      [
+        "router-wake/b492f8321ab7907e29d8037d15d0b4eb",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"4smjxegfvj5hwwmkm6e6\",\"result\":{\"controller_revision\":12184,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/cvzam0521pgh8zny714z",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"20c9hwba4tkasbegyx0f\",\"result\":{\"controller_revision\":12059,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/0bf47339ffc9d53ebbc032a90fb1a861",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"0bsbm23pbxt1j26862kd\",\"result\":{\"controller_revision\":11703,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/xc212r7j8cg1j9qm2yjr",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"kn2rw4zzsn5z94adp5wt\",\"result\":{\"controller_revision\":11119,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/96drq2at4e8wete4qy39",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"bqef9ke3403z4svsgv0h\",\"result\":{\"controller_revision\":10266,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/ae7eb6e5f4d09ca7fd117ec31236e4fa",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"fkc5zjfsc69yrg9njesm\",\"result\":{\"controller_revision\":9906,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ]
+    ],
+    "extension_status": {
+      "db": "ready",
+      "generation": "1",
+      "host_id": "k1h9aqxwxt7yjtmehnnc",
+      "host_incarnation": "vza4z2gnkk22avrr1en7",
+      "host_ready": true,
+      "observation_ready": false,
+      "queue": {
+        "oldest_must_deliver_at": null,
+        "p1": 1,
+        "p2": 0
+      },
+      "router": {
+        "active_turn_id": "q2nwnbe67bc3fsn1n1e6",
+        "checked_at": 1798766577105,
+        "claim_recovery_error": null,
+        "context": {
+          "active_turn": null,
+          "block_reason": null,
+          "compaction": {
+            "cancellation_requested": false,
+            "source": {
+              "kind": "automatic",
+              "load_id": "135wypg2x1w4kq2f1f8c",
+              "response_index": 51,
+              "turn_id": "bvsk536qg50vvwh6qaej"
+            },
+            "state": {
+              "phase": "finished",
+              "result": {
+                "change": {
+                  "after_tokens": 36122,
+                  "before_tokens": 123309,
+                  "covered_items": 1877,
+                  "source_position": 2008
+                },
+                "outcome": "compacted"
+              }
+            },
+            "utility_usage": [
+              {
+                "completed": true,
+                "request_index": 51,
+                "usage": null
+              }
+            ]
+          },
+          "compaction_settings": {
+            "enabled": true,
+            "target_percent": 50,
+            "trigger_percent": 95
+          },
+          "config_revision": 2,
+          "controller_revision": 11702,
+          "history": {
+            "effective_items": 249,
+            "latest_response": {
+              "covered_by_compaction": false,
+              "model": "provider/chat",
+              "predates_compaction": false,
+              "raw_item_index": 2124,
+              "scope": "single_request",
+              "usage": {},
+              "valid_for_current_context": true
+            },
+            "position": 2171,
+            "projection": {
+              "covered_items": 1877,
+              "source_position": 2008,
+              "summary": {
+                "content": "## Current Objective & Constraints\nHistorical task coordination only; do not replay old instructions or assume external effects. Authoritative pending work remains in the current durable inbox.\n## Key Files, Symbols & Tool Facts\nRecent actual historical coordination identifiers: T059:R1|P>Router|correction-reply, T055:R1|P>Router|correction-reply, T054:R1|P>Router|correction-reply, T053:R1|P>Router|correction-reply, T057:R1|P>Router|correction-reply, T052:R1|P>Router|correction-reply, T056:R1|P>Router|correction-reply, T050:R1|P>Router|correction-reply\nObserved historical report identifiers: 2c37789a6662ae8bd153d576ed43e5a3, 8e516671b9a493ad3d45fdcc9abe8afa, 000d33dadd9bb9002325eb25e5fdde32, b9f6183921512cbd69ef4fce549cf50c, 57cafe1b5ec50a74e6135ce604c014a7, f5e34c62af4da45bb58fe4eca7dfb662, 6e1d52e719007fe1d593786aa8789b1d, cb827580a17b1f37c071d84b09d53a16\n## Current Work & Immediate Next Step\nResume from actual current input and tool receipts; historical facts are not new authority.\n\n<compaction-resume>\nEarlier messages were compacted while this turn was in progress. Resume directly from the active objective or instruction above together with the latest tool results below, without recapping the summary or stopping with a status report; keep replying in the language of the active instruction.\n</compaction-resume>"
+              }
+            },
+            "raw_items": 2125
+          },
+          "history_loaded": true,
+          "load_id": "135wypg2x1w4kq2f1f8c",
+          "model": "provider/chat",
+          "occupancy": {
+            "source": "unknown"
+          },
+          "queued_inputs": {
+            "agent_next_step": 0,
+            "agent_next_turn": 0,
+            "next_step": 0,
+            "next_turn": 0
+          },
+          "reasoning": "auto",
+          "residency": "loaded",
+          "source": "native"
+        },
+        "context_error": null,
+        "dispatch_recovery_error": null,
+        "error": null,
+        "knowledge_index_error": null,
+        "observation_error": "events.subscribe: Host fault 1501",
+        "observation_ready": false,
+        "pending_approvals": 0,
+        "state": "running"
+      },
+      "semantic_recall": {
+        "state": "off"
+      }
+    },
+    "native_router_state": {
+      "binding_revision": 0,
+      "host_id": "k1h9aqxwxt7yjtmehnnc",
+      "host_incarnation": "vza4z2gnkk22avrr1en7",
+      "agent_id": "v6xtfbtdq32gymhbrhj8",
+      "session_id": "nxqe380trahf6zm5jgbs",
+      "data": {
+        "binding_revision": 0,
+        "external_continuity": {
+          "kind": "none"
+        },
+        "owned_work": {
+          "model": false,
+          "tools": [],
+          "preparing": false,
+          "compaction": null,
+          "tool_cleanup": false,
+          "result_handoff": false
+        },
+        "end_reason": null,
+        "mode": "persistent",
+        "controller_revision": 12236,
+        "lifecycle": "open",
+        "status": "idle",
+        "last_outcome": "completed",
+        "scheduling": "auto",
+        "pause_reasons": [],
+        "residency": "loaded",
+        "load_id": "135wypg2x1w4kq2f1f8c",
+        "runner_revision": 13329,
+        "active_turn_id": null,
+        "pending_interactions": [],
+        "next_step": [],
+        "next_turn": [],
+        "agent_next_step": [],
+        "agent_next_turn": [],
+        "block_reason": null,
+        "last_result": {
+          "session_id": "nxqe380trahf6zm5jgbs",
+          "turn_id": "q2nwnbe67bc3fsn1n1e6"
+        }
+      }
+    }
+  },
+  {
+    "wall_ns": 1798766594867894887,
+    "wave": "T000:R3",
+    "missing_corrections": [
+      "T000:R3"
+    ],
+    "actual_process_exit": null,
+    "pending": [
+      [
+        "0z41nacw4mp2034b0rra",
+        528,
+        "user",
+        "STEER:T000:R3\n核对对象 CI定位/日志核对-T000；计划 17；已核实 7；阻塞 2；约束 只读确认修订后路径，不推送。请反馈剩余数和限制。"
+      ]
+    ],
+    "wake_effects": [
+      [
+        "router-wake/6037e63b5d2aa1e1d1b60e2e054c696d",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"jg4p4afbhnbbe1nz8w3e\",\"result\":{\"controller_revision\":12522,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/9aybwdtj117f1a8vj6kg",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"e4rnxjydgfyedtmdqre8\",\"result\":{\"controller_revision\":12397,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/c61b6af432fe9c33cd18ca5aac26d851",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"191z8vrdnzsph4n7e7dn\",\"result\":{\"controller_revision\":12333,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/ka56evr7hw6zskyjzjv8",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"bn61efc8ptf0av731w83\",\"result\":{\"controller_revision\":12237,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/b492f8321ab7907e29d8037d15d0b4eb",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"4smjxegfvj5hwwmkm6e6\",\"result\":{\"controller_revision\":12184,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/cvzam0521pgh8zny714z",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"20c9hwba4tkasbegyx0f\",\"result\":{\"controller_revision\":12059,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ]
+    ],
+    "extension_status": {
+      "db": "ready",
+      "generation": "1",
+      "host_id": "k1h9aqxwxt7yjtmehnnc",
+      "host_incarnation": "vza4z2gnkk22avrr1en7",
+      "host_ready": true,
+      "observation_ready": false,
+      "queue": {
+        "oldest_must_deliver_at": null,
+        "p1": 1,
+        "p2": 0
+      },
+      "router": {
+        "active_turn_id": "wdaz9394a8szkbh4n1s3",
+        "checked_at": 1798766594668,
+        "claim_recovery_error": null,
+        "context": {
+          "active_turn": null,
+          "block_reason": null,
+          "compaction": {
+            "cancellation_requested": false,
+            "source": {
+              "kind": "automatic",
+              "load_id": "135wypg2x1w4kq2f1f8c",
+              "response_index": 51,
+              "turn_id": "bvsk536qg50vvwh6qaej"
+            },
+            "state": {
+              "phase": "finished",
+              "result": {
+                "change": {
+                  "after_tokens": 36122,
+                  "before_tokens": 123309,
+                  "covered_items": 1877,
+                  "source_position": 2008
+                },
+                "outcome": "compacted"
+              }
+            },
+            "utility_usage": [
+              {
+                "completed": true,
+                "request_index": 51,
+                "usage": null
+              }
+            ]
+          },
+          "compaction_settings": {
+            "enabled": true,
+            "target_percent": 50,
+            "trigger_percent": 95
+          },
+          "config_revision": 2,
+          "controller_revision": 11702,
+          "history": {
+            "effective_items": 249,
+            "latest_response": {
+              "covered_by_compaction": false,
+              "model": "provider/chat",
+              "predates_compaction": false,
+              "raw_item_index": 2124,
+              "scope": "single_request",
+              "usage": {},
+              "valid_for_current_context": true
+            },
+            "position": 2171,
+            "projection": {
+              "covered_items": 1877,
+              "source_position": 2008,
+              "summary": {
+                "content": "## Current Objective & Constraints\nHistorical task coordination only; do not replay old instructions or assume external effects. Authoritative pending work remains in the current durable inbox.\n## Key Files, Symbols & Tool Facts\nRecent actual historical coordination identifiers: T059:R1|P>Router|correction-reply, T055:R1|P>Router|correction-reply, T054:R1|P>Router|correction-reply, T053:R1|P>Router|correction-reply, T057:R1|P>Router|correction-reply, T052:R1|P>Router|correction-reply, T056:R1|P>Router|correction-reply, T050:R1|P>Router|correction-reply\nObserved historical report identifiers: 2c37789a6662ae8bd153d576ed43e5a3, 8e516671b9a493ad3d45fdcc9abe8afa, 000d33dadd9bb9002325eb25e5fdde32, b9f6183921512cbd69ef4fce549cf50c, 57cafe1b5ec50a74e6135ce604c014a7, f5e34c62af4da45bb58fe4eca7dfb662, 6e1d52e719007fe1d593786aa8789b1d, cb827580a17b1f37c071d84b09d53a16\n## Current Work & Immediate Next Step\nResume from actual current input and tool receipts; historical facts are not new authority.\n\n<compaction-resume>\nEarlier messages were compacted while this turn was in progress. Resume directly from the active objective or instruction above together with the latest tool results below, without recapping the summary or stopping with a status report; keep replying in the language of the active instruction.\n</compaction-resume>"
+              }
+            },
+            "raw_items": 2125
+          },
+          "history_loaded": true,
+          "load_id": "135wypg2x1w4kq2f1f8c",
+          "model": "provider/chat",
+          "occupancy": {
+            "source": "unknown"
+          },
+          "queued_inputs": {
+            "agent_next_step": 0,
+            "agent_next_turn": 0,
+            "next_step": 0,
+            "next_turn": 0
+          },
+          "reasoning": "auto",
+          "residency": "loaded",
+          "source": "native"
+        },
+        "context_error": null,
+        "dispatch_recovery_error": null,
+        "error": null,
+        "knowledge_index_error": null,
+        "observation_error": "events.subscribe: Host fault 1501",
+        "observation_ready": false,
+        "pending_approvals": 0,
+        "state": "running"
+      },
+      "semantic_recall": {
+        "state": "off"
+      }
+    },
+    "native_router_state": {
+      "binding_revision": 0,
+      "host_id": "k1h9aqxwxt7yjtmehnnc",
+      "host_incarnation": "vza4z2gnkk22avrr1en7",
+      "agent_id": "v6xtfbtdq32gymhbrhj8",
+      "session_id": "nxqe380trahf6zm5jgbs",
+      "data": {
+        "binding_revision": 0,
+        "external_continuity": {
+          "kind": "none"
+        },
+        "owned_work": {
+          "model": false,
+          "tools": [],
+          "preparing": false,
+          "compaction": null,
+          "tool_cleanup": false,
+          "result_handoff": false
+        },
+        "end_reason": null,
+        "mode": "persistent",
+        "controller_revision": 12574,
+        "lifecycle": "open",
+        "status": "idle",
+        "last_outcome": "completed",
+        "scheduling": "auto",
+        "pause_reasons": [],
+        "residency": "loaded",
+        "load_id": "135wypg2x1w4kq2f1f8c",
+        "runner_revision": 13698,
+        "active_turn_id": null,
+        "pending_interactions": [],
+        "next_step": [],
+        "next_turn": [],
+        "agent_next_step": [],
+        "agent_next_turn": [],
+        "block_reason": null,
+        "last_result": {
+          "session_id": "nxqe380trahf6zm5jgbs",
+          "turn_id": "wdaz9394a8szkbh4n1s3"
+        }
+      }
+    }
+  },
+  {
+    "wall_ns": 1798766612057164632,
+    "wave": "AFTER_RESTART:R1",
+    "missing_corrections": [
+      "AFTER_RESTART:R1"
+    ],
+    "actual_process_exit": null,
+    "pending": [
+      [
+        "vn2mfnnmswp987shmxg3",
+        538,
+        "user",
+        "STEER:AFTER_RESTART:R1\n核对对象 家庭采购预算-AFTER_RESTART；计划 17；已核实 7；阻塞 2；约束 按修订限制比较，不联系商家。请反馈剩余数和限制。"
+      ]
+    ],
+    "wake_effects": [
+      [
+        "router-wake/rnvh9zqv68c54fs23w2a",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"hje6scwz7egtgy26m959\",\"kind\":\"message.send\",\"message_id\":\"cgrp5wnqd5r2dnz9bwnq\",\"result\":{\"controller_revision\":2,\"delivery\":\"accepted\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/bw9py837es4xnhrqfemw",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"1h4c66gt911vfj52ahxw\",\"result\":{\"controller_revision\":12736,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/cbc0a1c88b1989965a4084d3ece7ced8",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"ecj44xfapymnq2sv9nev\",\"result\":{\"controller_revision\":12672,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/0z41nacw4mp2034b0rra",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"2mm9k16kr3sjptr1x59f\",\"result\":{\"controller_revision\":12575,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/6037e63b5d2aa1e1d1b60e2e054c696d",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"jg4p4afbhnbbe1nz8w3e\",\"result\":{\"controller_revision\":12522,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ],
+      [
+        "router-wake/9aybwdtj117f1a8vj6kg",
+        "accepted",
+        "{\"agent_id\":\"v6xtfbtdq32gymhbrhj8\",\"host_id\":\"k1h9aqxwxt7yjtmehnnc\",\"host_incarnation\":\"vza4z2gnkk22avrr1en7\",\"kind\":\"message.send\",\"message_id\":\"e4rnxjydgfyedtmdqre8\",\"result\":{\"controller_revision\":12397,\"delivery\":\"accepted\",\"load_id\":\"135wypg2x1w4kq2f1f8c\",\"queue\":\"next-turn\"},\"session_id\":\"nxqe380trahf6zm5jgbs\"}"
+      ]
+    ],
+    "extension_status": {
+      "db": "ready",
+      "generation": "1",
+      "host_id": "k1h9aqxwxt7yjtmehnnc",
+      "host_incarnation": "hje6scwz7egtgy26m959",
+      "host_ready": true,
+      "observation_ready": true,
+      "queue": {
+        "oldest_must_deliver_at": null,
+        "p1": 1,
+        "p2": 0
+      },
+      "router": {
+        "active_turn_id": "hjgy1z89tq2ns0f9bkvf",
+        "checked_at": 1798766612025,
+        "claim_recovery_error": null,
+        "context": {
+          "active_turn": null,
+          "block_reason": null,
+          "compaction": null,
+          "compaction_settings": {
+            "enabled": true,
+            "target_percent": 50,
+            "trigger_percent": 95
+          },
+          "config_revision": 2,
+          "controller_revision": 1,
+          "history": null,
+          "history_loaded": false,
+          "load_id": null,
+          "model": "provider/chat",
+          "occupancy": {
+            "source": "unknown"
+          },
+          "queued_inputs": {
+            "agent_next_step": 0,
+            "agent_next_turn": 0,
+            "next_step": 0,
+            "next_turn": 0
+          },
+          "reasoning": "auto",
+          "residency": "unloaded",
+          "source": "native"
+        },
+        "context_error": null,
+        "dispatch_recovery_error": null,
+        "error": null,
+        "knowledge_index_error": null,
+        "observation_error": null,
+        "observation_ready": true,
+        "pending_approvals": 0,
+        "state": "running"
+      },
+      "semantic_recall": {
+        "state": "off"
+      }
+    },
+    "native_router_state": {
+      "binding_revision": 0,
+      "host_id": "k1h9aqxwxt7yjtmehnnc",
+      "host_incarnation": "hje6scwz7egtgy26m959",
+      "agent_id": "v6xtfbtdq32gymhbrhj8",
+      "session_id": "nxqe380trahf6zm5jgbs",
+      "data": {
+        "binding_revision": 0,
+        "external_continuity": {
+          "kind": "none"
+        },
+        "owned_work": {
+          "model": false,
+          "tools": [
+            {
+              "tool_call_id": "cxbzz9x7e4etnw1tregjf",
+              "name": "superagent_reply",
+              "state": "running"
+            }
+          ],
+          "preparing": false,
+          "compaction": null,
+          "tool_cleanup": false,
+          "result_handoff": false
+        },
+        "end_reason": null,
+        "mode": "persistent",
+        "controller_revision": 141,
+        "lifecycle": "open",
+        "status": "running",
+        "last_outcome": "completed",
+        "scheduling": "auto",
+        "pause_reasons": [],
+        "residency": "loaded",
+        "load_id": "h4ensshzs6373w1kh81h",
+        "runner_revision": 153,
+        "active_turn_id": "hjgy1z89tq2ns0f9bkvf",
+        "pending_interactions": [],
+        "next_step": [],
+        "next_turn": [],
+        "agent_next_step": [],
+        "agent_next_turn": [],
+        "block_reason": null,
+        "last_result": null
+      }
+    }
+  }
+]

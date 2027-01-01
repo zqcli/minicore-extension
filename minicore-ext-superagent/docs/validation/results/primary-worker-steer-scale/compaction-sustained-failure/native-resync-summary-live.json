@@ -1,0 +1,450 @@
+{
+  "sample_wall_ns": 1798765637342621455,
+  "n": 70,
+  "per_connection_and_subscription": [
+    {
+      "connection": 0,
+      "subscription": "a7n8vwwtgym6cdryh3dr",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "e713caqqfjfr3kyxgwqd",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "yp2twx40s3tvtvggrx4b",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "y2nq0m8gr9p4f0vrjs5h",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "xjw8h3wt17b3as8c2dtq",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "4xz1af5m1y8gzsqg6esw",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "snjmjwfxkvcxax8hd17y",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "x0303ym4e5bq5sqpkyym",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "b0ynavcenphehzpvcjkw",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "14gafjmpa5rbqv1sn9ep",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "shr2xdgp688hyvtzcj23",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "7q8tef9nbxc05wagfe5h",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "g6m5hp9ja44wkc72b250",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "h108r2287c8s6y1xmma6",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "ha9d7bpnge7ncbkpw0bh",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "qhreydv8y4vyj9jrrsyw",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "mes6223ehfjpan8e0phk",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "9cdacpkkbg7j8zbn7b3p",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "bdn3v8fbr4jc0rjndyd6",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "pnc68346e1054q950x1c",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "92phcrw3vgvv9wsfnxyc",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "ecbaep0hjabhh354608d",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "qf4r1axj58qvjea4j42k",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "8jpb93ptw7x1xwm96cew",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "zssd5qcfssztyyj2bjnk",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "5fvv5nhsy39jv261jwrf",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "c03p42s6mp7r15h9r4x8",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "d59kw9wwzm97dcty08ra",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "0g6ypgyqqbe4g2vhpvvx",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "8065nkwd07z56wpec684",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "vyh605xv9jt7a20jvmeg",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "8z84j17mk64bmw3bn0qt",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "f6sw73gxfwea9sy4a26q",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "ap0zb1ntwdh0rp0av0t8",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "1239822r80v2czv0mm69",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "rfyvqde6fgnsp32h94yr",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "ekpqyzgg5yt0pwzrwzz9",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "dg0mz56875zvc9tzwnpb",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "h95ytbhkb5ytcgxmrf45",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "6kzy9a7wqfpf5desmyfg",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "2b3xx4vgsww7c0f7s6wf",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "t6e2hxcn9d3rr1a9yk0z",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "gnhg2dekshmx1ym5khax",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "922284v2tdkdx3pb8qr3",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "8yrc6sd7ayadd7jqgjx6",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "9jt484ss1n57413wg2fh",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "paqvq374t6fqmh1ch5mg",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "pddets4kxfgcwnpd9zkp",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "4b09swvw7a6ms6tdrhjy",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "svsg7dv5xzv2s1adfgqv",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "v17xsheaph86zrm88w9t",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "f8jax4c4a4cw6dncvm8z",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "fzat2w7jecjsd8vbv2pt",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "199mmxkx67kgc5xxm9em",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "n1m9dv22sf4k4ka3a6jw",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "gpcgpzv17jx5p08pjmcf",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "w7vs42kpjx299wgkf3wf",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "p5tyhwfexbmyww4x7y9d",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "rt766zqy5yyypwtz8hgk",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "tkxtr0ctjng25wa35hsv",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "pjys2h53ydhg2yjkn711",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "s5s3nsmc1b3j3hwpm7m7",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "eqb8hpy06p6xqxma5p8e",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "smhb8ysn6q93acvegmkc",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "7hrf05dbedb9xq0qda7g",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "yyp6e3gd42s17gyqar1y",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "b41g70fhqk9e395kx476",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "gwj89yv4dtdw6j0rec1p",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "ej47jrsmndg4xcj90khq",
+      "fault_code": 1503,
+      "n": 1
+    },
+    {
+      "connection": 0,
+      "subscription": "1vdkykfxwkbaqhxf9ynq",
+      "fault_code": 1503,
+      "n": 1
+    }
+  ],
+  "per_connection_count": {
+    "0": 70
+  },
+  "sample": [
+    {
+      "schema_version": 1,
+      "timestamp": "2027-01-01T01:06:35.736914901Z",
+      "level": "WARN",
+      "scope": "HOST",
+      "service": "minicore-host",
+      "component": "host.observation",
+      "event": "observation.resync_required",
+      "message": "Observation subscription ended and requires resync",
+      "service_version": "0.28.1",
+      "host_id": "bjqd1mn7nxpyhn1geytd",
+      "host_incarnation": "z8xhwwr9fh75z09cndps",
+      "fault_type": "HOST_OBSERVATION_RESYNC_REQUIRED",
+      "fault_code": 1503,
+      "attributes": {
+        "connection_number": 0,
+        "subscription_id": "1vdkykfxwkbaqhxf9ynq"
+      }
+    }
+  ]
+}

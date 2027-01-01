@@ -6,6 +6,7 @@ mod model;
 mod navigation;
 mod render;
 mod response;
+mod schedules;
 #[cfg(test)]
 mod tests;
 use crate::ipc::Client;

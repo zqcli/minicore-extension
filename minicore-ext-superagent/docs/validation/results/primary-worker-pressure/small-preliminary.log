@@ -1,0 +1,125 @@
+submitted wave T000:R1 T001:R1
+receipt T000:R1 accepted
+receipt T001:R1 accepted
+wave accepted T000:R1 T001:R1
+wave active 2
+team ready T000:R1 T001:R1
+wave completed T000:R1 T001:R1 1.272
+submitted wave T000:R2
+receipt T000:R2 accepted
+wave accepted T000:R2
+wave active 1
+team ready T000:R2
+wave completed T000:R2 0.912
+submitted wave T000:R3
+receipt T000:R3 accepted
+wave accepted T000:R3
+wave active 1
+team ready T000:R3
+wave completed T000:R3 0.943
+receipt INTERRUPTED:R1 accepted
+submitted wave AFTER_RESTART:R1
+receipt AFTER_RESTART:R1 accepted
+wave accepted AFTER_RESTART:R1
+wave active 1
+team ready AFTER_RESTART:R1
+wave completed AFTER_RESTART:R1 1.199
+{
+  "test_boundary": "real Host, Extension process, native Agent tools, IPC and SQLite",
+  "inference": "deterministic local scripted SSE; not autonomous model quality",
+  "host_sha256": "d1c14599591fc8eb9f90d7031afbb7515b34b62cf892b3d29b848a546e78d1fa",
+  "extension_sha256": "b8fb2bc5a6c7ac374c205a6efcf62faf6693506580b48fe328aa37ee14ff2de7",
+  "waves": 1,
+  "wave_width": 2,
+  "actual_peak_simultaneous_primary_executions": 2,
+  "distinct_business_tasks": 4,
+  "completed_primary_executions": 5,
+  "completed_business_ready_reports": 5,
+  "native_memory_children_verified": 10,
+  "actual_native_send_acceptances": 57,
+  "actual_worker_wait_or_inspect_attempts": 14,
+  "parent_reports_seen_by_router": 5,
+  "steers_seen_by_primary": 2,
+  "unrelated_questions_answered": 3,
+  "one_time_helpers": 2,
+  "user_ingress_count": 13,
+  "public_final_replies": 12,
+  "duplicate_finals": 0,
+  "child_members_with_business_assignments": 0,
+  "cross_team_send_rejections": 1,
+  "project_scopes": [
+    "work",
+    "personal"
+  ],
+  "distinct_native_primary_agent_profiles": 2,
+  "scope_checks": "Every actual Worker/member request checked against unrelated task & private canaries.",
+  "same_task_additional_continuations": 2,
+  "all_same_worker_session": true,
+  "each_native_turn_and_delegation_distinct": true,
+  "interruption": "real SIGKILL at committed progress before final",
+  "exact_progress_survived": true,
+  "post_restart_old_execution": [
+    "unknown",
+    "running",
+    "not_applicable"
+  ],
+  "automatic_restarts": 0,
+  "false_interrupted_final_replies": 0,
+  "independent_new_project_and_question_after_restart": true,
+  "model_requests": {
+    "replace-with-provider-model": 88,
+    "fixture-worker": 66,
+    "fixture-member": 41,
+    "fixture-helper": 4
+  },
+  "model_requests_total": 199,
+  "native_tool_issues": 166,
+  "ack_ms_p50": 5.29,
+  "ack_ms_p95": 29.3,
+  "ack_ms_max": 29.3,
+  "per_wave_elapsed_s": [
+    1.272,
+    0.912,
+    0.943,
+    1.199
+  ],
+  "total_elapsed_s": 5.526,
+  "shipped_roles_verified_at_model_boundary": {
+    "router": {
+      "native_tags": [
+        "host_instructions",
+        "role_instructions",
+        "session_context",
+        "subagent_protocol"
+      ],
+      "complete_shipped_role_in_system": true
+    },
+    "worker": {
+      "native_tags": [
+        "host_instructions",
+        "role_instructions",
+        "session_context",
+        "subagent_protocol"
+      ],
+      "complete_shipped_role_in_system": true
+    },
+    "member": {
+      "native_tags": [
+        "host_instructions",
+        "role_instructions",
+        "session_context",
+        "subagent_protocol"
+      ],
+      "complete_shipped_role_in_system": true
+    },
+    "helper": {
+      "native_tags": [
+        "host_instructions",
+        "role_instructions",
+        "session_context",
+        "subagent_protocol"
+      ],
+      "complete_shipped_role_in_system": true
+    }
+  }
+}

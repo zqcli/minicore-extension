@@ -27,6 +27,7 @@ fn terminal_report(c: Db<'_>, x: &Value) -> Result<Option<Value>> {
     let k = match opt(x, "execution_status") {
         Some("completed") => "kind IN ('ready','helper_result')",
         Some("failed") => "kind='failed'",
+        Some("not_executed" | "cancelled") if x["dispatch_origin"] == "command" => "kind='failed'",
         _ => return Ok(None),
     };
     let sql = format!(
@@ -163,7 +164,7 @@ pub(super) fn report(c: Db<'_>, ctx: &CallContext, p: &Value) -> Result<Value> {
         );
         one(
             c,
-            "SELECT 1 FROM events e JOIN tasks t ON e.task_id=t.id WHERE e.id=? AND e.kind='scheduled' AND t.kind='ongoing'",
+            "SELECT 1 FROM events e JOIN tasks t ON e.task_id=t.id WHERE e.id=? AND e.kind IN('scheduled','schedule_execute') AND t.kind='ongoing'",
             [eid],
         )?;
     }
@@ -289,10 +290,19 @@ pub(super) fn maybe_deliver(c: Db<'_>, x: &Value) -> Result<()> {
     if !applicable(c, x)? || final_slot_used(c, x)? {
         return settle_result_event(c, xid);
     }
+    // Execution can finish before Host has settled delivery of its native
+    // result. Wait for that existing lifecycle event instead of waking the
+    // Router (or publishing a card) on a transient pending snapshot.
+    if x["delivery_status"] == "pending" {
+        return Ok(());
+    }
     let origin = s(x, "origin_event_id")?;
     let iid = opt(x, "item_id");
     let contract: Value = serde_json::from_str(s(x, "contract")?)?;
     let tid = opt(x, "task_id");
+    if matches!(opt(x, "dispatch_origin"), Some("root" | "command")) {
+        c.execute("UPDATE schedules SET last_checked_at=?,last_outcome=? WHERE (id,epoch)=(SELECT json_extract(payload,'$.schedule_id'),json_extract(payload,'$.epoch') FROM events WHERE id=? AND kind='schedule_execute')",params![now_ms(),s(x,"execution_status")?,origin])?;
+    }
     let Some(report) = usable_report(c, x)? else {
         return enqueue_result(c, x);
     };
@@ -300,9 +310,10 @@ pub(super) fn maybe_deliver(c: Db<'_>, x: &Value) -> Result<()> {
     let details: Value = serde_json::from_str(s(&report, "details")?)?;
     if let Some(outcome) = opt(&details, "outcome")
         && x["execution_status"] == "completed"
-        && x["delivery_status"] == "accepted"
+        && (x["delivery_status"] == "accepted"
+            || x["dispatch_origin"] == "root" && x["delivery_status"] == "not_applicable")
     {
-        c.execute("UPDATE schedules SET last_checked_at=?,last_outcome=? WHERE task_id=? AND epoch=(SELECT json_extract(payload,'$.epoch') FROM events WHERE id=? AND kind='scheduled')",params![now_ms(),outcome,tid,origin])?;
+        c.execute("UPDATE schedules SET last_checked_at=?,last_outcome=? WHERE task_id=? AND (id,epoch)=(SELECT json_extract(payload,'$.schedule_id'),json_extract(payload,'$.epoch') FROM events WHERE id=? AND kind IN('scheduled','schedule_execute'))",params![now_ms(),outcome,tid,origin])?;
         if outcome == "unchanged" {
             return settle_result_event(c, xid);
         }
@@ -357,5 +368,68 @@ pub(super) fn maybe_deliver(c: Db<'_>, x: &Value) -> Result<()> {
     } else {
         enqueue_result(c, x)?;
     }
+    Ok(())
+}
+
+impl Store {
+    pub(crate) fn command_started(&mut self, xid: &str) -> Result<()> {
+        let c = self.conn.transaction()?;
+        ensure!(c.execute("UPDATE executions SET dispatch_status='accepted',execution_status='running',delivery_status='not_applicable' WHERE id=? AND dispatch_origin='command' AND native_operation_id IS NOT NULL AND dispatch_status='prepared'",[xid])?==1,"command reservation changed");
+        c.execute("UPDATE assignments SET state='active',updated_at=? WHERE id=(SELECT assignment_id FROM executions WHERE id=?)",params![now_ms(),xid])?;
+        set_command_task(&c, xid)?;
+        c.commit()?;
+        Ok(())
+    }
+    /// Only the locally owned command runner calls this, never a model tool.
+    pub(crate) fn command_settled(
+        &mut self,
+        xid: &str,
+        status: &str,
+        details: &Value,
+    ) -> Result<()> {
+        enum_in(status, "completed failed cancelled not_executed")?;
+        let c = self.conn.transaction()?;
+        let x = one(
+            &c,
+            "SELECT * FROM executions WHERE id=? AND dispatch_origin='command' AND native_operation_id IS NOT NULL",
+            [xid],
+        )?;
+        if is_terminal(&x) {
+            return Ok(());
+        }
+        ensure!(
+            matches!(opt(&x, "dispatch_status"), Some("prepared" | "accepted")),
+            "command execution already uncertain"
+        );
+        let ts = now_ms();
+        let rid = id();
+        let kind = if status == "completed" {
+            "ready"
+        } else {
+            "failed"
+        };
+        let summary = format!(
+            "Registered command {status} (exit code {})",
+            details["exit_code"]
+        );
+        c.execute("UPDATE executions SET dispatch_status='accepted',execution_status=?2,delivery_status='not_applicable',settled_at=?3 WHERE id=?1",params![xid,status,ts])?;
+        c.execute(
+            "UPDATE assignments SET state='ended',updated_at=? WHERE id=?",
+            (ts, s(&x, "assignment_id")?),
+        )?;
+        set_command_task(&c, xid)?;
+        c.execute("INSERT INTO reports(id,task_id,execution_id,task_revision,source_event_id,kind,summary,evidence,details,created_at) VALUES(?,?,?,?,?,?,?,'[]',?,?)",params![rid,opt(&x,"task_id"),xid,x["task_revision"].as_i64(),s(&x,"origin_event_id")?,kind,summary,details.to_string(),ts])?;
+        let updated = one(&c, "SELECT * FROM executions WHERE id=?", [xid])?;
+        if applicable(&c, &updated)? && kind == "ready" {
+            c.execute("UPDATE tasks SET candidate_report_id=?,status=CASE WHEN kind='deliverable' THEN 'review' ELSE status END,updated_at=? WHERE current_execution_id=?",params![rid,ts,xid])?;
+        }
+        maybe_deliver(&c, &updated)?;
+        tasks::settle_monitoring(&c, opt(&x, "task_id"))?;
+        c.commit()?;
+        Ok(())
+    }
+}
+fn set_command_task(c: Db<'_>, xid: &str) -> Result<()> {
+    c.execute("UPDATE tasks SET current_execution_id=?1,candidate_report_id=CASE WHEN current_execution_id IS ?1 THEN candidate_report_id ELSE NULL END,status=CASE WHEN current_execution_id IS ?1 THEN status ELSE 'in_progress' END,updated_at=?2 WHERE id=(SELECT task_id FROM executions WHERE id=?1) AND revision=(SELECT task_revision FROM executions WHERE id=?1) AND status NOT IN('done','cancelled') AND (current_execution_id IS NULL OR (SELECT rowid FROM executions WHERE id=current_execution_id)<=(SELECT rowid FROM executions WHERE id=?1))",params![xid,now_ms()])?;
     Ok(())
 }

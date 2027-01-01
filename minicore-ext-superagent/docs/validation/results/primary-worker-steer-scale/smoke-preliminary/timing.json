@@ -1,0 +1,265 @@
+{
+  "explicit_send_attempts": 28,
+  "successful_correlated": 28,
+  "missing_trace_markers": [],
+  "wrong_targets": [],
+  "unmatched_replies": [],
+  "per_pair_order_errors": [],
+  "rejected_negative_sends": 0,
+  "subscription_push_count": 2256,
+  "matched_subscription_push_count": 231,
+  "subscription_resync_count": 0,
+  "sender_receipt_observed_after_destination_input": 3,
+  "queue_counts": {
+    "next-step": 28
+  },
+  "direction_timing": {
+    "primary_to_member": {
+      "emit_to_host_accept": {
+        "n": 8,
+        "p50": 40.097,
+        "p95": 42.812,
+        "p99": 42.812,
+        "max": 42.812,
+        "min": 36.065
+      },
+      "accept_to_bind": {
+        "n": 8,
+        "p50": 702.872,
+        "p95": 823.82,
+        "p99": 823.82,
+        "max": 823.82,
+        "min": 584.525
+      },
+      "bind_to_first_model_input": {
+        "n": 8,
+        "p50": 20.944,
+        "p95": 46.491,
+        "p99": 46.491,
+        "max": 46.491,
+        "min": 10.86
+      },
+      "emit_to_first_model_input": {
+        "n": 8,
+        "p50": 765.075,
+        "p95": 910.696,
+        "p99": 910.696,
+        "max": 910.696,
+        "min": 634.9
+      },
+      "emit_to_sender_receipt_observed": {
+        "n": 8,
+        "p50": 54.682,
+        "p95": 63.446,
+        "p99": 63.446,
+        "max": 63.446,
+        "min": 44.522
+      }
+    },
+    "router_to_primary": {
+      "emit_to_host_accept": {
+        "n": 2,
+        "p50": 16.049,
+        "p95": 18.866,
+        "p99": 18.866,
+        "max": 18.866,
+        "min": 13.231
+      },
+      "accept_to_bind": {
+        "n": 2,
+        "p50": 241.712,
+        "p95": 332.104,
+        "p99": 332.104,
+        "max": 332.104,
+        "min": 151.319
+      },
+      "bind_to_first_model_input": {
+        "n": 2,
+        "p50": 16.566,
+        "p95": 18.985,
+        "p99": 18.985,
+        "max": 18.985,
+        "min": 14.147
+      },
+      "emit_to_first_model_input": {
+        "n": 2,
+        "p50": 274.326,
+        "p95": 369.955,
+        "p99": 369.955,
+        "max": 369.955,
+        "min": 178.697
+      },
+      "emit_to_sender_receipt_observed": {
+        "n": 2,
+        "p50": 44.46,
+        "p95": 51.834,
+        "p99": 51.834,
+        "max": 51.834,
+        "min": 37.086
+      }
+    },
+    "member_to_member": {
+      "emit_to_host_accept": {
+        "n": 8,
+        "p50": 122.323,
+        "p95": 338.197,
+        "p99": 338.197,
+        "max": 338.197,
+        "min": 85.151
+      },
+      "accept_to_bind": {
+        "n": 8,
+        "p50": 68.757,
+        "p95": 179.577,
+        "p99": 179.577,
+        "max": 179.577,
+        "min": 3.051
+      },
+      "bind_to_first_model_input": {
+        "n": 8,
+        "p50": 18.808,
+        "p95": 137.503,
+        "p99": 137.503,
+        "max": 137.503,
+        "min": 10.883
+      },
+      "emit_to_first_model_input": {
+        "n": 8,
+        "p50": 247.691,
+        "p95": 481.323,
+        "p99": 481.323,
+        "max": 481.323,
+        "min": 112.397
+      },
+      "emit_to_sender_receipt_observed": {
+        "n": 8,
+        "p50": 148.097,
+        "p95": 356.933,
+        "p99": 356.933,
+        "max": 356.933,
+        "min": 111.436
+      }
+    },
+    "member_to_primary": {
+      "emit_to_host_accept": {
+        "n": 8,
+        "p50": 104.046,
+        "p95": 381.221,
+        "p99": 381.221,
+        "max": 381.221,
+        "min": 57.34
+      },
+      "accept_to_bind": {
+        "n": 8,
+        "p50": 259.955,
+        "p95": 402.456,
+        "p99": 402.456,
+        "max": 402.456,
+        "min": 12.398
+      },
+      "bind_to_first_model_input": {
+        "n": 8,
+        "p50": 27.706,
+        "p95": 60.706,
+        "p99": 60.706,
+        "max": 60.706,
+        "min": 14.567
+      },
+      "emit_to_first_model_input": {
+        "n": 8,
+        "p50": 444.697,
+        "p95": 625.858,
+        "p99": 625.858,
+        "max": 625.858,
+        "min": 265.198
+      },
+      "emit_to_sender_receipt_observed": {
+        "n": 8,
+        "p50": 250.695,
+        "p95": 431.843,
+        "p99": 431.843,
+        "max": 431.843,
+        "min": 131.328
+      }
+    },
+    "primary_to_router": {
+      "emit_to_host_accept": {
+        "n": 2,
+        "p50": 105.928,
+        "p95": 118.924,
+        "p99": 118.924,
+        "max": 118.924,
+        "min": 92.931
+      },
+      "accept_to_bind": {
+        "n": 2,
+        "p50": 265.757,
+        "p95": 313.613,
+        "p99": 313.613,
+        "max": 313.613,
+        "min": 217.901
+      },
+      "bind_to_first_model_input": {
+        "n": 2,
+        "p50": 21.343,
+        "p95": 21.383,
+        "p99": 21.383,
+        "max": 21.383,
+        "min": 21.304
+      },
+      "emit_to_first_model_input": {
+        "n": 2,
+        "p50": 393.029,
+        "p95": 427.927,
+        "p99": 427.927,
+        "max": 427.927,
+        "min": 358.13
+      },
+      "emit_to_sender_receipt_observed": {
+        "n": 2,
+        "p50": 246.796,
+        "p95": 359.479,
+        "p99": 359.479,
+        "max": 359.479,
+        "min": 134.112
+      }
+    }
+  },
+  "roundtrip_by_request_direction": {
+    "primary_to_member": {
+      "n": 8,
+      "p50": 1331.385,
+      "p95": 1491.612,
+      "p99": 1491.612,
+      "max": 1491.612,
+      "min": 1129.667
+    },
+    "router_to_primary": {
+      "n": 2,
+      "p50": 667.501,
+      "p95": 728.241,
+      "p99": 728.241,
+      "max": 728.241,
+      "min": 606.762
+    },
+    "member_to_member": {
+      "n": 4,
+      "p50": 966.873,
+      "p95": 1066.489,
+      "p99": 1066.489,
+      "max": 1066.489,
+      "min": 884.458
+    }
+  },
+  "all_roundtrip": {
+    "n": 14,
+    "p50": 1180.011,
+    "p95": 1491.612,
+    "p99": 1491.612,
+    "max": 1491.612,
+    "min": 606.762
+  },
+  "replies_correlated": 14,
+  "all_collaboration_explicit_sends_mode": "steer",
+  "intentional_barriers_in_model_delivery_latency": true
+}

@@ -1,0 +1,82 @@
+{
+  "core_correlated": 1022,
+  "requests": 511,
+  "replies": 511,
+  "unmatched": [],
+  "scripted_text_checks": 511,
+  "scripted_text_errors": [],
+  "queue_counts": {
+    "next-step": 1022
+  },
+  "relations": {
+    "parent": 365,
+    "peer": 292,
+    "child": 365
+  },
+  "same_recipient_queue_groups": 219,
+  "order_inversions": [],
+  "issued_to_accepted_ms": {
+    "n": 1022,
+    "min": 9.209,
+    "p50": 134.533,
+    "p95": 414.439,
+    "p99": 620.955,
+    "max": 726.888
+  },
+  "issued_to_ack_observed_ms": {
+    "n": 1022,
+    "min": 16.543,
+    "p50": 175.587,
+    "p95": 715.663,
+    "p99": 1185.879,
+    "max": 2173.045
+  },
+  "issued_to_recipient_model_ms": {
+    "n": 1022,
+    "min": 20.293,
+    "p50": 784.909,
+    "p95": 4443.937,
+    "p99": 4943.3,
+    "max": 5298.078
+  },
+  "request_to_reply_model_ms": {
+    "n": 511,
+    "min": 126.232,
+    "p50": 3306.274,
+    "p95": 5441.876,
+    "p99": 6018.209,
+    "max": 6349.162
+  },
+  "recipient_input_before_sender_observed_ack": 42,
+  "observer_missing": [],
+  "denied_attempts": [],
+  "incomplete_attempts": [],
+  "all_attempts": 1022,
+  "clock": "Diagnostic session.input_accepted log timestamp, same VM UTC wall clock, not exact native received_at; independent exact event timestamp recomputation separately below.",
+  "exact_host_timestamps": {
+    "issued_to_received_at_ms": {
+      "n": 1022,
+      "min": 8.936,
+      "p50": 133.262,
+      "p95": 411.226,
+      "p99": 620.757,
+      "max": 726.052
+    },
+    "received_at_to_recorded_bound_ms": {
+      "n": 1022,
+      "min": 0.295,
+      "p50": 326.97,
+      "p95": 4208.772,
+      "p99": 4794.846,
+      "max": 5098.137
+    },
+    "recorded_bound_to_actual_model_input_ms": {
+      "n": 1022,
+      "min": 2.701,
+      "p50": 19.021,
+      "p95": 101.117,
+      "p99": 1042.147,
+      "max": 2061.841
+    }
+  }
+}

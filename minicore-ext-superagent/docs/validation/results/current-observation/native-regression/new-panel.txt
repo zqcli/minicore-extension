@@ -1,0 +1,22 @@
+[
+  {
+    "size": "120x35",
+    "theme": "dark",
+    "entry": "/superagent:ui:chat",
+    "active_native_worker": "A1",
+    "executor_keyboard": "Ctrl+E",
+    "draft_restored_not_sent": true,
+    "native_f6": true,
+    "backend": "real embedded Host & actual role, scripted model"
+  },
+  {
+    "size": "64x22",
+    "theme": "light",
+    "entry": "/superagent:ui:chat",
+    "active_native_worker": "A1",
+    "executor_keyboard": "Ctrl+E",
+    "draft_restored_not_sent": true,
+    "native_f6": true,
+    "backend": "real embedded Host & actual role, scripted model"
+  }
+]

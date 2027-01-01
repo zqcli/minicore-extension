@@ -1,0 +1,35 @@
+{
+  "key": "sa-member",
+  "name": "Super-agent Worker member",
+  "role": "sa-member",
+  "session_defaults": {
+    "model": "REPLACE_WITH_CONFIGURED_NATIVE_MODEL",
+    "tools": [
+      {
+        "name": "read"
+      },
+      {
+        "name": "write"
+      },
+      {
+        "name": "edit"
+      },
+      {
+        "name": "apply_patch"
+      },
+      {
+        "name": "bash"
+      },
+      {
+        "name": "agent"
+      }
+    ],
+    "execution": {
+      "approval": "ask"
+    },
+    "workspace": {
+      "path": "/absolute/path/to/an/existing/project-workspace"
+    },
+    "web_search": "off"
+  }
+}

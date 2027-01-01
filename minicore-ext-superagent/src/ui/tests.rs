@@ -115,6 +115,14 @@ fn compact_and_wide_views_use_real_counts_and_no_fabricated_usage() {
     }
 }
 #[test]
+fn host_ready_does_not_imply_observation_freshness() {
+    let mut a = app();
+    a.status = Some(json!({"host_ready":true,"observation_ready":false}));
+    assert!(shot(&mut a, 120, 35, Styles::of(Palette::dark())).contains("Host ready · view stale"));
+    a.status = Some(json!({"host_ready":true,"observation_ready":true}));
+    assert!(!shot(&mut a, 120, 35, Styles::of(Palette::dark())).contains("view stale"));
+}
+#[test]
 fn save_and_restore_unconfirmed_drafts_without_caching_chat() {
     let tmp = tempfile::tempdir().unwrap();
     let path = tmp.path().join("panel.json");
@@ -461,4 +469,113 @@ fn retirement_proposal_and_unknown_release_are_exact_explicit_confirmations() {
         call.params,
         json!({"execution_id":"old-exec","confirm":true})
     );
+}
+
+#[test]
+fn task_timer_controls_select_and_pin_one_row_not_the_replacement_or_whole_task() {
+    let mut a = app();
+    a.enter(View::Detail("task".into()));
+    let mut rows = vec![
+        json!({"id":"backup","epoch":3,"enabled":1,"spec":r#"{"mode":"interval","interval_seconds":300}"#,"actions":["pause_schedule","stop_schedule"]}),
+        json!({"id":"brief","epoch":9,"enabled":1,"spec":r#"{"mode":"daily","local_time":"09:00","timezone":"Asia/Shanghai"}"#,"actions":["pause_schedule","stop_schedule"]}),
+        json!({"id":"audit","epoch":5,"enabled":0,"spec":r#"{"mode":"weekly","weekday":5,"local_time":"17:00","timezone":"Asia/Shanghai"}"#,"actions":["resume_schedule"]}),
+        json!({"id":"ended","end_requested":1,"epoch":12,"spec":r#"{"mode":"once","at":1000}"#,"actions":[]}),
+    ];
+    a.p.detail = json!({"revision":4,"schedules":rows,"actions":["pause_schedule","resume_schedule","stop_schedule","end_monitoring","cancel"]});
+    let s = Styles::of(Palette::dark());
+    let screen = shot(&mut a, 112, 32, s);
+    for part in [
+        "SCHEDULES (4)",
+        "#backup · Every 300s · active",
+        "#brief · Daily 09:00 Asia/Shanghai",
+        "#audit · Weekly Fri",
+        "#ended · Once",
+    ] {
+        assert!(screen.contains(part), "{screen}");
+    }
+
+    a.key(key(K::Char('a'), M::NONE));
+    let Some(Overlay::Menu(menu, _)) = &a.overlay else {
+        panic!("expected task actions")
+    };
+    let idx = menu
+        .iter()
+        .position(|v| v.title() == "Pause a schedule…")
+        .unwrap();
+    a.menu_click(idx);
+    let Some(Overlay::Menu(menu, _)) = &a.overlay else {
+        panic!("expected timer picker")
+    };
+    assert_eq!(menu.len(), 2); // stopped/ended rows have no pause action
+    a.key(key(K::Down, M::NONE));
+    rows.reverse();
+    rows[2]["epoch"] = json!(10);
+    a.p.detail["schedules"] = json!(rows);
+    a.p.detail["revision"] = json!(8);
+    a.key(key(K::Enter, M::NONE));
+    assert!(shot(&mut a, 112, 32, s).contains("Schedule: brief"));
+    a.key(key(K::Enter, M::NONE));
+    let sent = a.calls.last().unwrap();
+    assert_eq!(sent.method, "task_action");
+    assert_eq!(sent.params["expected_epoch"], 9);
+    assert_eq!(sent.params["expected_revision"], 4);
+    assert_eq!(sent.params["schedule_id"], "brief");
+    assert_eq!(sent.params["task_id"], "task");
+    assert!(sent.params["operation_id"].is_string());
+    for (action, want, count) in [
+        ("resume_schedule", "audit", 1),
+        ("stop_schedule", "brief", 2),
+    ] {
+        a.action(Act::Command(action.into()));
+        let Some(Overlay::Menu(menu, _)) = &a.overlay else {
+            panic!("expected timer picker")
+        };
+        assert_eq!(menu.len(), count);
+        a.menu_click(0);
+        let Some(Overlay::Confirm(_, c)) = &a.overlay else {
+            panic!("confirmation missing")
+        };
+        assert_eq!(c.params["schedule_id"], want);
+        assert_eq!(c.params["action"], action);
+    }
+    for action in ["end_monitoring", "cancel"] {
+        a.action(Act::Command(action.into()));
+        let Some(Overlay::Confirm(_, c)) = &a.overlay else {
+            panic!("confirmation missing")
+        };
+        assert_eq!(c.params["task_id"], "task");
+        assert!(c.params.get("schedule_id").is_none() && c.params.get("expected_epoch").is_none());
+    }
+}
+
+#[test]
+fn long_schedule_picker_scrolls_and_mouse_hit_matches_visible_row() {
+    let mut a = app();
+    a.enter(View::Detail("task".into()));
+    a.p.detail = json!({"revision":3,"schedules":(0..30).map(|n|json!({"id":format!("timer{n:02}"),"spec":r#"{"mode":"interval","interval_seconds":60}"#,"epoch":1,"actions":["pause_schedule"]})).collect::<Vec<_>>()});
+    a.action(Act::Command("pause_schedule".into()));
+    for _ in 0..25 {
+        a.key(key(K::Down, M::NONE));
+    }
+    let mut t = Terminal::new(TestBackend::new(60, 14)).unwrap();
+    let mut paint = Paint::default();
+    t.draw(|f| paint.draw(f, &mut a, Styles::of(Palette::dark())))
+        .unwrap();
+    let (r, idx) = paint
+        .hits
+        .iter()
+        .find_map(|(r, hit)| match hit {
+            Hit::Menu(i) if *i == 25 => Some((*r, *i)),
+            _ => None,
+        })
+        .unwrap();
+    let line = (r.x..r.right())
+        .map(|x| t.backend().buffer()[(x, r.y)].symbol())
+        .collect::<String>();
+    assert!(line.contains("› pause #timer25"), "{line}");
+    a.menu_click(idx);
+    let Some(Overlay::Confirm(_, call)) = a.overlay else {
+        panic!("expected exact target confirmation")
+    };
+    assert_eq!(call.params["schedule_id"], "timer25");
 }

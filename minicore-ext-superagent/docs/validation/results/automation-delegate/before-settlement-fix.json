@@ -1,0 +1,225 @@
+{
+  "host_commit": "7013698",
+  "extension_production_commit": "9bd6790",
+  "fixture_commits": [
+    "f02c66c",
+    "fd2425d",
+    "1c6f178",
+    "85336e5",
+    "b7956e1"
+  ],
+  "binary_sha256": {
+    "minicore-host": "bbca62439213c4b079886123bcdd2a5ee774d95efc1ba0ea678e92b66208f695",
+    "minicore-ext-superagent": "b3551caa93720fef3b55f619729c935ee77e6bf36813993cf3e7624b0e1c0164"
+  },
+  "binary_sha256_after": {
+    "minicore-host": "bbca62439213c4b079886123bcdd2a5ee774d95efc1ba0ea678e92b66208f695",
+    "minicore-ext-superagent": "b3551caa93720fef3b55f619729c935ee77e6bf36813993cf3e7624b0e1c0164"
+  },
+  "inference_boundary": "Real unmodified-by-fixtures local executable and transport; deterministic synthetic model inputs; not live model quality.",
+  "runs": [
+    {
+      "case": "worker_helper",
+      "returncode": 0,
+      "elapsed_seconds": 1,
+      "raw_output": "{\"router_dispatch_toolcalls\": 2, \"router_native_launch_toolcalls\": 0, \"real_host\": \"0.28.0\", \"native_actions\": [\"turn.delegate(existing)\", \"turn.delegate(create)\", \"agent.send(follow_up)\"], \"executions\": [{\"kind\": \"helper\", \"target_session_id\": \"5ag4r2y5btrhq0hke7pa\", \"execution_status\": \"completed\", \"delivery_status\": \"accepted\", \"task_message_id\": \"nad78sfza18mt1dses8d\", \"execution_turn_id\": \"5kckzcfya6xsdftg6nh0\", \"id\": \"d8a038f02dcac4d2bc77acc94d6eb574\"}, {\"kind\": \"worker\", \"target_session_id\": \"hjq5ar95sssymanxs4yw\", \"execution_status\": \"completed\", \"delivery_status\": \"accepted\", \"task_message_id\": \"7hn1jz0r58mnywhb1ffn\", \"execution_turn_id\": \"ryskbm156g8atyz45qhk\", \"id\": \"5ffc28db8a08e22c0e9449f9d14e44c2\"}], \"reports\": [[\"helper_result\", \"Peer accepted evidence check\"], [\"ready\", \"Verified project output\"]], \"peer_received\": true, \"private_mixed_input_absent\": true, \"inspect_readonly\": true, \"inference\": \"scripted local provider\"}\n"
+    },
+    {
+      "case": "native_provenance_duplicate_bypass",
+      "returncode": 0,
+      "elapsed_seconds": 2,
+      "raw_output": "{\n  \"boundary\": \"real Host native agent tool + Extension; scripted inference\",\n  \"actions\": {\n    \"delegate\": true,\n    \"dispatch_idempotent\": true,\n    \"router_native_delegate_blocked\": true,\n    \"create\": true,\n    \"router_native_create_blocked\": true,\n    \"inspect\": true,\n    \"send\": true,\n    \"wait\": true,\n    \"control\": true,\n    \"unowned_target_refused\": true\n  },\n  \"native_origins_verified\": true,\n  \"actual_delegations\": 2,\n  \"unrelated_session_unchanged\": true,\n  \"model_bound_role_checks\": {\n    \"router\": {\n      \"native_tags\": [\n        \"host_instructions\",\n        \"role_instructions\",\n        \"session_context\",\n        \"subagent_protocol\"\n      ],\n      \"complete_shipped_role_in_system\": true\n    },\n    \"worker\": {\n      \"native_tags\": [\n        \"host_instructions\",\n        \"role_instructions\",\n        \"session_context\",\n        \"subagent_protocol\"\n      ],\n      \"complete_shipped_role_in_system\": true\n    },\n    \"helper\": {\n      \"native_tags\": [\n        \"host_instructions\",\n        \"role_instructions\",\n        \"session_context\",\n        \"subagent_protocol\"\n      ],\n      \"complete_shipped_role_in_system\": true\n    }\n  }\n}\n"
+    },
+    {
+      "case": "approvals_denied",
+      "returncode": 0,
+      "elapsed_seconds": 1,
+      "raw_output": "{\"case\": \"deny\", \"original_dispatch_approval\": 1, \"second_native_agent_approval\": 0, \"native_delegations\": 0, \"preapproval_assignments\": 0, \"preapproval_executions\": 0, \"preapproval_new_worker_sessions\": 0, \"actual_operator_interactions\": [[\"superagent_inbox\", \"allow_once\"], [\"superagent_task\", \"allow_once\"], [\"superagent_assign\", \"deny\"]], \"inference\": \"scripted local provider, real Host interaction.answer\"}\n"
+    },
+    {
+      "case": "approvals_allowed",
+      "returncode": 0,
+      "elapsed_seconds": 1,
+      "raw_output": "{\"case\": \"allow_once\", \"original_dispatch_approval\": 1, \"second_native_agent_approval\": 0, \"native_delegations\": 1, \"preapproval_assignments\": 0, \"preapproval_executions\": 0, \"preapproval_new_worker_sessions\": 0, \"actual_operator_interactions\": [[\"superagent_inbox\", \"allow_once\"], [\"superagent_task\", \"allow_once\"], [\"superagent_assign\", \"allow_once\"], [\"superagent_inbox\", \"allow_once\"]], \"inference\": \"scripted local provider, real Host interaction.answer\"}\n"
+    },
+    {
+      "case": "callback_fences",
+      "returncode": 0,
+      "elapsed_seconds": 2,
+      "raw_output": "{\"duplicate_invocation_rejected\": true, \"forged_invocation_rejected\": true, \"completed_invocation_rejected\": true, \"operator_api_rejected\": true, \"native_delegations\": 1}\n"
+    },
+    {
+      "case": "queued_stop",
+      "returncode": 0,
+      "elapsed_seconds": 1,
+      "raw_output": "{\"real_host\": \"0.28.0\", \"queued_stop\": \"recorded before delegated Turn, then exact cancelled\", \"prior_unrelated_turn\": \"completed\", \"duplicate_request\": \"single receipt\"}\n"
+    },
+    {
+      "case": "closed_target",
+      "returncode": 1,
+      "elapsed_seconds": 1,
+      "raw_output": "Traceback (most recent call last):\n  File \"/PATH/TO/LOCAL/WORKSPACE/minicore-extension-superagent-v21/minicore-ext-superagent/tests/fixtures/host_executor_e2e.py\", line 441, in <module>\n    with tempfile.TemporaryDirectory() as d:run(a,Path(d))\n                                            ^^^^^^^^^^^^^^\n  File \"/PATH/TO/LOCAL/WORKSPACE/minicore-extension-superagent-v21/minicore-ext-superagent/tests/fixtures/host_executor_e2e.py\", line 325, in run\n    assert close['result']['lifecycle']=='closed',close\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'host_id': 'ebqa6ksgt5ptjvja0rv2', 'host_incarnation': 'dpb8m8b74w4f2q557gpe', 'operation_id': '8cn0p5qzmm9vgw4bsz07', 'agent_id': '0xsrj955r7p6ja5dvxsq', 'session_id': 'q88j65yfh3n3a8n8jdts', 'result': {'lifecycle': 'closing', 'controller_revision': 3}}\n"
+    },
+    {
+      "case": "lost_receipt",
+      "returncode": 0,
+      "elapsed_seconds": 12,
+      "raw_output": "{\"actual_host_receipt_dropped\": true, \"receipt_reconciled\": true, \"dispatch_replayed_same_execution\": true, \"native_delegations\": 1}\n"
+    },
+    {
+      "case": "reuse",
+      "returncode": 0,
+      "elapsed_seconds": 1,
+      "raw_output": "{\"real_host\": \"0.28.0\", \"one_persistent_worker\": true, \"same_task\": true, \"distinct_delegations_and_turns\": 2}\n"
+    },
+    {
+      "case": "peer_matrix",
+      "returncode": 0,
+      "elapsed_seconds": 1,
+      "raw_output": "{\"real_host\": \"0.28.0\", \"active_workers\": 2, \"active_helpers\": 2, \"native_directed_sends\": 12, \"read_back_by_target\": 12, \"mixed_source_input_not_forwarded\": true, \"router_dispatch_toolcalls\": 4, \"router_native_launch_toolcalls\": 0}\n"
+    },
+    {
+      "case": "native_ask",
+      "returncode": 0,
+      "elapsed_seconds": 2,
+      "raw_output": "{\"real_host\": \"0.28.0\", \"native_ask\": \"pending\\u2192operator deny\\u2192Host toolcall denied\", \"input_retained\": true, \"inference\": \"scripted local provider\"}\n"
+    },
+    {
+      "case": "missing_turn",
+      "returncode": 0,
+      "elapsed_seconds": 1,
+      "raw_output": "{\"previous_claim\": \"unresolved, not replayed\", \"new_input\": \"handled once\", \"native_host\": true, \"historical_claim\": \"offline seed\", \"inference\": \"scripted\"}\n"
+    },
+    {
+      "case": "maintenance",
+      "returncode": 0,
+      "elapsed_seconds": 7,
+      "raw_output": "{\n  \"inference\": \"scripted local provider; not model quality\",\n  \"test_boundary\": \"real native Host, Extension, IPC, SQLite and Markdown\",\n  \"empty_maintenance_no_model_or_md\": true,\n  \"ingress_ms_while_worker_active\": 2.16,\n  \"progress_committed_before_worker_finished\": true,\n  \"same_project_reused_and_other_project_clean\": true,\n  \"correct_forget_restart_model_bound_clean\": true,\n  \"inflight_invalidated_batch_no_saved_candidate\": true,\n  \"maintenance_observations\": [\n    {\n      \"section\": \"A1\",\n      \"batch\": \"13ba156c32f2b21f324daab3016227ec\",\n      \"present_fixture_labels\": [\n        \"A1\"\n      ]\n    },\n    {\n      \"section\": \"A1\",\n      \"batch\": \"13ba156c32f2b21f324daab3016227ec\",\n      \"present_fixture_labels\": [\n        \"A1\"\n      ]\n    },\n    {\n      \"section\": \"A1\",\n      \"batch\": \"13ba156c32f2b21f324daab3016227ec\",\n      \"present_fixture_labels\": [\n        \"A1\"\n      ]\n    },\n    {\n      \"section\": \"A2\",\n      \"batch\": \"38a3f90d1076764e9cc7f58521632842\",\n      \"present_fixture_labels\": [\n        \"A1\",\n        \"A2\"\n      ]\n    },\n    {\n      \"section\": \"A2\",\n      \"batch\": \"38a3f90d1076764e9cc7f58521632842\",\n      \"present_fixture_labels\": [\n        \"A1\",\n        \"A2\"\n      ]\n    },\n    {\n      \"section\": \"A2\",\n      \"batch\": \"38a3f90d1076764e9cc7f58521632842\",\n      \"present_fixture_labels\": [\n        \"A1\",\n        \"A2\"\n      ]\n    },\n    {\n      \"section\": \"B1\",\n      \"batch\": \"1d28e2982a3119b80e89c4d207eec87d\",\n      \"present_fixture_labels\": [\n        \"B1\"\n      ]\n    },\n    {\n      \"section\": \"B1\",\n      \"batch\": \"1d28e2982a3119b80e89c4d207eec87d\",\n      \"present_fixture_labels\": [\n        \"B1\"\n      ]\n    },\n    {\n      \"section\": \"B1\",\n      \"batch\": \"1d28e2982a3119b80e89c4d207eec87d\",\n      \"present_fixture_labels\": [\n        \"B1\"\n      ]\n    },\n    {\n      \"section\": \"A3\",\n      \"batch\": \"3ec1253a75b02a819fe887f82e9e5f1a\",\n      \"present_fixture_labels\": [\n        \"A3\"\n      ]\n    },\n    {\n      \"section\": \"A3\",\n      \"batch\": \"3ec1253a75b02a819fe887f82e9e5f1a\",\n      \"present_fixture_labels\": [\n        \"A3\"\n      ]\n    },\n    {\n      \"section\": \"A3\",\n      \"batch\": \"3ec1253a75b02a819fe887f82e9e5f1a\",\n      \"present_fixture_labels\": [\n        \"A3\"\n      ]\n    },\n    {\n      \"section\": \"A4\",\n      \"batch\": \"d28062c73d234bb4933f9f6ad2e7c62f\",\n      \"present_fixture_labels\": [\n        \"A3\",\n        \"A4\"\n      ]\n    },\n    {\n      \"section\": \"A4\",\n      \"batch\": \"d28062c73d234bb4933f9f6ad2e7c62f\",\n      \"present_fixture_labels\": [\n        \"A3\",\n        \"A4\"\n      ]\n    },\n    {\n      \"section\": \"A4\",\n      \"batch\": \"d28062c73d234bb4933f9f6ad2e7c62f\",\n      \"present_fixture_labels\": [\n        \"A3\",\n        \"A4\"\n      ]\n    },\n    {\n      \"section\": \"A5\",\n      \"batch\": \"d81879ab584a1019c7ae766aa04f234e\",\n      \"present_fixture_labels\": [\n        \"A3\",\n        \"A4\",\n        \"A5\"\n      ]\n    },\n    {\n      \"section\": \"A5\",\n      \"batch\": \"d81879ab584a1019c7ae766aa04f234e\",\n      \"present_fixture_labels\": [\n        \"A3\",\n        \"A4\",\n        \"A5\"\n      ]\n    },\n    {\n      \"section\": \"A5\",\n      \"batch\": \"d81879ab584a1019c7ae766aa04f234e\",\n      \"present_fixture_labels\": [\n        \"A3\",\n        \"A4\",\n        \"A5\"\n      ]\n    }\n  ],\n  \"session_by_section\": {\n    \"A1\": \"wz9t7m8dstc77fqv1ztc\",\n    \"A2\": \"wz9t7m8dstc77fqv1ztc\",\n    \"B1\": \"ydngfhtvbercfstn3mb5\",\n    \"A3\": \"cr0xhywfgp2bhzhx8gsf\",\n    \"A4\": \"cr0xhywfgp2bhzhx8gsf\"\n  },\n  \"progress_after_restart\": 6,\n  \"explicit_and_omitted_custom_root_stay_suggest\": true,\n  \"model_bound_role_checks\": {\n    \"router\": {\n      \"native_tags\": [\n        \"host_instructions\",\n        \"role_instructions\",\n        \"session_context\",\n        \"subagent_protocol\"\n      ],\n      \"complete_shipped_role_in_system\": true\n    },\n    \"worker\": {\n      \"native_tags\": [\n        \"host_instructions\",\n        \"role_instructions\",\n        \"session_context\",\n        \"subagent_protocol\"\n      ],\n      \"complete_shipped_role_in_system\": true\n    },\n    \"maintenance\": {\n      \"native_tags\": [\n        \"host_instructions\",\n        \"role_instructions\"\n      ],\n      \"complete_shipped_role_in_system\": true\n    }\n  }\n}\n"
+    },
+    {
+      "case": "knowledge_native",
+      "returncode": 0,
+      "elapsed_seconds": 5,
+      "raw_output": "{\"approval\": \"auto\", \"actual_host\": \"v0.28.0\", \"inference\": \"scripted local single slot\", \"native_maintenance\": [\"persistent create\", \"message.send\", \"recall\", \"propose_patch\", \"turn.result\", \"idle\"], \"operator_allow_once\": 0, \"foreground_receipt_ms\": [5.6, 3.0, 6.9], \"foreground_first_useful_ms\": [490.0, 541.2, 591.2], \"initial_project_result_ms\": 792.3, \"formal_report_recorded_to_visible_ms\": 256, \"simulated_nonpreemptible_ms\": 350, \"managed_md_searchable\": true}\n{\"approval\": \"ask\", \"actual_host\": \"v0.28.0\", \"inference\": \"scripted local single slot\", \"native_maintenance\": [\"persistent create\", \"message.send\", \"recall\", \"propose_patch\", \"turn.result\", \"idle\"], \"operator_allow_once\": 2, \"foreground_receipt_ms\": [4.7, 4.5, 4.0], \"foreground_first_useful_ms\": [528.2, 584.4, 685.9], \"initial_project_result_ms\": 410.9, \"formal_report_recorded_to_visible_ms\": 207, \"simulated_nonpreemptible_ms\": 350, \"managed_md_searchable\": true}\n"
+    },
+    {
+      "case": "closed_target_retry",
+      "returncode": 0,
+      "elapsed_seconds": null,
+      "raw_output": "{\"actual_target_closed_before_admission\": true, \"dispatch\": \"rejected\", \"same_receipt_on_replay\": true, \"native_delegations\": 0}\n"
+    },
+    {
+      "case": "interruption",
+      "returncode": 0,
+      "elapsed_seconds": 2,
+      "raw_output": "{\n  \"process_interruption\": \"SIGKILL of isolated Host during live worker model request\",\n  \"inference\": \"loopback scripted provider\",\n  \"persisted_before_crash\": [\n    \"report_id\",\n    \"task_id\",\n    \"execution_id\",\n    \"summary\",\n    \"evidence\",\n    \"next_step\",\n    \"native_turn_id\"\n  ],\n  \"exact_progress_survived\": true,\n  \"post_restart_execution_state\": [\n    \"running\",\n    \"not_applicable\",\n    \"unknown\"\n  ],\n  \"second_execution_rows\": 0,\n  \"false_final_answers\": 0,\n  \"unrelated_new_question_handled\": true,\n  \"not_tested\": \"No autonomous recovery or model resume decision is expected or claimed.\"\n}\n"
+    },
+    {
+      "case": "delivery_direct",
+      "returncode": 0,
+      "elapsed_seconds": 2,
+      "raw_output": "{\"case\": \"direct\", \"actual_native_execution\": \"completed/accepted\", \"final_count\": 1, \"stale_answer_published\": null, \"router_wakes\": 0, \"boundary\": \"scripted decisions; real Host/Extension/publication\"}\n"
+    },
+    {
+      "case": "delivery_unrelated",
+      "returncode": 0,
+      "elapsed_seconds": 2,
+      "raw_output": "{\"case\": \"unrelated\", \"actual_native_execution\": \"completed/accepted\", \"final_count\": 1, \"stale_answer_published\": null, \"router_wakes\": 0, \"boundary\": \"scripted decisions; real Host/Extension/publication\"}\n"
+    },
+    {
+      "case": "delivery_router_first",
+      "returncode": 0,
+      "elapsed_seconds": 2,
+      "raw_output": "{\"case\": \"router_first\", \"actual_native_execution\": \"completed/accepted\", \"final_count\": 1, \"stale_answer_published\": null, \"router_wakes\": 0, \"boundary\": \"scripted decisions; real Host/Extension/publication\"}\n"
+    },
+    {
+      "case": "delivery_correct",
+      "returncode": 1,
+      "elapsed_seconds": 2,
+      "raw_output": "Traceback (most recent call last):\n  File \"/PATH/TO/LOCAL/WORKSPACE/minicore-extension-superagent-v21/minicore-ext-superagent/tests/fixtures/next_version_delivery.py\", line 154, in <module>\n    with tempfile.TemporaryDirectory(prefix='sa-next-delivery-') as d: print(json.dumps(run(a,Path(d),m)),flush=True)\n                                                                                        ^^^^^^^^^^^^^^^^\n  File \"/PATH/TO/LOCAL/WORKSPACE/minicore-extension-superagent-v21/minicore-ext-superagent/tests/fixtures/next_version_delivery.py\", line 135, in run\n    assert len(srv.slow)==1,('corrected evidence must route to Router exactly once',srv.slow)\n           ^^^^^^^^^^^^^^^^\nAssertionError: ('corrected evidence must route to Router exactly once', [{'delivery_status': 'pending', 'execution_id': 'a75d1a8e187192088c14f532818f2754', 'execution_status': 'completed', 'report_available': False, 'report_id': None}, {'delivery_status': 'accepted', 'execution_id': 'a75d1a8e187192088c14f532818f2754', 'execution_status': 'completed', 'report_available': False, 'report_id': None}])\n"
+    },
+    {
+      "case": "delivery_forget",
+      "returncode": 0,
+      "elapsed_seconds": 2,
+      "raw_output": "{\"case\": \"forget\", \"actual_native_execution\": \"completed/accepted\", \"final_count\": 1, \"stale_answer_published\": false, \"router_wakes\": 1, \"boundary\": \"scripted decisions; real Host/Extension/publication\"}\n"
+    },
+    {
+      "case": "delivery_helper_edit",
+      "returncode": 0,
+      "elapsed_seconds": 2,
+      "raw_output": "{\"case\": \"helper_edit\", \"agent\": \"delegated Helper via real Host\", \"out_of_contract_denied\": [\"key\", \"value\", \"scope\", \"revision\"], \"bound_mutation_exact\": true, \"exact_target_forgotten_once\": true}\n"
+    },
+    {
+      "case": "delivery_no_grant",
+      "returncode": 0,
+      "elapsed_seconds": 2,
+      "raw_output": "{\"case\": \"no_grant\", \"native_helper_received_no_contract\": true, \"unapproved_mutation_rejected\": true}\n"
+    },
+    {
+      "case": "ingress_restart",
+      "returncode": 0,
+      "elapsed_seconds": 2,
+      "raw_output": "actual host/extension handshake; status fields: ['db', 'generation', 'host_id', 'host_incarnation', 'host_ready', 'queue', 'router', 'semantic_recall']\n{\"ingress_count\": 100, \"parallelism\": 8, \"ack_ms_p50\": 13.71, \"ack_ms_p95\": 26.5, \"ack_ms_max\": 33.32, \"reopened_events\": 100, \"provider\": \"disabled localhost\", \"scope\": \"native Host/Extension,IPC,ingress,idempotency,restart; not model quality or UI\"}\n"
+    },
+    {
+      "case": "scoped_hybrid",
+      "returncode": 0,
+      "elapsed_seconds": 4,
+      "raw_output": "{\n  \"foreground_mutations_ms\": 10.55,\n  \"late_old_vectors_absent\": true,\n  \"deleted_and_derivative_history_rejected\": true,\n  \"scope_gates\": [\n    {\n      \"selector\": {\n        \"scope\": \"work\"\n      },\n      \"encoder_called\": false,\n      \"error\": \"{'code': 'REQUEST_FAILED', 'message': 'semantic indexing not authorized for requested scope'}\"\n    },\n    {\n      \"selector\": {\n        \"scopes\": [\n          \"work\"\n        ]\n      },\n      \"encoder_called\": false,\n      \"error\": \"{'code': 'REQUEST_FAILED', 'message': 'semantic indexing not authorized for requested scopes'}\"\n    },\n    {\n      \"selector\": {\n        \"scopes\": [\n          \"owner\",\n          \"work\"\n        ]\n      },\n      \"encoder_called\": false,\n      \"error\": \"{'code': 'REQUEST_FAILED', 'message': 'semantic indexing not authorized for requested scopes'}\"\n    }\n  ],\n  \"default_scope_restricted\": true,\n  \"current_value_eventually_indexed\": true,\n  \"restart_discards_prior_model_and_scope\": true,\n  \"bad_dimensions_error\": \"{'code': 'REQUEST_FAILED', 'message': 'invalid embedding dimensions'}\",\n  \"bad_dimensions_index_rows\": 0,\n  \"host_sha256\": \"bbca62439213c4b079886123bcdd2a5ee774d95efc1ba0ea678e92b66208f695\",\n  \"extension_sha256\": \"b3551caa93720fef3b55f619729c935ee77e6bf36813993cf3e7624b0e1c0164\",\n  \"inference\": \"deliberately delayed synthetic vectors; no semantic quality score\",\n  \"baseline_explicit_unauthorized_scope_observation\": \"Pre-fix 1831667: both explicit selectors sent one query to the encoder\"\n}\n"
+    }
+  ],
+  "correct_repetitions": {
+    "binary_sha256": {
+      "minicore-host": "bbca62439213c4b079886123bcdd2a5ee774d95efc1ba0ea678e92b66208f695",
+      "minicore-ext-superagent": "b3551caa93720fef3b55f619729c935ee77e6bf36813993cf3e7624b0e1c0164"
+    },
+    "binary_sha256_after": {
+      "minicore-host": "bbca62439213c4b079886123bcdd2a5ee774d95efc1ba0ea678e92b66208f695",
+      "minicore-ext-superagent": "b3551caa93720fef3b55f619729c935ee77e6bf36813993cf3e7624b0e1c0164"
+    },
+    "runs": [
+      {
+        "case": "1",
+        "returncode": 0,
+        "elapsed_seconds": null,
+        "raw_output": "{\"case\": \"correct\", \"actual_native_execution\": \"completed/accepted\", \"final_count\": 1, \"stale_answer_published\": false, \"router_wakes\": 1, \"boundary\": \"scripted decisions; real Host/Extension/publication\"}\n"
+      },
+      {
+        "case": "2",
+        "returncode": 0,
+        "elapsed_seconds": null,
+        "raw_output": "{\"case\": \"correct\", \"actual_native_execution\": \"completed/accepted\", \"final_count\": 1, \"stale_answer_published\": false, \"router_wakes\": 1, \"boundary\": \"scripted decisions; real Host/Extension/publication\"}\n"
+      },
+      {
+        "case": "3",
+        "returncode": 0,
+        "elapsed_seconds": null,
+        "raw_output": "{\"case\": \"correct\", \"actual_native_execution\": \"completed/accepted\", \"final_count\": 1, \"stale_answer_published\": false, \"router_wakes\": 1, \"boundary\": \"scripted decisions; real Host/Extension/publication\"}\n"
+      },
+      {
+        "case": "4",
+        "returncode": 0,
+        "elapsed_seconds": null,
+        "raw_output": "{\"case\": \"correct\", \"actual_native_execution\": \"completed/accepted\", \"final_count\": 1, \"stale_answer_published\": false, \"router_wakes\": 1, \"boundary\": \"scripted decisions; real Host/Extension/publication\"}\n"
+      },
+      {
+        "case": "5",
+        "returncode": 0,
+        "elapsed_seconds": null,
+        "raw_output": "{\"case\": \"correct\", \"actual_native_execution\": \"completed/accepted\", \"final_count\": 1, \"stale_answer_published\": false, \"router_wakes\": 1, \"boundary\": \"scripted decisions; real Host/Extension/publication\"}\n"
+      },
+      {
+        "case": "6",
+        "returncode": 1,
+        "elapsed_seconds": null,
+        "raw_output": "Traceback (most recent call last):\n  File \"/PATH/TO/LOCAL/WORKSPACE/minicore-extension-superagent-v21/minicore-ext-superagent/tests/fixtures/next_version_delivery.py\", line 154, in <module>\n    with tempfile.TemporaryDirectory(prefix='sa-next-delivery-') as d: print(json.dumps(run(a,Path(d),m)),flush=True)\n                                                                                        ^^^^^^^^^^^^^^^^\n  File \"/PATH/TO/LOCAL/WORKSPACE/minicore-extension-superagent-v21/minicore-ext-superagent/tests/fixtures/next_version_delivery.py\", line 135, in run\n    assert len(srv.slow)==1,('corrected evidence must route to Router exactly once',srv.slow)\n           ^^^^^^^^^^^^^^^^\nAssertionError: ('corrected evidence must route to Router exactly once', [{'delivery_status': 'pending', 'execution_id': 'd0085cf434fa432f4c9241f53de760ca', 'execution_status': 'completed', 'report_available': False, 'report_id': None}, {'delivery_status': 'accepted', 'execution_id': 'd0085cf434fa432f4c9241f53de760ca', 'execution_status': 'completed', 'report_available': False, 'report_id': None}])\n"
+      }
+    ]
+  },
+  "interpretation": {
+    "first_matrix": "24 distinct cases: 23 pass after correcting close fixture; delivery_correct duplicate Router claim remained. 25 recorded attempts including separate close retry.",
+    "close_failure": "Fixture mistook session.close accepted lifecycle closing for terminal closed. b7956e1 now explicitly waits for actual closed state. Separate retry passed on same unchanged binaries.",
+    "extra_router_wake": "True production race under same hashes: original delivery_correct and 1/6 additional repeats each claimed completed/pending then completed/accepted, with no stale answer sent in the observations. The fixture detected redundant Router work. Not a synthetic assertion-only diagnosis."
+  }
+}

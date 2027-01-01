@@ -1,0 +1,43 @@
+{
+  "binary_sha256": {
+    "host": "d1c14599591fc8eb9f90d7031afbb7515b34b62cf892b3d29b848a546e78d1fa",
+    "extension": "d997842c37d6820fcf26b09672c0b009a45ebdba8db9027a70d8f3fb43dc0c81"
+  },
+  "actual_native_tool_states": 3084,
+  "actual_persistent_sessions": 48,
+  "native_read_tools": 3072,
+  "operator_state_projection_bytes": 1240250,
+  "actual_fault": "events.subscribe: Host fault 1501",
+  "root_ready": true,
+  "observation_ready": false,
+  "question_state": [
+    [
+      "handled",
+      "4j96mv7z6jrhaap734js",
+      1
+    ]
+  ],
+  "wake_effect": [
+    [
+      "router-wake/baqbg4jbg0p5388k61ef",
+      "accepted",
+      "n66jfdfpyb2n009pkjsy"
+    ]
+  ],
+  "answer_observed_within_ms": 1546,
+  "actual_live_exact_inspect_count": 4,
+  "actual_terminal_inspect_count": 3,
+  "native_reports": 3,
+  "native_tasks": 3,
+  "native_executions": 4,
+  "correct_report_links": 3,
+  "cancelled_user_reply": [
+    [
+      "Native execution cancelled or incomplete; no completed formal Report.",
+      null
+    ]
+  ],
+  "false_ready_after_cancel": 0,
+  "same_task_session_reused": true,
+  "new_task_distinct_session": true
+}

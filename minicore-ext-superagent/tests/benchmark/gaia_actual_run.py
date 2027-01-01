@@ -19,7 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "fixtures"))
 from native_host import call, native, prepare, uid, wait_for, write_json
-from host_executor_e2e import Script, payload, tools
+from host_executor_e2e import accepted_dispatch, Script, payload, tools
 from gaia_actual_clock import TOOL
 from are.simulation.apps.agent_user_interface import AgentUserInterface
 from are.simulation.apps.system import SystemApp
@@ -99,12 +99,12 @@ class FixedProbe:
             return "superagent_task", {"action":"create","event_id":self.eid,"item_id":self.item,
                    "title":"Non-scoring clock transport probe","goal":"Verify simulated app tool transport only","scope":"work"}
         if n == 3:
-            return "superagent_assign", {"action":"prepare","event_id":self.eid,"item_id":self.item,"task_id":payload(msgs)["task_id"],
+            return "superagent_assign", {"action":"dispatch","event_id":self.eid,"item_id":self.item,"task_id":payload(msgs)["task_id"],
                    "expected_revision":1,"executor_kind":"worker","brief":"Read the simulated clock and report it.",
                    "delivery_mode":"result_card","expected_result_type":"ready"}
         if n == 4:
-            v=payload(msgs); self.sid=v["target_session_id"]; return "agent", v["native_call"]
-        if n == 5: return "superagent_inbox", {"action":"finish","event_id":self.eid}
+            v=accepted_dispatch(payload(msgs)); self.sid=v["target_session_id"]
+            return "superagent_inbox", {"action":"finish","event_id":self.eid}
         return None
 
 

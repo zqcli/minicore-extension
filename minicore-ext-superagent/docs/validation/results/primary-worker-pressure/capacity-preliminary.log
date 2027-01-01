@@ -1,0 +1,27 @@
+receipt CAPACITY:R1 accepted
+{
+  "inference": "scripted local",
+  "max_active_delegations": 2,
+  "active_primary_plus_memory_member": 2,
+  "second_member_denied_by_actual_host": true,
+  "native_fault": {
+    "code": 3103,
+    "diagnostic_id": "d_rps5vdhf",
+    "message": "active delegation limit reached",
+    "type": "SESSION_BUSY"
+  },
+  "native_child_count": 1,
+  "reports": [
+    [
+      "progress",
+      "Checkpoint CAPACITY:R1"
+    ],
+    [
+      "paused",
+      "Native delegation capacity prevented the second member."
+    ]
+  ],
+  "no_false_ready": true,
+  "user_message": "No usable final report; incomplete.",
+  "actual_primary_completed_child": true
+}

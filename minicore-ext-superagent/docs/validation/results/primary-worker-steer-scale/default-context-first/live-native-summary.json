@@ -1,0 +1,48 @@
+{
+  "observed_at_ns": 1798765369165558254,
+  "native_peak_event": {
+    "schema_version": 1,
+    "timestamp": "2027-01-01T01:02:14.296889705Z",
+    "level": "INFO",
+    "scope": "SESSION",
+    "service": "minicore-host",
+    "component": "agent.delegation",
+    "event": "delegation.started",
+    "message": "Delegated task accepted",
+    "service_version": "0.28.1",
+    "host_id": "tchzs6az5wtk0yhrnna4",
+    "host_incarnation": "3ez5wfykdxaxthmx87qf",
+    "agent_id": "4e6ka0qcdjdv2708dpn5",
+    "session_id": "r408kmf36sbyv8yqbznn",
+    "message_id": "t523x2q5r3kwa1aeqkvq",
+    "attributes": {
+      "active_delegations": 31,
+      "allow_delegation": false,
+      "delegated_by": "n7w8zyje2smmw1rzs3vv",
+      "delegated_by_agent": "jh6bg5j28bgym2xvyn4f",
+      "delegation_name": "member-T016-R1-B",
+      "depth": 2,
+      "origin_tool_call_id": "c4br3p0gbvgwsscze7ma0",
+      "origin_turn_id": "651yskjm1sewd1be89hh"
+    }
+  },
+  "native_steer_log_counts_including_builtin_notifications": {
+    "session.input_accepted": 492,
+    "session.input_bound": 480
+  },
+  "observed_business_task_count": 30,
+  "actual_report_counts": [
+    [
+      "helper_result",
+      3
+    ],
+    [
+      "progress",
+      30
+    ],
+    [
+      "ready",
+      20
+    ]
+  ]
+}

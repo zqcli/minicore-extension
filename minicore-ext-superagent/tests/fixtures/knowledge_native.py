@@ -9,7 +9,7 @@ import threading
 import time
 from pathlib import Path
 
-from host_executor_e2e import Script, objects, payload, tools
+from host_executor_e2e import accepted_dispatch, Script, objects, payload, tools
 from native_host import call, native, prepare, uid, wait_for, write_json
 
 
@@ -75,10 +75,11 @@ class KnowledgeProvider(Script):
                 return 'superagent_reply', dict(kind='answer',event_id=incoming['event_id'],text='Independent response: '+incoming['text'],finish_input=True)
             if v.get('source_type') == 'report' and v.get('source_ref') == self.shared.get('result_report'):
                 return 'superagent_reply',dict(kind='answer',event_id=self.shared['result_event'],text=v['text'],report_id=v['source_ref'],finish_input=True)
-            if 'native_call' in v: return 'agent', v['native_call']
-            if 'task_message_id' in v: return 'superagent_inbox',dict(action='finish',event_id=self.shared['origin'])
+            if 'task_message_id' in v:
+                accepted_dispatch(v)
+                return 'superagent_inbox',dict(action='finish',event_id=self.shared['origin'])
             if 'task_id' in v and 'execution_id' not in v and n==2:
-                return 'superagent_assign',dict(action='prepare',task_id=v['task_id'],expected_revision=1,event_id=self.shared['origin'],executor_kind='worker',brief='Verify build from the isolated workspace.')
+                return 'superagent_assign',dict(action='dispatch',task_id=v['task_id'],expected_revision=1,event_id=self.shared['origin'],executor_kind='worker',brief='Verify build from the isolated workspace.')
             if v.get('state')=='handled' or 'direction' in v or 'kind' in v or 'reply_event_id' in v:
                 return 'superagent_inbox',dict(action='claim',limit=1)
             return None

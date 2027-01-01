@@ -1,0 +1,218 @@
+{
+  "binary_sha256": {
+    "host": "56b8d6980299943913cdafe3edb580f4c154698c95172c8c7c4c3ef0b03281f5",
+    "extension": "493f2d495723f0d81c5b1575b7b35c7e3cc6d41a9de897a063b3dea8c24558d6"
+  },
+  "unchanged_binaries": true,
+  "host_actual_version": "0.28.2",
+  "runs": [
+    {
+      "case": "maintenance",
+      "fixture": "next_version_maintenance.py",
+      "arguments": [],
+      "returncode": 0,
+      "seconds": 11.2
+    },
+    {
+      "case": "native-cooperation",
+      "fixture": "next_version_primitives.py",
+      "arguments": [],
+      "returncode": 0,
+      "seconds": 3.06
+    },
+    {
+      "case": "single-dispatch-approval",
+      "fixture": "direct_dispatch_approval.py",
+      "arguments": [],
+      "returncode": 0,
+      "seconds": 7.37
+    },
+    {
+      "case": "lost-dispatch-receipt",
+      "fixture": "host_executor_e2e.py",
+      "arguments": [
+        "--drop-reply"
+      ],
+      "returncode": 0,
+      "seconds": 15.35
+    },
+    {
+      "case": "interrupt",
+      "fixture": "next_version_interrupt.py",
+      "arguments": [],
+      "returncode": 0,
+      "seconds": 5.52
+    },
+    {
+      "case": "peer-matrix",
+      "fixture": "host_executor_e2e.py",
+      "arguments": [
+        "--matrix"
+      ],
+      "returncode": 0,
+      "seconds": 6.93
+    },
+    {
+      "case": "nested-members",
+      "fixture": "primary_worker_nested.py",
+      "arguments": [],
+      "returncode": 0,
+      "seconds": 14.65
+    },
+    {
+      "case": "same-task-reuse",
+      "fixture": "host_executor_e2e.py",
+      "arguments": [
+        "--reuse"
+      ],
+      "returncode": 0,
+      "seconds": 4.73
+    },
+    {
+      "case": "queued-stop",
+      "fixture": "host_executor_e2e.py",
+      "arguments": [
+        "--queued-stop"
+      ],
+      "returncode": 0,
+      "seconds": 3.02
+    },
+    {
+      "case": "closed-target",
+      "fixture": "host_executor_e2e.py",
+      "arguments": [
+        "--closed-target"
+      ],
+      "returncode": 0,
+      "seconds": 2.21
+    },
+    {
+      "case": "callback-fence",
+      "fixture": "host_executor_e2e.py",
+      "arguments": [
+        "--callback-fence"
+      ],
+      "returncode": 0,
+      "seconds": 4.87
+    },
+    {
+      "case": "native-worker-helper",
+      "fixture": "host_executor_e2e.py",
+      "arguments": [],
+      "returncode": 0,
+      "seconds": 5.1
+    },
+    {
+      "case": "native-ask",
+      "fixture": "host_executor_e2e.py",
+      "arguments": [
+        "--ask"
+      ],
+      "returncode": 0,
+      "seconds": 2.17
+    },
+    {
+      "case": "missing-turn",
+      "fixture": "host_executor_e2e.py",
+      "arguments": [
+        "--missing-turn"
+      ],
+      "returncode": 0,
+      "seconds": 2.36
+    },
+    {
+      "case": "direct",
+      "fixture": "next_version_delivery.py",
+      "arguments": [
+        "--case",
+        "direct"
+      ],
+      "returncode": 0,
+      "seconds": 3.0
+    },
+    {
+      "case": "unrelated",
+      "fixture": "next_version_delivery.py",
+      "arguments": [
+        "--case",
+        "unrelated"
+      ],
+      "returncode": 0,
+      "seconds": 2.37
+    },
+    {
+      "case": "router_first",
+      "fixture": "next_version_delivery.py",
+      "arguments": [
+        "--case",
+        "router_first"
+      ],
+      "returncode": 0,
+      "seconds": 2.42
+    },
+    {
+      "case": "correct",
+      "fixture": "next_version_delivery.py",
+      "arguments": [
+        "--case",
+        "correct"
+      ],
+      "returncode": 0,
+      "seconds": 2.74
+    },
+    {
+      "case": "forget",
+      "fixture": "next_version_delivery.py",
+      "arguments": [
+        "--case",
+        "forget"
+      ],
+      "returncode": 0,
+      "seconds": 1.93
+    },
+    {
+      "case": "helper_edit",
+      "fixture": "next_version_delivery.py",
+      "arguments": [
+        "--case",
+        "helper_edit"
+      ],
+      "returncode": 0,
+      "seconds": 2.38
+    },
+    {
+      "case": "no_grant",
+      "fixture": "next_version_delivery.py",
+      "arguments": [
+        "--case",
+        "no_grant"
+      ],
+      "returncode": 0,
+      "seconds": 2.02
+    },
+    {
+      "case": "live-push",
+      "fixture": "push_filter_live_projection.py",
+      "arguments": [],
+      "returncode": 0,
+      "seconds": 3.24
+    },
+    {
+      "case": "resubscribe",
+      "fixture": "push_filter_resubscribe.py",
+      "arguments": [],
+      "returncode": 0,
+      "seconds": 7.8
+    },
+    {
+      "case": "peer-matrix-authorized-members",
+      "fixture": "host_executor_e2e.py",
+      "arguments": [
+        "--matrix",
+        "--with-members"
+      ],
+      "returncode": 0
+    }
+  ],
+  "inference": "Actual native Host, Extension, SQLite/IPC and tool actions; isolated scripted provider. Older fixture output may contain a historical version label."
+}

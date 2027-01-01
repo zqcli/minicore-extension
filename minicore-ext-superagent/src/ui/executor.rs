@@ -9,7 +9,9 @@ pub(super) fn native_available(a: &App, row: &Value) -> bool {
     online(a) && row["is_live"] == true && row["native_available"] == true
 }
 pub(super) fn can_inspect(a: &App, row: &Value) -> bool {
-    native_available(a, row) && row["execution_id"].is_string() && row["turn_id"].is_string()
+    row["execution_id"].is_string()
+        && (native_available(a, row) && row["turn_id"].is_string()
+            || online(a) && row["role"] == "command")
 }
 pub(super) fn executor_label(row: &Value) -> String {
     let role = match field(row, "role") {
@@ -17,6 +19,7 @@ pub(super) fn executor_label(row: &Value) -> String {
         "worker" => "Worker",
         "helper" => "Helper",
         "maintenance" => "Maintenance",
+        "command" => "Command",
         _ => "Executor",
     };
     let subject = ["task_title", "agent_id"]
@@ -58,7 +61,9 @@ pub(super) fn executor_detail(a: &App, row: &Value) -> String {
     if let Some(session) = row["session_id"].as_str() {
         parts.push(format!("Native session: {session}"))
     }
-    parts.push(if native_available(a, row) {
+    parts.push(if row["role"] == "command" {
+        "Local script execution; no native Agent session.".into()
+    } else if native_available(a, row) {
         "F6 → native MiniCore to observe this session (ID above).".into()
     } else {
         "Native observation unavailable. F6 returns to MiniCore.".into()

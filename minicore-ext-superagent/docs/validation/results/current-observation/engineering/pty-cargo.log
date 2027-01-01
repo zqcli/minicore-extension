@@ -1,0 +1,9 @@
+Blocking waiting for file lock on build directory
+    Finished `test` profile [unoptimized] target(s) in 4m 50s
+     Running unittests src/lib.rs (<WORKSPACE>/superagent-v21-build/debug/build/minicore-ext-superagent/c20de0d08cafee63/out/minicore_ext_superagent-c20de0d08cafee63)
+
+running 1 test
+{"unix_pty": "passed", "themes": ["dark 120x35", "light 60x20"], "backend": "real SQLite and authenticated extension IPC", "host_or_model": "not involved"}
+test ui::tests::real_cli_pty ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 89 filtered out; finished in 4.89s

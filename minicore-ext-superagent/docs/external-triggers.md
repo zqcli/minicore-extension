@@ -88,6 +88,7 @@ the event; do not send secrets or entire chat histories.
 | Submitted event | What happens |
 |---|---|
 | Authorized Trigger ID, notify Router | The approved notification reaches the Router inbox. It is information, not permission to execute new work. |
+| Authorized Trigger ID, notify Worker | Context for the specifically authorized currently bound Worker/Turn; up to four entries are offered in that Worker’s normal Report tool response. An inactive/ended Worker is not woken. An offered response does not prove the model read it. |
 | Authorized Trigger ID, execute | The program checks this source, the Trigger definition and the approved Task revision, then dispatches using the existing executor. No Router pre-decision. If this Task is already busy the external event waits; a due timer can instead skip a busy Task. |
 | No ID | Only a source with **allow_candidates=true** may submit an unbound candidate. The Router can ignore, explain or ask the owner about a new binding. It does not infer permission from the text. |
 | Supplied ID is unknown, paused, revoked or belongs to another source | Rejected. A bad ID is never converted into a Router candidate or a request to execute another Task. |
@@ -104,7 +105,7 @@ normalized event IDs, the supplied Trigger ID (or null), and **duplicate**.
 If the network response is lost, retry **the same immutable payload with the
 same event ID**. A reused ID with different content is a conflict, not an
 update. A legitimate rerun gets a new event ID. A durable intake receipt is
-not evidence that a Worker or script ran. An uncertain native execution is
+not evidence that a Worker or script ran. For the exact raw source, Router (or the specifically entrusted Worker) can use `superagent_recall(action="get", source_ref=raw_event_id)`: the original bounded envelope is returned under `untrusted_event`, with authenticated source and external provenance. It is not indexed automatically or treated as owner permission. An uncertain native execution is
 not automatically repeated. Inspect the linked Task/Report or the Trigger's
 last recorded outcome. Pausing or revoking does not undo an already-started
 external action.

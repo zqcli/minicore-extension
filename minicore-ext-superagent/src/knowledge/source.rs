@@ -16,7 +16,7 @@ fn base_citation(c: &Connection, sc: &str, r: &str) -> Result<Option<(String, Va
         let Some((source,value,revision))=c.query_row("SELECT source,value,revision FROM k_memory WHERE scope=? AND key=? AND forgotten=0",params![sc,key[2].as_str()],|v|Ok((v.get::<_,String>(0)?,v.get::<_,String>(1)?,v.get::<_,i64>(2)?))).optional()? else {return Ok(None)};
         citation["revision"]=json!(revision);
         ("memory",source,value)
-    } else if let Some(body)=c.query_row("SELECT text FROM events WHERE id=?1 AND visibility_scope=?2 AND deleted=0 AND direction IN ('reply','user') AND NOT (thread_id='main' AND direction='user') AND kind NOT IN ('legacy_direct','legacy_memory','result_card') AND json_type(payload,'$.evidence_refs') IS NOT 'array' AND (SELECT count(*) FROM event_items WHERE event_id=?1)<=1",params![r,sc],|v|v.get::<_,String>(0)).optional()? {
+    } else if let Some(body)=c.query_row("SELECT text FROM events WHERE id=?1 AND visibility_scope=?2 AND deleted=0 AND (direction IN ('reply','user') OR (direction='external' AND kind='external_event')) AND NOT (thread_id='main' AND direction='user') AND kind NOT IN ('legacy_direct','legacy_memory','result_card') AND json_type(payload,'$.evidence_refs') IS NOT 'array' AND (SELECT count(*) FROM event_items WHERE event_id=?1)<=1",params![r,sc],|v|v.get::<_,String>(0)).optional()? {
         ("event",r.to_owned(),body)
     } else if let Some(body)=c.query_row("SELECT r.summary FROM reports r JOIN executions x ON x.id=r.execution_id JOIN assignments a ON a.id=x.assignment_id WHERE r.id=?1 AND a.scope=?2",params![r,sc],|v|v.get::<_,String>(0)).optional()? {
         ("report",r.to_owned(),body)
@@ -328,16 +328,17 @@ impl Knowledge {
         // Deliberately leave report evidence lists out: an allowed summary is not access to other sources.
         let row = c.query_row(
             "SELECT 'event',visibility_scope,text,received_at,
-                 json_object('direction',direction,'event_kind',kind,'source_at',source_at,'received_at',received_at),json_extract(payload,'$.evidence_refs')
-             FROM events WHERE id=?1 AND deleted=0 AND (direction IN ('user','reply') OR kind IN ('legacy_direct','legacy_memory'))
+                 json_object('direction',direction,'event_kind',kind,'source_at',source_at,'received_at',received_at),json_extract(payload,'$.evidence_refs'),
+                 CASE WHEN direction='external' AND kind='external_event' THEN json_object('source_id',json_extract(source_key,'$[1]'),'event',json(payload)) ELSE NULL END
+             FROM events WHERE id=?1 AND deleted=0 AND (direction IN ('user','reply') OR kind IN ('legacy_direct','legacy_memory') OR (direction='external' AND kind='external_event'))
              UNION ALL SELECT 'report',a.scope,r.summary,r.created_at,
-                 json_object('report_kind',r.kind,'task_id',r.task_id,'task_revision',r.task_revision),NULL
+                 json_object('report_kind',r.kind,'task_id',r.task_id,'task_revision',r.task_revision),NULL,NULL
              FROM reports r JOIN executions x ON x.id=r.execution_id JOIN assignments a ON a.id=x.assignment_id
              WHERE r.id=?1 LIMIT 1",
             [r],
-            |row| Ok((row.get::<_,String>(0)?,row.get::<_,String>(1)?,row.get::<_,String>(2)?,row.get::<_,i64>(3)?,row.get::<_,String>(4)?,row.get::<_,Option<String>>(5)?)),
+            |row| Ok((row.get::<_,String>(0)?,row.get::<_,String>(1)?,row.get::<_,String>(2)?,row.get::<_,i64>(3)?,row.get::<_,String>(4)?,row.get::<_,Option<String>>(5)?,row.get::<_,Option<String>>(6)?)),
         ).optional()?;
-        let Some((kind, sc, v, t, provenance, refs)) = row else {
+        let Some((kind, sc, v, t, provenance, refs, untrusted)) = row else {
             return Ok(None);
         };
         if requested.is_some_and(|x| x != sc)
@@ -352,6 +353,10 @@ impl Knowledge {
                    "status":if outdated{"historical_corrected"}else{"historical"}});
         if let Some(refs) = refs {
             value["evidence_refs"] = serde_json::from_str(&refs)?;
+        }
+        if let Some(raw) = untrusted {
+            // A precise historical read only, not automatic memory indexing or owner authority.
+            value["untrusted_event"] = serde_json::from_str(&raw)?;
         }
         Ok(Some(value))
     }

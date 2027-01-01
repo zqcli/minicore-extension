@@ -4,6 +4,7 @@ use anyhow::{Context, Result, anyhow, bail, ensure};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::{
+    collections::BTreeMap,
     fs,
     io::{Read, Write},
     net::{Ipv4Addr, SocketAddrV4, TcpListener, TcpStream},
@@ -21,6 +22,96 @@ const MAX_FRAME: usize = 2 * 1024 * 1024;
 const LIMIT: usize = 32;
 const TIMEOUT: Duration = Duration::from_millis(1500);
 pub type Handler = Arc<dyn Fn(&str, Value) -> Result<Value> + Send + Sync>;
+
+// Configured locally by the owner. A source secret is never a chat/control
+// credential, even if the adapter supplies a valid-looking internal ID.
+#[derive(Clone)]
+pub(crate) struct TriggerSource {
+    token: String,
+    pub(crate) allow_candidates: bool,
+}
+
+pub(crate) fn trigger_sources(config: Option<&Value>) -> Result<BTreeMap<String, TriggerSource>> {
+    let mut sources = BTreeMap::<String, TriggerSource>::new();
+    let Some(config) = config else {
+        return Ok(sources);
+    };
+    let entries = config
+        .as_object()
+        .context("trigger_sources must be an object")?;
+    for (source, value) in entries {
+        ensure!(
+            !source.is_empty()
+                && source.len() <= 128
+                && source
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b)),
+            "invalid trigger source ID"
+        );
+        let obj = value
+            .as_object()
+            .context("trigger source must be an object")?;
+        ensure!(
+            obj.keys()
+                .all(|k| matches!(k.as_str(), "token_file" | "allow_candidates")),
+            "unknown trigger source setting"
+        );
+        let file = Path::new(
+            value["token_file"]
+                .as_str()
+                .context("trigger source requires token_file")?,
+        );
+        ensure!(file.is_absolute(), "trigger token_file must be absolute");
+        // Owners may provision individual files; neither the owner descriptor
+        // nor its secret is supplied to the adapter.
+        let parent = file.parent().context("trigger token parent required")?;
+        ensure!(parent.is_dir(), "trigger token parent unavailable");
+        prepare_private_dir(parent)?;
+        let meta = fs::symlink_metadata(file).context("trigger token file unavailable")?;
+        ensure!(
+            meta.is_file() && meta.len() <= 66,
+            "invalid trigger token file"
+        );
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            ensure!(
+                meta.permissions().mode() & 0o077 == 0,
+                "trigger token file must be private"
+            );
+        }
+        #[cfg(windows)]
+        verify_windows_acl(file)?;
+        let token = fs::read_to_string(file)?.trim().to_owned();
+        ensure!(
+            token.len() == 64 && token.bytes().all(|b| b.is_ascii_hexdigit()),
+            "trigger token must be 64 hex characters"
+        );
+        ensure!(
+            !sources.values().any(|s| s.token == token),
+            "trigger source credentials must be distinct"
+        );
+        let allow_candidates = value
+            .get("allow_candidates")
+            .map(|v| v.as_bool().context("allow_candidates must be boolean"))
+            .transpose()?
+            .unwrap_or(false);
+        sources.insert(
+            source.clone(),
+            TriggerSource {
+                token,
+                allow_candidates,
+            },
+        );
+    }
+    Ok(sources)
+}
+
+pub(crate) type TriggerHandler = Arc<dyn Fn(&str, bool, Value) -> Result<Value> + Send + Sync>;
+pub(crate) struct TriggerIngress {
+    pub(crate) sources: BTreeMap<String, TriggerSource>,
+    pub(crate) handler: TriggerHandler,
+}
 
 #[derive(Serialize, Deserialize, Debug)]
 #[serde(deny_unknown_fields)]
@@ -43,6 +134,11 @@ struct Request {
 fn descriptor_path(db: &Path) -> PathBuf {
     let mut name = db.as_os_str().to_os_string();
     name.push(".chat.json");
+    PathBuf::from(name)
+}
+fn event_descriptor_path(db: &Path) -> PathBuf {
+    let mut name = db.as_os_str().to_os_string();
+    name.push(".events.json");
     PathBuf::from(name)
 }
 
@@ -201,6 +297,7 @@ impl Client {
 
 pub struct Server {
     path: PathBuf,
+    event_path: Option<PathBuf>,
     generation: String,
     token: String,
     stopping: Arc<AtomicBool>,
@@ -223,6 +320,11 @@ impl Drop for Server {
             if let Err(err) = fs::remove_file(&self.path) {
                 eprintln!("IPC descriptor removal failed: {err}");
             }
+            if let Some(path) = &self.event_path
+                && let Err(err) = fs::remove_file(path)
+            {
+                eprintln!("Event endpoint descriptor removal failed: {err}");
+            }
         }
     }
 }
@@ -234,7 +336,12 @@ impl Drop for InFlight {
     }
 }
 
-pub fn start(db: &Path, generation: &str, handler: Handler) -> Result<Server> {
+pub(crate) fn start(
+    db: &Path,
+    generation: &str,
+    handler: Handler,
+    external: Option<TriggerIngress>,
+) -> Result<Server> {
     let parent = db.parent().context("absolute DB path required")?;
     prepare_private_dir(parent)?;
     let listener = TcpListener::bind(SocketAddrV4::new(Ipv4Addr::LOCALHOST, 0))?;
@@ -242,6 +349,12 @@ pub fn start(db: &Path, generation: &str, handler: Handler) -> Result<Server> {
     let mut secret = [0_u8; 32];
     getrandom::fill(&mut secret).map_err(|err| anyhow!("OS random unavailable: {err}"))?;
     let token = hex(&secret);
+    ensure!(
+        external
+            .as_ref()
+            .is_none_or(|e| e.sources.values().all(|s| s.token != token)),
+        "owner and trigger source credentials must be distinct"
+    );
     let descriptor = Descriptor {
         version: 2,
         host: Ipv4Addr::LOCALHOST,
@@ -250,16 +363,37 @@ pub fn start(db: &Path, generation: &str, handler: Handler) -> Result<Server> {
         generation: generation.into(),
     };
     let path = descriptor_path(db);
-    let mut file = tempfile::NamedTempFile::new_in(parent)?;
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        file.as_file()
-            .set_permissions(fs::Permissions::from_mode(0o600))?;
-    }
-    serde_json::to_writer(file.as_file_mut(), &descriptor)?;
-    file.as_file_mut().sync_all()?;
-    file.persist(&path).map_err(|err| err.error)?;
+    let publish_descriptor = |path: &Path, value: &Value| -> Result<()> {
+        let mut file = tempfile::NamedTempFile::new_in(parent)?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            file.as_file()
+                .set_permissions(fs::Permissions::from_mode(0o600))?;
+        }
+        serde_json::to_writer(file.as_file_mut(), value)?;
+        file.as_file_mut().sync_all()?;
+        file.persist(path).map_err(|err| err.error)?;
+        Ok(())
+    };
+    let event_path = event_descriptor_path(db);
+    let event_path = if external.as_ref().is_some_and(|e| !e.sources.is_empty()) {
+        // Address only, never disclose the owner descriptor or any source credential.
+        publish_descriptor(
+            &event_path,
+            &json!({"version":1,"host":descriptor.host,"port":descriptor.port,"generation":generation}),
+        )?;
+        Some(event_path)
+    } else {
+        match fs::remove_file(&event_path) {
+            Ok(()) => {}
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+            Err(e) => return Err(e.into()),
+        }
+        None
+    };
+    publish_descriptor(&path, &serde_json::to_value(&descriptor)?)?;
+    let external = external.map(Arc::new);
     let stopping = Arc::new(AtomicBool::new(false));
     let stop = stopping.clone();
     let in_flight = Arc::new(AtomicUsize::new(0));
@@ -285,6 +419,7 @@ pub fn start(db: &Path, generation: &str, handler: Handler) -> Result<Server> {
             let count = InFlight(in_flight.clone());
             let token = expected.clone();
             let handler = handler.clone();
+            let external = external.clone();
             thread::spawn(move || {
                 let _count = count;
                 if set_timeouts(&stream).is_err() {
@@ -295,10 +430,27 @@ pub fn start(db: &Path, generation: &str, handler: Handler) -> Result<Server> {
                     Err(_) => return,
                 };
                 let authenticated = bool::from(token.as_bytes().ct_eq(request.token.as_bytes()));
-                let result = if authenticated {
+                let unauthorized = || json!({"ok":false,"error":{"code":"UNAUTHORIZED","message":"Credential not authorized for this method"}});
+                let result = if request.method == "event.push" {
+                    // The dedicated credential authenticates SOURCE, not payload
+                    // identity or a target Task. No owner-token fallback.
+                    if let Some(ingress) = &external
+                        && let Some((source, grant)) = ingress.sources.iter().find(|(_, s)| {
+                            bool::from(s.token.as_bytes().ct_eq(request.token.as_bytes()))
+                        })
+                    {
+                        envelope((ingress.handler)(
+                            source,
+                            grant.allow_candidates,
+                            request.params,
+                        ))
+                    } else {
+                        unauthorized()
+                    }
+                } else if authenticated {
                     envelope(handler(&request.method, request.params))
                 } else {
-                    json!({"ok":false,"error":{"code":"UNAUTHORIZED","message":"Invalid backend token"}})
+                    unauthorized()
                 };
                 // Losing the transport is not a rollback of a committed operation.
                 let _ = write_frame(&mut stream, &result);
@@ -310,6 +462,7 @@ pub fn start(db: &Path, generation: &str, handler: Handler) -> Result<Server> {
     });
     Ok(Server {
         path,
+        event_path,
         generation: generation.into(),
         token,
         stopping,
@@ -405,6 +558,7 @@ mod tests {
                 }
                 Ok(json!({"method":method}))
             }),
+            None,
         )
         .unwrap();
         let client = Client::new(&db);
@@ -435,6 +589,89 @@ mod tests {
     }
 
     #[test]
+    fn trigger_sources_only_authenticate_external_event_intake() {
+        let temp = tempfile::tempdir().unwrap();
+        let dir = temp.path().join("private");
+        prepare_private_dir(&dir).unwrap();
+        let db = dir.join("sa.db");
+        let source_file = dir.join("source.token");
+        let mut secret = [0u8; 32];
+        getrandom::fill(&mut secret).unwrap();
+        let source_token = hex(&secret);
+        let mut file = tempfile::NamedTempFile::new_in(&dir).unwrap();
+        file.write_all(source_token.as_bytes()).unwrap();
+        file.persist(&source_file).unwrap();
+        let cfg = json!({"ci":{"token_file":source_file,"allow_candidates":true}});
+        let sources = trigger_sources(Some(&cfg)).unwrap();
+        assert!(
+            trigger_sources(Some(
+                &json!({"ci":{"token_file":source_file},"other":{"token_file":source_file}})
+            ))
+            .is_err()
+        );
+        let server = start(
+            &db,
+            "external-test",
+            Arc::new(|method, _| Ok(json!({"owner_method":method}))),
+            Some(TriggerIngress {
+                sources,
+                handler: Arc::new(|source, candidates, p| {
+                    Ok(json!({"source_id":source,"allow_candidates":candidates,"payload":p}))
+                }),
+            }),
+        )
+        .unwrap();
+        let endpoint: Value =
+            serde_json::from_slice(&fs::read(event_descriptor_path(&db)).unwrap()).unwrap();
+        assert!(endpoint.get("token").is_none());
+        assert_eq!(endpoint["host"], "127.0.0.1");
+        let owner = read_descriptor(&descriptor_path(&db)).unwrap();
+        let request = |method: &str, credential: &str| -> Value {
+            let mut stream = TcpStream::connect((owner.host, owner.port)).unwrap();
+            write_frame(
+                &mut stream,
+                &Request {
+                    token: credential.into(),
+                    method: method.into(),
+                    params: json!({"source_id":"spoofed"}),
+                },
+            )
+            .unwrap();
+            read_frame(&mut stream).unwrap()
+        };
+        for method in [
+            "status",
+            "task_action",
+            "trigger_action",
+            "chat_send",
+            "trigger_sources",
+            "search",
+        ] {
+            assert_eq!(
+                request(method, &source_token)["error"]["code"],
+                "UNAUTHORIZED"
+            );
+        }
+        assert_eq!(
+            request("event.push", &owner.token)["error"]["code"],
+            "UNAUTHORIZED"
+        );
+        assert_eq!(
+            request("event.push", "wrong-token")["error"]["code"],
+            "UNAUTHORIZED"
+        );
+        let ack = request("event.push", &source_token);
+        assert_eq!(ack["data"]["source_id"], "ci");
+        assert_eq!(ack["data"]["allow_candidates"], true);
+        assert_eq!(
+            request("status", &owner.token)["data"]["owner_method"],
+            "status"
+        );
+        drop(server);
+        assert!(!event_descriptor_path(&db).exists());
+    }
+
+    #[test]
     fn actual_loopback_and_generation_cleanup() {
         let temp = tempfile::tempdir().unwrap();
         let dir = temp.path().join("private");
@@ -444,6 +681,7 @@ mod tests {
             &db,
             "g1",
             Arc::new(|method, params| Ok(json!({"method":method,"params":params}))),
+            None,
         )
         .unwrap();
         let data = Client::new(&db).call("status", json!({})).unwrap();

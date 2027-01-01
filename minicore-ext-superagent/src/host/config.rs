@@ -10,6 +10,7 @@ pub(super) struct Config {
     pub instance: String,
     pub settings: Value,
     pub commands: BTreeMap<String, command::CommandSpec>,
+    pub trigger_sources: BTreeMap<String, crate::ipc::TriggerSource>,
     pub ext: String,
 }
 pub(super) fn field<'a>(v: &'a Value, k: &str) -> Result<&'a str> {
@@ -94,6 +95,7 @@ impl Config {
             ext: field(p, "extension_id")?.into(),
             settings: s.clone(),
             commands: command::registry(s.get("commands"))?,
+            trigger_sources: crate::ipc::trigger_sources(s.get("trigger_sources"))?,
         })
     }
     pub fn hook_id(&self, a: &str) -> Result<String> {

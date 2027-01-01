@@ -36,6 +36,48 @@ impl Kit {
     }
 }
 #[test]
+fn external_event_is_exact_read_only_evidence_not_automatic_memory() -> Result<()> {
+    let mut k = Kit::new("suggest")?;
+    let ack = k.db.ingest_external(
+        "ci-source",
+        true,
+        &json!({
+            "event_id":"run-12-attempt-2",
+            "type":"ci.completed",
+            "summary":"synthetic unique external diagnostic",
+            "source_at":123,
+            "data":{"state":"failed","attempt":2}
+        }),
+    )?;
+    let raw = ack["raw_event_id"].as_str().unwrap();
+    let record = k.k.get(&k.db.conn, None, &json!({"source_ref":raw}))?;
+    assert_eq!(record["provenance"]["direction"], "external");
+    assert_eq!(record["untrusted_event"]["source_id"], "ci-source");
+    assert_eq!(record["untrusted_event"]["event"]["data"]["attempt"], 2);
+    assert_eq!(record["provenance"]["source_at"], 123);
+    assert!(k.find("synthetic unique external diagnostic")?.is_empty());
+    let frozen = capture_evidence(&k.db.conn, "owner", &json!([raw]))?;
+    assert_eq!(frozen, json!([{"source_ref":raw}]));
+    assert!(evidence_current(&k.db.conn, "owner", &frozen)?);
+    assert!(
+        k.k.get(
+            &k.db.conn,
+            None,
+            &json!({"source_ref":raw,"scope":"unrelated"})
+        )
+        .is_err()
+    );
+    k.db.conn
+        .execute("UPDATE events SET deleted=1 WHERE id=?", [raw])?;
+    assert!(!evidence_current(&k.db.conn, "owner", &frozen)?);
+    assert!(
+        k.k.get(&k.db.conn, None, &json!({"source_ref":raw}))
+            .is_err()
+    );
+    Ok(())
+}
+
+#[test]
 fn fact_update_forget_restore_and_delete() -> Result<()> {
     let mut k = Kit::new("suggest")?;
     k.event("old", "此前武汉电信169元家庭资费")?;

@@ -140,9 +140,19 @@ fn initialize_runtime(
     // handles. Its external effects may still have happened: never replay.
     store.conn.execute("UPDATE executions SET dispatch_status='unknown',execution_status='unknown',diagnostic='command process ownership lost; not replayed' WHERE dispatch_origin='command' AND native_operation_id IS NOT NULL AND execution_status IN('unknown','queued','running') AND dispatch_status!='rejected'",[])?;
     store.conn.execute_batch("BEGIN IMMEDIATE;
-        UPDATE events SET state='pending',execution_id=NULL WHERE kind='schedule_execute' AND execution_id IN (SELECT id FROM executions WHERE dispatch_origin IN('root','command') AND dispatch_status='prepared' AND native_operation_id IS NULL AND router_turn_id IS NULL);
+        UPDATE events SET state='pending',execution_id=NULL WHERE consumer='direct' AND kind IN('schedule_execute','external_execute') AND execution_id IN (SELECT id FROM executions WHERE dispatch_origin IN('root','command') AND dispatch_status='prepared' AND native_operation_id IS NULL AND router_turn_id IS NULL);
         UPDATE executions SET dispatch_status='rejected',diagnostic='previous extension stopped before formal dispatch reservation' WHERE dispatch_origin IN('root','command') AND dispatch_status='prepared' AND native_operation_id IS NULL;
         COMMIT;")?;
+    // Source grants are loaded once per backend process. Pending inputs may
+    // have survived an owner revocation or candidate-policy change during
+    // restart. A removed source cannot revive those queued actions.
+    let allowed_sources = Value::Object(
+        cfg.trigger_sources
+            .iter()
+            .map(|(key, grant)| (key.clone(), json!(grant.allow_candidates)))
+            .collect(),
+    );
+    store.conn.execute("UPDATE events SET state='handled',payload=json_set(payload,'$.reason','external source authorization no longer available'),claim_host=NULL,claim_session=NULL,claim_turn=NULL WHERE kind IN('external_candidate','external_notify','external_execute') AND state IN('pending','claimed') AND NOT EXISTS(SELECT 1 FROM json_each(?1) s WHERE s.key=json_extract(events.payload,'$.source_id') AND (events.kind!='external_candidate' OR s.value=1))",[allowed_sources.to_string()])?;
 
     let notes = cfg.settings["notes_dir"]
         .as_str()
@@ -232,10 +242,26 @@ pub fn serve(db: &Path) -> Result<()> {
                             .set(r.clone())
                             .map_err(|_| anyhow!("duplicate active runtime"))?;
                         let handler = r.clone();
+                        let intake = r.clone();
                         let _ipc = crate::ipc::start(
                             &db,
                             &r.cfg.instance,
                             Arc::new(move |method, p| handler.ipc(method, p)),
+                            Some(crate::ipc::TriggerIngress {
+                                sources: r.cfg.trigger_sources.clone(),
+                                handler: Arc::new(move |source, allow_candidates, p| {
+                                    ensure!(
+                                        !intake.rpc.stopped.load(Ordering::Acquire),
+                                        "backend stopping"
+                                    );
+                                    let receipt = intake.with_store(|s| {
+                                        s.ingest_external(source, allow_candidates, &p)
+                                    })?;
+                                    // Only signal after the single intake transaction commits.
+                                    intake.schedule();
+                                    Ok(receipt)
+                                }),
+                            }),
                         )?;
                         let semantic_worker = r.encoder.as_ref().map(|_| {
                             let r = r.clone();

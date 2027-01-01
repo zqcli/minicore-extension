@@ -1,10 +1,10 @@
 # MiniCore Super-agent Extension — 开发规格书
 
 > **Purpose**：完整、可实施的 Super-agent 重构规范，作为开发与验收的主依据。
-> **Spec**：2.1（v2.0 架构不变；公开评测与发布验收强化）｜**Updated**：2026-12-31
-> **Baseline**：MiniCore Host/TUI 0.28.0，Extension 当前 Super-agent schema v2。详见 §2。
+> **Spec**：2.1（含后续批准的执行器、多计划、标签、外部触发扩展）｜**Updated**：2027-01-02
+> **Baseline**：MiniCore Host/TUI 0.28.3；Extension schema v7。早期基线与兼容边界见 §2。
 > **Update when**：领域边界、数据契约、操作状态、UI 交互或验收要求变更。
-> **Scope**：仅 minicore-extension；接受 breaking changes。本文不是代码完成报告。v2.0 继承 v1.0/v1.1 经确认的基础，根据后续多路 Grill 和用户批准，重新划分前台、程序直通及后台知识维护。v2.1 仅落实用户批准的核心公开评测与发布验收要求，架构、工具、存储和 schema v3 不变。本文为自足的新开发规格，取代旧规格，不要求运行时并行兼容。 2027-01-01 后续已批准多计划能力使实际 schema 升至 v4，更新见 §4.2 与 §8 定时计划部分；其余架构不变。
+> **Scope**：仅 minicore-extension；接受 breaking changes。本文不是代码完成报告。v2.0 继承 v1.0/v1.1 经确认的基础，根据后续多路 Grill 和用户批准，重新划分前台、程序直通及后台知识维护。v2.1 仅落实用户批准的核心公开评测与发布验收要求，架构、工具、存储和 schema v3 不变。本文为自足的新开发规格，取代旧规格，不要求运行时并行兼容。 2027-01-01 后续已批准多计划能力使实际 schema 升至 v4，更新见 §4.2 与 §8 定时计划部分；其后统一 agent/command Task 执行升至 v5，Task 标签升至 v6，本次外部 Trigger + 单事件消费归属升至 v7。现行外源执行和授权以 §6.5 与 §7.2 为准；其它原架构不变。
 
 ## 1. 产品目标、范围与原则
 
@@ -123,13 +123,14 @@ Extension chat（TUI workspace PTY，Chat / Work / Details）
 | Source / Thread | 可识别的输入来源/持续讨论入口；默认一个主 Chat Thread，不是 Task、不是 Router Session、也不是一次执行过程 |
 | Event / Message | 不可偷偷改写的事实：用户输入、回复、定时/外部事件、报告及控制的来源关系；授权删除除外 |
 | Task | 一项明确委托/待办/持续责任的当前目标和状态，独立于执行 |
+| Trigger / Schedule | 独立的外部事件条件 / 时间条件；可选关联 Task，与 Task 非归属关系，使用同一执行与通知机制。 |
 | Project | 可选组织；稳定项目身份，不是权限、workspace、Thread 或执行所有者 |
 | Assignment / Execution | 将任务或临时工作关联实际执行 Session/Host 任务回执；不同执行不会成为不同 Task |
 | Report | 已观察的进展、等待、成果、失败和来源，不能授予新权限 |
 | Memory | 可复用的当前事实、偏好、长期规则、已验证经验 |
 | Trace / Work / Needs You | 基于以上记录的查询投影，不另建业务状态机 |
 
-Source/Thread 的初期实现只需 main chat 与 internal scheduler；第三方来源在有真实适配器时加入。明确的用户侧辅助话题可选后置，不能强迫用户建 Thread；不自动按语义给每条消息归并主题。Project 可以有无 Task 的咨询关联；历史原话仍在同一主 Chat。
+Source/Thread 现支持 main chat、internal scheduler 与已配置的外部适配器入口。外部具体监听、过滤和服务连接仍由适配器负责。明确的用户侧辅助话题可选后置，不能强迫用户建 Thread；不自动按语义给每条消息归并主题。Project 可以有无 Task 的咨询关联；历史原话仍在同一主 Chat。
 
 关系：
 - Thread 1:N Events（有外部多来源相关信息时可记录具体来源引用；不复制原文）。
@@ -138,9 +139,9 @@ Source/Thread 的初期实现只需 main chat 与 internal scheduler；第三方
 - Task 0:N Assignments/Executions/Reports；无 Task 的临时 Helper 也有 Execution/结果。
 - Event 引用另一 Event；回复关联明确原输入与事项/Task；报告关联实际 Execution。
 - Memory 关联来源 Event/Report，按 scope 隔离。
-- 订阅是明确的来源或计划→Task 关联，不因文字相似自动路由；关联不是授权。
+- Trigger 或 Schedule 可独立关联 0/1 Task；一 Task 可以关联多个独立 Trigger/Schedule。名称、关联、来源数据及语义相似性本身不构成执行授权。
 
-### 4.2 持久化 schema（v3 基础架构；现行 v4 增加多计划，原 v3 通过单事务迁移保留 schedule_id/epoch/业务记录）
+### 4.2 持久化 schema（v3 基础架构；现行 v7，保留前代数据、标签及 Schedule/Trigger 的独立身份）
 
 使用 SQLite WAL，UTF-8，foreign_keys ON，事务短且不跨 Host I/O；一个 serve writer lease 按规范化绝对 DB 路径和 OS 实际互斥锁（复用现有机制，崩溃自动释放），同 path 不允许两个 active writer。UI 只从服务读、写通过 IPC。数据库含 schema_version；未知 schema 拒绝且不改原文件。
 
@@ -149,12 +150,13 @@ ID 统一采用稳定随机 128-bit ID（Host IDs 原样使用，不重编码）
 | 表/记录（逻辑） | 必要字段/约束 |
 |---|---|
 | threads | id, source_key UNIQUE, title, created_at；初始仅 main，旧 Project Thread 不再存在为业务对象。外部源可以是 adapter_id/account_id/opaque conversation key 的规范组合；未经授权不跨账户关联 |
-| events（可重用 chat_messages） | id UNIQUE, seq PK, thread_id, direction=user/reply/internal, kind=user/ack/answer/result_card/question/trigger_result/scheduled/control/report/knowledge_candidate 等, text/payload, source_key, external_event_id nullable, received_at, source_at nullable, reply_to nullable FK, visibility_scope（来源/用户可见范围，不能作为OS安全边界）, task_id/execution_id/report_id nullable, item_id nullable, handling_state=pending/claimed/handled/unknown, claim_host_incarnation/claim_turn nullable，claim_operation_id nullable（后台知识候选仅现有 operation 领取）；知识候选 payload 含可验证 origin/evidence/用途/target hint/disposition，非正文权威；UNIQUE(source_key,external_event_id) 非空时；内部 wake 本身不产生用户消息 |
+| events（可重用 chat_messages） | id UNIQUE, seq PK, thread_id, direction=user/reply/internal/external, consumer（router/direct，由记录动作的统一生成列表达式决定）, kind=user/ack/answer/result_card/question/trigger_result/scheduled/control/report/knowledge_candidate 等, text/payload, source_key, external_event_id nullable, received_at, source_at nullable, reply_to nullable FK, visibility_scope（来源/用户可见范围，不能作为OS安全边界）, task_id/execution_id/report_id nullable, item_id nullable, handling_state=pending/claimed/handled/unknown, claim_host_incarnation/claim_turn nullable，claim_operation_id nullable（后台知识候选仅现有 operation 领取）；知识候选 payload 含可验证 origin/evidence/用途/target hint/disposition，非正文权威；UNIQUE(source_key,external_event_id) 非空时；内部 wake 本身不产生用户消息 |
 | event_items（轻量路由关联） | id, event_id FK, ordinal, intent=direct/lookup/helper/task/change/question/ignore, target_task_id nullable, project_id nullable, relevant_scope nullable, label, created_at；派发时冻结 delivery contract 的用户/原 event+item/可见引用与 scope/mode/逻辑 slot（§5.5），实际结果不可重选收件人；UNIQUE(event_id,ordinal)。仅需要异步、多事项或写入时持久化 item，单纯答复可引用 event。不是新会话或新 Task 状态机。第一次确认 item 后同一 claim/version 使用稳定 id；不得在重启时按相似文本合并新用户输入 |
 | projects | id stable, name, scope, updated_at；只组织，不要生命周期状态；无项目用 NULL；不以 display name 作权限 |
 | tasks | id PK, project_id nullable, scope, title, goal, acceptance_json（用户实际可检查项目）, kind=deliverable/ongoing, status, revision>0, origin_event_id, priority normal/high（可选 default normal）, deadline nullable, blocked_reason nullable, current_constraints, current_execution_id nullable, candidate_report_id nullable, accepted_report_id nullable, created_at,updated_at；目标、验收/约束或有效授权变化/明确重开才 revision++；进度与称呼不必无意义升版 |
 | task_inputs | task_id, event_id, item_id nullable, task_revision, relation=create/change/continue/context, created_at; 唯一性必须对 null item 同样生效（使用显式单事项 sentinel 或 COALESCE 表达式索引 / 两个 partial UNIQUE index）；禁止普通 SQLite NULL UNIQUE 漏掉重复。context 不改变目标或授权 |
 | schedules | id, task_id FK（同一 Task 可拥有多个独立 Schedule，按 schedule_id 管理）, mode, spec_json, enabled, epoch>0, next_due_at, last_checked_at nullable, end_at nullable, last_outcome nullable。只有实际启用的计划有 next_due；一次成功不关闭 ongoing Task |
+| triggers | id（不透明稳定 ID，唯一外部目标地址）, name, description, source_id, task_id nullable FK, action（notify/execute）, enabled, revoked, epoch>0, authorization_event_id, created_at, updated_at, last_checked_at, last_outcome；同一 Task 可关联多个 Trigger，撤销保留 ID，不级联删除 Task。 |
 | assignments | id, task_id nullable, executor_kind=worker/helper, agent_id, host_session_id nullable, worker_key nullable, scope, workspace_binding（配置的工作区引用，不含秘密）, task_revision nullable, origin_event_id,item_id, state=pending/active/ended/retired, updated_at；持久 Worker 一次仅一个 active assignment/task，Helper 单次；如同一 Assignment 连续执行，Execution 分别记录 |
 | executions（沿用 delegation_runs） | id, assignment_id, origin_event_id,item_id, task_id/revision nullable, host_id,host_incarnation, router_session_id/router_turn_id, tool_call_id, operation_id nullable, task_message_id nullable, target_session_id nullable, execution_turn_id nullable, dispatch_status=prepared/accepted/rejected/unknown, execution_status、delivery_status 见 §5， host_revision nullable, result_message_id, accepted/started/settled times, fault provenance；UNIQUE(host_id,host_incarnation,task_message_id) 非空时；持久化本次明确派发 action_id UNIQUE，不使用模型 call_id 单独做跨 Turn 唯一键 |
 | reports | id, task_id nullable, execution_id FK, task_revision, source_event_id, kind, summary, evidence_json, next_step nullable, waiting_for nullable, optional user_facing_answer/result_ref（提交候选，不直接公开）, optional knowledge_candidates（小而有证据）, created_at, native report_call identity nullable；相同执行/Turn/tool_call 幂等；每个正式 report 来源必须可验证；Helper 临时结果作为实际收到的结果事实而非伪造 Worker 报告 |
@@ -320,7 +322,7 @@ DeepSeek 官方原型 Intake 先按来源过滤与确定 ID 去重，再 fan-out
 | 来源/情形 | 程序确定性路径 | 何时仍需 Router |
 |---|---|---|
 | 本机 Chat | 持久 Event/幂等 receipt、明确点击控制/索引查询 | 新自然语言意图、普通问答、要求/权限语义；显式指定 task ref 只减少对象定位，不代表可直接执行复杂文本。 |
-| 计划 due、以后真实外部来源 | 检查来源权限/过滤、稳定 event ID、schedule epoch、已确认 Task/匹配订阅、有效约束；直接建立关联/触发记录，不重复语义评估 | 未匹配、context-only、需改变/新增授权；即使目标已知，新正式 native delegate/常规业务 Helper 仍需单 Router 短派发，Automation 无 delegate。 |
+| 计划 due、外部触发 | 检查明确授权的独立 schedule/trigger、epoch、来源、事件 ID、关联 Task/批准 revision。已授权 execute 通过原生 session.delegate 或登记固定脚本直接执行；notify 目标按定义处理。 | 须新增或修订授权；未携带 Trigger ID 且来源获准提供候选时 Router 研判。提供无效、暂停、撤销或越权 ID 的请求拒绝，不自动转 Slow。 |
 | 已有真实执行者相关输入 | 只在明确订阅/允许消息契约、实际 Session/授权/绑定当前且无需语义判断时，backend 直接使用已获准 Automation message.send 普通 follow_up；native agent(send) 由既有合法 caller 实际 Turn 调用，而非后台 Automation 原语；默认禁 allow_steer，明确额外授权才 steer | 无权限/已回收/需正式新执行/语义歧义回 Router；普通消息不能伪造 task_message_id、新委派、Report 权利或 Task 完成。 |
 | Report/result | 实际结算、Work/Needs You 投影、符合 §5.5 的固定卡或明确 user-facing result；无变化静默 | 非标准综合、冲突/新授权、需解释必达成果使用同一 slot 走 Slow。 |
 | 知识候选/索引/手工编辑 | 程序记录、查状态、精确屏蔽/确定写入/刷新；必要时独立维护 Helper（§10） | 自然语言明确更正或用户要对冲突作决定需要一次语义理解，不是让 Router 编排/审核每条 MD。 |
@@ -329,7 +331,7 @@ DeepSeek 官方原型 Intake 先按来源过滤与确定 ID 去重，再 fan-out
 
 ## 7. 持续委托与事件入口（最小真正可运行版本）
 
-必须支持 main_chat 和本机 schedule 两种 Source。一个可信 in-process EventIngress 接口供未来实际适配器调用，禁止第一版开监听公网/任意外部 JSON 特权入口。没有连接器不支持宣称自动监控邮件/Teams/GitHub；可由已授权 Helper 使用真实可用工具进行周期性查询。未来适配器可以 push/poll 得到 event(source_key,external_event_id,thread_key,occurred_at,payload,target_ref?)；不直接授予工作执行权。
+支持 main_chat、本机 schedule 与经 owner 配置的本地外部 Source。监听和筛选由独立适配器负责；Extension 提供同一 loopback framed IPC 的窄权限 event.push，不监听公网，不提供通用 JSON 特权入口。未安装实际连接器不能宣称自动监控邮件/Teams/GitHub。设备离线的补采与业务时间顺序由来源适配器处理。
 
 ### 7.1 计划能力
 
@@ -340,9 +342,17 @@ DeepSeek 官方原型 Intake 先按来源过滤与确定 ID 去重，再 fan-out
 - 后端低频 timer 按下一次 deadline 等待；不空转，无需额外 daemon。Host 关闭后不能运行。重启时已过期的一次性提醒可提示“Late”；周期漏执行按当前最新到期最多补一次，并记录 miss count/时间，不重放每个旧计划。不可逆操作不因补跑自动执行。
 - pause/resume 按当前任务及 schedule 版本更新，不重新授权；resume 计算下一次实际时间，不默认补跑历史；取消 Task 停止未来 schedule、清楚处置当前执行。观察到无变化仅 last_checked/结果概要，不发聊天消息；重要变化、明确计划提醒、用户决策才发。
 - 持续期结束条件 end_at 或用户明确停止；用户交代长期关注允许无固定结束日期，不静默过期。若用户明确‘达到条件即停止’，在 Task goal/acceptance 中记录可检查停止条件，由有证据的当次结果和原授权决定停计划，不为此开发规则 DSL。已撤回权限时不再继续访问/外发。同一 Task 不允许重叠执行周期；到期且上个执行未结清时保留真实等待/下次有界检查，按漏执行约定处理，不能重复触发副作用；前一次报告的独立待决可在后续只读检查后仍保留。
-- 未来真正外部订阅使用 source/thread 稳定 ID 与 task 关联，context-only 不路由执行，routing 也不附带授权。全局 Chat 不订阅广播给所有 Task。多来源相似文本不做模糊幂等。
+- 外部触发与 Schedule 平级，详细契约见下节；同一 Task 的通知不创建第二正式执行。全局 Chat 不订阅广播给所有 Task。多来源相似文本不做模糊幂等。
 
-### 7.2 自主性边界
+### 7.2 外部 Trigger（v7）
+
+- 连接器通过自己的凭证提交稳定 `event_id`、`type`、有界 `summary`、可选 `subject`、`source_at`、`data`、`trigger_id`。Trigger ID 是随机稳定地址；无需 intent、匹配字符串、路由规则引擎或反向同步。Source 所属由凭证判定，不信输入中声称的身份或目标。完整 wire format 与接入例子见 [外部 Trigger](docs/external-triggers.md)。
+- Trigger 可由真实 owner 输入创建/修改/启用/停用/撤销；必须同时校验当前 epoch、关联 Task（若有）和明确批准的 revision。已登记的执行方式不可由外部 payload 变更。无 trigger_id 时，仅许可候选的来源进入 Router。候选/通知不是 owner 指令，不能绕过正式业务写入/派发权限；若需新增授权，向用户明确询问，再用此真实 owner 输入创建定义并向适配器提供返回 ID。
+- 原始外部 Event 与 main_chat 的派生业务 Event 在同一 SQLite 事务持久化，由既有 source+event_id 唯一约束阻止重复；同 ID 不同参数拒绝。ACK 仅表示入库，不等于执行成功。原始输入保持 external 来源，经精确 source_ref 可查有界的非授权资料；不默认注入全部数据、记忆检索索引或知识维护。正式外部 Agent 执行只提供该次事件摘要与授权原文引用。
+- notify Router 走既有 Inbox，不代表授予任务执行；notify Worker 限已明确授权的当前运行主 Worker/实际 Execution/Turn，在其正常 report 回包提供有界上下文。Host 0.28.3 的 message.send 没有原子当前 Turn 守卫，不能保证 steer 不进入下一轮，因此不主动唤醒 Worker；未提供或失联须显式留存，不当作已阅读。execute 复用同一直接调度、Task/Assignment/Execution/Report 与受控 command registry。脚本只使用既有固定批准参数，外源资料不能拼接成命令。
+- consumer 的单一生成列统一 Router claim/count/wake/排序与直接调度；不增加独立队列。外部已接纳执行在 Task 忙时持久 pending，同一 Task 有效事件保序，等待上一待交付结果，正常定时器忙时 skip；无效 epoch/revision、关闭任务或撤销来源不能启动。已发生的真实副作用/执行须记录，暂停不回滚已开始动作；不明确回执不能盲重派。独立 revoke 留永久墓碑。用户通过 Work → Automations 同时查看 Schedules 与 Triggers，精确管理单项。
+
+### 7.3 自主性边界
 
 已委托的后台检查、按需推进及主动报告属于 v2.0。知识整理是 §10 有来源的候选低优先级维护，不是常驻 Agent 或新业务 Task。没有委托的全量主动扫描、任意新 Goal 建议和整库重写后置，不能在后台擅自创建承诺或扩大权限。一个有价值的建议可以通过 Router 回复，不新增 Ideas/Opportunity 实体。
 

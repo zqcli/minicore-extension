@@ -80,7 +80,7 @@ impl Running {
             other => {
                 self.commands_inflight.lock().unwrap().remove(eid);
                 if let Err(e) = other {
-                    if caller.is_none() && e.is::<ledger::WorkspaceBusy>() {
+                    if caller.is_none() && self.retryable_contention(eid, &e)? {
                         self.with_store(|s| s.defer_due(eid, &e.to_string()))?;
                     } else {
                         self.reject_formal(caller, eid, &e.to_string())?;
@@ -150,8 +150,8 @@ impl Running {
             s.conn.execute("UPDATE executions SET dispatch_status='unknown',execution_status='unknown',diagnostic=?2 WHERE id=?1 AND dispatch_origin='command' AND execution_status IN('queued','running','unknown')",params![eid,detail])?;
             // No terminal Report can be invented for a lost process receipt.
             // Tell Router once for the precise manually delegated execution.
-            s.conn.execute("INSERT INTO events(id,thread_id,direction,kind,text,payload,visibility_scope,source_key,external_event_id,received_at,reply_to,task_id,execution_id,priority,state) SELECT ?2,v.thread_id,'internal','execution_status','脚本执行结果未知，请核对实际记录，不要重复执行',json_object('execution_id',x.id,'status','unknown'),'owner','execution_unknown',x.id,?3,v.id,x.task_id,x.id,2,'pending' FROM executions x JOIN events v ON v.id=x.origin_event_id WHERE x.id=?1 AND x.dispatch_status='unknown' AND v.kind!='schedule_execute' ON CONFLICT(source_key,external_event_id) WHERE external_event_id IS NOT NULL DO NOTHING",params![eid,crate::common::id(),crate::common::now_ms()])?;
-            Ok(s.conn.query_row("SELECT e.origin_event_id FROM executions e JOIN events v ON v.id=e.origin_event_id WHERE e.id=?1 AND v.kind='schedule_execute'",[eid],|r|r.get::<_,String>(0)).optional()?)
+            s.conn.execute("INSERT INTO events(id,thread_id,direction,kind,text,payload,visibility_scope,source_key,external_event_id,received_at,reply_to,task_id,execution_id,priority,state) SELECT ?2,v.thread_id,'internal','execution_status','脚本执行结果未知，请核对实际记录，不要重复执行',json_object('execution_id',x.id,'status','unknown'),'owner','execution_unknown',x.id,?3,v.id,x.task_id,x.id,2,'pending' FROM executions x JOIN events v ON v.id=x.origin_event_id WHERE x.id=?1 AND x.dispatch_status='unknown' AND v.kind NOT IN('schedule_execute','external_execute') ON CONFLICT(source_key,external_event_id) WHERE external_event_id IS NOT NULL DO NOTHING",params![eid,crate::common::id(),crate::common::now_ms()])?;
+            Ok(s.conn.query_row("SELECT e.origin_event_id FROM executions e JOIN events v ON v.id=e.origin_event_id WHERE e.id=?1 AND v.kind IN('schedule_execute','external_execute')",[eid],|r|r.get::<_,String>(0)).optional()?)
         })?;
         if let Some(e) = event {
             self.with_store(|s| s.direct_outcome(&e, "command receipt unknown", true))?;

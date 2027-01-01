@@ -45,7 +45,7 @@ pub(super) fn check_dispatch_intent(
     let current: bool = if let Some(caller) = caller {
         conn.query_row("SELECT EXISTS(SELECT 1 FROM executions e JOIN events ev ON ev.id=e.origin_event_id WHERE e.id=?1 AND e.dispatch_status='prepared' AND e.host_id=?2 AND e.host_incarnation=?3 AND e.router_session_id=?4 AND e.router_turn_id=?5 AND e.tool_call_id=?6 AND ev.state='claimed' AND ev.claim_host=?3 AND ev.claim_session=?4 AND ev.claim_turn=?5)",params![eid,caller.host_id,caller.host_incarnation,caller.session_id,caller.turn_id,caller.tool_call_id],|r|r.get(0))?
     } else {
-        conn.query_row("SELECT EXISTS(SELECT 1 FROM executions e JOIN events ev ON ev.id=e.origin_event_id WHERE e.id=?1 AND e.dispatch_status='prepared' AND e.dispatch_origin IN('root','command') AND e.router_turn_id IS NULL AND ev.kind='schedule_execute' AND ev.state='handled' AND ev.execution_id=e.id)",[eid],|r|r.get(0))?
+        conn.query_row("SELECT EXISTS(SELECT 1 FROM executions e JOIN events ev ON ev.id=e.origin_event_id WHERE e.id=?1 AND e.dispatch_status='prepared' AND e.dispatch_origin IN('root','command') AND e.router_turn_id IS NULL AND ev.consumer='direct' AND ev.kind IN('schedule_execute','external_execute') AND ev.state='handled' AND ev.execution_id=e.id)",[eid],|r|r.get(0))?
     };
     ensure!(current, "origin no longer owned by the authorized dispatch");
     Ok(())
@@ -115,7 +115,11 @@ pub(super) fn bind_dispatch(
     } else {
         Value::Null
     };
-    let brief=json!({"router_session_id":router_session,"instruction":contract["brief"],"origin_event_id":contract["origin_event_id"],"item_id":contract["item_id"],"task_id":contract["task_id"],"task_revision":contract["task_revision"],"task":task,"scope":contract["scope"],"allowed_evidence_refs":contract["allowed_refs"],"expected_result_type":contract["expected_result_type"],"memory_mutation":contract["memory_mutation"],"delivery_mode":contract["mode"],"workspace":workspace,"tools":policy["tools"],"approval":policy["approval"],"member_agents":policy["member_agents"],"model_override":contract["model"],"reasoning_override":contract["reasoning"]}).to_string();
+    let mut brief = json!({"router_session_id":router_session,"instruction":contract["brief"],"origin_event_id":contract["origin_event_id"],"item_id":contract["item_id"],"task_id":contract["task_id"],"task_revision":contract["task_revision"],"task":task,"scope":contract["scope"],"allowed_evidence_refs":contract["allowed_refs"],"expected_result_type":contract["expected_result_type"],"memory_mutation":contract["memory_mutation"],"delivery_mode":contract["mode"],"workspace":workspace,"tools":policy["tools"],"approval":policy["approval"],"member_agents":policy["member_agents"],"model_override":contract["model"],"reasoning_override":contract["reasoning"]});
+    if let Some(context) = contract.get("external_context") {
+        brief["untrusted_event"] = context.clone();
+    }
+    let brief = brief.to_string();
     ensure!(
         brief.len() <= 65536,
         "scoped execution brief too large; reduce the task or brief"
@@ -262,9 +266,22 @@ pub(super) fn merge_root(
 }
 pub(super) fn check_task_slot(c: &Connection, eid: &str) -> Result<()> {
     let busy:bool=c.query_row("SELECT EXISTS(SELECT 1 FROM executions e JOIN executions cur ON cur.id=?1 AND cur.task_id=e.task_id JOIN assignments a ON a.id=e.assignment_id WHERE e.id!=?1 AND a.state IN('pending','active') AND e.dispatch_status!='rejected' AND e.execution_status IN('unknown','queued','running') AND (e.native_call_id IS NOT NULL OR e.native_operation_id IS NOT NULL))",[eid],|r|r.get(0))?;
-    ensure!(!busy, "Task already has an active execution");
+    if busy {
+        return Err(TaskBusy.into());
+    }
     Ok(())
 }
+pub(super) fn read_external_input(
+    c: &Connection,
+    incarnation: &str,
+    session: &str,
+    turn: &str,
+) -> Result<bool> {
+    Ok(c.query_row(
+        "SELECT EXISTS(SELECT 1 FROM events WHERE kind IN('external_candidate','external_notify') AND consumer='router' AND claim_turn=?1 AND claim_session=?2 AND claim_host=?3)",
+        params![turn,session,incarnation],|r|r.get(0))?)
+}
+
 pub(super) fn peers(own: &Value, other: &Value) -> bool {
     if own["scope"].as_str().is_none() || own["scope"] != other["scope"] {
         return false;
@@ -286,6 +303,15 @@ pub(super) fn peers(own: &Value, other: &Value) -> bool {
 }
 
 #[derive(Debug)]
+pub(super) struct TaskBusy;
+impl std::fmt::Display for TaskBusy {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Task already has an active execution")
+    }
+}
+impl std::error::Error for TaskBusy {}
+
+#[derive(Debug)]
 pub(super) struct WorkspaceBusy;
 impl std::fmt::Display for WorkspaceBusy {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -300,4 +326,27 @@ pub(super) fn check_write_slot(c: &Connection, eid: &str, root: &str) -> Result<
         return Err(WorkspaceBusy.into());
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod external_claim_gate_tests {
+    use super::*;
+
+    #[test]
+    fn unscoped_native_control_cannot_reuse_finished_candidate_authority() -> Result<()> {
+        let db = Connection::open_in_memory()?;
+        db.execute_batch("CREATE TABLE events(kind TEXT,consumer TEXT,claim_turn TEXT,claim_session TEXT,claim_host TEXT,state TEXT);
+        INSERT INTO events VALUES('user_message','router','mixed','r','h','claimed'),('external_candidate','router','mixed','r','h','handled'),('external_notify','direct','worker','r','h','handled'),('user_message','router','ordinary','r','h','claimed'),('external_notify','router','notice','r','h','claimed');")?;
+        assert!(read_external_input(&db, "h", "r", "mixed")?);
+        assert!(read_external_input(&db, "h", "r", "notice")?);
+        for (h, s, t) in [
+            ("h", "r", "ordinary"),
+            ("h", "r", "worker"),
+            ("previous", "r", "mixed"),
+            ("h", "other", "mixed"),
+        ] {
+            assert!(!read_external_input(&db, h, s, t)?);
+        }
+        Ok(())
+    }
 }

@@ -159,6 +159,23 @@ impl Running {
                     !matches!(a["action"].as_str(), Some("delegate" | "create")),
                     "formal work must use superagent_assign(action=dispatch)"
                 );
+                if matches!(a["action"].as_str(), Some("send" | "control")) {
+                    // These native actions have no owner event ID. A Router
+                    // Turn that read external input must use an owner-bound
+                    // formal operation, or ask the user in another Turn.
+                    let external = self.with_store(|s| {
+                        ledger::read_external_input(
+                            &s.conn,
+                            &c.host_incarnation,
+                            &c.session_id,
+                            &c.turn_id,
+                        )
+                    })?;
+                    ensure!(
+                        !external,
+                        "external input does not authorize native send/control"
+                    );
+                }
                 self.router_collaboration(a)
             }
             Role::Worker | Role::Helper => {
@@ -287,6 +304,15 @@ impl Running {
         let mut a = p["arguments"].clone();
         self.context_tool(&c, name, &a)?;
         if name == "superagent_task" {
+            if a["action"] == "trigger_sources" {
+                ensure!(!cancel.load(Ordering::Acquire), "call cancelled");
+                crate::tools::validate(name, &a)?;
+                ensure!(
+                    c.role == Role::Router && a.as_object().is_some_and(|o| o.len() == 1),
+                    "Router listing only"
+                );
+                return Ok(self.trigger_sources());
+            }
             self.validate_task_executor(&mut a)?;
         }
         let dispatch_work = name == "superagent_assign" && a["action"] == "dispatch";
@@ -347,8 +373,13 @@ impl Running {
             crate::tools::validate(name, &a)?;
             return self.hybrid_recall(Some(&c), &a, Some(cancel));
         }
-        let out =
-            self.with_store(|s| crate::tools::dispatch(s, &self.knowledge, &c, name, a.clone()))?;
+        let out = self.with_store(|s| {
+            let mut out = crate::tools::dispatch(s, &self.knowledge, &c, name, a.clone())?;
+            if name == "superagent_report" && c.role == Role::Worker {
+                self.attach_external_context(s, &c, &mut out)?;
+            }
+            Ok(out)
+        })?;
         if dispatch_work {
             if a["executor_kind"] == "helper" {
                 self.dispatch_work(&c, &a, &out, invocation, cancel)
@@ -394,22 +425,76 @@ impl Running {
         );
         Ok(spec.clone())
     }
+    pub(super) fn trigger_sources(&self) -> Value {
+        let sources: Vec<_> = self
+            .cfg
+            .trigger_sources
+            .iter()
+            .map(|(id, grant)| json!({"source_id":id,"allow_candidates":grant.allow_candidates}))
+            .collect();
+        json!({"sources":sources})
+    }
+
+    // Recheck runtime-only capabilities on authoring and resume; the Store
+    // independently verifies the real owner's input, DB references and epoch.
+    fn validate_trigger_effect(&self, src: &str, task: Option<&str>, effect: &Value) -> Result<()> {
+        ensure!(
+            self.cfg.trigger_sources.contains_key(src),
+            "unknown trigger source"
+        );
+        if effect["kind"] == "execute" {
+            self.validate_task_command(task, effect["approved_revision"].as_i64())?;
+        } else if effect["target"]["kind"] == "worker" {
+            let sid = field(&effect["target"], "session_id")?;
+            let agent=self.with_store(|s|Ok(s.conn.query_row("SELECT a.agent_id FROM executions x JOIN assignments a ON a.id=x.assignment_id WHERE x.task_id=?1 AND x.target_session_id=?2 AND x.host_id=?3 AND x.host_incarnation=?4 AND x.router_session_id=?5 AND a.kind='worker' AND a.state IN('active','ended') AND x.dispatch_status='accepted' ORDER BY x.rowid DESC LIMIT 1", params![task,sid,self.host,self.inc,self.cfg.session], |r|r.get::<_,String>(0)).optional()?))?;
+            ensure!(
+                agent.as_ref().and_then(|id| self.cfg.agents.get(id)) == Some(&Role::Worker),
+                "notification target is not an authorized Worker of this Task"
+            );
+        }
+        Ok(())
+    }
+    pub(super) fn validate_trigger_resume(&self, p: &Value) -> Result<()> {
+        let row:Option<(String,Option<String>,String)> = self.with_store(|s|Ok(s.conn.query_row(
+            "SELECT source_id,task_id,action FROM triggers WHERE id=? AND epoch=? AND revoked=0",
+            params![field(p,"trigger_id")?,p["expected_epoch"].as_i64()],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?))).optional()?))?;
+        // A successful replay has already advanced the epoch. Let the Store
+        // distinguish its recorded receipt from a genuinely stale new request.
+        let Some((src, task, action)) = row else {
+            return Ok(());
+        };
+        self.validate_trigger_effect(&src, task.as_deref(), &serde_json::from_str(&action)?)
+    }
+    fn validate_task_command(&self, task: Option<&str>, rev: Option<i64>) -> Result<()> {
+        let ex = self.with_store(|s| {
+            let raw: String = s.conn.query_row(
+                "SELECT executor FROM tasks WHERE id=? AND revision=?",
+                params![task, rev],
+                |r| r.get(0),
+            )?;
+            Ok(serde_json::from_str::<Value>(&raw)?)
+        })?;
+        if ex["kind"] == "command" {
+            self.authorized_command(&ex)?;
+        }
+        Ok(())
+    }
     fn validate_task_executor(&self, a: &mut Value) -> Result<()> {
         if a["action"] == "schedule"
             && a["schedule_action"] == "set"
             && a["schedule_effect"]["kind"] == "execute"
         {
-            let task = field(a, "task_id")?;
-            let ex = self.with_store(|s| {
-                let raw: String = s.conn.query_row(
-                    "SELECT executor FROM tasks WHERE id=? AND revision=?",
-                    params![task, a["expected_revision"].as_i64()],
-                    |r| r.get(0),
-                )?;
-                Ok(serde_json::from_str::<Value>(&raw)?)
-            })?;
-            if ex["kind"] == "command" {
-                self.authorized_command(&ex)?;
+            self.validate_task_command(a["task_id"].as_str(), a["expected_revision"].as_i64())?;
+        }
+        if a["action"] == "triggers" {
+            match a["trigger_action"].as_str() {
+                Some("set") => self.validate_trigger_effect(
+                    field(a, "source_id")?,
+                    a["task_id"].as_str(),
+                    &a["trigger_effect"],
+                )?,
+                Some("resume") => self.validate_trigger_resume(a)?,
+                _ => {}
             }
         }
         if matches!(a["action"].as_str(), Some("create" | "update"))
@@ -730,7 +815,7 @@ impl Running {
             Ok(Some(p)) => p,
             Ok(None) => return self.with_store(|s| Ok(ledger::dispatch_receipt(s, eid)?.0)),
             Err(err) => {
-                if caller.is_none() && err.is::<ledger::WorkspaceBusy>() {
+                if caller.is_none() && self.retryable_contention(eid, &err)? {
                     self.with_store(|s| s.defer_due(eid, &err.to_string()))?;
                 } else {
                     self.reject_formal(caller, eid, &err.to_string())?;

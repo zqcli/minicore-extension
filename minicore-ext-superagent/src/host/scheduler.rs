@@ -231,7 +231,7 @@ impl Running {
     }
 
     fn wake(&self, info: &Value, state: &Value) -> Result<()> {
-        let key=self.with_store(|s|Ok(s.conn.query_row("SELECT e.id FROM events e LEFT JOIN sa_host_effects h ON h.slot='router-wake/'||e.id WHERE e.state='pending' AND e.priority IN(1,2) AND e.kind!='schedule_execute' AND NOT(e.kind='schedule_notify' AND json_extract(e.payload,'$.action.target.kind')='worker') ORDER BY (h.slot IS NOT NULL),e.seq LIMIT 1",[],|r|r.get::<_,String>(0)).optional()?))?;
+        let key=self.with_store(|s|Ok(s.conn.query_row("SELECT e.id FROM events e LEFT JOIN sa_host_effects h ON h.slot='router-wake/'||e.id WHERE e.state='pending' AND e.priority IN(1,2) AND e.deleted=0 AND e.consumer='router' ORDER BY (h.slot IS NOT NULL),e.seq LIMIT 1",[],|r|r.get::<_,String>(0)).optional()?))?;
         let Some(eid) = key else { return Ok(()) };
         let mut slot = format!("router-wake/{eid}");
         let id = host_id()?;
@@ -282,6 +282,12 @@ impl Running {
             !self.rpc.stopped.load(Ordering::Acquire),
             "backend stopping"
         );
+        if method == "trigger_sources" {
+            return Ok(self.trigger_sources());
+        }
+        if method == "trigger_action" && p["action"] == "resume" {
+            self.validate_trigger_resume(&p)?;
+        }
         if method == "active_executors" {
             return self.executors(&p);
         }
@@ -332,7 +338,7 @@ impl Running {
             result["semantic_recall"] = self.semantic_status.lock().unwrap().clone();
         } else if matches!(
             method,
-            "chat_send" | "decide" | "task_action" | "memory_change"
+            "chat_send" | "decide" | "task_action" | "memory_change" | "trigger_action"
         ) {
             self.schedule()
         }

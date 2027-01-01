@@ -519,3 +519,60 @@ fn bounded_external_metadata_preserves_receipts_without_large_payload_rows() {
     assert_eq!(replay["duplicate"], true);
     assert_eq!(rows(&db), after);
 }
+
+#[test]
+fn monthly_external_metadata_volume_is_measurable_without_duplicate_artifacts() {
+    let tmp = tempfile::tempdir().unwrap();
+    let path = tmp.path().join("month.db");
+    let mut db = Store::open(&path).unwrap();
+    // Deliberately measure only the bounded Extension ingress ledger, not
+    // model-driven Reports, chat history, command logs or Host JSONL storage.
+    for i in 0..3000 {
+        let p = json!({
+            "event_id": format!("notice-{i}"),
+            "type": "checks.completed",
+            "subject": format!("monitor:{}", i % 20),
+            "summary": "Build check finished. Result unchanged; see artifact reference.",
+            "data": {"status":"unchanged","artifact_ref":format!("build:{i}:status")}
+        });
+        db.ingest_external("ci", true, &p).unwrap();
+    }
+    let totals = one(
+        &db.conn,
+        "SELECT count(*) AS total,
+            sum(direction='external' AND kind='external_event') AS raw,
+            sum(direction='internal' AND kind='external_candidate') AS derived,
+            sum(json_type(payload,'$.data') IS NOT NULL) AS data_copies,
+            sum(length(CAST(payload AS BLOB))) AS payload_bytes
+         FROM events",
+        [],
+    )
+    .unwrap();
+    assert_eq!(totals["total"], 6000);
+    assert_eq!(totals["raw"], 3000);
+    assert_eq!(totals["derived"], 3000);
+    assert_eq!(totals["data_copies"], 3000);
+    assert_eq!(
+        one(&db.conn, "SELECT count(*) AS n FROM k_fts", []).unwrap()["n"],
+        0
+    );
+    let (busy, _, _): (i64, i64, i64) = db
+        .conn
+        .query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |r| {
+            Ok((r.get(0)?, r.get(1)?, r.get(2)?))
+        })
+        .unwrap();
+    assert_eq!(busy, 0);
+    let page_size: i64 = db
+        .conn
+        .pragma_query_value(None, "page_size", |r| r.get(0))
+        .unwrap();
+    let page_count: i64 = db
+        .conn
+        .pragma_query_value(None, "page_count", |r| r.get(0))
+        .unwrap();
+    let bytes = std::fs::metadata(&path).unwrap().len();
+    eprintln!(
+        "monthly external ingress ledger: {totals}, database_bytes={bytes}, page_size={page_size}, page_count={page_count}, FTS_rows=0"
+    );
+}

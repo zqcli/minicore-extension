@@ -116,7 +116,7 @@ def run(args, base):
         child.send(b'/superagent:ui:chat\r')
         until('Message Super-agent')
         child.send(b'\x1bOQ')
-        until('Scheduled')
+        until('Automations')
         child.send(b'4')
         until('Shared task title', 'Linux only', 'Finished patch', 'Untagged task', '#windows')
         checks.append('all includes tagged and untagged tasks')

@@ -54,7 +54,7 @@ def case(args,base,light):
         process.send(b"\x1b[200~"+message.encode()+b"\x1b[201~");until(message);process.send(b"\r")
         committed=wait_for(lambda:next((r for r in call(db,"chat_page",{"limit":5})["rows"] if r["text"]==message),None),10)
         until(message)
-        process.send(b"\x1bOQ");until("Scheduled")
+        process.send(b"\x1bOQ");until("Automations")
         process.send(b"\x1b");until(message)
         process.send(b"\x1b[17~");until("Message")
         return dict(size=f"{width}x{height}",theme=theme,via="actual pinned TUI,embedded Host,PTY CLI",
